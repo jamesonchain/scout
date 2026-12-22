@@ -7,11 +7,19 @@ import { searches } from "@/db/schema/searches";
 /** Why a new search cannot start, or null when it can. */
 export async function searchLimitReason(workspaceId: string): Promise<string | null> {
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  // A search that is still "active" after 30 minutes is stuck; don't let it block new ones.
+  const activeSince = new Date(Date.now() - 30 * 60 * 1000);
   const [[active], [today]] = await Promise.all([
     db
       .select({ n: count() })
       .from(searches)
-      .where(and(eq(searches.workspaceId, workspaceId), inArray(searches.status, ["queued", "running"]))),
+      .where(
+        and(
+          eq(searches.workspaceId, workspaceId),
+          inArray(searches.status, ["queued", "running"]),
+          gte(searches.createdAt, activeSince),
+        ),
+      ),
     db
       .select({ n: count() })
       .from(searches)
