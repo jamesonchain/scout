@@ -26,6 +26,17 @@ export const routes = {
   publicProposal: (slug: string) => `/p/${slug}`,
   help: "/help",
   helpArticle: (slug: string) => `/help/${slug}`,
+  pricing: "/pricing",
+  features: "/features",
+  examples: "/examples",
+  example: (slug: string) => `/examples/${slug}`,
+  forAudience: (audience: string) => `/for/${audience}`,
+  blog: "/blog",
+  blogPost: (slug: string) => `/blog/${slug}`,
+  changelog: "/changelog",
+  privacy: "/privacy",
+  terms: "/terms",
+  refundPolicy: "/refund-policy",
 } as const;
 
 /** Path prefixes that need a signed in user. The proxy redirects early; pages re-check. */

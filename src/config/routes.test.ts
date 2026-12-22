@@ -37,3 +37,28 @@ describe("pipeline and proposal routes", () => {
     expect(isProtectedPath(routes.publicProposal("acme-abc"))).toBe(false);
   });
 });
+
+describe("marketing routes", () => {
+  it("are public", () => {
+    const paths = [
+      routes.pricing,
+      routes.features,
+      routes.examples,
+      routes.example("acme-plumbing"),
+      routes.forAudience("agencies"),
+      routes.blog,
+      routes.blogPost("first-post"),
+      routes.changelog,
+      routes.privacy,
+      routes.terms,
+      routes.refundPolicy,
+    ];
+    for (const path of paths) expect(isProtectedPath(path)).toBe(false);
+  });
+
+  it("build nested paths", () => {
+    expect(routes.example("acme")).toBe("/examples/acme");
+    expect(routes.forAudience("web-designers")).toBe("/for/web-designers");
+    expect(routes.blogPost("hello")).toBe("/blog/hello");
+  });
+});
