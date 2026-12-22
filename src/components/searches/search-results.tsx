@@ -1,0 +1,85 @@
+import { ExternalLink, Star } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { formatNumber } from "@/lib/format";
+import type { SearchResultRow } from "@/server/searches/queries";
+
+const VIA_LABEL: Record<string, string> = {
+  maps: "Google Maps",
+  search: "Web",
+  osm: "OpenStreetMap",
+};
+
+/** The businesses a search found, nearest first. */
+export function SearchResults({ results }: { results: SearchResultRow[] }) {
+  return (
+    <div className="overflow-hidden rounded-lg border">
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[40rem] text-sm">
+          <caption className="sr-only">Businesses found, nearest first</caption>
+          <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+            <tr>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                Business
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                Category
+              </th>
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                Rating
+              </th>
+              <th scope="col" className="px-4 py-2.5 text-right font-medium">
+                Distance
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                Found on
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y">
+            {results.map((row) => (
+              <tr key={row.leadId} className="transition-colors hover:bg-muted/30">
+                <td className="max-w-72 px-4 py-3">
+                  <div className="truncate font-medium">{row.name}</div>
+                  {row.website ? (
+                    <a
+                      href={row.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex max-w-full items-center gap-1 truncate text-xs text-muted-foreground hover:text-foreground hover:underline"
+                    >
+                      <span className="truncate">{row.domain}</span>
+                      <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+                      <span className="sr-only">(opens in a new tab)</span>
+                    </a>
+                  ) : null}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">{row.category ?? "—"}</td>
+                <td className="px-4 py-3 text-right whitespace-nowrap">
+                  {row.rating !== null ? (
+                    <span className="inline-flex items-center gap-1">
+                      <Star className="size-3.5 fill-warning text-warning" aria-hidden="true" />
+                      <span className="num">{row.rating.toFixed(1)}</span>
+                      {row.reviewCount !== null ? (
+                        <span className="num text-xs text-muted-foreground">({formatNumber(row.reviewCount)})</span>
+                      ) : null}
+                    </span>
+                  ) : (
+                    <span className="text-muted-foreground">—</span>
+                  )}
+                </td>
+                <td className="num px-4 py-3 text-right whitespace-nowrap text-muted-foreground">
+                  {row.distanceKm !== null ? `${row.distanceKm.toFixed(1)} km` : "—"}
+                </td>
+                <td className="px-4 py-3">
+                  <Badge variant="outline" className="font-normal">
+                    {VIA_LABEL[row.via] ?? row.via}
+                  </Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
