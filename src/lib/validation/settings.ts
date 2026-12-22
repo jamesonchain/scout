@@ -29,7 +29,7 @@ export const profileSettingsSchema = z.object({
 });
 
 export const inviteSchema = z.object({
-  email: z.email("Enter a valid email address.").trim().toLowerCase(),
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
   role: z.enum(["admin", "member"], { error: "Choose a role." }),
 });
 
