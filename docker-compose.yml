@@ -1,0 +1,20 @@
+# Local Postgres for end-to-end tests only. Development and production use Neon.
+# Start it with `pnpm db:test:up`; tests read DATABASE_URL_TEST.
+services:
+  test-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: scout
+      POSTGRES_PASSWORD: scout
+      POSTGRES_DB: scout_test
+    ports:
+      - "54329:5432"
+    # Test data is throwaway: keep it in memory for speed.
+    tmpfs:
+      - /var/lib/postgresql/data
+    command: ["postgres", "-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scout -d scout_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
