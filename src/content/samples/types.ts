@@ -25,6 +25,17 @@ export type SampleReport = {
   }[];
   theme: Omit<ReportTheme, "logoUrl">;
   redesignCopy: RedesignCopy | null;
+  /**
+   * The outreach drafts Scout wrote for this lead. Bodies hold
+   * {{report_link}} where the report URL goes, filled in when shown.
+   */
+  outreach?: {
+    subjects: string[];
+    friendly: string;
+    direct: string;
+    expert: string;
+    followUps: [string, string];
+  };
   /** Site-relative paths under /samples/<slug>/. */
   images: {
     desktop: string;
