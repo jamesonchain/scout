@@ -4,7 +4,12 @@ export const routes = {
   login: "/login",
   onboarding: "/onboarding",
   overview: "/overview",
+  searches: "/searches",
   search: (id: string) => `/searches/${id}`,
+  settings: "/settings",
+  settingsProfile: "/settings/profile",
+  settingsTeam: "/settings/team",
+  settingsBranding: "/settings/branding",
   invite: (token: string) => `/invite/${token}`,
 } as const;
 
