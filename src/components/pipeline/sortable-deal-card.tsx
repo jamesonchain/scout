@@ -8,15 +8,15 @@ type Props = { deal: DealCardData; stageId: string; now: Date; onOpen: (dealId: 
 
 /** A deal card that can be dragged with a pointer or moved with the keyboard (Space, arrows, Space). */
 export function SortableDealCard({ deal, stageId, now, onOpen }: Props) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: deal.id,
     data: { type: "deal", stageId },
   });
 
   return (
-    <li style={{ transform: CSS.Translate.toString(transform), transition }}>
+    <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}>
       <DealCard
-        ref={setNodeRef}
+        ref={setActivatorNodeRef}
         deal={deal}
         now={now}
         placeholder={isDragging}
