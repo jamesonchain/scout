@@ -61,8 +61,14 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
-function validateEnv(): Env {
-  const result = envSchema.safeParse(process.env);
+type EnvSource = Record<string, string | undefined>;
+
+/**
+ * Validates an env source and returns typed values, or throws an error that
+ * names every missing or invalid variable.
+ */
+export function parseEnv(source: EnvSource): Env {
+  const result = envSchema.safeParse(source);
 
   if (result.success) return result.data;
 
@@ -71,7 +77,7 @@ function validateEnv(): Env {
 
   for (const issue of result.error.issues) {
     const name = String(issue.path[0]);
-    const isMissing = emptyToUndefined(process.env[name]) === undefined;
+    const isMissing = emptyToUndefined(source[name]) === undefined;
     if (isMissing) missing.push(`  - ${name}`);
     else invalid.push(`  - ${name}: ${issue.message}`);
   }
@@ -84,4 +90,4 @@ function validateEnv(): Env {
   throw new Error(lines.join("\n"));
 }
 
-export const env = validateEnv();
+export const env = parseEnv(process.env);
