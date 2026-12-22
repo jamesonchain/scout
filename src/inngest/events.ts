@@ -5,3 +5,8 @@ import { z } from "zod";
 export const searchRequested = eventType("scout/search.requested", {
   schema: z.object({ searchId: z.string(), workspaceId: z.string() }),
 });
+
+/** A website scan was queued and should run. workspaceId is who asked, for cost records. */
+export const scanRequested = eventType("scout/scan.requested", {
+  schema: z.object({ scanId: z.string(), workspaceId: z.string() }),
+});
