@@ -21,9 +21,12 @@ test.describe("app shell", () => {
 
   test("cmd k opens the command menu and navigates", async ({ page }) => {
     await page.goto("/overview");
-    await page.keyboard.press("ControlOrMeta+k");
     const dialog = page.getByRole("dialog", { name: "Command menu" });
-    await expect(dialog).toBeVisible();
+    // The shell streams in, so retry until it has hydrated and listens for keys.
+    await expect(async () => {
+      await page.keyboard.press("ControlOrMeta+k");
+      await expect(dialog).toBeVisible({ timeout: 1000 });
+    }).toPass();
     await dialog.getByPlaceholder("Type a command or search…").fill("settings");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/settings$/);
@@ -35,7 +38,7 @@ test.describe("app shell", () => {
     await page.keyboard.press("g");
     await page.keyboard.press("s");
     await expect(page).toHaveURL(/\/searches$/);
-    await expect(page.getByRole("heading", { name: "Searches" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Searches", level: 1 })).toBeVisible();
   });
 
   test("the sidebar collapses and remembers it", async ({ page }) => {
