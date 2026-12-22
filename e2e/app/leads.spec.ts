@@ -1,0 +1,126 @@
+import { expect, test } from "@playwright/test";
+import { SEEDED_SCORE, seedCompletedSearchWithLeads, workspaceIdFor } from "../support/seed-searches";
+import { createSignedInState } from "../support/signed-in-state";
+import { createTestAuth } from "../support/test-auth";
+
+// Own user and seeded data. Only the seeded lead with a finished scan is
+// opened: opening an unscanned lead would start a real, paid scan.
+const STATE = `e2e/.auth/leads-${process.pid}.json`;
+
+test.describe.configure({ mode: "serial" });
+test.use({ storageState: STATE });
+
+let scannedLeadId = "";
+
+test.beforeAll(async ({ browser }) => {
+  const user = await createSignedInState(STATE, "leads");
+  const context = await browser.newContext({ storageState: STATE });
+  await (await context.newPage()).goto("/overview");
+  await context.close();
+
+  const { pool } = createTestAuth();
+  try {
+    const workspaceId = await workspaceIdFor(pool, user.id);
+    const seeded = await seedCompletedSearchWithLeads(pool, workspaceId, user.id);
+    scannedLeadId = seeded.leadIds[0];
+  } finally {
+    await pool.end();
+  }
+});
+
+test.describe("leads table", () => {
+  test("lists leads with the highest Opportunity Score first", async ({ page }) => {
+    await page.goto("/leads");
+    await expect(page.getByRole("heading", { name: "Leads", level: 1 })).toBeVisible();
+    const rows = page.getByRole("table").getByRole("row");
+    await expect(rows).toHaveCount(4);
+    await expect(rows.nth(1)).toContainText("Crust & Crumb Bakery");
+    await expect(rows.nth(1)).toContainText(String(SEEDED_SCORE));
+    await expect(page.getByText("3 of 3 leads")).toBeVisible();
+  });
+
+  test("searches and filters leads", async ({ page }) => {
+    await page.goto("/leads");
+    await page.getByRole("searchbox", { name: "Search leads" }).fill("hearth");
+    await expect(page.getByText("1 of 3 leads")).toBeVisible();
+    await expect(page.getByRole("table")).toContainText("Hearth Loaf Co");
+
+    await page.getByRole("button", { name: "Clear filters" }).first().click();
+    await page.getByRole("button", { name: "Filter" }).click();
+    await page.getByRole("menuitemradio", { name: "Scanned", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByText("1 of 3 leads")).toBeVisible();
+    await expect(page.getByRole("table")).toContainText("Crust & Crumb Bakery");
+  });
+
+  test("shows and hides columns", async ({ page }) => {
+    await page.goto("/leads");
+    await expect(page.getByRole("columnheader", { name: "Reviews" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Columns" }).click();
+    await page.getByRole("menuitemcheckbox", { name: "Reviews" }).click();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("columnheader", { name: "Reviews" })).toBeVisible();
+  });
+
+  test("selects leads and exports them as CSV", async ({ page }) => {
+    await page.goto("/leads");
+    await page.getByRole("checkbox", { name: "Select Rose City Rolls" }).click();
+    const bar = page.getByRole("region", { name: "Selected leads" });
+    await expect(bar).toContainText("1 selected");
+    await expect(bar.getByRole("button", { name: "Scan 1" })).toBeVisible();
+    const download = page.waitForEvent("download");
+    await bar.getByRole("button", { name: "Export CSV" }).click();
+    expect((await download).suggestedFilename()).toMatch(/^scout-leads-\d{4}-\d{2}-\d{2}\.csv$/);
+  });
+
+  test("saves a view and applies it", async ({ page }) => {
+    await page.goto("/leads");
+    await page.getByRole("searchbox", { name: "Search leads" }).fill("rolls");
+    await page.getByRole("button", { name: "Views" }).click();
+    await page.getByRole("menuitem", { name: "Save current view…" }).click();
+    await page.getByLabel("Name").fill("Rolls only");
+    await page.getByRole("button", { name: "Save view" }).click();
+    await expect(page.getByRole("button", { name: "Rolls only" })).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByText("3 of 3 leads")).toBeVisible();
+    await page.getByRole("button", { name: "Views" }).click();
+    await page.getByRole("menuitem", { name: "Rolls only" }).click();
+    await expect(page.getByText("1 of 3 leads")).toBeVisible();
+  });
+});
+
+test.describe("lead profile", () => {
+  test("shows the score, issues, brand kit and contacts", async ({ page }) => {
+    await page.goto(`/leads/${scannedLeadId}`);
+    await expect(page.getByRole("heading", { name: "Crust & Crumb Bakery", level: 1 })).toBeVisible();
+    await expect(page.getByText(`Opportunity Score ${SEEDED_SCORE} out of 100`)).toBeAttached();
+    await expect(page.getByRole("meter", { name: "Speed quality" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Not built for phones" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Phone number is not tappable" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Copy color #b45309" })).toBeVisible();
+    await expect(page.getByText("Lora")).toBeVisible();
+  });
+
+  test("filters issues by category", async ({ page }) => {
+    await page.goto(`/leads/${scannedLeadId}`);
+    await page.getByRole("group", { name: "Filter issues by category" }).getByRole("button", { name: /Conversion/ }).click();
+    await expect(page.getByRole("heading", { name: "Not built for phones" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Phone number is not tappable" })).toBeVisible();
+  });
+
+  test("saves notes and adds them to the timeline", async ({ page }) => {
+    await page.goto(`/leads/${scannedLeadId}`);
+    await page.getByLabel("Notes").fill("Owner is Dana. Call Tuesday.");
+    await page.getByRole("button", { name: "Save notes" }).click();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel("Notes")).toHaveValue("Owner is Dana. Call Tuesday.");
+    await expect(page.getByText("Notes updated")).toBeVisible();
+  });
+
+  test("an unknown lead shows the not found page", async ({ page }) => {
+    await page.goto("/leads/lead_doesnotexist");
+    await expect(page.getByText(/not found|doesn.t exist/i).first()).toBeVisible();
+  });
+});
