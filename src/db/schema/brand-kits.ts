@@ -2,7 +2,12 @@ import { jsonb, pgTable, text } from "drizzle-orm/pg-core";
 import { id, timestamps } from "./_columns";
 import { businesses } from "./businesses";
 
-export type BrandColor = { hex: string; name?: string };
+export type BrandColor = {
+  hex: string;
+  name?: string;
+  /** Where the color is used on the site, when known. */
+  role?: "primary" | "background" | "text" | "accent";
+};
 export type BrandFont = { name: string; usage?: string };
 export type BrandSocial = { type: string; url: string };
 
