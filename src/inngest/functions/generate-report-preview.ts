@@ -24,14 +24,16 @@ export const generateReportPreviewFunction = inngest.createFunction(
     },
   },
   async ({ event, step }) => {
-    const steps: StepRunner = async (id, fn) => {
-      try {
-        return (await step.run(id, fn)) as Awaited<ReturnType<typeof fn>>;
-      } catch (error) {
-        if (error instanceof AiError && !error.retryable) throw new NonRetriableError(error.message, { cause: error });
-        throw error;
-      }
-    };
+    // Raised inside the step, so Inngest sees it before deciding to retry.
+    const steps: StepRunner = (id, fn) =>
+      step.run(id, async () => {
+        try {
+          return await fn();
+        } catch (error) {
+          if (error instanceof AiError && !error.retryable) throw new NonRetriableError(error.message, { cause: error });
+          throw error;
+        }
+      }) as ReturnType<typeof fn>;
     const result = await generateReportPreview(event.data.reportId, steps);
     return { reportId: event.data.reportId, result };
   },
