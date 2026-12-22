@@ -1,0 +1,159 @@
+"use client";
+
+import {
+  columnVisibilityFeature,
+  createColumnHelper,
+  createSortedRowModel,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_basic,
+  tableFeatures,
+} from "@tanstack/react-table";
+import { Star } from "lucide-react";
+import Link from "next/link";
+import { ScanStatusCell } from "@/components/scans/scan-status-cell";
+import { Checkbox } from "@/components/ui/checkbox";
+import { routes } from "@/config/routes";
+import { formatNumber } from "@/lib/format";
+import type { LeadRow } from "@/lib/leads/types";
+import { LEAD_COLUMN_LABELS } from "@/lib/leads/view-state";
+
+export const leadFeatures = tableFeatures({
+  columnVisibilityFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: { alphanumeric: sortFn_alphanumeric, basic: sortFn_basic },
+});
+
+const helper = createColumnHelper<typeof leadFeatures, LeadRow>();
+const dash = <span className="text-muted-foreground">—</span>;
+const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
+
+export const leadColumns = helper.columns([
+  helper.display({
+    id: "select",
+    enableHiding: false,
+    enableSorting: false,
+    header: ({ table }) => (
+      <Checkbox
+        aria-label="Select all leads"
+        checked={table.getIsAllRowsSelected() ? true : table.getIsSomeRowsSelected() ? "indeterminate" : false}
+        onCheckedChange={(value) => table.toggleAllRowsSelected(value === true)}
+      />
+    ),
+    cell: ({ row }) => (
+      <Checkbox
+        aria-label={`Select ${row.original.name}`}
+        checked={row.getIsSelected()}
+        onClick={row.getToggleSelectedHandler()}
+      />
+    ),
+  }),
+  helper.accessor("name", {
+    header: LEAD_COLUMN_LABELS.name,
+    enableHiding: false,
+    sortFn: "alphanumeric",
+    cell: ({ row }) => (
+      <div className="flex min-w-0 flex-col">
+        <Link
+          href={routes.lead(row.original.id)}
+          className="truncate font-medium outline-none hover:underline focus-visible:underline"
+        >
+          {row.original.name}
+        </Link>
+        {row.original.domain ? <span className="truncate text-xs text-muted-foreground">{row.original.domain}</span> : null}
+      </div>
+    ),
+  }),
+  helper.accessor("opportunityScore", {
+    header: LEAD_COLUMN_LABELS.opportunityScore,
+    sortFn: "basic",
+    sortUndefined: "last",
+    sortDescFirst: true,
+    cell: ({ row }) => (
+      <ScanStatusCell
+        leadId={row.original.id}
+        hasWebsite={Boolean(row.original.website)}
+        score={row.original.opportunityScore}
+        status={row.original.scanStatus}
+      />
+    ),
+  }),
+  helper.accessor("category", {
+    header: LEAD_COLUMN_LABELS.category,
+    sortFn: "alphanumeric",
+    sortUndefined: "last",
+    cell: ({ getValue }) => getValue() ?? dash,
+  }),
+  helper.accessor("city", {
+    header: LEAD_COLUMN_LABELS.city,
+    sortFn: "alphanumeric",
+    sortUndefined: "last",
+    cell: ({ getValue }) => getValue() ?? dash,
+  }),
+  helper.accessor("rating", {
+    header: LEAD_COLUMN_LABELS.rating,
+    sortFn: "basic",
+    sortUndefined: "last",
+    sortDescFirst: true,
+    cell: ({ getValue }) => {
+      const rating = getValue();
+      return rating === null ? (
+        dash
+      ) : (
+        <span className="inline-flex items-center gap-1">
+          <Star className="size-3.5 fill-warning text-warning" aria-hidden="true" />
+          <span className="num">{rating.toFixed(1)}</span>
+        </span>
+      );
+    },
+  }),
+  helper.accessor("reviewCount", {
+    header: LEAD_COLUMN_LABELS.reviewCount,
+    sortFn: "basic",
+    sortUndefined: "last",
+    sortDescFirst: true,
+    cell: ({ getValue }) => {
+      const count = getValue();
+      return count === null ? dash : <span className="num">{formatNumber(count)}</span>;
+    },
+  }),
+  helper.accessor("phone", {
+    header: LEAD_COLUMN_LABELS.phone,
+    enableSorting: false,
+    cell: ({ getValue }) => {
+      const phone = getValue();
+      return phone ? (
+        <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="num whitespace-nowrap hover:underline">
+          {phone}
+        </a>
+      ) : (
+        dash
+      );
+    },
+  }),
+  helper.accessor("email", {
+    header: LEAD_COLUMN_LABELS.email,
+    enableSorting: false,
+    cell: ({ getValue }) => getValue() ?? dash,
+  }),
+  helper.accessor("searchLabel", {
+    id: "search",
+    header: LEAD_COLUMN_LABELS.search,
+    sortFn: "alphanumeric",
+    sortUndefined: "last",
+    cell: ({ getValue }) => <span className="text-muted-foreground">{getValue() ?? "Added manually"}</span>,
+  }),
+  helper.accessor("createdAt", {
+    header: LEAD_COLUMN_LABELS.createdAt,
+    sortFn: "alphanumeric",
+    sortDescFirst: true,
+    cell: ({ getValue }) => (
+      <time dateTime={getValue()} className="num whitespace-nowrap text-muted-foreground">
+        {dateFormat.format(new Date(getValue()))}
+      </time>
+    ),
+  }),
+]);
