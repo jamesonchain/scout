@@ -242,3 +242,54 @@ pushed immediately.
   digits). Nothing is guessed or scraped from other sites.
 - **Notes** are saved explicitly (button or Cmd/Ctrl Enter) and each save
   adds a timeline event; the UI updates first and rolls back on failure.
+
+## Stage 7: Audit reports and redesign preview
+
+- **One AI interface.** `AiProvider.generateJson` is the only surface the
+  app uses; Gemini (official `@google/genai` SDK, Interactions API) is one
+  adapter. `generateObject` adds Zod validation, one retry and cost
+  recording on top, so a second provider is one new file. Calls use
+  `store: false` (prospect content is not kept by Google) and minimal
+  thinking (billed at the output rate, not needed for copywriting).
+- **AI cost** is recorded per call in usage_costs from the token counts
+  the API returns, priced from `src/config/ai.ts` (Gemini 3.5 Flash-Lite:
+  $0.30 / $2.50 per 1M input / output tokens). Unknown models fall back to
+  a deliberately high price so cost is never silently under-reported. A
+  redesign costs about $0.001.
+- **Length limits are hints to the model, not reasons to fail.** Gemini
+  does not enforce maxLength, so the model sees the strict schema but the
+  answer is parsed leniently: long fields are clipped at a word boundary.
+  The prompt forbids invented facts (awards, years, prices, reviews); the
+  copy may only use the scraped site text.
+- **Redesign preview** is drawn with Satori and resvg at 1440×900, the same
+  size as the desktop screenshot, so the before and after slider lines up.
+  It uses the prospect's logo (fetched with a private address guard on every
+  redirect hop), primary brand color (darkened until it passes AA on white)
+  and heading font from Google Fonts when available, else Geist.
+- **Previews run in the background** (Inngest `generate-report-preview`),
+  copy and render as separate steps so a render retry never pays for copy
+  again. If Inngest is unreachable it runs after the response; a preview
+  still pending after 90 seconds is rescued by the next page view. A failed
+  preview never shows to the prospect: the section is simply left out.
+- **Reports snapshot the freelancer's call to action** (name, photo,
+  booking link) and the plan's watermark when created, so changing settings
+  later never alters a link already sent. One report per scan: creating
+  again returns the same link; a newer scan offers an updated report.
+- **Prospect pages are always light** (`.force-light` scope) whatever the
+  visitor's theme, and use the prospect's colors, not Scout's.
+- **The prospect sees website health, not the Opportunity Score.** Health is
+  the same weighted quality the Opportunity Score is derived from, so the
+  two always agree, but "Hot lead" never appears on a prospect's screen.
+- **View tracking** is a beacon sent by the page once it is visible, not a
+  server render count, so link prefetchers, email security scanners and
+  background tabs do not count. Bots (by user agent), the workspace's own
+  members and repeat views within 30 minutes (cookie) are ignored. The first
+  real view emails whoever created the report, once (claimed atomically).
+- **Unknown report links answer 200 with the not found page.** With Cache
+  Components the static shell streams before params resolve, so the status
+  cannot change; Next adds `noindex` and report pages are `noindex` anyway.
+- **PDF** is rendered with React PDF on first download and stored; a new
+  preview clears it. Ligatures are off so copied text is exact. SVG logos
+  are rasterized with resvg because React PDF cannot draw SVG.
+- **Email to `.test` addresses is never sent** (RFC 2606 reserved), so
+  test users never cost an email or hurt sender reputation.
