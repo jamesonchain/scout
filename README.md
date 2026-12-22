@@ -194,7 +194,9 @@ terminal running `pnpm dev`.
 | `pnpm typecheck` | TypeScript, no emit |
 | `pnpm lint` | ESLint |
 | `pnpm test` | Unit tests (Vitest) |
-| `pnpm test:e2e` | Playwright smoke and signed-in app tests against a production build |
+| `pnpm test:e2e` | Playwright tests against a production build on the local test database |
+| `pnpm db:test:up` | Start the test Postgres in Docker |
+| `pnpm db:test:prepare` | Apply migrations and plans to the test database |
 | `pnpm db:generate` | Generate a migration from schema changes |
 | `pnpm db:migrate` | Apply migrations |
 | `pnpm db:seed` | Upsert reference data (plans) |
