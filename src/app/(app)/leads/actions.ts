@@ -1,8 +1,16 @@
 "use server";
 
 import { type ActionResult, fail, ok } from "@/lib/action-result";
+import { savedViewSchema } from "@/lib/validation/leads";
 import { scanRequestSchema } from "@/lib/validation/scan";
 import { writeAudit } from "@/server/audit/log";
+import {
+  countSavedViews,
+  createSavedView,
+  deleteSavedView,
+  MAX_SAVED_VIEWS,
+  type SavedLeadsView,
+} from "@/server/leads/views";
 import { requestLeadScans } from "@/server/scan/request";
 import { requireWorkspace } from "@/server/workspaces/current";
 
@@ -42,4 +50,25 @@ export async function scanLeadsAction(leadIds: string[]): Promise<ActionResult> 
   const cached = started.filter((o) => o.status === "reused").length;
   if (started.length === 1) return ok(cached ? "Loaded a recent scan." : "Scanning the website…");
   return ok(`Scanning ${started.length} websites${cached ? ` (${cached} from recent scans)` : ""}…`);
+}
+
+/** Saves the current filters, sorting and columns as a named view for the workspace. */
+export async function saveViewAction(
+  input: unknown,
+): Promise<{ ok: true; view: SavedLeadsView } | { ok: false; error: string }> {
+  const parsed = savedViewSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the view and try again." };
+  const { user, workspace } = await requireWorkspace();
+  if ((await countSavedViews(workspace.id)) >= MAX_SAVED_VIEWS) {
+    return { ok: false, error: `You can keep up to ${MAX_SAVED_VIEWS} views. Delete one first.` };
+  }
+  const view = await createSavedView({ workspaceId: workspace.id, userId: user.id, ...parsed.data });
+  return { ok: true, view };
+}
+
+/** Deletes a saved view. */
+export async function deleteViewAction(viewId: string): Promise<ActionResult> {
+  if (typeof viewId !== "string" || !viewId.startsWith("view_")) return fail("That view no longer exists.");
+  const { workspace } = await requireWorkspace();
+  return (await deleteSavedView(workspace.id, viewId)) ? ok() : fail("That view no longer exists.");
 }
