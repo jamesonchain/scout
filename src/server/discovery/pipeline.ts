@@ -79,7 +79,10 @@ export async function discoverBusinesses(query: DiscoveryQuery, deps: DiscoveryD
     : { businesses: [], error: null };
   if (maps.error) warnings.push(maps.error);
 
-  const web = deps.contextDev
+  // Web search fills gaps; skip it (and its credits) when Maps already fills every slot.
+  const mapsInRadius = filterByRadius(maps.businesses, location, query.radiusKm);
+  const needsWeb = deps.contextDev !== null && mapsInRadius.length < MAX_RESULTS;
+  const web = needsWeb
     ? await step("web-search", async () => {
         await deps.onProgress(45, "Searching the web for business sites");
         try {
@@ -93,7 +96,6 @@ export async function discoverBusinesses(query: DiscoveryQuery, deps: DiscoveryD
     : { businesses: [], error: null };
   if (web.error) warnings.push(web.error);
 
-  const mapsInRadius = filterByRadius(maps.businesses, location, query.radiusKm);
   const needsOsm = !deps.contextDev || mapsInRadius.length < OSM_FALLBACK_THRESHOLD;
   const osm = needsOsm
     ? await step("openstreetmap", async () => {
@@ -108,7 +110,7 @@ export async function discoverBusinesses(query: DiscoveryQuery, deps: DiscoveryD
     : { businesses: [], error: null };
   if (osm.error) warnings.push(osm.error);
 
-  const attempted = (deps.contextDev ? 2 : 0) + (needsOsm ? 1 : 0);
+  const attempted = (deps.contextDev ? 1 : 0) + (needsWeb ? 1 : 0) + (needsOsm ? 1 : 0);
   if (warnings.length === attempted) {
     throw new DiscoveryError("Business sources are not responding right now. Please try again in a few minutes.");
   }

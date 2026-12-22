@@ -128,4 +128,22 @@ describe("discoverBusinesses", () => {
     const result = await discoverBusinesses(query, d);
     expect(result.businesses).toHaveLength(100);
   });
+
+  it("skips the web search when Maps fills every slot", async () => {
+    const many = Array.from({ length: 120 }, (_, i) => ({
+      place_id: `p${i}`,
+      name: `Biz ${i}`,
+      website: `https://biz${i}.com`,
+      latitude: 30.27,
+      longitude: -97.74,
+    }));
+    const { deps: d, steps, search } = deps();
+    vi.mocked(d.contextDev!.web.scrape).mockResolvedValue({
+      parsed: { requested: true, success: true, data: { results: many } },
+    } as never);
+    await discoverBusinesses(query, d);
+    expect(steps).toEqual(["geocode", "maps-listings"]);
+    expect(search).not.toHaveBeenCalled();
+    expect(d.onCost).not.toHaveBeenCalledWith("web_search", expect.anything());
+  });
 });
