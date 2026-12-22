@@ -1,0 +1,136 @@
+{
+  "slug": "paul-calder-dental-leeds",
+  "search": {
+    "niche": "dentist",
+    "location": "Leeds, UK"
+  },
+  "business": {
+    "name": "Paul Calder Dental",
+    "website": "https://www.paulcalderdental.com",
+    "city": "Leeds",
+    "category": "Dental clinic"
+  },
+  "auditedAt": "2026-12-22T23:35:31.563Z",
+  "opportunityScore": 44,
+  "categoryScores": {
+    "seo": 79,
+    "links": 100,
+    "speed": 74,
+    "trust": 65,
+    "design": 85,
+    "mobile": 100,
+    "security": 100,
+    "conversion": 25,
+    "accessibility": 100
+  },
+  "issueCount": 11,
+  "issues": [
+    {
+      "category": "speed",
+      "severity": "high",
+      "title": "Main content appears late",
+      "description": "The largest image or heading takes 9.4s to appear on phones. Google treats anything over 2.5s as slow.",
+      "fix": "Serve the hero image in a modern format (WebP or AVIF) at the size it is shown, and preload it."
+    },
+    {
+      "category": "conversion",
+      "severity": "high",
+      "title": "No contact form",
+      "description": "There is no form for visitors to send an enquiry, so anyone who does not want to call has no way to reach the business.",
+      "fix": "Add a short enquiry form (name, phone or email, message) on the home and contact pages."
+    },
+    {
+      "category": "conversion",
+      "severity": "high",
+      "title": "Phone number is not tappable",
+      "description": "Phone visitors cannot tap to call, so they have to copy or memorise the number, and many give up.",
+      "fix": "Make the phone number a tap-to-call link and show it in the header on mobile."
+    },
+    {
+      "category": "trust",
+      "severity": "high",
+      "title": "No reviews or testimonials",
+      "description": "The site shows no customer reviews or testimonials, which is the first thing most people check before calling a local business.",
+      "fix": "Show recent Google reviews on the home page, with a few named testimonials near the contact form."
+    },
+    {
+      "category": "seo",
+      "severity": "medium",
+      "title": "No search description",
+      "description": "The page has no meta description, so Google picks random text from the page to show under the title.",
+      "fix": "Write a 140–160 character description that says what the business does, where, and why to choose it."
+    },
+    {
+      "category": "seo",
+      "severity": "medium",
+      "title": "No main heading",
+      "description": "The page has no main heading (H1), which helps Google understand what the page is about.",
+      "fix": "Add one clear H1 heading near the top that names the main service and area."
+    },
+    {
+      "category": "conversion",
+      "severity": "medium",
+      "title": "No online booking or quotes",
+      "description": "Visitors cannot book an appointment or request a quote online, which is how a growing share of customers prefer to buy.",
+      "fix": "Add a \"Book now\" or \"Get a free quote\" button linked to a booking tool or a quote form."
+    },
+    {
+      "category": "design",
+      "severity": "medium",
+      "title": "Footer says © 2024",
+      "description": "The copyright notice is 2 years old, which tells visitors the site has not been looked after.",
+      "fix": "Update the footer year, ideally so it updates automatically, and refresh outdated content."
+    },
+    {
+      "category": "speed",
+      "severity": "low",
+      "title": "Heavy page",
+      "description": "The home page downloads 3.6 MB, which is slow and costly on mobile data.",
+      "fix": "Compress images and video, and drop fonts and scripts the page does not use."
+    },
+    {
+      "category": "seo",
+      "severity": "low",
+      "title": "No business details for Google",
+      "description": "The site does not describe the business in the structured format Google reads for hours, address, phone and reviews.",
+      "fix": "Add LocalBusiness structured data (JSON-LD) with the name, address, phone, hours and service area."
+    },
+    {
+      "category": "trust",
+      "severity": "low",
+      "title": "No social profiles linked",
+      "description": "The site does not link to any social profiles, which visitors use to check that a business is active.",
+      "fix": "Link to active profiles such as Facebook, Instagram or Google Business in the footer."
+    }
+  ],
+  "theme": {
+    "primary": "#dbae96",
+    "accent": "#b9806e"
+  },
+  "redesignCopy": {
+    "headline": "Paul Calder Dental in Leeds",
+    "subheadline": "We are a friendly private dental practice led by Dr Paul Calder, located within the Victoria Quarter in Leeds City Centre.",
+    "ctaLabel": "Call now",
+    "services": [
+      {
+        "title": "Routine Dentistry",
+        "description": "High-quality routine dentistry prioritising prevention to keep your mouth healthy and free of disease."
+      },
+      {
+        "title": "Cosmetic Dentistry",
+        "description": "Enhance your smile with our range of cosmetic dental treatments tailored to your needs."
+      },
+      {
+        "title": "Denplan Scheme",
+        "description": "We highly recommend our Denplan scheme for your comprehensive dental care."
+      }
+    ],
+    "trustLine": ""
+  },
+  "images": {
+    "desktop": "/samples/paul-calder-dental-leeds/desktop.jpg",
+    "mobile": "/samples/paul-calder-dental-leeds/mobile.jpg",
+    "redesign": "/samples/paul-calder-dental-leeds/redesign.png",
+    "logo": "/samples/paul-calder-dental-leeds/logo.webp"
+  }
+}
