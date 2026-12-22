@@ -75,3 +75,6 @@ pushed immediately.
   inside the shell that call `notFound()` render the 404 page with status 200,
   because the status is sent before the page streams. Crawlers never see these
   signed-in pages, so this is acceptable.
+- **Navigation shows shipped areas only.** The sidebar lists Overview,
+  Searches and Settings. Leads, Pipeline and Reports are added in the stage that
+  builds them, so there are no dead links or placeholder pages.
