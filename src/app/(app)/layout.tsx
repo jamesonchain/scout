@@ -11,18 +11,17 @@ import { planDisplayName } from "@/config/plans";
 import { routes } from "@/config/routes";
 import { getCreditSummary } from "@/server/credits/ledger";
 import { listRecentSearches } from "@/server/searches/queries";
-import { getUserWorkspaces, requireWorkspace } from "@/server/workspaces/current";
+import { requireWorkspace } from "@/server/workspaces/current";
 
 /**
  * Authenticated app shell: sidebar, top bar and command menu. Reads the
  * session, so it streams in behind a skeleton (Cache Components).
  */
 async function Shell({ children }: { children: React.ReactNode }) {
-  const { user, workspace } = await requireWorkspace();
+  const { user, workspace, memberships } = await requireWorkspace();
   if (!user.onboardingCompletedAt) redirect(routes.onboarding);
 
-  const [memberships, credits, recentSearches, cookieStore] = await Promise.all([
-    getUserWorkspaces(user.id),
+  const [credits, recentSearches, cookieStore] = await Promise.all([
     getCreditSummary(workspace.id),
     listRecentSearches(workspace.id, 5),
     cookies(),
