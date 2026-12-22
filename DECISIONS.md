@@ -120,3 +120,8 @@ pushed immediately.
 - **Geocoding with Nominatim.** One free call per search, with a descriptive
   User-Agent as its usage policy requires. The radius filter uses great
   circle distance with a 10% tolerance for approximate listing coordinates.
+- **Dedupe by registrable domain.** `tldts` reduces websites to their
+  registrable domain (`smith-plumbing.co.uk`). Per domain the Maps record wins,
+  then the location nearest the search center for multi location brands, and
+  empty fields are filled from the other sources. 100 results per search,
+  nearest first.
