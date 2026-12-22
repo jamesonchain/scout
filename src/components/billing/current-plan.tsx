@@ -1,0 +1,65 @@
+import { PortalButton } from "@/components/billing/portal-button";
+import { SettingsSection } from "@/components/settings/settings-section";
+import { planDisplayName } from "@/config/plans";
+import { formatNumber } from "@/lib/format";
+import { subscriptionLine } from "@/lib/billing/status-copy";
+import { cn } from "@/lib/utils";
+
+type Props = {
+  planId: string | null;
+  subscriptionStatus: string | null;
+  cancelAtPeriodEnd: boolean;
+  renewsAt: Date | null;
+  credits: { balance: number; granted: number; used: number };
+  canManage: boolean;
+  hasBillingAccount: boolean;
+};
+
+const TONE = {
+  neutral: "text-muted-foreground",
+  warning: "text-warning",
+  danger: "text-danger",
+} as const;
+
+/** The workspace's plan, subscription state and credits. */
+export function CurrentPlan({
+  planId,
+  subscriptionStatus,
+  cancelAtPeriodEnd,
+  renewsAt,
+  credits,
+  canManage,
+  hasBillingAccount,
+}: Props) {
+  const line = subscriptionLine({ status: subscriptionStatus, cancelAtPeriodEnd, renewsAt });
+  const stats = [
+    { label: "Leads left", value: credits.balance },
+    { label: "Used", value: credits.used },
+    { label: "Granted", value: credits.granted },
+  ];
+
+  return (
+    <SettingsSection
+      title="Plan"
+      description={planId ? "Credits from every purchase add up and never expire." : "You are on the free trial."}
+      footer={canManage && hasBillingAccount ? <PortalButton /> : undefined}
+    >
+      <div className="flex flex-col gap-1">
+        <p className="text-2xl font-semibold tracking-tight">{planDisplayName(planId)}</p>
+        {line ? (
+          <p className={cn("text-sm", TONE[line.tone])} role={line.tone === "danger" ? "alert" : undefined}>
+            {line.text}
+          </p>
+        ) : null}
+      </div>
+      <dl className="grid grid-cols-3 divide-x rounded-md border">
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex flex-col gap-1 px-4 py-3">
+            <dt className="text-xs text-muted-foreground">{stat.label}</dt>
+            <dd className="num text-lg font-medium">{formatNumber(stat.value)}</dd>
+          </div>
+        ))}
+      </dl>
+    </SettingsSection>
+  );
+}
