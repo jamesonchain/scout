@@ -14,6 +14,7 @@ import { routes } from "@/config/routes";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { isStalled, isTerminal } from "@/lib/search-progress";
 import { getSearch, listSearchResults } from "@/server/searches/queries";
+import { rescueQueuedSearch } from "@/server/searches/rescue";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 export const metadata: Metadata = { title: "Search" };
@@ -21,8 +22,10 @@ export const metadata: Metadata = { title: "Search" };
 export default async function SearchPage({ params }: PageProps<"/searches/[id]">) {
   const { id } = await params;
   const { workspace } = await requireWorkspace();
-  const search = await getSearch(workspace.id, id);
-  if (!search) notFound();
+  const found = await getSearch(workspace.id, id);
+  if (!found) notFound();
+  const rescued = found.status === "queued" && (await rescueQueuedSearch(found.id));
+  const search = rescued ? { ...found, status: "running" as const, progress: 1, progressMessage: "Starting" } : found;
 
   const finished = isTerminal(search.status);
   const stalled = isStalled(search);
