@@ -359,3 +359,15 @@ pushed immediately.
   client.
 - **Public proposal pages are always light**, use the sender's brand color
   and logo only with white label, and credit Scout otherwise.
+
+## Stage 10: Billing and credits
+
+- **End-to-end tests run on a local Postgres in Docker.** Latency from a laptop
+  to Neon swung between 0.2 s and 6 s per query, so full runs timed out at
+  random. `docker-compose.yml` runs Postgres 17 on port 54329 with its data in
+  memory. Playwright's global setup starts it and applies every migration, and
+  the e2e server runs the production build with `DATABASE_URL` set to
+  `DATABASE_URL_TEST`. Every test script refuses a non-local URL, and a running
+  server is never reused, so a test can never write to Neon. `src/db` uses
+  node-postgres for local URLs and the Neon driver otherwise. A full run now
+  takes about 15 seconds.
