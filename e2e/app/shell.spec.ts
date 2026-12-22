@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.describe("app shell", () => {
   test("shows the sidebar, workspace and credits", async ({ page }) => {
     await page.goto("/overview");
-    const nav = page.getByRole("navigation", { name: "Main navigation" }).or(page.locator("[data-sidebar=sidebar]"));
+    const nav = page.getByRole("navigation", { name: "Main navigation" });
     await expect(nav.getByRole("link", { name: "Overview" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Searches" })).toBeVisible();
     await expect(page.getByRole("button", { name: /Workspace: Erin's workspace/ })).toBeVisible();
@@ -48,8 +48,9 @@ test.describe("app shell", () => {
     await expect(sidebar).toHaveAttribute("data-state", "collapsed");
   });
 
+  // Inside the streamed app shell the status is already sent, so assert the page.
   test("unknown searches show the 404 page", async ({ page }) => {
-    const response = await page.goto("/searches/srch_doesnotexist");
-    expect(response?.status()).toBe(404);
+    await page.goto("/searches/srch_doesnotexist");
+    await expect(page.getByRole("heading", { name: "Nothing to scout here" })).toBeVisible();
   });
 });
