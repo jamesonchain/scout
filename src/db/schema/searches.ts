@@ -1,0 +1,52 @@
+import {
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
+import { id, timestamps } from "./_columns";
+import { users } from "./users";
+import { workspaces } from "./workspaces";
+
+export const jobStatusEnum = pgEnum("job_status", [
+  "queued",
+  "running",
+  "completed",
+  "failed",
+]);
+
+/** A discovery run: niche + location + radius, executed as a background job. */
+export const searches = pgTable(
+  "searches",
+  {
+    id: id("srch"),
+    workspaceId: text()
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    createdById: text().references(() => users.id, { onDelete: "set null" }),
+    niche: text().notNull(),
+    location: text().notNull(),
+    radiusKm: integer().notNull(),
+    latitude: doublePrecision(),
+    longitude: doublePrecision(),
+    status: jobStatusEnum().notNull().default("queued"),
+    /** 0–100, streamed to the UI while the job runs. */
+    progress: integer().notNull().default(0),
+    progressMessage: text(),
+    resultCount: integer().notNull().default(0),
+    /** Per-source counts, e.g. { context_dev: 18, osm: 7 }. */
+    sourceCounts: jsonb().$type<Record<string, number>>(),
+    error: text(),
+    startedAt: timestamp({ withTimezone: true }),
+    completedAt: timestamp({ withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [index("searches_workspace_created_idx").on(t.workspaceId, t.createdAt)],
+);
+
+export type Search = typeof searches.$inferSelect;
+export type JobStatus = (typeof jobStatusEnum.enumValues)[number];
