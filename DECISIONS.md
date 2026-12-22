@@ -130,3 +130,6 @@ pushed immediately.
   Maps record can rename a business. Leads are created once per workspace; a
   new `search_results` table links each search to every lead it found, so
   re-running a search shows its full list without duplicating leads.
+- **Discovery is free to the user.** Finding businesses does not spend lead
+  credits; auditing a lead does (Stage 6). To bound provider spend a workspace
+  can run 3 searches at once and 30 per day.
