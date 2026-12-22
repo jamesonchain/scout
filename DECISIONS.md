@@ -79,7 +79,8 @@ pushed immediately.
   Searches and Settings. Leads, Pipeline and Reports are added in the stage that
   builds them, so there are no dead links or placeholder pages.
 - **Credits meter.** Shows the ledger balance against everything granted, in
-  Geist Mono. It turns amber at 20% left and red at zero. The balance comes from
+  Geist Mono. It turns amber under 20% left or at 2 credits or fewer, and red at
+  zero. The balance comes from
   the ledger sum, never a cached counter.
 - **Keyboard.** Cmd/Ctrl K opens the command menu. Two-key "go" shortcuts
   (`g o`, `g s`, `g ,`) navigate and are ignored while typing in a field. The
