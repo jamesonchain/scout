@@ -1,4 +1,5 @@
 import { relations } from "drizzle-orm";
+import { accounts } from "./accounts";
 import { auditLog } from "./audit-log";
 import { brandKits } from "./brand-kits";
 import { businesses } from "./businesses";
@@ -16,12 +17,23 @@ import { proposals } from "./proposals";
 import { reports } from "./reports";
 import { scans } from "./scans";
 import { searches } from "./searches";
+import { sessions } from "./sessions";
 import { users } from "./users";
 import { workspaces } from "./workspaces";
 
 export const usersRelations = relations(users, ({ many }) => ({
   memberships: many(members, { relationName: "member_user" }),
   ownedWorkspaces: many(workspaces),
+  sessions: many(sessions),
+  accounts: many(accounts),
+}));
+
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+  user: one(users, { fields: [sessions.userId], references: [users.id] }),
+}));
+
+export const accountsRelations = relations(accounts, ({ one }) => ({
+  user: one(users, { fields: [accounts.userId], references: [users.id] }),
 }));
 
 export const workspacesRelations = relations(workspaces, ({ one, many }) => ({
