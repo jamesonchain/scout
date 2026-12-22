@@ -10,6 +10,7 @@ import { ReportViewBeacon } from "@/components/reports/report-view-beacon";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { CategoryBars } from "@/components/scores/category-bars";
 import { routes } from "@/config/routes";
+import { possessive } from "@/lib/possessive";
 import { siteHealthScore } from "@/lib/reports/health";
 import { isReportSlug } from "@/lib/reports/slug";
 import { resolveReportTheme } from "@/lib/reports/theme";
@@ -99,7 +100,7 @@ export default async function ReportPage({ params }: PageProps<"/r/[slug]">) {
         <section className="flex flex-col gap-4">
           <p className="text-sm text-muted-foreground">Website audit · {auditedOn}</p>
           <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            How {report.business.name}&apos;s website is doing
+            How {possessive(report.business.name)} website is doing
           </h1>
           <p className="max-w-2xl text-lg text-muted-foreground text-pretty">
             We checked speed, mobile layout, search basics, contact options and more.{" "}
