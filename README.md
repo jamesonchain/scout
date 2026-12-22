@@ -50,6 +50,24 @@ Everything else is optional until the stage that uses it. Sentry and PostHog
 switch on automatically when `SENTRY_DSN` and `NEXT_PUBLIC_POSTHOG_KEY` are
 set. `.env.local` is git-ignored; never commit it.
 
+## Discovery
+
+A search takes a niche, a location and a radius, and keeps businesses that
+list their own website:
+
+1. **Geocode** the location with OpenStreetMap Nominatim (free).
+2. **Google Maps listings** through the Context.dev `google-maps` parser
+   (1 credit, up to about 200 places).
+3. **Web search** through Context.dev for business sites Maps missed
+   (2 credits, skipped when Maps already fills every slot).
+4. **OpenStreetMap Overpass** when Context.dev is missing or Maps finds
+   fewer than 10 businesses (free, best effort).
+
+Results are limited to the radius, deduplicated by registrable domain,
+saved to the shared `businesses` cache and linked to the workspace as leads.
+Each paid call is written to `usage_costs`. Unit tests replay recorded
+responses from `src/server/discovery/__fixtures__`; no test calls a provider.
+
 ## Background jobs
 
 Discovery searches run as [Inngest](https://www.inngest.com) functions served
