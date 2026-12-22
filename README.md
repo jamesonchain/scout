@@ -119,6 +119,16 @@ Without a key the report works and leaves the preview out.
 Views are counted when a person opens the link (not bots, link scanners or
 your own team). The first view emails you so you can follow up.
 
+## Outreach
+
+**Write emails** on a scanned lead drafts a first email in three tones
+(friendly, direct, expert), two follow ups and five subject lines. Each
+names the site's real issues and links its audit report (made for you if
+it doesn't exist yet). Pick a tone and subject, edit in place, then copy
+the email or open it in your own mail app. Scout never sends email to
+prospects. Writing needs `AI_API_KEY`; see `/help/cold-email` for the rules
+on cold email.
+
 ## Background jobs
 
 Discovery searches and website scans run as [Inngest](https://www.inngest.com) functions served
