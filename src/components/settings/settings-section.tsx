@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
-/** Settings card: title and description on top, fields in the body, actions in the footer. */
+/**
+ * Settings card: title and description on top, fields in the body, actions
+ * in the footer. Named by its title, so each card is a landmark region.
+ */
 export function SettingsSection({
   title,
   description,
@@ -12,11 +15,14 @@ export function SettingsSection({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const headingId = useId();
   return (
-    <section className="overflow-hidden rounded-lg border bg-card">
+    <section aria-labelledby={headingId} className="overflow-hidden rounded-lg border bg-card">
       <div className="flex flex-col gap-6 p-6">
         <div className="flex flex-col gap-1">
-          <h2 className="text-base font-medium">{title}</h2>
+          <h2 id={headingId} className="text-base font-medium">
+            {title}
+          </h2>
           {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         </div>
         {children}
