@@ -16,6 +16,8 @@ export const workspaces = pgTable("workspaces", {
   planRenewsAt: timestamp({ withTimezone: true }),
   /** The workspace's customer id at the payment provider, set by the first paid order. */
   billingCustomerId: text(),
+  /** The current Pro subscription at the payment provider, if any. */
+  subscriptionId: text(),
 
   // Onboarding answers
   serviceType: text(),
