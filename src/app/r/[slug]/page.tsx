@@ -67,6 +67,9 @@ export default async function ReportPage({ params }: PageProps<"/r/[slug]">) {
   const urgent = report.issues.filter((i) => i.severity === "critical" || i.severity === "high").length;
   const showPreview = report.previewStatus === "ready" && report.redesignImageUrl && report.scan.desktopUrl;
   const agencyName = report.cta.name ?? report.agency.name;
+  // White label: the call to action wears the agency's color; the rest stays in the prospect's brand.
+  const ctaTheme =
+    report.whiteLabel && report.agency.brandColor ? resolveReportTheme({ primary: report.agency.brandColor }) : theme;
 
   return (
     <div
@@ -203,8 +206,8 @@ export default async function ReportPage({ params }: PageProps<"/r/[slug]">) {
           photoUrl={report.cta.photoUrl}
           bookingUrl={report.cta.bookingUrl}
           businessName={report.business.name}
-          primary={theme.primary}
-          onPrimary={theme.onPrimary}
+          primary={ctaTheme.primary}
+          onPrimary={ctaTheme.onPrimary}
         />
       </main>
 
