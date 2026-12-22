@@ -132,5 +132,21 @@
     "mobile": "/samples/paul-calder-dental-leeds/mobile.jpg",
     "redesign": "/samples/paul-calder-dental-leeds/redesign.png",
     "logo": "/samples/paul-calder-dental-leeds/logo.webp"
+  },
+  "outreach": {
+    "subjects": [
+      "Website feedback for Paul Calder Dental",
+      "Quick note about your site in Leeds",
+      "Ideas for the Paul Calder Dental website",
+      "Website review for your Leeds clinic",
+      "Notes on the Paul Calder Dental pages"
+    ],
+    "friendly": "Hi there, I was looking at local dental clinics in Leeds and checked out the website for Paul Calder Dental. Since you have a great 5.0 rating from your 16 reviews, I wanted to share a few small things that might help you get more online bookings. Right now, the site does not have a contact form, meaning visitors who prefer not to call have no way to reach you. It also misses the chance to show your strong Google reviews on the home page, which is usually the first thing people look for. Finally, the main page takes quite a while to load on mobile phones. {{report_link}} Would you be open to a quick chat about these details? Best, Your name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "direct": "Hi there, I looked at the website for Paul Calder Dental. Your health score is 75 out of 100, and a few quick fixes could help turn more visitors into patients. The site lacks a contact form, so anyone who does not want to call simply leaves. It also leaves out your reviews and loads slowly on mobile phones. {{report_link}} Do you have time this week to fix these items? Best, Your name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "expert": "Hi there, I ran a performance and conversion audit on the website for Paul Calder Dental. Your health score is 75 out of 100, and a few technical factors are likely costing you new patient enquiries. The primary issue is a missing contact form, which forces all visitors to call rather than message you online. Additionally, the main content takes 9.4 seconds to appear on mobile devices, well past the 2.5 second threshold Google prefers, which harms your search rankings and user experience. The site also fails to display your 5.0 rating and reviews, reducing trust for first-time visitors. {{report_link}} Would it make sense to discuss how to address these items? Best, Your name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "followUps": [
+      "Hi there, I wanted to follow up regarding the website for Paul Calder Dental. I noticed that the copyright notice in your footer still says 2024, which can make the site feel outdated to potential patients. {{report_link}} Are you around for a brief chat this week? Best, Your name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+      "Hi there, I know you are busy running Paul Calder Dental. I will assume this is not a priority right now and leave it here. If you ever want to look at updating your site later on, you know where to find me. Best, Your name\n\nHere's the full audit: {{report_link}}\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again."
+    ]
   }
 }
