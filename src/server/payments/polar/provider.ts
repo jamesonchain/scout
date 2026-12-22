@@ -63,7 +63,9 @@ export function createPolarProvider(config: PolarProviderConfig): PaymentProvide
       try {
         return (await polar.orders.invoice(providerOrderId)).url;
       } catch {
-        // No invoice yet (it needs billing details); a receipt is the next best thing.
+        // Polar only makes an invoice once asked. Ask now, so the next click
+        // gets it, and hand out the receipt in the meantime.
+        await polar.orders.generateInvoice(providerOrderId).catch(() => undefined);
       }
       try {
         return (await polar.orders.receipt(providerOrderId)).url;
