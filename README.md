@@ -15,3 +15,15 @@ Product and engineering decisions are logged in [DECISIONS.md](DECISIONS.md).
 - Node.js 22 or later
 - pnpm 11
 - A Postgres database (a free [Neon](https://neon.tech) project works)
+
+## Setup
+
+```bash
+git clone https://github.com/jamesonchain/scout.git
+cd scout
+pnpm install
+cp .env.example .env.local   # then fill in the values, see below
+pnpm db:migrate              # create the tables
+pnpm db:seed                 # insert the plans
+pnpm dev                     # http://localhost:3000
+```
