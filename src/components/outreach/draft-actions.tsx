@@ -13,6 +13,8 @@ type Props = {
   recipient: string | null;
   /** Names the email in button labels, e.g. "first email" or "follow up 1". */
   label: string;
+  /** Called when the user opens the email in their mail app. */
+  onOpenEmail?: () => void;
 };
 
 function CopyAction({ value, children, label }: { value: string; children: React.ReactNode; label: string }) {
@@ -43,7 +45,7 @@ function CopyAction({ value, children, label }: { value: string; children: React
  * Copy the subject or the email, or open it in the user's own mail app.
  * Scout never sends email on the user's behalf.
  */
-export function DraftActions({ subject, body, recipient, label }: Props) {
+export function DraftActions({ subject, body, recipient, label, onOpenEmail }: Props) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <CopyAction value={subject} label={`Copy the ${label} subject`}>
@@ -53,7 +55,11 @@ export function DraftActions({ subject, body, recipient, label }: Props) {
         Email
       </CopyAction>
       <Button asChild size="sm">
-        <a href={buildMailto({ to: recipient, subject, body })} aria-label={`Open the ${label} in your email app`}>
+        <a
+          href={buildMailto({ to: recipient, subject, body })}
+          aria-label={`Open the ${label} in your email app`}
+          onClick={onOpenEmail}
+        >
           <Mail aria-hidden="true" />
           Open in email app
         </a>
