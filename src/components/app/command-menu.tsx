@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, LogOut, Monitor, Moon, Plus, Radar, Search, Sun } from "lucide-react";
+import { Building2, Coins, LogOut, Monitor, Moon, Plus, Radar, Search, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -78,6 +78,13 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
               <CommandItem value="new search find businesses" onSelect={() => run(() => router.push(routes.newSearch))}>
                 <Plus aria-hidden="true" />
                 New search
+              </CommandItem>
+              <CommandItem
+                value="buy credits billing plan upgrade top up"
+                onSelect={() => run(() => router.push(routes.settingsBilling))}
+              >
+                <Coins aria-hidden="true" />
+                Buy credits
               </CommandItem>
             </CommandGroup>
             <CommandGroup heading="Go to">
