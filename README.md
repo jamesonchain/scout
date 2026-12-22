@@ -144,6 +144,35 @@ the link `/p/<slug>` goes live and the deal moves to Proposal. When the
 client accepts there, the deal moves to Won with the proposal total as its
 value, which is the revenue the overview reports, and you get an email.
 
+## Billing and credits
+
+Payments go through [Polar](https://polar.sh), the merchant of record,
+behind a `PaymentProvider` interface (`src/server/payments`). Polar runs in
+the sandbox until `POLAR_SERVER=production`.
+
+1. Put a Polar organization access token in `POLAR_ACCESS_TOKEN`.
+2. Run `pnpm polar:products`. It creates Starter, Pro monthly, Pro yearly,
+   Agency and Top up at Polar and writes their ids into `.env.local`.
+   Running it again reuses them.
+3. In Polar, add a webhook endpoint for `https://<your app>/api/webhooks/polar`
+   in Raw format with the events `order.paid`, `order.refunded`,
+   `subscription.created`, `subscription.updated`, `subscription.active`,
+   `subscription.canceled`, `subscription.uncanceled`,
+   `subscription.revoked`, `subscription.past_due`, `subscription.cycled`,
+   `dispute.created` and `dispute.updated`. Put its secret in
+   `POLAR_WEBHOOK_SECRET`.
+
+Buying from **Settings, Billing** opens Polar's checkout. Credits arrive
+only by webhook, once the payment clears. Every webhook is signature
+checked and stored by its id first, so a retried delivery never grants
+twice. Refunds and lost chargebacks take back the matching share of
+credits, never below zero, and a full refund ends the plan. Pro yearly
+gets its 400 leads each month from an hourly job.
+
+**White label**, on Pro and Agency, is in **Settings, Branding**: your
+logo and color replace Scout on reports and proposals. Branding always
+follows the current plan.
+
 ## Background jobs
 
 Discovery searches and website scans run as [Inngest](https://www.inngest.com) functions served
