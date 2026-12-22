@@ -28,3 +28,12 @@ describe("help routes", () => {
     expect(isProtectedPath(routes.helpArticle("cold-email"))).toBe(false);
   });
 });
+
+describe("pipeline and proposal routes", () => {
+  it("keeps the builder private and the accept page public", () => {
+    expect(isProtectedPath(routes.pipeline)).toBe(true);
+    expect(isProtectedPath(routes.proposal("prop_1"))).toBe(true);
+    expect(routes.publicProposal("acme-abc")).toBe("/p/acme-abc");
+    expect(isProtectedPath(routes.publicProposal("acme-abc"))).toBe(false);
+  });
+});

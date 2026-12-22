@@ -9,6 +9,8 @@ export const routes = {
   search: (id: string) => `/searches/${id}`,
   leads: "/leads",
   lead: (id: string) => `/leads/${id}`,
+  pipeline: "/pipeline",
+  proposal: (id: string) => `/proposals/${id}`,
   settings: "/settings",
   settingsProfile: "/settings/profile",
   settingsTeam: "/settings/team",
@@ -17,6 +19,8 @@ export const routes = {
   /** Public audit report shared with a prospect. */
   report: (slug: string) => `/r/${slug}`,
   reportPdf: (slug: string) => `/r/${slug}/pdf`,
+  /** Public proposal a prospect reads and accepts. */
+  publicProposal: (slug: string) => `/p/${slug}`,
   help: "/help",
   helpArticle: (slug: string) => `/help/${slug}`,
 } as const;
