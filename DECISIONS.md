@@ -326,3 +326,36 @@ pushed immediately.
   CASL, PECR and GDPR, Spam Act, deliverability), linked from every set of
   drafts. It lives in a public `(site)` route group that the marketing site
   will share in Stage 11.
+
+## Stage 9: Pipeline and proposals
+
+- **dnd kit core and sortable** for the board, with the keyboard sensor:
+  Space picks a card up, arrows move it, Space drops, Escape cancels; every
+  step is announced to screen readers. Enter opens the deal, so Space is
+  not also treated as a click.
+- **Fractional positions** (`double precision`): a move writes one row, the
+  new position halfway between its neighbours. Moves are optimistic and roll
+  back with a toast if the server refuses.
+- **Won and Lost are stage kinds**, not separate flags. Entering Won sets
+  `wonAt`, leaving clears it, so revenue (sum of won deal values with
+  `wonAt`) is always what the board shows.
+- **Automatic moves only go forward**: opening an email moves a deal to
+  Contacted, sending a proposal to Proposal, accepting to Won, and none of
+  them ever pull a deal back or out of Won or Lost.
+- **Next step dates are calendar days**, stored as noon UTC so the day is
+  the same in nearly every timezone. Reminders go out from the start of
+  that day (UTC), once per deal; changing the date re-arms the reminder.
+  One digest email per person per workspace, hourly via an Inngest cron;
+  deals are claimed before sending so overlapping runs never double send.
+- **Proposals are Pro and Agency only** (plan features), as the pricing
+  says. Prices start empty from a per-service starting scope; the deal
+  value, if set, goes on the first item.
+- **A proposal link only works once sent.** Sending starts its validity
+  window (`validDays`, default 14). Past it the proposal shows as expired
+  even before any job updates it.
+- **Accepting is a typed name, email and a checkbox**, claimed atomically so
+  a double submit accepts once. It sets the deal value to the proposal total
+  and moves the deal to Won, and emails the sender with reply-to set to the
+  client.
+- **Public proposal pages are always light**, use the sender's brand color
+  and logo only with white label, and credit Scout otherwise.
