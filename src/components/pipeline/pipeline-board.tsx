@@ -1,0 +1,228 @@
+"use client";
+
+import {
+  closestCorners,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+  type DragOverEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { useId, useRef, useState } from "react";
+import { toast } from "sonner";
+import { moveDealAction } from "@/app/(app)/pipeline/actions";
+import { formatMoney } from "@/lib/format";
+import { locate, moveCard, positionAfterMove, type Board } from "@/lib/pipeline/board";
+import { DealCard } from "./deal-card";
+import { DealSheet, type SheetDeal } from "./deal-sheet";
+import { PipelineColumn } from "./pipeline-column";
+
+type Stage = { id: string; name: string; kind: "open" | "won" | "lost" };
+
+export type BoardDeal = SheetDeal & { position: number };
+
+type Props = {
+  stages: Stage[];
+  deals: BoardDeal[];
+  /** Today, from the server, so due dates read the same on both sides. */
+  now: Date;
+  /** Renders extra content in the deal sheet, such as its proposal. */
+  renderSheetExtra?: (deal: SheetDeal) => React.ReactNode;
+};
+
+function buildBoard(stages: Stage[], deals: BoardDeal[]): Board {
+  const board: Board = Object.fromEntries(stages.map((s) => [s.id, [] as string[]]));
+  for (const deal of [...deals].sort((a, b) => a.position - b.position)) board[deal.stageId]?.push(deal.id);
+  return board;
+}
+
+const byId = (deals: BoardDeal[]) => Object.fromEntries(deals.map((d) => [d.id, d]));
+
+/** The kanban board. Drag with a pointer, or focus a card and use Space and the arrow keys. */
+export function PipelineBoard({ stages, deals: initialDeals, now, renderSheetExtra }: Props) {
+  const [source, setSource] = useState(initialDeals);
+  const [deals, setDeals] = useState<Record<string, BoardDeal>>(() => byId(initialDeals));
+  const [board, setBoard] = useState<Board>(() => buildBoard(stages, initialDeals));
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const before = useRef<{ board: Board; stageId: string; index: number } | null>(null);
+  const dndId = useId();
+
+  // Fresh server data (after a refresh) replaces local state.
+  if (initialDeals !== source) {
+    setSource(initialDeals);
+    setDeals(byId(initialDeals));
+    setBoard(buildBoard(stages, initialDeals));
+  }
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter"] },
+    }),
+  );
+
+  const stageName = (id: string) => stages.find((s) => s.id === id)?.name ?? "a stage";
+  const stageOf = (overId: string | number, current: Board) =>
+    overId in current ? String(overId) : (locate(current, String(overId))?.stageId ?? null);
+
+  /** Saves a card's new place, or puts everything back if the server refuses. */
+  const commit = (dealId: string, next: Board, previous: Board) => {
+    const at = locate(next, dealId);
+    const deal = deals[dealId];
+    if (!at || !deal) return;
+    const positions = Object.fromEntries(Object.values(deals).map((d) => [d.id, d.position]));
+    const position = positionAfterMove(next, dealId, positions);
+    const stage = stages.find((s) => s.id === at.stageId);
+
+    setDeals((d) => ({ ...d, [dealId]: { ...d[dealId], stageId: at.stageId, position } }));
+    if (stage?.kind === "won" && deal.stageId !== at.stageId && deal.valueCents === 0) {
+      toast("Deal won. Add its value so it counts as revenue.", {
+        action: { label: "Add value", onClick: () => setOpenId(dealId) },
+      });
+    }
+
+    void moveDealAction(dealId, at.stageId, position).then((result) => {
+      if (result.ok) return;
+      setBoard(previous);
+      setDeals((d) => ({ ...d, [dealId]: deal }));
+      toast.error(result.error);
+    });
+  };
+
+  const onDragStart = ({ active }: DragStartEvent) => {
+    const id = String(active.id);
+    const at = locate(board, id);
+    if (at) before.current = { board, ...at };
+    setActiveId(id);
+  };
+
+  const onDragOver = ({ active, over }: DragOverEvent) => {
+    if (!over) return;
+    const id = String(active.id);
+    setBoard((current) => {
+      const from = locate(current, id);
+      const to = stageOf(over.id, current);
+      if (!from || !to || from.stageId === to) return current;
+      const overIndex = current[to].indexOf(String(over.id));
+      return moveCard(current, id, to, overIndex === -1 ? current[to].length : overIndex);
+    });
+  };
+
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    const id = String(active.id);
+    const start = before.current;
+    before.current = null;
+    setActiveId(null);
+    if (!over || !start) {
+      if (start) setBoard(start.board);
+      return;
+    }
+    const to = stageOf(over.id, board);
+    if (!to) return;
+    const overIndex = board[to].indexOf(String(over.id));
+    const next = overIndex === -1 ? board : moveCard(board, id, to, overIndex);
+    setBoard(next);
+    const at = locate(next, id);
+    if (at && (at.stageId !== start.stageId || at.index !== start.index)) commit(id, next, start.board);
+  };
+
+  const onDragCancel = () => {
+    if (before.current) setBoard(before.current.board);
+    before.current = null;
+    setActiveId(null);
+  };
+
+  const moveFromSheet = (dealId: string, stageId: string) => {
+    const previous = board;
+    const next = moveCard(board, dealId, stageId, 0);
+    setBoard(next);
+    commit(dealId, next, previous);
+  };
+
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up ${deals[String(active.id)]?.title ?? "deal"}.`,
+    onDragOver: ({ active, over }) =>
+      over ? `${deals[String(active.id)]?.title ?? "Deal"} is over ${stageName(stageOf(over.id, board) ?? "")}.` : undefined,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? `${deals[String(active.id)]?.title ?? "Deal"} dropped in ${stageName(stageOf(over.id, board) ?? "")}.`
+        : `${deals[String(active.id)]?.title ?? "Deal"} was dropped outside the board.`,
+    onDragCancel: ({ active }) => `Moving ${deals[String(active.id)]?.title ?? "deal"} was cancelled.`,
+  };
+
+  const kindTotal = (kind: Stage["kind"]) =>
+    stages
+      .filter((s) => s.kind === kind)
+      .flatMap((s) => board[s.id] ?? [])
+      .reduce((sum, id) => sum + (deals[id]?.valueCents ?? 0), 0);
+
+  const active = activeId ? deals[activeId] : null;
+  const open = openId ? (deals[openId] ?? null) : null;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-4">
+      <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+        <div className="flex items-baseline gap-2">
+          <dt className="text-muted-foreground">Open pipeline</dt>
+          <dd className="num font-medium">{formatMoney(kindTotal("open"))}</dd>
+        </div>
+        <div className="flex items-baseline gap-2">
+          <dt className="text-muted-foreground">Won</dt>
+          <dd className="num font-medium text-success">{formatMoney(kindTotal("won"))}</dd>
+        </div>
+      </dl>
+
+      <DndContext
+        id={dndId}
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={onDragStart}
+        onDragOver={onDragOver}
+        onDragEnd={onDragEnd}
+        onDragCancel={onDragCancel}
+        accessibility={{
+          announcements,
+          screenReaderInstructions: {
+            draggable:
+              "To move a deal, press Space. Use the arrow keys to move it between stages and within a stage, then press Space to drop it, or Escape to cancel. Press Enter to open it.",
+          },
+        }}
+      >
+        <div className="-mx-4 flex min-h-0 flex-1 gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          {stages.map((stage) => (
+            <PipelineColumn
+              key={stage.id}
+              stage={stage}
+              deals={(board[stage.id] ?? []).map((id) => deals[id]).filter(Boolean)}
+              now={now}
+              onOpen={setOpenId}
+            />
+          ))}
+        </div>
+        <DragOverlay dropAnimation={null}>{active ? <DealCard deal={active} now={now} overlay /> : null}</DragOverlay>
+      </DndContext>
+
+      <DealSheet
+        deal={open}
+        stages={stages}
+        onOpenChange={(o) => !o && setOpenId(null)}
+        onMove={moveFromSheet}
+        onSaved={(id, values) => setDeals((d) => ({ ...d, [id]: { ...d[id], ...values } }))}
+        onRemoved={(id) => {
+          setBoard((b) => Object.fromEntries(Object.entries(b).map(([k, ids]) => [k, ids.filter((x) => x !== id)])));
+          setDeals((d) => Object.fromEntries(Object.entries(d).filter(([key]) => key !== id)));
+        }}
+      >
+        {open && renderSheetExtra ? renderSheetExtra(open) : null}
+      </DealSheet>
+    </div>
+  );
+}
