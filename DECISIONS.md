@@ -147,3 +147,7 @@ pushed immediately.
   that row once a second and streams changes, then the page refreshes to
   render results on the server. This needs no Inngest Realtime tokens and
   works the same for the inline fallback.
+- **Recorded fixtures.** Real responses for Austin plumbers (Nominatim, Maps,
+  web search, Overpass) were recorded once and trimmed. Unit tests replay
+  them through stubbed fetch and SDK clients. E2E tests seed searches in the
+  database instead of starting real ones.
