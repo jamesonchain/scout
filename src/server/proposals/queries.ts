@@ -1,6 +1,6 @@
 import "server-only";
 import { and, desc, eq } from "drizzle-orm";
-import { planFeatures } from "@/config/plans";
+import { brandingFor } from "@/lib/billing/branding";
 import { db } from "@/db";
 import { businesses, deals, leads, proposals, users, workspaces } from "@/db/schema";
 
@@ -58,7 +58,7 @@ export async function getPublicProposal(slug: string) {
     .limit(1);
   if (!row || row.proposal.status === "draft") return null;
 
-  const features = planFeatures(row.workspace.planId);
+  const branding = brandingFor(row.workspace.planId, row.workspace.whiteLabel);
   return {
     ...row,
     sender: {
@@ -68,8 +68,7 @@ export async function getPublicProposal(slug: string) {
       email: row.creator?.email ?? null,
       bookingUrl: row.workspace.bookingUrl,
     },
-    watermark: features.watermark,
-    whiteLabel: features.whiteLabel,
+    ...branding,
   };
 }
 
