@@ -36,7 +36,7 @@ export const REVIEW_WIDGETS: Record<string, RegExp> = {
   Yotpo: /yotpo/i,
   "Reviews.io": /reviews\.io/i,
   NiceJob: /nicejob/i,
-  Yelp: /yelp\.com\/(biz|embed)/i,
+  Yelp: /yelp\.com\/embed|yelp-review-embed/i,
   Houzz: /houzz\.com\/.*review/i,
 };
 
