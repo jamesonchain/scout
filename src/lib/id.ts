@@ -6,10 +6,18 @@ const ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
  * Uses the Web Crypto API so it works on server and edge runtimes.
  */
 export function newId(prefix?: string, length = 20): string {
-  const bytes = new Uint8Array(length);
-  crypto.getRandomValues(bytes);
+  // Rejection sampling: bytes >= 248 are discarded so every character is
+  // equally likely (248 is the largest multiple of 62 below 256).
   let id = "";
-  for (const byte of bytes) id += ALPHABET[byte % ALPHABET.length];
+  const bytes = new Uint8Array(length * 2);
+  while (id.length < length) {
+    crypto.getRandomValues(bytes);
+    for (const byte of bytes) {
+      if (byte >= 248) continue;
+      id += ALPHABET[byte % ALPHABET.length];
+      if (id.length === length) break;
+    }
+  }
   return prefix ? `${prefix}_${id}` : id;
 }
 
