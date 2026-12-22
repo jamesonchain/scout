@@ -81,3 +81,6 @@ export function filterLeads(rows: LeadRow[], state: LeadsViewState): LeadRow[] {
     return true;
   });
 }
+
+/** A named view saved for the workspace. */
+export type SavedLeadsView = { id: string; name: string; state: LeadsViewState };
