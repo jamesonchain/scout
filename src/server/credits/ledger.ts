@@ -1,7 +1,9 @@
 import "server-only";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db, type Database, type Transaction } from "@/db";
 import { creditLedger, type CreditReason } from "@/db/schema/credit-ledger";
+import { leadEvents } from "@/db/schema/lead-events";
+import { leads } from "@/db/schema/leads";
 
 type Executor = Database | Transaction;
 
@@ -73,4 +75,54 @@ export async function getCreditSummary(
   const balance = row?.balance ?? 0;
   const granted = row?.granted ?? 0;
   return { balance, granted, used: Math.max(0, granted - balance) };
+}
+
+export type UnlockResult =
+  | { ok: true; charged: string[] }
+  | { ok: false; needed: number; balance: number };
+
+/**
+ * Spends one credit for each lead that has not been unlocked yet, and marks
+ * those leads unlocked. All or nothing: if the workspace cannot pay for
+ * every lead, nothing is charged. A per-workspace lock stops two requests
+ * from spending the same credit, and a key per lead means a lead is never
+ * charged twice.
+ */
+export async function unlockLeads(input: {
+  workspaceId: string;
+  leadIds: string[];
+  actorId?: string | null;
+}): Promise<UnlockResult> {
+  if (input.leadIds.length === 0) return { ok: true, charged: [] };
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`credits:${input.workspaceId}`}))`);
+    const locked = await tx
+      .select({ id: leads.id })
+      .from(leads)
+      .where(and(eq(leads.workspaceId, input.workspaceId), inArray(leads.id, input.leadIds), isNull(leads.unlockedAt)));
+    if (locked.length === 0) return { ok: true as const, charged: [] };
+
+    const balance = await getCreditBalance(input.workspaceId, tx);
+    if (balance < locked.length) return { ok: false as const, needed: locked.length, balance };
+
+    const ids = locked.map((l) => l.id);
+    await tx
+      .insert(creditLedger)
+      .values(
+        ids.map((leadId) => ({
+          workspaceId: input.workspaceId,
+          delta: -1,
+          reason: "lead_unlock" as const,
+          leadId,
+          actorId: input.actorId ?? null,
+          idempotencyKey: `unlock:${leadId}`,
+        })),
+      )
+      .onConflictDoNothing({ target: creditLedger.idempotencyKey });
+    await tx.update(leads).set({ unlockedAt: new Date() }).where(inArray(leads.id, ids));
+    await tx.insert(leadEvents).values(
+      ids.map((leadId) => ({ workspaceId: input.workspaceId, leadId, actorId: input.actorId ?? null, type: "unlocked" as const })),
+    );
+    return { ok: true as const, charged: ids };
+  });
 }
