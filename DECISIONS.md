@@ -84,3 +84,6 @@ pushed immediately.
 - **Keyboard.** Cmd/Ctrl K opens the command menu. Two-key "go" shortcuts
   (`g o`, `g s`, `g ,`) navigate and are ignored while typing in a field. The
   sidebar toggles with Cmd/Ctrl B and remembers its state in a cookie.
+- **Activity chart.** One grouped query per source (searches, leads, scans,
+  report views) over the last 30 days, bucketed by UTC day and zero filled in
+  TypeScript. With no activity the chart is replaced by an empty state.
