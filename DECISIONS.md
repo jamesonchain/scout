@@ -151,3 +151,60 @@ pushed immediately.
   web search, Overpass) were recorded once and trimmed. Unit tests replay
   them through stubbed fetch and SDK clients. E2E tests seed searches in the
   database instead of starting real ones.
+
+## Stage 5: Scan engine and scoring
+
+- **One scrape, one mobile shot, one brand lookup.** A scan asks Context.dev
+  for the rendered HTML, markdown and a 1440×900 desktop screenshot in one
+  call (1 credit), a 390×844 mobile screenshot (1 credit), and the brand
+  (10 credits). Cookie banners and popups are dismissed so screenshots show
+  the real page. The brand lookup is skipped when the business has a brand
+  kit from the last 90 days.
+- **Context.dev calls run one at a time.** The account allows 2 concurrent
+  requests; a third is billed in burst mode at double rate (seen live: a
+  brand lookup cost 20 credits instead of 10). Each scan makes its calls in
+  sequence, and the scan and search Inngest functions share one
+  environment-wide concurrency key capped at 2. Bulk scans of 50 leads take
+  a while as a result; raising the Context.dev plan's concurrency is how to
+  scale it.
+- **PageSpeed Insights is free and runs alongside.** Mobile with
+  performance, accessibility, best practices and SEO; desktop with
+  performance only. It is not a paid call, so it is not recorded in
+  usage_costs. Lighthouse failures retry once, then the scan continues
+  without them.
+- **Graceful degradation.** If Context.dev is not configured or cannot
+  render the page, Scout downloads the raw HTML itself (3 MB cap). If no
+  HTML is available, PageSpeed alone scores speed, mobile, SEO and
+  accessibility. A scan fails only when nothing loads at all.
+- **Direct fetches only reach public addresses.** Business websites come
+  from third-party listings, so before Scout itself fetches a site (raw
+  HTML, the HTTPS check, link checks) it resolves the host and refuses
+  private, loopback and link-local addresses.
+- **Scoring is pure and explainable.** Nine categories score quality 0–100:
+  speed (Lighthouse, 70% mobile and 30% desktop), mobile, SEO and
+  accessibility (Lighthouse averaged with Scout's own rules), and security,
+  broken links, design age, conversion paths and trust (rule penalties:
+  critical 50, high 30, medium 15, low 5, with a critical issue capping its
+  category at 20). Weights: speed 20, mobile 15, SEO 15, conversion 15,
+  design 10, trust 10, accessibility 5, security 5, links 5. Categories
+  without data drop out and the rest are rescaled.
+- **Opportunity Score curve.** Opportunity = 100 × (1 − quality/100)^0.6. A
+  straight 100 − quality bunched real sites together (a tidy site with an
+  18-second mobile load scored 12); the curve spreads mid-quality sites
+  across the warm band while a near-perfect site still scores near 0.
+- **No double reporting.** A missing viewport is one critical mobile issue;
+  design age loses points for it without a second issue.
+- **Shared 14-day cache by domain.** Scans are global like businesses. A
+  lead points at the latest scan of its domain; a completed scan younger
+  than 14 days is reused instantly across workspaces, one in progress is
+  joined, and a partial unique index allows only one active scan per domain.
+  A scan stuck for 15 minutes is retired and replaced.
+- **Storage: R2, with a Postgres fallback.** Screenshots and page copies go
+  to Cloudflare R2 when all R2_* variables are set. Until then they are kept
+  in a `stored_files` table and served from `/api/files/…`, so scans work in
+  development without R2. Production should set R2: Postgres is not a good
+  home for many megabytes of images.
+- **Scan triggers.** `scanLeadsAction` scans one lead or up to 50. Search
+  results show each lead's Opportunity Score with a Scan button and a
+  "Scan all" action; the lead page (Stage 6) will scan on open, and credits
+  are charged there through the ledger.
