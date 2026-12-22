@@ -1,6 +1,16 @@
 import { expect, test } from "@playwright/test";
+import { createSignedInState } from "../support/signed-in-state";
+
+// These tests change workspace settings, so they get their own user and never
+// disturb the shared user the shell specs read from.
+// One file per worker process, so parallel workers never share a session.
+const STATE = `e2e/.auth/settings-${process.pid}.json`;
 
 test.describe.configure({ mode: "serial" });
+test.use({ storageState: STATE });
+test.beforeAll(async () => {
+  await createSignedInState(STATE, "settings");
+});
 
 test.describe("settings", () => {
   test("renames the workspace", async ({ page }) => {
