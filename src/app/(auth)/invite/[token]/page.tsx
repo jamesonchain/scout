@@ -1,5 +1,6 @@
 import { Users } from "lucide-react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AcceptInviteButton } from "@/components/auth/accept-invite-button";
@@ -30,6 +31,7 @@ function Message({ title, body, action }: { title: string; body: string; action?
 
 async function InviteGate({ params }: PageProps<"/invite/[token]">) {
   const { token } = await params;
+  await connection();
   const [row, session] = await Promise.all([getInviteByToken(token), getSession()]);
   const path = routes.invite(token);
 
