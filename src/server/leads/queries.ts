@@ -1,7 +1,7 @@
 import "server-only";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { businesses, leads, scans, searches } from "@/db/schema";
+import { brandKits, businesses, leadEvents, leads, scans, searches, users } from "@/db/schema";
 import type { LeadRow } from "@/lib/leads/types";
 
 /** Most leads the table loads at once; filtering and sorting run in the browser. */
@@ -45,3 +45,48 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     unlocked: unlockedAt !== null,
   }));
 }
+
+/** Everything the lead profile shows, or null when the lead is not in this workspace. */
+export async function getLeadDetail(workspaceId: string, leadId: string) {
+  const [row] = await db
+    .select({ lead: leads, business: businesses, search: { id: searches.id, niche: searches.niche, location: searches.location } })
+    .from(leads)
+    .innerJoin(businesses, eq(businesses.id, leads.businessId))
+    .leftJoin(searches, eq(searches.id, leads.searchId))
+    .where(and(eq(leads.workspaceId, workspaceId), eq(leads.id, leadId)))
+    .limit(1);
+  if (!row) return null;
+
+  const [scan, brandKit, events] = await Promise.all([
+    row.lead.latestScanId
+      ? db.query.scans.findFirst({
+          where: eq(scans.id, row.lead.latestScanId),
+          with: { issues: { orderBy: (i, { asc }) => [asc(i.sortOrder)] } },
+        })
+      : Promise.resolve(undefined),
+    db.query.brandKits.findFirst({ where: eq(brandKits.businessId, row.business.id) }),
+    db
+      .select({
+        id: leadEvents.id,
+        type: leadEvents.type,
+        data: leadEvents.data,
+        createdAt: leadEvents.createdAt,
+        actorName: users.name,
+      })
+      .from(leadEvents)
+      .leftJoin(users, eq(users.id, leadEvents.actorId))
+      .where(eq(leadEvents.leadId, leadId))
+      .orderBy(desc(leadEvents.createdAt))
+      .limit(50),
+  ]);
+
+  return {
+    ...row,
+    search: row.search?.id ? row.search : null,
+    scan: scan ?? null,
+    brandKit: brandKit ?? null,
+    events,
+  };
+}
+
+export type LeadDetail = NonNullable<Awaited<ReturnType<typeof getLeadDetail>>>;
