@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { chooseSubjectAction, generateOutreachAction } from "@/app/(app)/leads/outreach-actions";
+import { markContactedAction } from "@/app/(app)/pipeline/actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -63,6 +64,16 @@ export function OutreachPanel({ leadId, outreach, recipient, aiConfigured }: Pro
       }
       toast.success("Emails written. Pick a tone and a subject, then send from your inbox.");
       router.refresh();
+    });
+
+  // Opening an email in the mail app is the best signal Scout gets that the
+  // lead was contacted, so the deal moves forward on its own.
+  const markContacted = () =>
+    void markContactedAction(leadId).then((result) => {
+      if (result.ok && result.moved) {
+        toast.success("Moved to Contacted on your pipeline");
+        router.refresh();
+      }
     });
 
   if (generating) return <OutreachSkeleton />;
@@ -183,7 +194,13 @@ export function OutreachPanel({ leadId, outreach, recipient, aiConfigured }: Pro
           onChange={setInitialBody}
           label={`${toneLabel.toLowerCase()} first email`}
         />
-        <DraftActions subject={current.subject} body={current.body} recipient={recipient} label="first email" />
+        <DraftActions
+          subject={current.subject}
+          body={current.body}
+          recipient={recipient}
+          label="first email"
+          onOpenEmail={markContacted}
+        />
       </div>
 
       <section aria-labelledby={`${idPrefix}-follow-ups`} className="flex flex-col gap-3">
@@ -198,6 +215,7 @@ export function OutreachPanel({ leadId, outreach, recipient, aiConfigured }: Pro
             draft={draft}
             recipient={recipient}
             onBodyChange={(body) => setFollowUpBody(i as 0 | 1, body)}
+            onOpenEmail={markContacted}
           />
         ))}
       </section>
