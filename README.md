@@ -68,15 +68,41 @@ saved to the shared `businesses` cache and linked to the workspace as leads.
 Each paid call is written to `usage_costs`. Unit tests replay recorded
 responses from `src/server/discovery/__fixtures__`; no test calls a provider.
 
+## Website scans
+
+Scanning a lead audits its website and gives it an Opportunity Score from 0
+to 100 (higher means a weaker site, so a better lead):
+
+1. **Context.dev** renders the home page: HTML, a markdown copy and a
+   desktop screenshot (1 credit), a mobile screenshot (1 credit) and brand
+   data such as logo, colors, fonts and socials (10 credits, reused for 90
+   days).
+2. **PageSpeed Insights** runs Lighthouse on mobile and desktop (free; set
+   `PAGESPEED_API_KEY` for a higher quota).
+3. **Scout's own checks** confirm HTTPS and the http→https redirect, and
+   test up to 20 of the page's own links.
+
+The scoring engine in `src/server/scan/scoring` is pure TypeScript. It
+scores nine categories (speed, mobile, SEO, accessibility, security, broken
+links, design age, conversion paths, trust) and lists issues with a
+severity and a plain English fix. A domain's scan is shared by every
+workspace for 14 days.
+
+Screenshots and page copies go to Cloudflare R2 when all `R2_*` variables
+are set, and to a Postgres table served from `/api/files` otherwise. Use R2
+in production.
+
 ## Background jobs
 
-Discovery searches run as [Inngest](https://www.inngest.com) functions served
+Discovery searches and website scans run as [Inngest](https://www.inngest.com) functions served
 at `/api/inngest`. Each provider call is its own step, so a retry resumes
 where a run stopped and never pays twice.
 
 - **Locally:** run `pnpm dev:inngest` next to `pnpm dev`. The Dev Server UI is
   at http://localhost:8288. Without it, searches still run inside the app
   after the request finishes, so you can skip it while working on the UI.
+  Both functions share a limit of 2 Context.dev calls at a time, the most
+  the account allows before billing at double rate.
 - **Production:** set `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` (the
   Inngest Vercel integration sets both), then sync the app in the Inngest
   dashboard. A search that waits in the queue for more than 45 seconds is run
