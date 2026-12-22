@@ -98,7 +98,7 @@ function PlanCard({
 
 /** Plans to buy: Starter, Pro (monthly or yearly) and Agency, plus top ups. */
 export function PlanPicker({ currentPlanId, hasActiveSubscription, canManage, billingEnabled }: Props) {
-  const [interval, setInterval] = useState<Interval>(currentPlanId === "pro_yearly" ? "yearly" : "monthly");
+  const [interval, setProInterval] = useState<Interval>(currentPlanId === "pro_yearly" ? "yearly" : "monthly");
   const proPlanId: PaidPlanId = interval === "yearly" ? "pro_yearly" : "pro_monthly";
   const canBuy = canManage && billingEnabled;
 
@@ -139,7 +139,7 @@ export function PlanPicker({ currentPlanId, hasActiveSubscription, canManage, bi
           highlights={PLAN_HIGHLIGHTS.pro_monthly}
           featured
           current={hasActiveSubscription}
-          toggle={<IntervalToggle value={interval} onChange={setInterval} />}
+          toggle={<IntervalToggle value={interval} onChange={setProInterval} />}
           note={interval === "yearly" ? "Two months free" : "Cancel any time"}
           action={buy(proPlanId, "Start Pro", hasActiveSubscription)}
         />
