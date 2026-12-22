@@ -1,0 +1,174 @@
+"use client";
+
+import { Building2, LogOut, Monitor, Moon, Radar, Search, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useRouter } from "next/navigation";
+import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { switchWorkspaceAction } from "@/app/(app)/workspace-actions";
+import { Button } from "@/components/ui/button";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from "@/components/ui/command";
+import { Kbd } from "@/components/ui/kbd";
+import { MAIN_NAV, SECONDARY_NAV } from "@/config/navigation";
+import { routes } from "@/config/routes";
+import { useGoShortcuts } from "@/hooks/use-go-shortcuts";
+import { resetAnalytics } from "@/lib/analytics";
+import { signOut } from "@/lib/auth-client";
+
+type CommandMenuContextValue = { open: boolean; setOpen: (open: boolean) => void };
+
+const CommandMenuContext = createContext<CommandMenuContextValue | null>(null);
+
+export type CommandMenuData = {
+  recentSearches: { id: string; label: string }[];
+  workspaces: { id: string; name: string }[];
+  currentWorkspaceId: string;
+};
+
+/** Cmd K / Ctrl K command menu plus the G-then-key navigation shortcuts. */
+export function CommandMenuProvider({ data, children }: { data: CommandMenuData; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const { setTheme } = useTheme();
+  useGoShortcuts();
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        setOpen((value) => !value);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const run = useCallback((action: () => void | Promise<void>) => {
+    setOpen(false);
+    void action();
+  }, []);
+
+  const value = useMemo(() => ({ open, setOpen }), [open]);
+  const otherWorkspaces = data.workspaces.filter((w) => w.id !== data.currentWorkspaceId);
+
+  return (
+    <CommandMenuContext value={value}>
+      {children}
+      <CommandDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Command menu"
+        description="Search for a page or action"
+      >
+        <CommandInput placeholder="Type a command or search…" />
+        <CommandList>
+          <CommandEmpty>No results.</CommandEmpty>
+          <CommandGroup heading="Go to">
+            {[...MAIN_NAV, ...SECONDARY_NAV].map((item) => (
+              <CommandItem key={item.href} onSelect={() => run(() => router.push(item.href))}>
+                <item.icon aria-hidden="true" />
+                {item.title}
+                <CommandShortcut className="num uppercase">{item.shortcut.join(" ")}</CommandShortcut>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+          {data.recentSearches.length > 0 ? (
+            <CommandGroup heading="Recent searches">
+              {data.recentSearches.map((search) => (
+                <CommandItem
+                  key={search.id}
+                  value={`search ${search.label}`}
+                  onSelect={() => run(() => router.push(routes.search(search.id)))}
+                >
+                  <Radar aria-hidden="true" />
+                  {search.label}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
+          {otherWorkspaces.length > 0 ? (
+            <CommandGroup heading="Switch workspace">
+              {otherWorkspaces.map((workspace) => (
+                <CommandItem
+                  key={workspace.id}
+                  value={`workspace ${workspace.name}`}
+                  onSelect={() =>
+                    run(async () => {
+                      const result = await switchWorkspaceAction(workspace.id);
+                      if (result?.error) toast.error(result.error);
+                    })
+                  }
+                >
+                  <Building2 aria-hidden="true" />
+                  {workspace.name}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
+          <CommandSeparator />
+          <CommandGroup heading="Theme">
+            <CommandItem onSelect={() => run(() => setTheme("light"))}>
+              <Sun aria-hidden="true" /> Light theme
+            </CommandItem>
+            <CommandItem onSelect={() => run(() => setTheme("dark"))}>
+              <Moon aria-hidden="true" /> Dark theme
+            </CommandItem>
+            <CommandItem onSelect={() => run(() => setTheme("system"))}>
+              <Monitor aria-hidden="true" /> System theme
+            </CommandItem>
+          </CommandGroup>
+          <CommandGroup heading="Account">
+            <CommandItem
+              onSelect={() =>
+                run(async () => {
+                  await signOut();
+                  resetAnalytics();
+                  router.replace(routes.login);
+                  router.refresh();
+                })
+              }
+            >
+              <LogOut aria-hidden="true" /> Sign out
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </CommandDialog>
+    </CommandMenuContext>
+  );
+}
+
+export function useCommandMenu() {
+  const context = use(CommandMenuContext);
+  if (!context) throw new Error("useCommandMenu must be used inside CommandMenuProvider");
+  return context;
+}
+
+/** Top bar button that opens the command menu and shows its shortcut. */
+export function CommandMenuButton() {
+  const { setOpen } = useCommandMenu();
+  return (
+    <Button
+      variant="outline"
+      onClick={() => setOpen(true)}
+      className="h-8 w-full max-w-64 justify-start gap-2 px-2.5 text-muted-foreground sm:w-64"
+      aria-label="Open command menu"
+      aria-keyshortcuts="Meta+K Control+K"
+    >
+      <Search aria-hidden="true" />
+      <span className="hidden flex-1 text-left font-normal sm:inline">Search or jump to…</span>
+      <span className="hidden items-center gap-0.5 sm:flex">
+        <Kbd>⌘</Kbd>
+        <Kbd>K</Kbd>
+      </span>
+    </Button>
+  );
+}
