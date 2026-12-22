@@ -16,6 +16,7 @@ import { plans } from "./plans";
 import { proposals } from "./proposals";
 import { reports } from "./reports";
 import { scans } from "./scans";
+import { searchResults } from "./search-results";
 import { searches } from "./searches";
 import { sessions } from "./sessions";
 import { users } from "./users";
@@ -67,6 +68,12 @@ export const searchesRelations = relations(searches, ({ one, many }) => ({
     references: [workspaces.id],
   }),
   leads: many(leads),
+  results: many(searchResults),
+}));
+
+export const searchResultsRelations = relations(searchResults, ({ one }) => ({
+  search: one(searches, { fields: [searchResults.searchId], references: [searches.id] }),
+  lead: one(leads, { fields: [searchResults.leadId], references: [leads.id] }),
 }));
 
 export const businessesRelations = relations(businesses, ({ one, many }) => ({
@@ -106,6 +113,7 @@ export const leadsRelations = relations(leads, ({ one, many }) => ({
   search: one(searches, { fields: [leads.searchId], references: [searches.id] }),
   latestScan: one(scans, { fields: [leads.latestScanId], references: [scans.id] }),
   events: many(leadEvents),
+  searchResults: many(searchResults),
   deals: many(deals),
   reports: many(reports),
   emailDrafts: many(emailDrafts),
