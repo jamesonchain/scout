@@ -141,14 +141,13 @@ export function ReportDocument({ data }: { data: ReportPdfData }) {
             <Image src={data.desktop} style={{ width: "100%", borderRadius: 6, borderWidth: 1, borderColor: ZINC_200 }} />
           </View>
         ) : null}
-        <Footer data={data} />
-      </Page>
 
-      {data.issues.length > 0 ? (
-        <Page size="LETTER" style={s.page}>
-          <Header data={data} />
-          <Text style={[s.label, { color: data.theme.primary }]}>Findings</Text>
-          <Text style={s.h2}>What to fix first</Text>
+        {data.issues.length > 0 ? (
+          <View style={{ marginTop: 28 }}>
+            <View wrap={false}>
+              <Text style={[s.label, { color: data.theme.primary }]}>Findings</Text>
+              <Text style={s.h2}>What to fix first</Text>
+            </View>
           {data.issues.map((issue, index) => (
             <View key={issue.id} style={[s.card, { marginBottom: 10 }]} wrap={false}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 6 }}>
@@ -183,9 +182,10 @@ export function ReportDocument({ data }: { data: ReportPdfData }) {
               Plus {data.issueCount - data.issues.length} smaller issues, covered in the full review.
             </Text>
           ) : null}
-          <Footer data={data} />
-        </Page>
-      ) : null}
+          </View>
+        ) : null}
+        <Footer data={data} />
+      </Page>
 
       <Page size="LETTER" style={s.page}>
         <Header data={data} />
