@@ -10,6 +10,7 @@ import { workspaces } from "@/db/schema/workspaces";
 import { type OnboardingInput, onboardingSchema } from "@/lib/validation/onboarding";
 import { writeAudit } from "@/server/audit/log";
 import { createSearch } from "@/server/searches/create";
+import { enqueueSearch } from "@/server/searches/enqueue";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 export type OnboardingState = {
@@ -19,7 +20,7 @@ export type OnboardingState = {
 
 /**
  * Saves the onboarding answers to the workspace, marks the user as onboarded
- * and starts their first search, then opens it.
+ * and starts their first search in the background, then opens it.
  */
 export async function completeOnboarding(input: OnboardingInput): Promise<OnboardingState> {
   const parsed = onboardingSchema.safeParse(input);
@@ -54,6 +55,7 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
     location: city,
     radiusKm: DEFAULT_RADIUS_KM,
   });
+  await enqueueSearch(search);
 
   await writeAudit({
     action: "onboarding.completed",
