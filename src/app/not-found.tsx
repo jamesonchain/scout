@@ -10,7 +10,7 @@ export default function NotFound() {
         <p className="num text-sm text-muted-foreground">404</p>
         <h1 className="text-2xl font-semibold tracking-tight">Nothing to scout here</h1>
         <p className="max-w-sm text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has moved.
+          The page you&rsquo;re looking for doesn&rsquo;t exist or has moved.
         </p>
       </div>
       <Button asChild variant="outline">
