@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { IssueDraft } from "../types";
-import { blend, CATEGORY_WEIGHTS, clampScore, megabytes, penaltyScore, seconds } from "./weights";
+import { blend, CATEGORY_WEIGHTS, clampScore, megabytes, opportunityFromQuality, penaltyScore, seconds } from "./weights";
 
 const issue = (severity: IssueDraft["severity"]): IssueDraft => ({
   code: "x",
@@ -26,6 +26,15 @@ describe("scoring weights", () => {
 
   it("cap a category with a critical issue", () => {
     expect(penaltyScore([issue("critical")])).toBe(20);
+  });
+
+  it("curve quality into opportunity", () => {
+    expect(opportunityFromQuality(100)).toBe(0);
+    expect(opportunityFromQuality(0)).toBe(100);
+    expect(opportunityFromQuality(50)).toBe(66);
+    expect(opportunityFromQuality(90)).toBe(25);
+    expect(opportunityFromQuality(97)).toBe(12);
+    expect(penaltyScore([issue("low")], 25)).toBe(70);
   });
 
   it("blend a Lighthouse score with the rule score", () => {

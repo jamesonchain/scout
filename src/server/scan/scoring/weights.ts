@@ -42,5 +42,22 @@ export function penaltyScore(issues: IssueDraft[], extraPenalty = 0): number {
   return issues.some((issue) => issue.severity === "critical") ? Math.min(score, CRITICAL_CAP) : score;
 }
 
+/**
+ * Turns weighted site quality into the Opportunity Score. A straight
+ * 100 − quality bunches real sites together, because few are perfect and
+ * few fail everything; the curve spreads mid-quality sites across the warm
+ * band. 100 quality is 0 opportunity, 50 is 66, 0 is 100.
+ */
+export const OPPORTUNITY_CURVE = 0.6;
+
+export function opportunityFromQuality(quality: number): number {
+  return clampScore(100 * Math.pow(1 - clampScore(quality) / 100, OPPORTUNITY_CURVE));
+}
+
+/** Averages a Lighthouse category score with Scout's own rule score. */
+export function blend(lighthouse: number | null | undefined, rules: number): number {
+  return typeof lighthouse === "number" ? clampScore((lighthouse + rules) / 2) : rules;
+}
+
 export const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;
 export const megabytes = (bytes: number) => `${(bytes / 1_000_000).toFixed(1)} MB`;
