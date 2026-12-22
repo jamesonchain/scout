@@ -1,7 +1,10 @@
 "use server";
 
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { leadEvents, leads } from "@/db/schema";
 import { type ActionResult, fail, ok } from "@/lib/action-result";
-import { savedViewSchema } from "@/lib/validation/leads";
+import { leadNotesSchema, savedViewSchema } from "@/lib/validation/leads";
 import { scanRequestSchema } from "@/lib/validation/scan";
 import { writeAudit } from "@/server/audit/log";
 import {
@@ -71,4 +74,28 @@ export async function deleteViewAction(viewId: string): Promise<ActionResult> {
   if (typeof viewId !== "string" || !viewId.startsWith("view_")) return fail("That view no longer exists.");
   const { workspace } = await requireWorkspace();
   return (await deleteSavedView(workspace.id, viewId)) ? ok() : fail("That view no longer exists.");
+}
+
+/** Saves a lead's private notes and adds them to its timeline. */
+export async function saveLeadNotesAction(input: { leadId: string; notes: string }): Promise<ActionResult> {
+  const parsed = leadNotesSchema.safeParse(input);
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Could not save the notes.");
+  const { user, workspace } = await requireWorkspace();
+  const notes = parsed.data.notes.trim();
+  const [updated] = await db
+    .update(leads)
+    .set({ notes: notes || null })
+    .where(and(eq(leads.id, parsed.data.leadId), eq(leads.workspaceId, workspace.id)))
+    .returning({ id: leads.id });
+  if (!updated) return fail("That lead no longer exists.");
+  if (notes) {
+    await db.insert(leadEvents).values({
+      workspaceId: workspace.id,
+      leadId: updated.id,
+      actorId: user.id,
+      type: "note_added",
+      data: { length: notes.length },
+    });
+  }
+  return ok("Notes saved.");
 }
