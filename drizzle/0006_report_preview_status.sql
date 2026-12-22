@@ -1,0 +1,1 @@
+ALTER TABLE "reports" ADD COLUMN "preview_status" text DEFAULT 'pending' NOT NULL;
