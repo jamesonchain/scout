@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { switchWorkspaceAction } from "@/app/(app)/workspace-actions";
 import { Button } from "@/components/ui/button";
 import {
+  Command,
   CommandDialog,
   CommandEmpty,
   CommandGroup,
@@ -69,6 +70,7 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
         title="Command menu"
         description="Search for a page or action"
       >
+        <Command>
         <CommandInput placeholder="Type a command or search…" />
         <CommandList>
           <CommandEmpty>No results.</CommandEmpty>
@@ -141,6 +143,7 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
             </CommandItem>
           </CommandGroup>
         </CommandList>
+        </Command>
       </CommandDialog>
     </CommandMenuContext>
   );
