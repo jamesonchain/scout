@@ -96,3 +96,6 @@ pushed immediately.
   test-only auth instance to create a user and session cookie directly. Test
   users live on the `e2e.scout.test` domain and teardown deletes them and their
   workspaces. The app itself never loads `testUtils`.
+- **Hosting region.** The Neon database is in AWS eu-central-1 (Frankfurt), so
+  Vercel functions should run in `fra1` next to it. From far away each query
+  costs about 165 ms, and a shell render makes several in sequence.
