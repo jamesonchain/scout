@@ -1,3 +1,4 @@
+import { REFUND_WINDOW_DAYS } from "@/config/billing";
 import { getPlan } from "@/config/plans";
 import { SEARCH_LIMITS } from "@/config/search";
 import { formatNumber } from "@/lib/format";
@@ -57,6 +58,6 @@ export const PRICING_FAQ: readonly FaqItem[] = [
   {
     question: "Can I get a refund?",
     answer:
-      "Yes, within 14 days of a purchase. Refunds take back the credits from that purchase, so a refund for leads you have already used is reduced to match. The refund policy has the details.",
+      `Yes, within ${REFUND_WINDOW_DAYS} days of a purchase. Refunds take back the credits from that purchase, so a refund for leads you have already used is reduced to match. The refund policy has the details.`,
   },
 ];
