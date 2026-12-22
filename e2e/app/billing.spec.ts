@@ -45,7 +45,7 @@ test("a new workspace is on the free trial with no payments", async ({ page }) =
   await expect(page.getByRole("listitem", { name: "Pro plan" })).toContainText("$49");
   await page.getByRole("radio", { name: "Yearly" }).click();
   await expect(page.getByRole("listitem", { name: "Pro plan" })).toContainText("$390");
-  await expect(page.getByRole("listitem", { name: "Pro plan" })).toContainText("Two months free");
+  await expect(page.getByRole("listitem", { name: "Pro plan" })).toContainText("Save $198 a year");
 });
 
 test("rejects webhooks that Polar did not sign", async ({ request }) => {
