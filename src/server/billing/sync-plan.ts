@@ -2,6 +2,7 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import type { Transaction } from "@/db";
 import { orders } from "@/db/schema/orders";
+import { reports } from "@/db/schema/reports";
 import { workspaces } from "@/db/schema/workspaces";
 import { resolvePlan } from "@/lib/billing/resolve-plan";
 
@@ -35,6 +36,8 @@ export async function syncWorkspacePlan(tx: Transaction, workspaceId: string) {
 
   if (planId !== workspace.planId) {
     await tx.update(workspaces).set({ planId }).where(eq(workspaces.id, workspaceId));
+    // Stored PDFs carry the old branding (watermark, white label); render them again.
+    await tx.update(reports).set({ pdfKey: null }).where(eq(reports.workspaceId, workspaceId));
   }
   return planId;
 }
