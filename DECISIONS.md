@@ -91,3 +91,7 @@ pushed immediately.
   visit creates the workspace. Parallel first requests take a per-user Postgres
   advisory lock and re-check, so they share one workspace instead of racing on
   the slug.
+- **E2E auth.** Signed-in Playwright tests use Better Auth `testUtils` in a
+  test-only auth instance to create a user and session cookie directly. Test
+  users live on the `e2e.scout.test` domain and teardown deletes them and their
+  workspaces. The app itself never loads `testUtils`.
