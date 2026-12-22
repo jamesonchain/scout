@@ -36,9 +36,12 @@ test.describe("app shell", () => {
   test("g then s goes to searches", async ({ page }) => {
     await page.goto("/overview");
     await page.locator("body").click();
-    await page.keyboard.press("g");
-    await page.keyboard.press("s");
-    await expect(page).toHaveURL(/\/searches$/);
+    // The shell streams in, so retry until it has hydrated and listens for keys.
+    await expect(async () => {
+      await page.keyboard.press("g");
+      await page.keyboard.press("s");
+      await expect(page).toHaveURL(/\/searches$/, { timeout: 1000 });
+    }).toPass();
     await expect(page.getByRole("heading", { name: "Searches", level: 1 })).toBeVisible();
   });
 
