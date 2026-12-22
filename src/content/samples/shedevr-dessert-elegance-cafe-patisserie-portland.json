@@ -159,5 +159,21 @@
     "mobile": "/samples/shedevr-dessert-elegance-cafe-patisserie-portland/mobile.jpg",
     "redesign": "/samples/shedevr-dessert-elegance-cafe-patisserie-portland/redesign.png",
     "logo": "/samples/shedevr-dessert-elegance-cafe-patisserie-portland/logo.png"
+  },
+  "outreach": {
+    "subjects": [
+      "Shedevr Dessert Elegance Cafe-Patisserie website",
+      "Quick note on your cafe website in Portland",
+      "Portland bakery website improvement ideas",
+      "Shedevr Dessert Elegance Cafe-Patisserie page notes",
+      "Ideas for your bakery website in Portland"
+    ],
+    "friendly": "Hi there,\n\nI hope your week is going well over at Shedevr Dessert Elegance Cafe-Patisserie. I was looking at your website and noticed a few things that might be making it harder for local dessert lovers to reach you. Without a contact form on the page, anyone who prefers writing over calling has no simple way to send an enquiry. Also, even though you have great feedback elsewhere online, the site currently does not show any customer reviews or testimonials to build trust with new visitors.\n\n{{report_link}}\n\nWould you be open to a quick chat about how we can fix these items?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "direct": "Hi there,\n\nI looked at the Shedevr Dessert Elegance Cafe-Patisserie website and spotted a few issues holding back your online enquiries. Your site has no contact form, meaning visitors cannot easily message you if they do not want to call. It also lacks customer reviews or testimonials, which lowers trust for new patrons. Finally, your insecure http address still works instead of redirecting safely to https.\n\n{{report_link}}\n\nAre you open to updating the site soon?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "expert": "Hi there,\n\nI reviewed the Shedevr Dessert Elegance Cafe-Patisserie website and ran a technical health check. Your current score sits at 67 out of 100 due to a few critical setup issues. First, the lack of a contact form means you are missing direct enquiries from visitors who choose not to call. Second, the absence of customer reviews or testimonials removes a key trust signal that helps convert browsers into buyers. Third, your insecure http address still loads instead of using a permanent redirect to https, and your main content takes 12.5 seconds to load on phones.\n\n{{report_link}}\n\nWould you like to discuss how to resolve these items to improve your local reach?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "followUps": [
+      "Hi there,\n\nI followed up because I noticed another detail on your site. Your main content takes 12.5 seconds to load on mobile phones, which can cause visitors to leave before they see your menu or details.\n\n{{report_link}}\n\nDo you have a few minutes this week to discuss these fixes?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+      "Hi there,\n\nI know you are busy running Shedevr Dessert Elegance Cafe-Patisserie, so I will leave it here for now. If you ever want help adding a contact form or improving your site speed, you know where to find me.\n\nHere's the full audit: {{report_link}}\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again."
+    ]
   }
 }
