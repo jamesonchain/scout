@@ -25,7 +25,7 @@ export async function scanLeadsAction(leadIds: string[]): Promise<ActionResult> 
 
   const { user, workspace } = await requireWorkspace();
   const result = await requestLeadScans({ workspaceId: workspace.id, leadIds: parsed.data, actorId: user.id });
-  if (!result.ok) return fail(notEnoughCreditsMessage(result.needed, result.balance));
+  if (!result.ok) return fail(notEnoughCreditsMessage(result.needed, result.balance), "no_credits");
   const { outcomes } = result;
   const started = outcomes.filter((o) => o.status !== "skipped");
   if (started.length === 0) {
