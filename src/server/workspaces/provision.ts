@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { getPlan } from "@/config/plans";
 import { DEFAULT_PIPELINE_STAGES } from "@/config/pipeline";
 import { db, type Transaction } from "@/db";
@@ -31,6 +31,8 @@ async function uniqueSlug(tx: Transaction, name: string): Promise<string> {
 /**
  * Creates a user's first workspace in one transaction: the workspace, the
  * owner membership, the default pipeline stages and the free trial credits.
+ * Concurrent calls for the same user are serialized with an advisory lock,
+ * so parallel first requests share one workspace instead of racing.
  */
 export async function provisionWorkspaceForUser(user: {
   id: string;
@@ -40,6 +42,15 @@ export async function provisionWorkspaceForUser(user: {
   const trial = getPlan("trial");
 
   return db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`provision:${user.id}`}))`);
+    const [existing] = await tx
+      .select()
+      .from(workspaces)
+      .where(eq(workspaces.ownerId, user.id))
+      .orderBy(asc(workspaces.createdAt))
+      .limit(1);
+    if (existing) return existing;
+
     const name = defaultWorkspaceName(user);
     const [workspace] = await tx
       .insert(workspaces)
