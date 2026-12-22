@@ -14,6 +14,8 @@ const STORAGE_STATE = "e2e/.auth/user.json";
  */
 export default defineConfig({
   testDir: "./e2e",
+  // Server actions round trip to a remote Postgres, so allow more than the 5s default.
+  expect: { timeout: 10_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
