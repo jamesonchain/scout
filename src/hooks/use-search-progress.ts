@@ -30,5 +30,14 @@ export function useSearchProgress(searchId: string, initial: SearchSnapshot): Se
     return () => source.close();
   }, [searchId, done, router]);
 
+  // While still queued, re-render the page now and then: the server runs the
+  // search itself if the job runner has not picked it up (see rescueQueuedSearch).
+  const queued = snapshot.status === "queued";
+  useEffect(() => {
+    if (!queued) return;
+    const timer = setInterval(() => router.refresh(), 15_000);
+    return () => clearInterval(timer);
+  }, [queued, router]);
+
   return snapshot;
 }
