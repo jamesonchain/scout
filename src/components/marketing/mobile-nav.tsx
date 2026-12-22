@@ -69,7 +69,7 @@ export function MobileNav({ links }: { links: readonly NavLink[] }) {
           <Button asChild variant="outline">
             <Link href={routes.login}>Sign in</Link>
           </Button>
-          <Button asChild>
+          <Button asChild variant="brand">
             <Link href={routes.login}>Start free</Link>
           </Button>
         </div>
