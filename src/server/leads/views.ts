@@ -2,12 +2,12 @@ import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { savedViews } from "@/db/schema";
-import { type LeadsViewState, parseViewState } from "@/lib/leads/view-state";
+import { type LeadsViewState, parseViewState, type SavedLeadsView } from "@/lib/leads/view-state";
 
 /** Most saved views a workspace can keep. */
 export const MAX_SAVED_VIEWS = 20;
 
-export type SavedLeadsView = { id: string; name: string; state: LeadsViewState };
+export type { SavedLeadsView };
 
 export async function listSavedViews(workspaceId: string): Promise<SavedLeadsView[]> {
   const rows = await db
