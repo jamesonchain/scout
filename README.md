@@ -64,6 +64,16 @@ https://YOUR_DOMAIN/api/auth/callback/google
 `redirect_uri_mismatch`. In development, magic links are also printed to the
 terminal running `pnpm dev`.
 
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| `⌘K` / `Ctrl K` | Open the command menu |
+| `⌘B` / `Ctrl B` | Collapse or expand the sidebar |
+| `g` then `o` | Go to Overview |
+| `g` then `s` | Go to Searches |
+| `g` then `,` | Go to Settings |
+
 ## Scripts
 
 | Command | What it does |
