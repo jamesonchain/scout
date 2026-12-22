@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest";
+import fixture from "../__fixtures__/context-dev-google-maps.json";
+import { normalizeGooglePlaces } from "./google-maps";
+
+const results = normalizeGooglePlaces(fixture.parsed.data);
+
+describe("normalizeGooglePlaces", () => {
+  it("keeps only places with a website", () => {
+    expect(fixture.parsed.data.results).toHaveLength(13);
+    expect(results).toHaveLength(11);
+    expect(results.every((b) => b.website.startsWith("http"))).toBe(true);
+  });
+
+  it("normalizes the first place", () => {
+    expect(results[0]).toMatchObject({
+      name: "Radiant Plumbing, Air Conditioning, & Electrical",
+      domain: "radiantplumbing.com",
+      website: "https://radiantplumbing.com/austin/",
+      phone: "(512) 690-4935",
+      address: "901 Reinli St, Austin, TX 78751",
+      city: "Austin",
+      region: "Texas",
+      postalCode: "78751",
+      country: "US",
+      category: "Plumber",
+      rating: 4.8,
+      reviewCount: 18407,
+      source: "context_dev",
+      sourceId: "ChIJgaWi-H21RIYRSO43JeIAhSY",
+      via: "maps",
+    });
+    expect(results[0]?.latitude).toBeCloseTo(30.3195, 3);
+  });
+
+  it("drops tracking parameters from websites", () => {
+    expect(results.some((b) => b.website.includes("utm_"))).toBe(false);
+  });
+
+  it("drops directory and social websites", () => {
+    const listed = normalizeGooglePlaces({
+      results: [
+        { place_id: "a", name: "Facebook Only Plumbing", website: "https://facebook.com/fop" },
+        { place_id: "b", name: "Real Site Plumbing", website: "realsite.com" },
+      ],
+    });
+    expect(listed.map((b) => b.domain)).toEqual(["realsite.com"]);
+  });
+
+  it("skips malformed places instead of failing the batch", () => {
+    const listed = normalizeGooglePlaces({
+      results: [{ name: "No id" }, null, { place_id: "c", name: "Ok Co", website: "ok.com", rating: "bad" }],
+    });
+    expect(listed).toHaveLength(1);
+    expect(listed[0]?.rating).toBeNull();
+  });
+
+  it("returns nothing for an unexpected payload", () => {
+    expect(normalizeGooglePlaces({ nope: true })).toEqual([]);
+    expect(normalizeGooglePlaces(null)).toEqual([]);
+  });
+});
