@@ -6,7 +6,8 @@ const STORAGE_STATE = "e2e/.auth/user.json";
 
 /**
  * End-to-end tests run against a production build so they exercise what
- * ships. Locally an already running server on the port is reused.
+ * ships, connected to a local Postgres in Docker so results never depend on
+ * the network. Neon stays for development and production.
  *
  * Signed out specs live in e2e/*.spec.ts. Signed in specs live in
  * e2e/app/ and use a test user created by auth.setup.ts and removed by
@@ -55,7 +56,8 @@ export default defineConfig({
     // Set E2E_SKIP_BUILD=1 to reuse the last production build.
     command: process.env.E2E_SKIP_BUILD ? "pnpm e2e:server" : "pnpm build && pnpm e2e:server",
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    // Never reuse a server that is already running: it may be on Neon.
+    reuseExistingServer: false,
     timeout: 240_000,
   },
 });
