@@ -8,6 +8,7 @@ export * from "./scans";
 export * from "./issues";
 export * from "./brand-kits";
 export * from "./leads";
+export * from "./search-results";
 export * from "./lead-events";
 export * from "./pipeline-stages";
 export * from "./deals";
