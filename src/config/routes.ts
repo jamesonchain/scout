@@ -14,6 +14,9 @@ export const routes = {
   settingsTeam: "/settings/team",
   settingsBranding: "/settings/branding",
   invite: (token: string) => `/invite/${token}`,
+  /** Public audit report shared with a prospect. */
+  report: (slug: string) => `/r/${slug}`,
+  reportPdf: (slug: string) => `/r/${slug}/pdf`,
 } as const;
 
 /** Path prefixes that need a signed in user. The proxy redirects early; pages re-check. */

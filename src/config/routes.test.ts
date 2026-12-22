@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isProtectedPath } from "@/config/routes";
+import { isProtectedPath, routes } from "@/config/routes";
 
 describe("isProtectedPath", () => {
   it.each(["/overview", "/searches/srch_1", "/settings/team", "/onboarding"])(
@@ -11,4 +11,12 @@ describe("isProtectedPath", () => {
     "leaves %s public",
     (path) => expect(isProtectedPath(path)).toBe(false),
   );
+});
+
+describe("public report routes", () => {
+  it("live outside the signed in area", () => {
+    expect(routes.report("acme-abc")).toBe("/r/acme-abc");
+    expect(routes.reportPdf("acme-abc")).toBe("/r/acme-abc/pdf");
+    expect(isProtectedPath(routes.report("acme-abc"))).toBe(false);
+  });
 });
