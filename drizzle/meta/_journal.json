@@ -36,6 +36,13 @@
       "when": 1797943261851,
       "tag": "0004_scans_domain_active",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797943786537,
+      "tag": "0005_saved_views",
+      "breakpoints": true
     }
   ]
 }
