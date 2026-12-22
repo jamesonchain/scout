@@ -10,7 +10,7 @@ export default async function NewSearchPage() {
   const { workspace } = await requireWorkspace();
 
   return (
-    <Container className="flex max-w-2xl flex-col gap-8 py-8">
+    <Container size="sm" className="flex flex-col gap-8 py-8">
       <PageHeader
         title="New search"
         description="Scout finds local businesses that have a website, so you can audit and pitch them."
