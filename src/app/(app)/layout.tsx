@@ -7,20 +7,11 @@ import { AppTopbar } from "@/components/app/app-topbar";
 import { CommandMenuProvider } from "@/components/app/command-menu";
 import { IdentifyUser } from "@/components/app/identify-user";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { getPlan, type PlanId } from "@/config/plans";
+import { planDisplayName } from "@/config/plans";
 import { routes } from "@/config/routes";
 import { getCreditSummary } from "@/server/credits/ledger";
 import { listRecentSearches } from "@/server/searches/queries";
 import { getUserWorkspaces, requireWorkspace } from "@/server/workspaces/current";
-
-function planName(planId: string | null): string {
-  if (!planId) return "Free trial";
-  try {
-    return getPlan(planId as PlanId).name;
-  } catch {
-    return "Paid plan";
-  }
-}
 
 /**
  * Authenticated app shell: sidebar, top bar and command menu. Reads the
@@ -55,7 +46,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
           workspaces={memberships.map((m) => ({
             id: m.workspace.id,
             name: m.workspace.name,
-            planName: planName(m.workspace.planId),
+            planName: planDisplayName(m.workspace.planId),
           }))}
         />
         <SidebarInset>
