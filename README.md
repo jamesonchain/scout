@@ -229,6 +229,7 @@ terminal running `pnpm dev`.
 | `pnpm db:generate` | Generate a migration from schema changes |
 | `pnpm db:migrate` | Apply migrations |
 | `pnpm db:seed` | Upsert reference data (plans) |
+| `pnpm polar:products` | Create the Polar products and write their ids to `.env.local` |
 | `pnpm db:studio` | Browse the database |
 
 Run `pnpm exec playwright install chromium` once before the first e2e run.
