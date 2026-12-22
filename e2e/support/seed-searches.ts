@@ -41,12 +41,34 @@ export async function seedCompletedSearch(pool: Pool, workspaceId: string, userI
       businessId,
       searchId,
     ]);
+    if (rank === 0) await seedCompletedScan(pool, { businessId, leadId, domain, opportunityScore: SEEDED_SCORE });
     await pool.query(
       `insert into search_results (search_id, lead_id, rank, distance_km, via) values ($1, $2, $3, $4, $5)`,
       [searchId, leadId, rank, b.distance, b.via],
     );
   }
   return searchId;
+}
+
+/** The Opportunity Score of the one seeded lead that has a finished scan. */
+export const SEEDED_SCORE = 82;
+
+/** Seeds a finished scan for a lead, so tests never trigger paid scans. */
+async function seedCompletedScan(
+  pool: Pool,
+  input: { businessId: string; leadId: string; domain: string; opportunityScore: number },
+) {
+  const scanId = id("scan");
+  await pool.query(
+    `insert into scans (id, business_id, domain, url, status, opportunity_score, category_scores, completed_at, expires_at)
+     values ($1, $2, $3, $4, 'completed', $5, '{"speed":20,"mobile":20,"seo":40}', now(), now() + interval '14 days')`,
+    [scanId, input.businessId, input.domain, `https://${input.domain}`, input.opportunityScore],
+  );
+  await pool.query(`update leads set latest_scan_id = $1, opportunity_score = $2 where id = $3`, [
+    scanId,
+    input.opportunityScore,
+    input.leadId,
+  ]);
 }
 
 /** Seeds a search that failed with a user facing message. */
