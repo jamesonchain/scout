@@ -142,3 +142,8 @@ pushed immediately.
   runner ever does the work. If sending the event fails, the search runs in
   the app with `after()`. If it sits in the queue for 45 seconds (Inngest not
   synced or backed up), viewing it claims it and runs it in the app.
+- **Progress over server sent events.** The job writes progress to the
+  `searches` row (it only moves forward). `/api/searches/[id]/events` polls
+  that row once a second and streams changes, then the page refreshes to
+  render results on the server. This needs no Inngest Realtime tokens and
+  works the same for the inline fallback.
