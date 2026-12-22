@@ -39,3 +39,6 @@ export const TRIAL_HIGHLIGHTS: readonly string[] = [
   "Audit reports and outreach drafts",
   "Reports carry a Scout watermark",
 ];
+
+/** Days after a payment in which a refund can be requested (see /refund-policy). */
+export const REFUND_WINDOW_DAYS = 14;
