@@ -13,8 +13,9 @@ test.describe("app shell", () => {
   test("overview shows stat cards and the empty activity state", async ({ page }) => {
     await page.goto("/overview");
     await expect(page.getByRole("heading", { name: "Welcome back, Erin" })).toBeVisible();
+    const stats = page.getByRole("region", { name: "Key numbers" });
     for (const label of ["Leads", "Sites audited", "Report views", "Revenue won"]) {
-      await expect(page.getByText(label, { exact: true })).toBeVisible();
+      await expect(stats.getByText(label, { exact: true })).toBeVisible();
     }
     await expect(page.getByText("No activity in the last 30 days")).toBeVisible();
   });
