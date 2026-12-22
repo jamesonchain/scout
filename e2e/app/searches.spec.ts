@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { seedCompletedSearch, seedFailedSearch, workspaceIdFor } from "../support/seed-searches";
+import {
+  SEEDED_SCORE,
+  seedCompletedSearch,
+  seedFailedSearch,
+  workspaceIdFor,
+} from "../support/seed-searches";
 import { createSignedInState } from "../support/signed-in-state";
 import { createTestAuth } from "../support/test-auth";
 
@@ -58,6 +63,15 @@ test.describe("searches", () => {
     await expect(rows.nth(3)).toContainText("Hearth Loaf Co");
     await expect(rows.nth(3)).toContainText("Web");
     await expect(page.getByRole("button", { name: "Run again" })).toBeVisible();
+  });
+
+  test("scanned leads show their Opportunity Score and the rest can be scanned", async ({ page }) => {
+    await page.goto(`/searches/${completedId}`);
+    const rows = page.getByRole("table").getByRole("row");
+    await expect(rows.nth(1)).toContainText(String(SEEDED_SCORE));
+    await expect(rows.nth(2).getByRole("button", { name: "Scan website" })).toBeVisible();
+    await expect(rows.nth(3).getByRole("button", { name: "Scan website" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Scan all 2" })).toBeVisible();
   });
 
   test("a failed search explains why and offers a retry", async ({ page }) => {
