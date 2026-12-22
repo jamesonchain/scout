@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRedesignPrompt, redesignCopySchema } from "./redesign-copy";
+import { buildRedesignPrompt, modelRedesignCopySchema, redesignCopySchema } from "./redesign-copy";
 
 const valid = {
   headline: "Denver roofing done right",
@@ -49,5 +49,29 @@ describe("buildRedesignPrompt", () => {
     expect(prompt).not.toContain("Category:");
     expect(prompt).not.toContain("City:");
     expect(prompt).toContain("could not be read");
+  });
+});
+
+describe("modelRedesignCopySchema", () => {
+  it("clips copy that runs long instead of rejecting it", () => {
+    const parsed = modelRedesignCopySchema.parse({
+      ...valid,
+      trustLine: "Family owned and operated in the greater Denver metro area since nineteen ninety eight",
+    });
+    expect(parsed.trustLine.length).toBeLessThanOrEqual(70);
+    expect(parsed.trustLine.startsWith("Family owned and operated")).toBe(true);
+    expect(redesignCopySchema.safeParse(parsed).success).toBe(true);
+  });
+
+  it("keeps the first three services and defaults a missing trust line", () => {
+    const { trustLine: _omit, ...rest } = valid;
+    void _omit;
+    const parsed = modelRedesignCopySchema.parse({ ...rest, services: [...valid.services, valid.services[0]] });
+    expect(parsed.services).toHaveLength(3);
+    expect(parsed.trustLine).toBe("");
+  });
+
+  it("still rejects copy with too few services", () => {
+    expect(modelRedesignCopySchema.safeParse({ ...valid, services: valid.services.slice(0, 2) }).success).toBe(false);
   });
 });

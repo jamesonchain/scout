@@ -1,24 +1,60 @@
 import { z } from "zod";
+import { clipText } from "@/lib/clip-text";
 
-/** Copy for the redesign preview's hero and services section. */
+/** Longest each field may be and still fit the preview layout. */
+export const REDESIGN_LIMITS = {
+  headline: 70,
+  subheadline: 170,
+  ctaLabel: 24,
+  serviceTitle: 40,
+  serviceDescription: 130,
+  trustLine: 70,
+} as const;
+
+/** Copy for the redesign preview's hero and services section, as stored. */
 export const redesignCopySchema = z.object({
-  headline: z.string().trim().min(3).max(70),
-  subheadline: z.string().trim().min(10).max(170),
-  ctaLabel: z.string().trim().min(2).max(24),
+  headline: z.string().trim().min(3).max(REDESIGN_LIMITS.headline),
+  subheadline: z.string().trim().min(10).max(REDESIGN_LIMITS.subheadline),
+  ctaLabel: z.string().trim().min(2).max(REDESIGN_LIMITS.ctaLabel),
   services: z
     .array(
       z.object({
-        title: z.string().trim().min(2).max(40),
-        description: z.string().trim().min(10).max(130),
+        title: z.string().trim().min(2).max(REDESIGN_LIMITS.serviceTitle),
+        description: z.string().trim().min(10).max(REDESIGN_LIMITS.serviceDescription),
       }),
     )
     .min(3)
     .max(3),
   /** A short trust line taken from the site, e.g. "Family owned since 1998". Empty when none is stated. */
-  trustLine: z.string().trim().max(70),
+  trustLine: z.string().trim().max(REDESIGN_LIMITS.trustLine),
 });
 
 export type RedesignCopy = z.infer<typeof redesignCopySchema>;
+
+const clipped = (max: number) => z.string().transform((value) => clipText(value, max));
+
+/**
+ * Parses model output leniently: models treat length limits as hints, so
+ * copy that runs long is clipped at a word boundary instead of rejected.
+ * Extra services are dropped. The result always satisfies redesignCopySchema.
+ */
+export const modelRedesignCopySchema = z
+  .object({
+    headline: clipped(REDESIGN_LIMITS.headline),
+    subheadline: clipped(REDESIGN_LIMITS.subheadline),
+    ctaLabel: clipped(REDESIGN_LIMITS.ctaLabel),
+    services: z
+      .array(
+        z.object({
+          title: clipped(REDESIGN_LIMITS.serviceTitle),
+          description: clipped(REDESIGN_LIMITS.serviceDescription),
+        }),
+      )
+      .min(3)
+      .transform((services) => services.slice(0, 3)),
+    trustLine: clipped(REDESIGN_LIMITS.trustLine).default(""),
+  })
+  .pipe(redesignCopySchema);
 
 export type RedesignPromptInput = {
   businessName: string;
@@ -34,7 +70,8 @@ Rules:
 - If the text does not state a trust claim, return an empty string for trustLine.
 - Plain, confident English. No hype words like "revolutionary", "world-class" or "unparalleled". No emojis. No exclamation marks.
 - Pick the three services the business most clearly offers. Use their own wording for service names where possible.
-- The call to action is a short button label such as "Book a free quote" or "Call now".`;
+- The call to action is a short button label such as "Book a free quote" or "Call now".
+- Length limits (characters): headline ${REDESIGN_LIMITS.headline}, subheadline ${REDESIGN_LIMITS.subheadline}, call to action ${REDESIGN_LIMITS.ctaLabel}, service title ${REDESIGN_LIMITS.serviceTitle}, service description ${REDESIGN_LIMITS.serviceDescription}, trust line ${REDESIGN_LIMITS.trustLine}. Stay well under them.`;
 
 /** The user message for the redesign copy request. */
 export function buildRedesignPrompt(input: RedesignPromptInput): string {
