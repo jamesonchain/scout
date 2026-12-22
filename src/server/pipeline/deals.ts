@@ -18,7 +18,7 @@ async function stageByKey(tx: Database | Transaction, workspaceId: string, key: 
 }
 
 /** A position above every card already in the stage. */
-async function topPosition(tx: Database | Transaction, stageId: string): Promise<number> {
+export async function topPosition(tx: Database | Transaction, stageId: string): Promise<number> {
   const [row] = await tx.select({ first: min(deals.position) }).from(deals).where(eq(deals.stageId, stageId));
   return positionBetween(null, row?.first ?? null);
 }
