@@ -16,13 +16,6 @@ export function getContextDev(): ContextDevClient | null {
   return client;
 }
 
-type WithCredits = { key_metadata?: { credits_consumed?: number | null } | null };
-
-/** Credits a call reported, or the documented price when it did not say. */
-export function creditsUsed(response: WithCredits, expected: number): number {
-  return response.key_metadata?.credits_consumed ?? expected;
-}
-
 /** Records the cost of one Context.dev call in usage_costs. */
 export async function recordContextDevCost(input: {
   operation: string;
