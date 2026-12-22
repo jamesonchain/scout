@@ -43,12 +43,12 @@ export function AppSidebar({
 }) {
   const pathname = usePathname();
   return (
-    <Sidebar collapsible="icon" aria-label="Main navigation">
+    <Sidebar collapsible="icon">
       <SidebarHeader>
         <WorkspaceSwitcher workspaces={workspaces} currentId={currentWorkspaceId} />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
+        <SidebarGroup role="navigation" aria-label="Main navigation">
           <SidebarGroupContent>
             <NavList items={MAIN_NAV} pathname={pathname} />
           </SidebarGroupContent>
