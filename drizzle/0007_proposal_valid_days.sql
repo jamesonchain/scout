@@ -1,0 +1,1 @@
+ALTER TABLE "proposals" ADD COLUMN "valid_days" integer DEFAULT 14 NOT NULL;
