@@ -50,6 +50,21 @@ Everything else is optional until the stage that uses it. Sentry and PostHog
 switch on automatically when `SENTRY_DSN` and `NEXT_PUBLIC_POSTHOG_KEY` are
 set. `.env.local` is git-ignored; never commit it.
 
+## Background jobs
+
+Discovery searches run as [Inngest](https://www.inngest.com) functions served
+at `/api/inngest`. Each provider call is its own step, so a retry resumes
+where a run stopped and never pays twice.
+
+- **Locally:** run `pnpm dev:inngest` next to `pnpm dev`. The Dev Server UI is
+  at http://localhost:8288. Without it, searches still run inside the app
+  after the request finishes, so you can skip it while working on the UI.
+- **Production:** set `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` (the
+  Inngest Vercel integration sets both), then sync the app in the Inngest
+  dashboard. A search that waits in the queue for more than 45 seconds is run
+  by the app instead, so a missing sync slows searches down but never
+  strands them.
+
 ## Google sign in
 
 In Google Cloud Console → APIs & Services → Credentials, create an OAuth client
