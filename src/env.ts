@@ -1,0 +1,87 @@
+import { z } from "zod";
+
+/**
+ * Environment variable validation.
+ *
+ * Empty strings (e.g. `FOO=` in .env.local) are treated as "not set",
+ * so required variables left blank are reported as missing.
+ */
+const emptyToUndefined = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+
+const required = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(emptyToUndefined, schema);
+
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(emptyToUndefined, schema.optional());
+
+const str = () => z.string().min(1);
+
+const envSchema = z.object({
+  // Required now
+  DATABASE_URL: required(z.url()),
+  BETTER_AUTH_SECRET: required(
+    z.string().min(32, "must be at least 32 characters"),
+  ),
+  BETTER_AUTH_URL: required(z.url()),
+  GOOGLE_CLIENT_ID: required(str()),
+  GOOGLE_CLIENT_SECRET: required(str()),
+  RESEND_API_KEY: required(str()),
+  EMAIL_FROM: required(str()),
+  NEXT_PUBLIC_APP_URL: required(z.url()),
+
+  // Optional for now
+  CONTEXT_DEV_API_KEY: optional(str()),
+  PAGESPEED_API_KEY: optional(str()),
+  AI_API_KEY: optional(str()),
+  AI_MODEL: optional(str()),
+  INNGEST_EVENT_KEY: optional(str()),
+  INNGEST_SIGNING_KEY: optional(str()),
+  R2_ACCOUNT_ID: optional(str()),
+  R2_ACCESS_KEY_ID: optional(str()),
+  R2_SECRET_ACCESS_KEY: optional(str()),
+  R2_BUCKET: optional(str()),
+  R2_PUBLIC_URL: optional(z.url()),
+  POLAR_ACCESS_TOKEN: optional(str()),
+  POLAR_WEBHOOK_SECRET: optional(str()),
+  POLAR_SERVER: optional(z.enum(["sandbox", "production"])),
+  POLAR_PRODUCT_STARTER: optional(str()),
+  POLAR_PRODUCT_PRO_MONTHLY: optional(str()),
+  POLAR_PRODUCT_PRO_YEARLY: optional(str()),
+  POLAR_PRODUCT_AGENCY: optional(str()),
+  POLAR_PRODUCT_TOPUP: optional(str()),
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY: optional(str()),
+  TURNSTILE_SECRET_KEY: optional(str()),
+  NEXT_PUBLIC_POSTHOG_KEY: optional(str()),
+  NEXT_PUBLIC_POSTHOG_HOST: optional(z.url()),
+  SENTRY_DSN: optional(z.url()),
+  SENTRY_AUTH_TOKEN: optional(str()),
+  ADMIN_EMAILS: optional(str()),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+function validateEnv(): Env {
+  const result = envSchema.safeParse(process.env);
+
+  if (result.success) return result.data;
+
+  const missing: string[] = [];
+  const invalid: string[] = [];
+
+  for (const issue of result.error.issues) {
+    const name = String(issue.path[0]);
+    const isMissing = emptyToUndefined(process.env[name]) === undefined;
+    if (isMissing) missing.push(`  - ${name}`);
+    else invalid.push(`  - ${name}: ${issue.message}`);
+  }
+
+  const lines = ["❌ Invalid environment variables. Check your .env.local file."];
+  if (missing.length) lines.push("", "Missing required variables:", ...missing);
+  if (invalid.length) lines.push("", "Invalid values:", ...invalid);
+  lines.push("", "See .env.example for the full list.");
+
+  throw new Error(lines.join("\n"));
+}
+
+export const env = validateEnv();
