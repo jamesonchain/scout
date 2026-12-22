@@ -1,0 +1,68 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-22T11:44:03Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 13167390159,
+      "lat": 30.2605082,
+      "lon": -97.7042739,
+      "tags": {
+        "addr:city": "Austin",
+        "addr:housenumber": "701",
+        "addr:postcode": "78702",
+        "addr:state": "TX",
+        "addr:street": "Tillery Street",
+        "addr:unit": "12",
+        "craft": "plumber",
+        "name": "Economy Plumbing Services, LLC",
+        "opening_hours": "Mo-Fr 07:30-17:00",
+        "phone": "+1-512-580-7829",
+        "website": "https://www.plumbersthatcare.com/"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13511809203,
+      "lat": 30.3555958,
+      "lon": -97.7185373,
+      "tags": {
+        "addr:city": "Austin",
+        "addr:housenumber": "1405",
+        "addr:postcode": "78757",
+        "addr:state": "TX",
+        "addr:street": "Beckett Street",
+        "contact:facebook": "http://facebook.com/mcdowdplumbing",
+        "craft": "plumber",
+        "email": "rob@mcdowdplumbing.com",
+        "name": "McDowd Plumbing",
+        "opening_hours": "Mo-Sa 07:00-18:00",
+        "phone": "+1-737-419-6916",
+        "website": "https://www.mcdowdplumbing.com/"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14077949201,
+      "lat": 30.2716044,
+      "lon": -97.7575693,
+      "tags": {
+        "addr:housenumber": "1114 STE 200",
+        "addr:postcode": "78703",
+        "addr:street": "West 5th Street",
+        "check_date": "2026-08-06",
+        "check_date:opening_hours": "2026-08-06",
+        "contact:instagram": "lantzhomeservices",
+        "craft": "plumber",
+        "name": "Lantz Home Services",
+        "opening_hours": "24/7",
+        "phone": "+15127101032",
+        "website": "https://www.lantzhomeservices.com/"
+      }
+    }
+  ]
+}
