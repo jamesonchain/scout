@@ -1,0 +1,136 @@
+{
+  "slug": "heieck-supply-sacramento",
+  "search": {
+    "niche": "plumber",
+    "location": "Sacramento, CA"
+  },
+  "business": {
+    "name": "Heieck Supply - Wholesale Plumbing Supply Distributor",
+    "website": "https://heiecksupply.com",
+    "city": "Sacramento",
+    "category": "Plumbing supply store"
+  },
+  "auditedAt": "2026-12-22T23:32:06.325Z",
+  "opportunityScore": 52,
+  "categoryScores": {
+    "seo": 30,
+    "links": 0,
+    "speed": 100,
+    "trust": 65,
+    "design": 95,
+    "mobile": 100,
+    "security": 0,
+    "conversion": 40,
+    "accessibility": 98
+  },
+  "issueCount": 11,
+  "issues": [
+    {
+      "category": "seo",
+      "severity": "critical",
+      "title": "Hidden from Google",
+      "description": "The page tells search engines not to list it, so it cannot appear in search results at all.",
+      "fix": "Remove the noindex robots tag (often a leftover \"discourage search engines\" setting)."
+    },
+    {
+      "category": "security",
+      "severity": "critical",
+      "title": "Marked \"Not secure\"",
+      "description": "The site does not load over a working HTTPS connection, so browsers warn visitors that it is not secure, and Google ranks it lower.",
+      "fix": "Install a free SSL certificate (most hosts offer Let's Encrypt in one click) and redirect all pages to https."
+    },
+    {
+      "category": "seo",
+      "severity": "high",
+      "title": "Home page returns an error",
+      "description": "The home page responds with an error status code, which tells Google the page is broken.",
+      "fix": "Fix the server configuration so the home page returns a normal 200 response."
+    },
+    {
+      "category": "conversion",
+      "severity": "high",
+      "title": "Phone number is not tappable",
+      "description": "Phone visitors cannot tap to call, so they have to copy or memorise the number, and many give up.",
+      "fix": "Make the phone number a tap-to-call link and show it in the header on mobile."
+    },
+    {
+      "category": "trust",
+      "severity": "high",
+      "title": "No reviews or testimonials",
+      "description": "The site shows no customer reviews or testimonials, which is the first thing most people check before calling a local business.",
+      "fix": "Show recent Google reviews on the home page, with a few named testimonials near the contact form."
+    },
+    {
+      "category": "links",
+      "severity": "high",
+      "title": "20 broken links",
+      "description": "20 of the 20 links checked on the home page lead to missing or failing pages, which looks neglected and loses visitors.",
+      "fix": "Update or remove the broken links, and redirect old page addresses to their replacements."
+    },
+    {
+      "category": "conversion",
+      "severity": "medium",
+      "title": "No contact form",
+      "description": "Visitors can only get in touch by opening their own email app, and many will not bother.",
+      "fix": "Add a short enquiry form (name, phone or email, message) on the home and contact pages."
+    },
+    {
+      "category": "conversion",
+      "severity": "medium",
+      "title": "No online booking or quotes",
+      "description": "Visitors cannot book an appointment or request a quote online, which is how a growing share of customers prefer to buy.",
+      "fix": "Add a \"Book now\" or \"Get a free quote\" button linked to a booking tool or a quote form."
+    },
+    {
+      "category": "seo",
+      "severity": "low",
+      "title": "No business details for Google",
+      "description": "The site does not describe the business in the structured format Google reads for hours, address, phone and reviews.",
+      "fix": "Add LocalBusiness structured data (JSON-LD) with the name, address, phone, hours and service area."
+    },
+    {
+      "category": "design",
+      "severity": "low",
+      "title": "Code for Internet Explorer",
+      "description": "The page still carries workarounds for Internet Explorer, which Microsoft retired in 2022.",
+      "fix": "Remove the Internet Explorer workarounds and the scripts they load."
+    },
+    {
+      "category": "trust",
+      "severity": "low",
+      "title": "No social profiles linked",
+      "description": "The site does not link to any social profiles, which visitors use to check that a business is active.",
+      "fix": "Link to active profiles such as Facebook, Instagram or Google Business in the footer."
+    }
+  ],
+  "theme": {
+    "primary": "#0d79af",
+    "accent": "#e1260d"
+  },
+  "redesignCopy": {
+    "headline": "Heieck Supply - Wholesale Plumbing Supply Distributor in Sacramento",
+    "subheadline": "Your local source for water heaters, fixtures, faucets, pipes, valves, fittings, and plumbing tools in Sacramento.",
+    "ctaLabel": "Contact us",
+    "services": [
+      {
+        "title": "Water Heaters",
+        "description": "We supply a variety of water heaters including models from Navien, Rheem, and Chronomite."
+      },
+      {
+        "title": "Fixtures and Faucets",
+        "description": "Browse our selection of kitchen and bathroom faucets, sinks, toilets, and tub and shower hardware."
+      },
+      {
+        "title": "Pipe, Valves and Fittings",
+        "description": "Find black pipe, cast iron, PVC, tubing, valves, and tube fittings for your plumbing needs."
+      }
+    ],
+    "trustLine": ""
+  },
+  "images": {
+    "desktop": "/samples/heieck-supply-sacramento/desktop.jpg",
+    "mobile": "/samples/heieck-supply-sacramento/mobile.jpg",
+    "redesign": "/samples/heieck-supply-sacramento/redesign.png",
+    "logo": "/samples/heieck-supply-sacramento/logo.png"
+  }
+}
