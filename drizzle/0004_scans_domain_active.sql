@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "scans_domain_active_idx" ON "scans" USING btree ("domain") WHERE "scans"."status" in ('queued', 'running');
