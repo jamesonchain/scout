@@ -178,7 +178,9 @@ async function writeSnapshot(reportId: string, search: SampleReport["search"]) {
   if (!website || score === null) throw new Error("Report is incomplete");
   const reportTheme = report.theme ?? { primary: "#18181b" };
 
-  const slug = slugify(`${business.name} ${business.city ?? ""}`, { maxLength: 60, fallback: "sample" });
+  // "Acme Plumbing - Emergency Plumber in Leeds" → "acme-plumbing-leeds".
+  const shortName = business.name.split(/\s+[-|–—:]\s+/)[0] ?? business.name;
+  const slug = slugify(`${shortName} ${business.city ?? ""}`, { maxLength: 60, fallback: "sample" });
   const dir = join(ROOT, "public", "samples", slug);
   mkdirSync(dir, { recursive: true });
 
