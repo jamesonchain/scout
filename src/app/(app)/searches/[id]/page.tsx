@@ -3,9 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
+import { MAX_BULK_SCAN, SCAN_QUEUE_RESCUE_AFTER_MS } from "@/config/scan";
 import { PageHeader } from "@/components/layout/page-header";
 import { RerunSearchButton } from "@/components/searches/rerun-search-button";
 import { SearchProgress } from "@/components/searches/search-progress";
+import { ScanLeadButton } from "@/components/scans/scan-lead-button";
+import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { SearchResults } from "@/components/searches/search-results";
 import { SearchStatusBadge } from "@/components/searches/search-status-badge";
 import { EmptyState } from "@/components/states/empty-state";
@@ -14,6 +17,7 @@ import { routes } from "@/config/routes";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { isStalled, isTerminal } from "@/lib/search-progress";
 import { getSearch, listSearchResults } from "@/server/searches/queries";
+import { rescueQueuedScan } from "@/server/scan/rescue";
 import { rescueQueuedSearch } from "@/server/searches/rescue";
 import { requireWorkspace } from "@/server/workspaces/current";
 
@@ -30,6 +34,13 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
   const finished = isTerminal(search.status);
   const stalled = isStalled(search);
   const results = search.status === "completed" ? await listSearchResults(workspace.id, search.id) : [];
+  const scanning = results.filter((r) => r.scanStatus === "queued" || r.scanStatus === "running");
+  // Run scans the job runner never picked up, one per render to keep Context.dev calls serial.
+  const stuck = scanning.find(
+    (r) => r.scanStatus === "queued" && r.scanId && r.scanCreatedAt && Date.now() - r.scanCreatedAt.getTime() > SCAN_QUEUE_RESCUE_AFTER_MS,
+  );
+  if (stuck?.scanId) await rescueQueuedScan(stuck.scanId, workspace.id);
+  const unscanned = results.filter((r) => r.website && (r.scanStatus === null || r.scanStatus === "failed"));
 
   return (
     <Container className="flex flex-col gap-8 py-8">
@@ -101,11 +112,19 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
 
       {results.length > 0 ? (
         <section aria-labelledby="results-heading" className="flex flex-col gap-4">
-          <h2 id="results-heading" className="text-sm text-muted-foreground">
-            <span className="num font-medium text-foreground">{formatNumber(results.length)}</span>{" "}
-            {results.length === 1 ? "business" : "businesses"} with websites, nearest first
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="results-heading" className="text-sm text-muted-foreground">
+              <span className="num font-medium text-foreground">{formatNumber(results.length)}</span>{" "}
+              {results.length === 1 ? "business" : "businesses"} with websites, nearest first
+            </h2>
+            {unscanned.length > 0 ? (
+              <ScanLeadButton leadIds={unscanned.slice(0, MAX_BULK_SCAN).map((r) => r.leadId)}>
+                Scan {unscanned.length > MAX_BULK_SCAN ? `next ${MAX_BULK_SCAN}` : unscanned.length === 1 ? "1 site" : `all ${unscanned.length}`}
+              </ScanLeadButton>
+            ) : null}
+          </div>
           <SearchResults results={results} />
+          <ScanWatcher active={scanning.length > 0} />
         </section>
       ) : null}
     </Container>
