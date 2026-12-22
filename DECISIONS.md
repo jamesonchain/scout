@@ -117,3 +117,6 @@ pushed immediately.
   business websites is thin (3 plumbers in Austin) and public Overpass
   instances are often overloaded, so three endpoints are tried in order and a
   failure only adds a warning.
+- **Geocoding with Nominatim.** One free call per search, with a descriptive
+  User-Agent as its usage policy requires. The radius filter uses great
+  circle distance with a 10% tolerance for approximate listing coordinates.
