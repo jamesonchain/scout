@@ -50,6 +50,20 @@ Everything else is optional until the stage that uses it. Sentry and PostHog
 switch on automatically when `SENTRY_DSN` and `NEXT_PUBLIC_POSTHOG_KEY` are
 set. `.env.local` is git-ignored; never commit it.
 
+## Google sign in
+
+In Google Cloud Console → APIs & Services → Credentials, create an OAuth client
+of type **Web application** and add these authorized redirect URIs:
+
+```
+http://localhost:3000/api/auth/callback/google
+https://YOUR_DOMAIN/api/auth/callback/google
+```
+
+`BETTER_AUTH_URL` must match the origin you sign in from, or Google returns
+`redirect_uri_mismatch`. In development, magic links are also printed to the
+terminal running `pnpm dev`.
+
 ## Scripts
 
 | Command | What it does |
