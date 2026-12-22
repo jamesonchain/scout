@@ -1,0 +1,44 @@
+import "server-only";
+import { and, asc, eq } from "drizzle-orm";
+import { cache } from "react";
+import { db } from "@/db";
+import { members, type MemberRole } from "@/db/schema/members";
+import { workspaces, type Workspace } from "@/db/schema/workspaces";
+import { requireUser, type SessionUser } from "@/server/auth/session";
+import { provisionWorkspaceForUser } from "./provision";
+
+export type WorkspaceMembership = { workspace: Workspace; role: MemberRole };
+
+/** Active workspaces the user belongs to, oldest first. */
+export const getUserWorkspaces = cache(async (userId: string): Promise<WorkspaceMembership[]> => {
+  return db
+    .select({ workspace: workspaces, role: members.role })
+    .from(members)
+    .innerJoin(workspaces, eq(members.workspaceId, workspaces.id))
+    .where(and(eq(members.userId, userId), eq(members.status, "active")))
+    .orderBy(asc(members.createdAt));
+});
+
+/**
+ * The workspace the user is working in: their last used one if they are
+ * still a member, otherwise their first. Provisions one if none exists, so a
+ * failed sign up hook heals itself on the next visit.
+ */
+export async function getCurrentWorkspace(user: SessionUser): Promise<WorkspaceMembership> {
+  const memberships = await getUserWorkspaces(user.id);
+  const preferred =
+    memberships.find((m) => m.workspace.id === user.lastWorkspaceId) ?? memberships[0];
+  if (preferred) return preferred;
+
+  const workspace = await provisionWorkspaceForUser(user);
+  return { workspace, role: "owner" };
+}
+
+export type WorkspaceContext = WorkspaceMembership & { user: SessionUser };
+
+/** Signed in user plus their current workspace; redirects to /login if signed out. */
+export const requireWorkspace = cache(async (): Promise<WorkspaceContext> => {
+  const user = await requireUser();
+  const membership = await getCurrentWorkspace(user);
+  return { user, ...membership };
+});
