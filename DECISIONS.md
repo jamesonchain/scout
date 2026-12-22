@@ -125,3 +125,8 @@ pushed immediately.
   then the location nearest the search center for multi location brands, and
   empty fields are filled from the other sources. 100 results per search,
   nearest first.
+- **Global cache plus search_results.** Businesses are upserted into the
+  shared cache by domain: fresh values win, gaps keep old values, and only a
+  Maps record can rename a business. Leads are created once per workspace; a
+  new `search_results` table links each search to every lead it found, so
+  re-running a search shows its full list without duplicating leads.
