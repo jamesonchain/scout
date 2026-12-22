@@ -11,6 +11,7 @@ import { ContactsPanel } from "@/components/leads/contacts-panel";
 import { IssuesList } from "@/components/leads/issues-list";
 import { LeadNotes } from "@/components/leads/lead-notes";
 import { OutreachPanel } from "@/components/outreach/outreach-panel";
+import { LeadPipelinePanel } from "@/components/pipeline/lead-pipeline-panel";
 import { ReportPanel } from "@/components/reports/report-panel";
 import { SiteScreenshots } from "@/components/leads/site-screenshots";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
@@ -27,6 +28,7 @@ import { collectContacts } from "@/lib/leads/contacts";
 import { env } from "@/env";
 import { getLeadDetail } from "@/server/leads/queries";
 import { getLeadOutreach } from "@/server/outreach/queries";
+import { getLeadDeal } from "@/server/pipeline/queries";
 import { getLatestLeadReport } from "@/server/reports/queries";
 import { rescuePendingPreview } from "@/server/reports/rescue";
 import { rescueQueuedScan } from "@/server/scan/rescue";
@@ -36,13 +38,16 @@ import { requireWorkspace } from "@/server/workspaces/current";
 
 export const metadata: Metadata = { title: "Lead" };
 
+const nextStepDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
 export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const { id } = await params;
   const { workspace } = await requireWorkspace();
-  const [lead, report, outreach] = await Promise.all([
+  const [lead, report, outreach, deal] = await Promise.all([
     getLeadDetail(workspace.id, id),
     getLatestLeadReport(workspace.id, id),
     getLeadOutreach(workspace.id, id),
+    getLeadDeal(workspace.id, id),
   ]);
   if (!lead) notFound();
 
@@ -244,6 +249,28 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               </CardContent>
             </Card>
           ) : null}
+          <Card>
+            <CardHeader>
+              <CardTitle>Pipeline</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <LeadPipelinePanel
+                leadId={lead.lead.id}
+                deal={
+                  deal
+                    ? {
+                        stageName: deal.stage.name,
+                        stageKind: deal.stage.kind,
+                        valueCents: deal.deal.valueCents,
+                        currency: deal.deal.currency,
+                        nextStep: deal.deal.nextStep,
+                        nextStepDate: deal.deal.nextStepAt ? nextStepDate.format(deal.deal.nextStepAt) : null,
+                      }
+                    : null
+                }
+              />
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle>Contacts found</CardTitle>
