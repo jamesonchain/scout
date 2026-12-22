@@ -1,6 +1,7 @@
 import "server-only";
 import {
   buildRedesignPrompt,
+  modelRedesignCopySchema,
   REDESIGN_SYSTEM_PROMPT,
   redesignCopySchema,
   type RedesignCopy,
@@ -29,7 +30,8 @@ export async function writeRedesignCopy(input: WriteRedesignCopyInput): Promise<
 
   return generateObject({
     provider: ai,
-    schema: redesignCopySchema,
+    schema: modelRedesignCopySchema,
+    modelSchema: redesignCopySchema,
     system: REDESIGN_SYSTEM_PROMPT,
     prompt: buildRedesignPrompt({
       businessName: input.businessName,
