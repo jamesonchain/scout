@@ -9,3 +9,9 @@ Better Auth · Inngest · Cloudflare R2 · Resend · Polar · Google Gemini ·
 PostHog · Sentry · Vitest · Playwright. Deploys to Vercel.
 
 Product and engineering decisions are logged in [DECISIONS.md](DECISIONS.md).
+
+## Requirements
+
+- Node.js 22 or later
+- pnpm 11
+- A Postgres database (a free [Neon](https://neon.tech) project works)
