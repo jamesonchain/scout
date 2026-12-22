@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -17,4 +18,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  // Source maps upload only when SENTRY_AUTH_TOKEN is set (an org token
+  // carries the organization). Builds without it skip the upload.
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  project: "scout",
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  telemetry: false,
+});
