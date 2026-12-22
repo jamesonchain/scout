@@ -71,78 +71,78 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
         description="Search for a page or action"
       >
         <Command>
-        <CommandInput placeholder="Type a command or search…" />
-        <CommandList>
-          <CommandEmpty>No results.</CommandEmpty>
-          <CommandGroup heading="Go to">
-            {[...MAIN_NAV, ...SECONDARY_NAV].map((item) => (
-              <CommandItem key={item.href} onSelect={() => run(() => router.push(item.href))}>
-                <item.icon aria-hidden="true" />
-                {item.title}
-                <CommandShortcut className="num uppercase">{item.shortcut.join(" ")}</CommandShortcut>
+          <CommandInput placeholder="Type a command or search…" />
+          <CommandList>
+            <CommandEmpty>No results.</CommandEmpty>
+            <CommandGroup heading="Go to">
+              {[...MAIN_NAV, ...SECONDARY_NAV].map((item) => (
+                <CommandItem key={item.href} onSelect={() => run(() => router.push(item.href))}>
+                  <item.icon aria-hidden="true" />
+                  {item.title}
+                  <CommandShortcut className="num uppercase">{item.shortcut.join(" ")}</CommandShortcut>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+            {data.recentSearches.length > 0 ? (
+              <CommandGroup heading="Recent searches">
+                {data.recentSearches.map((search) => (
+                  <CommandItem
+                    key={search.id}
+                    value={`search ${search.label}`}
+                    onSelect={() => run(() => router.push(routes.search(search.id)))}
+                  >
+                    <Radar aria-hidden="true" />
+                    {search.label}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ) : null}
+            {otherWorkspaces.length > 0 ? (
+              <CommandGroup heading="Switch workspace">
+                {otherWorkspaces.map((workspace) => (
+                  <CommandItem
+                    key={workspace.id}
+                    value={`workspace ${workspace.name}`}
+                    onSelect={() =>
+                      run(async () => {
+                        const result = await switchWorkspaceAction(workspace.id);
+                        if (result?.error) toast.error(result.error);
+                      })
+                    }
+                  >
+                    <Building2 aria-hidden="true" />
+                    {workspace.name}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ) : null}
+            <CommandSeparator />
+            <CommandGroup heading="Theme">
+              <CommandItem onSelect={() => run(() => setTheme("light"))}>
+                <Sun aria-hidden="true" /> Light theme
               </CommandItem>
-            ))}
-          </CommandGroup>
-          {data.recentSearches.length > 0 ? (
-            <CommandGroup heading="Recent searches">
-              {data.recentSearches.map((search) => (
-                <CommandItem
-                  key={search.id}
-                  value={`search ${search.label}`}
-                  onSelect={() => run(() => router.push(routes.search(search.id)))}
-                >
-                  <Radar aria-hidden="true" />
-                  {search.label}
-                </CommandItem>
-              ))}
+              <CommandItem onSelect={() => run(() => setTheme("dark"))}>
+                <Moon aria-hidden="true" /> Dark theme
+              </CommandItem>
+              <CommandItem onSelect={() => run(() => setTheme("system"))}>
+                <Monitor aria-hidden="true" /> System theme
+              </CommandItem>
             </CommandGroup>
-          ) : null}
-          {otherWorkspaces.length > 0 ? (
-            <CommandGroup heading="Switch workspace">
-              {otherWorkspaces.map((workspace) => (
-                <CommandItem
-                  key={workspace.id}
-                  value={`workspace ${workspace.name}`}
-                  onSelect={() =>
-                    run(async () => {
-                      const result = await switchWorkspaceAction(workspace.id);
-                      if (result?.error) toast.error(result.error);
-                    })
-                  }
-                >
-                  <Building2 aria-hidden="true" />
-                  {workspace.name}
-                </CommandItem>
-              ))}
+            <CommandGroup heading="Account">
+              <CommandItem
+                onSelect={() =>
+                  run(async () => {
+                    await signOut();
+                    resetAnalytics();
+                    router.replace(routes.login);
+                    router.refresh();
+                  })
+                }
+              >
+                <LogOut aria-hidden="true" /> Sign out
+              </CommandItem>
             </CommandGroup>
-          ) : null}
-          <CommandSeparator />
-          <CommandGroup heading="Theme">
-            <CommandItem onSelect={() => run(() => setTheme("light"))}>
-              <Sun aria-hidden="true" /> Light theme
-            </CommandItem>
-            <CommandItem onSelect={() => run(() => setTheme("dark"))}>
-              <Moon aria-hidden="true" /> Dark theme
-            </CommandItem>
-            <CommandItem onSelect={() => run(() => setTheme("system"))}>
-              <Monitor aria-hidden="true" /> System theme
-            </CommandItem>
-          </CommandGroup>
-          <CommandGroup heading="Account">
-            <CommandItem
-              onSelect={() =>
-                run(async () => {
-                  await signOut();
-                  resetAnalytics();
-                  router.replace(routes.login);
-                  router.refresh();
-                })
-              }
-            >
-              <LogOut aria-hidden="true" /> Sign out
-            </CommandItem>
-          </CommandGroup>
-        </CommandList>
+          </CommandList>
         </Command>
       </CommandDialog>
     </CommandMenuContext>
