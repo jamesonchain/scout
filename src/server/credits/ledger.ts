@@ -48,3 +48,29 @@ export async function getCreditBalance(workspaceId: string, executor: Executor =
     .where(eq(creditLedger.workspaceId, workspaceId));
   return row?.balance ?? 0;
 }
+
+export type CreditSummary = {
+  /** Credits available now. */
+  balance: number;
+  /** All credits ever granted (trial, purchases, top ups, renewals). */
+  granted: number;
+  /** Credits spent on leads, net of refunds and adjustments. */
+  used: number;
+};
+
+/** Balance plus lifetime grants, for the credits meter. */
+export async function getCreditSummary(
+  workspaceId: string,
+  executor: Executor = db,
+): Promise<CreditSummary> {
+  const [row] = await executor
+    .select({
+      balance: sql<number>`coalesce(sum(${creditLedger.delta}), 0)::int`,
+      granted: sql<number>`coalesce(sum(${creditLedger.delta}) filter (where ${creditLedger.delta} > 0), 0)::int`,
+    })
+    .from(creditLedger)
+    .where(eq(creditLedger.workspaceId, workspaceId));
+  const balance = row?.balance ?? 0;
+  const granted = row?.granted ?? 0;
+  return { balance, granted, used: Math.max(0, granted - balance) };
+}
