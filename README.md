@@ -92,6 +92,17 @@ Screenshots and page copies go to Cloudflare R2 when all `R2_*` variables
 are set, and to a Postgres table served from `/api/files` otherwise. Use R2
 in production.
 
+## Leads
+
+Every business a search finds becomes a lead. The **Leads** page (`g l`) is
+a table with search, filters (scan state, Opportunity Score, category,
+search), sorting, column visibility, saved views, bulk scan and CSV export.
+A lead's page shows its screenshots, score ring and category bars, issues
+with fixes, brand kit, contacts found, notes and activity.
+
+A lead's first scan uses 1 credit from the workspace balance; opening a lead
+starts it. Later scans of the same lead are free.
+
 ## Background jobs
 
 Discovery searches and website scans run as [Inngest](https://www.inngest.com) functions served
