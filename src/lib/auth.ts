@@ -1,0 +1,91 @@
+import "server-only";
+import * as Sentry from "@sentry/nextjs";
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+import { magicLink } from "better-auth/plugins";
+import { db } from "@/db";
+import { accounts } from "@/db/schema/accounts";
+import { sessions } from "@/db/schema/sessions";
+import { users } from "@/db/schema/users";
+import { verifications } from "@/db/schema/verifications";
+import { env } from "@/env";
+import { sendEmail } from "@/lib/email/send";
+import { magicLinkEmail } from "@/lib/email/templates/magic-link";
+import { provisionWorkspaceForUser } from "@/server/workspaces/provision";
+
+const MAGIC_LINK_MINUTES = 15;
+
+export const auth = betterAuth({
+  appName: "Scout",
+  baseURL: env.BETTER_AUTH_URL,
+  secret: env.BETTER_AUTH_SECRET,
+  trustedOrigins: [env.NEXT_PUBLIC_APP_URL],
+
+  database: drizzleAdapter(db, {
+    provider: "pg",
+    schema: { user: users, session: sessions, account: accounts, verification: verifications },
+  }),
+
+  user: {
+    additionalFields: {
+      lastWorkspaceId: { type: "string", required: false, input: false },
+      onboardingCompletedAt: { type: "date", required: false, input: false },
+    },
+  },
+
+  session: {
+    expiresIn: 60 * 60 * 24 * 30, // 30 days
+    updateAge: 60 * 60 * 24, // refresh daily
+    cookieCache: { enabled: true, maxAge: 60 * 5 },
+  },
+
+  account: {
+    accountLinking: { enabled: true, trustedProviders: ["google"] },
+  },
+
+  socialProviders: {
+    google: {
+      clientId: env.GOOGLE_CLIENT_ID,
+      clientSecret: env.GOOGLE_CLIENT_SECRET,
+      prompt: "select_account",
+    },
+  },
+
+  databaseHooks: {
+    user: {
+      create: {
+        // Every user gets a workspace. If this fails, the app provisions one
+        // lazily on first visit (see getCurrentWorkspace), so sign up never breaks.
+        after: async (user) => {
+          try {
+            await provisionWorkspaceForUser(user);
+          } catch (error) {
+            Sentry.captureException(error, { tags: { area: "workspace_provision" } });
+          }
+        },
+      },
+    },
+  },
+
+  plugins: [
+    magicLink({
+      expiresIn: MAGIC_LINK_MINUTES * 60,
+      storeToken: "hashed",
+      sendMagicLink: async ({ email, url }) => {
+        if (process.env.NODE_ENV !== "production") {
+          console.info(`\n[auth] Magic link for ${email}:\n${url}\n`);
+        }
+        await sendEmail({
+          to: email,
+          tag: "magic_link",
+          content: magicLinkEmail({ url, expiresInMinutes: MAGIC_LINK_MINUTES }),
+        });
+      },
+    }),
+    // Must stay last: lets server actions set auth cookies.
+    nextCookies(),
+  ],
+});
+
+export type AuthSession = typeof auth.$Infer.Session;
