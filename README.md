@@ -103,6 +103,22 @@ with fixes, brand kit, contacts found, notes and activity.
 A lead's first scan uses 1 credit from the workspace balance; opening a lead
 starts it. Later scans of the same lead are free.
 
+## Audit reports
+
+On a scanned lead, **Create report** makes a public page at `/r/<slug>`
+themed in the prospect's logo and colors: website health, category scores,
+screenshots, the top issues with fixes, a redesign preview with a before and
+after slider, and your call to action (name, photo and booking link from
+**Settings → Branding**). The link is copied for you; **PDF** downloads the
+same report.
+
+The redesign preview needs `AI_API_KEY`: Gemini writes the hero and services
+copy from the prospect's real site text, then Scout draws it as an image.
+Without a key the report works and leaves the preview out.
+
+Views are counted when a person opens the link (not bots, link scanners or
+your own team). The first view emails you so you can follow up.
+
 ## Background jobs
 
 Discovery searches and website scans run as [Inngest](https://www.inngest.com) functions served
