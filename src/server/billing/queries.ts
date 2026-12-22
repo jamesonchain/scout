@@ -99,7 +99,7 @@ export async function isCheckoutRecorded(workspaceId: string, checkoutId: string
 /** The provider order behind one of the workspace's orders, for its invoice link. */
 export async function getOrderForInvoice(workspaceId: string, orderId: string) {
   const [row] = await db
-    .select({ providerOrderId: orders.providerOrderId, invoiceUrl: orders.invoiceUrl })
+    .select({ providerOrderId: orders.providerOrderId })
     .from(orders)
     .where(and(eq(orders.workspaceId, workspaceId), eq(orders.id, orderId)));
   return row ?? null;
