@@ -20,6 +20,8 @@ export const workspaces = pgTable("workspaces", {
   subscriptionId: text(),
   /** The provider's subscription status, e.g. active, past_due or canceled. */
   subscriptionStatus: text(),
+  /** True when the subscription ends at planRenewsAt instead of renewing. */
+  subscriptionCancelAtPeriodEnd: boolean().notNull().default(false),
 
   // Onboarding answers
   serviceType: text(),
