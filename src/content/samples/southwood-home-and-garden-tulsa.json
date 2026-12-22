@@ -153,5 +153,21 @@
     "mobile": "/samples/southwood-home-and-garden-tulsa/mobile.jpg",
     "redesign": "/samples/southwood-home-and-garden-tulsa/redesign.png",
     "logo": "/samples/southwood-home-and-garden-tulsa/logo.png"
+  },
+  "outreach": {
+    "subjects": [
+      "Southwood Home & Garden website review",
+      "Quick note on the Southwood Home & Garden site",
+      "Southwood Home & Garden mobile visitors",
+      "Tappable phone number for Southwood Home & Garden",
+      "Website audit for Southwood Home & Garden"
+    ],
+    "friendly": "Hi there,\n\nI looked over the Southwood Home & Garden website and noticed a few things making it harder for local customers to reach you. The main photo on mobile takes a while to load, which causes visitors to leave before seeing your work. Also, the phone number is not tappable on phones, so people have to copy and paste it just to call you. Fixing these small details helps turn more website visitors into actual plant buyers.\n\n{{report_link}}\n\nWould you like me to send over a few notes on how to fix these items?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "direct": "Hi there,\n\nI checked the Southwood Home & Garden site and found two issues hurting your local sales. Your phone number is not tappable on mobile devices, meaning smartphone users have to type it manually. On top of that, your main page image takes over fifteen seconds to load on phones, causing potential customers to give up and leave.\n\n{{report_link}}\n\nAre you open to a quick chat about fixing your mobile setup?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "expert": "Hi there,\n\nI ran a performance audit on the Southwood Home & Garden website and recorded a health score of 77 out of 100. The primary technical bottleneck is a slow main image render time of 15.3 seconds on mobile viewports, which heavily penalises your Google rankings and causes high bounce rates. Additionally, the phone number lacks a tel link for mobile users, creating friction that leads directly to missed calls and lost inquiries. Finally, the site currently displays no customer reviews or testimonials to build trust with new visitors.\n\n{{report_link}}\n\nWould you be interested in reviewing the full breakdown of these technical items?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "followUps": [
+      "Hi there,\n\nI wanted to add one more detail from the Southwood Home & Garden audit. Some of your contact form fields are missing visible labels, which means screen reader users cannot tell what information to type in. Fixing this improves accessibility and captures more inquiries.\n\n{{report_link}}\n\nDid you get a chance to look at the notes?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+      "Hi there,\n\nI know you are busy running Southwood Home & Garden. I will leave the website notes here in case you want to review them later.\n\n{{report_link}}\n\nWishing you a great week ahead.\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again."
+    ]
   }
 }
