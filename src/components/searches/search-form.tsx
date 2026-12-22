@@ -9,7 +9,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SUGGESTED_NICHES } from "@/config/onboarding";
 import { DEFAULT_RADIUS_KM, RADIUS_OPTIONS_KM } from "@/config/search";
-import { useActionToast } from "@/hooks/use-action-toast";
 import { cn } from "@/lib/utils";
 
 /**
@@ -19,7 +18,6 @@ import { cn } from "@/lib/utils";
 export function SearchForm({ defaults }: { defaults: { niche?: string | null; location?: string | null } }) {
   const [state, action] = useActionState(startSearchAction, null);
   const [niche, setNiche] = useState(defaults.niche ?? "");
-  useActionToast(state);
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
 
   return (
