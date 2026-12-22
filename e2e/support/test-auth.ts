@@ -1,6 +1,7 @@
 /**
- * Test-only Better Auth instance with the testUtils plugin. It shares the
- * app's database, secret and table mapping, so the session cookies it issues
+ * Test-only Better Auth instance with the testUtils plugin. It uses the
+ * local test database (DATABASE_URL_TEST) that the e2e server also runs on,
+ * and the app's secret and table mapping, so the session cookies it issues
  * are accepted by the running app. Never imported by app code.
  */
 import * as nextEnvModule from "@next/env";
@@ -21,7 +22,8 @@ nextEnv.loadEnvConfig(process.cwd());
 export const E2E_EMAIL_DOMAIN = "e2e.scout.test";
 
 export function createTestAuth() {
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  // Tests only ever touch the local test database, never DATABASE_URL (Neon).
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL_TEST });
   const db = drizzle({ client: pool, casing: "snake_case" });
   const auth = betterAuth({
     baseURL: process.env.BETTER_AUTH_URL,
