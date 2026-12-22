@@ -1,0 +1,50 @@
+import { Radar, Users } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Container } from "@/components/layout/container";
+import { PageHeader } from "@/components/layout/page-header";
+import { LeadsTable } from "@/components/leads/leads-table";
+import { EmptyState } from "@/components/states/empty-state";
+import { Button } from "@/components/ui/button";
+import { routes } from "@/config/routes";
+import { listLeads } from "@/server/leads/queries";
+import { listSavedViews } from "@/server/leads/views";
+import { requireWorkspace } from "@/server/workspaces/current";
+
+export const metadata: Metadata = { title: "Leads" };
+
+export default async function LeadsPage() {
+  const { workspace } = await requireWorkspace();
+  const [rows, views] = await Promise.all([listLeads(workspace.id), listSavedViews(workspace.id)]);
+
+  return (
+    <Container size="xl" className="flex flex-col gap-8 py-8">
+      <PageHeader
+        title="Leads"
+        description="Every business your searches found. Scan a lead to audit its website and score it; the first scan of a lead uses 1 credit."
+        actions={
+          <Button asChild variant="outline">
+            <Link href={routes.newSearch}>
+              <Radar aria-hidden="true" />
+              New search
+            </Link>
+          </Button>
+        }
+      />
+      {rows.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="No leads yet"
+          description="Run a search to find local businesses. Every business it finds becomes a lead here."
+          action={
+            <Button asChild variant="outline">
+              <Link href={routes.newSearch}>Start a search</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <LeadsTable rows={rows} views={views} />
+      )}
+    </Container>
+  );
+}
