@@ -1,6 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
-import { SiteHeader } from "@/components/layout/site-header";
 import { ScoreBadge } from "@/components/scores/score-badge";
 import { siteConfig } from "@/config/site";
 
@@ -13,8 +12,6 @@ const steps = [
 export default function Home() {
   return (
     <>
-      <SiteHeader />
-      <main className="flex flex-1 flex-col">
         <Container className="flex flex-col gap-16 py-24 sm:py-32">
           <section className="flex max-w-2xl flex-col gap-6">
             <span className="inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-xs text-muted-foreground">
@@ -59,7 +56,6 @@ export default function Home() {
             </div>
           </section>
         </Container>
-      </main>
     </>
   );
 }
