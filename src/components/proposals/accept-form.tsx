@@ -48,6 +48,7 @@ export function AcceptForm({ slug, total, senderName }: Props) {
             name="name"
             autoComplete="name"
             required
+            className="bg-background"
             aria-invalid={state.fieldErrors?.name ? true : undefined}
             aria-describedby="accept-name-error"
           />
@@ -61,6 +62,7 @@ export function AcceptForm({ slug, total, senderName }: Props) {
             type="email"
             autoComplete="email"
             required
+            className="bg-background"
             aria-invalid={state.fieldErrors?.email ? true : undefined}
             aria-describedby="accept-email-error"
           />
