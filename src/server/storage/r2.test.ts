@@ -11,7 +11,7 @@ const config = {
 
 describe("createR2Storage", () => {
   it("uploads with a signed PUT to the bucket endpoint", async () => {
-    const fetchImpl = vi.fn(async (_req: Request) => new Response(null, { status: 200 }));
+    const fetchImpl = vi.fn<(req: Request) => Promise<Response>>(async () => new Response(null, { status: 200 }));
     const storage = createR2Storage(config, fetchImpl as unknown as typeof fetch);
     await storage.put("scans/s1/desktop.jpg", new Uint8Array([1, 2, 3]), "image/jpeg");
     const request = fetchImpl.mock.calls[0][0];
