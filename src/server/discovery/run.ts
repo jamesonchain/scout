@@ -1,0 +1,92 @@
+import "server-only";
+import * as Sentry from "@sentry/nextjs";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { searches } from "@/db/schema/searches";
+import { getContextDev, recordContextDevCost } from "@/server/providers/context-dev";
+import { failSearch, markSearchRunning, updateSearchProgress } from "@/server/searches/progress";
+import { DiscoveryError, type StepRunner, discoverBusinesses } from "./pipeline";
+import { geocodeLocation } from "./providers/nominatim";
+import { queryOverpass } from "./providers/overpass";
+import { saveDiscoveryResults } from "./store";
+
+/** Shown when a search fails for a reason that is not the user's input. */
+export const GENERIC_SEARCH_ERROR = "Something went wrong while searching. Please try again.";
+
+/** Runs every step inline: used when no job runner is available. */
+export const inlineSteps: StepRunner = (_id, fn) => fn();
+
+/**
+ * Runs a queued search end to end: discovery, then saving leads. Safe to
+ * call more than once; finished searches are left alone. A DiscoveryError
+ * fails the search with its message; other errors are rethrown so the job
+ * runner can retry them.
+ */
+export async function runSearch(searchId: string, step: StepRunner): Promise<void> {
+  const search = await step("load-search", async () => {
+    // Only plain fields: step results are serialized as JSON between retries.
+    const [row] = await db
+      .select({
+        workspaceId: searches.workspaceId,
+        createdById: searches.createdById,
+        niche: searches.niche,
+        location: searches.location,
+        radiusKm: searches.radiusKm,
+        status: searches.status,
+      })
+      .from(searches)
+      .where(eq(searches.id, searchId))
+      .limit(1);
+    return row ?? null;
+  });
+  if (!search || search.status === "completed" || search.status === "failed") return;
+
+  const started = await step("mark-running", () => markSearchRunning(searchId));
+  if (!started) return;
+
+  try {
+    const result = await discoverBusinesses(
+      { niche: search.niche, location: search.location, radiusKm: search.radiusKm },
+      {
+        step,
+        geocode: (location) => geocodeLocation(location),
+        contextDev: getContextDev(),
+        overpass: (query) => queryOverpass(query),
+        onProgress: (progress, message) => updateSearchProgress(searchId, progress, message),
+        onCost: (operation, credits) =>
+          recordContextDevCost({
+            operation,
+            credits,
+            workspaceId: search.workspaceId,
+            referenceType: "search",
+            referenceId: searchId,
+          }),
+      },
+    );
+    for (const warning of result.warnings) {
+      Sentry.captureMessage(`Discovery source failed: ${warning}`, { level: "warning", tags: { searchId } });
+    }
+
+    await step("save-results", async () => {
+      await updateSearchProgress(searchId, 90, `Saving ${result.businesses.length} businesses`);
+      return saveDiscoveryResults({ searchId, workspaceId: search.workspaceId, actorId: search.createdById, result });
+    });
+  } catch (error) {
+    if (error instanceof DiscoveryError) {
+      await step("fail-search", () => failSearch(searchId, error.message));
+      return;
+    }
+    throw error;
+  }
+}
+
+/** Runs a search without a job runner, failing it with a generic message on errors. */
+export async function runSearchInline(searchId: string): Promise<void> {
+  try {
+    await runSearch(searchId, inlineSteps);
+  } catch (error) {
+    Sentry.captureException(error, { tags: { area: "discovery", searchId } });
+    console.error("Search failed", searchId, error);
+    await failSearch(searchId, GENERIC_SEARCH_ERROR);
+  }
+}
