@@ -167,7 +167,7 @@ export function CommandMenuButton() {
       aria-keyshortcuts="Meta+K Control+K"
     >
       <Search aria-hidden="true" />
-      <span className="hidden flex-1 text-left font-normal sm:inline">Search or jump to…</span>
+      <span className="flex-1 truncate text-left font-normal">Search or jump to…</span>
       <span className="hidden items-center gap-0.5 sm:flex">
         <Kbd>⌘</Kbd>
         <Kbd>K</Kbd>
