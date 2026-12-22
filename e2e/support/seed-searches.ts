@@ -14,7 +14,12 @@ export async function workspaceIdFor(pool: Pool, userId: string): Promise<string
 }
 
 /** Seeds a completed search with three businesses, nearest first. */
-export async function seedCompletedSearch(pool: Pool, workspaceId: string, userId: string) {
+export async function seedCompletedSearch(pool: Pool, workspaceId: string, userId: string): Promise<string> {
+  return (await seedCompletedSearchWithLeads(pool, workspaceId, userId)).searchId;
+}
+
+/** Like seedCompletedSearch, also returning the lead ids in rank order. */
+export async function seedCompletedSearchWithLeads(pool: Pool, workspaceId: string, userId: string) {
   const searchId = id("srch");
   await pool.query(
     `insert into searches (id, workspace_id, created_by_id, niche, location, radius_km, status, progress, result_count, source_counts, completed_at)
@@ -26,9 +31,11 @@ export async function seedCompletedSearch(pool: Pool, workspaceId: string, userI
     { name: "Rose City Rolls", rating: 4.5, reviews: 88, distance: 2.1, via: "maps" },
     { name: "Hearth Loaf Co", rating: null, reviews: null, distance: null, via: "search" },
   ];
+  const leadIds: string[] = [];
   for (const [rank, b] of businesses.entries()) {
     const businessId = id("biz");
     const leadId = id("lead");
+    leadIds.push(leadId);
     const domain = `${b.name.toLowerCase().replace(/[^a-z]+/g, "")}-${randomUUID().slice(0, 6)}.${E2E_BUSINESS_DOMAIN}`;
     await pool.query(
       `insert into businesses (id, name, domain, website, category, rating, review_count, source, source_id)
@@ -47,7 +54,7 @@ export async function seedCompletedSearch(pool: Pool, workspaceId: string, userI
       [searchId, leadId, rank, b.distance, b.via],
     );
   }
-  return searchId;
+  return { searchId, leadIds };
 }
 
 /** The Opportunity Score of the one seeded lead that has a finished scan. */
@@ -64,11 +71,27 @@ async function seedCompletedScan(
      values ($1, $2, $3, $4, 'completed', $5, '{"speed":20,"mobile":20,"seo":40}', now(), now() + interval '14 days')`,
     [scanId, input.businessId, input.domain, `https://${input.domain}`, input.opportunityScore],
   );
-  await pool.query(`update leads set latest_scan_id = $1, opportunity_score = $2 where id = $3`, [
+  await pool.query(`update leads set latest_scan_id = $1, opportunity_score = $2, unlocked_at = now() where id = $3`, [
     scanId,
     input.opportunityScore,
     input.leadId,
   ]);
+  const issues = [
+    ["mobile", "critical", "no_viewport_meta", "Not built for phones", "Phones show a shrunken desktop page.", "Rebuild the pages with a responsive layout."],
+    ["conversion", "high", "no_click_to_call", "Phone number is not tappable", "Phone visitors cannot tap to call.", "Make the phone number a tap-to-call link."],
+  ];
+  for (const [index, [category, severity, code, title, description, fix]] of issues.entries()) {
+    await pool.query(
+      `insert into issues (id, scan_id, category, severity, code, title, description, fix, sort_order)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [id("iss"), scanId, category, severity, code, title, description, fix, index],
+    );
+  }
+  await pool.query(
+    `insert into brand_kits (id, business_id, domain, title, colors, fonts, socials)
+     values ($1, $2, $3, 'Crust & Crumb Bakery', '[{"hex":"#b45309","role":"primary"}]', '[{"name":"Lora","usage":"h1, h2"}]', '[]')`,
+    [id("brand"), input.businessId, input.domain],
+  );
 }
 
 /** Seeds a search that failed with a user facing message. */
