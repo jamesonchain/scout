@@ -162,8 +162,11 @@ export default async function PublicProposalPage({ params }: PageProps<"/p/[slug
           {status === "accepted" ? (
             <p className="flex items-start gap-2 text-sm">
               <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
-              Accepted by {proposal.acceptedByName}
-              {proposal.acceptedAt ? ` on ${longDate.format(proposal.acceptedAt)}` : ""}.
+              <span>
+                Accepted by {proposal.acceptedByName}
+                {proposal.acceptedAt ? ` on ${longDate.format(proposal.acceptedAt)}` : ""}. {sender.name} has been told
+                and will be in touch to get started.
+              </span>
             </p>
           ) : status === "expired" || status === "declined" ? (
             <p className="text-sm text-muted-foreground">
