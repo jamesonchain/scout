@@ -142,8 +142,10 @@ test.describe("the client", () => {
     await page.getByLabel("Email").fill("pat@crustandcrumb.test");
     await page.getByLabel(/I accept the scope/).check();
     await page.getByRole("button", { name: "Accept proposal" }).click();
-    await expect(page.getByText(/Accepted\./).first()).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Accepted" })).toBeVisible();
+    // The page refreshes into its accepted state, which keeps the confirmation.
+    const accepted = page.getByRole("region", { name: "Accepted" });
+    await expect(accepted).toContainText("Accepted by Pat Baker");
+    await expect(accepted).toContainText("will be in touch");
   });
 });
 
