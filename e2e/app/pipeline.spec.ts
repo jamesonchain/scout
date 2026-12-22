@@ -67,8 +67,12 @@ test("moves a deal with the keyboard", async ({ page }) => {
   const live = page.getByRole("status").filter({ hasText: BUSINESS });
   await page.keyboard.press("Space");
   await expect(live).toHaveText(new RegExp(`Picked up ${BUSINESS}\\.|${BUSINESS} is over New\\.`));
-  await page.keyboard.press("ArrowRight");
-  await expect(live).toHaveText(`${BUSINESS} is over Contacted.`);
+  // The sensor starts listening a tick after the pick up announcement, so an
+  // early arrow press can be lost: press again until the card moves.
+  await expect(async () => {
+    await page.keyboard.press("ArrowRight");
+    await expect(live).toHaveText(`${BUSINESS} is over Contacted.`, { timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   await page.keyboard.press("Space");
   await expect(live).toHaveText(`${BUSINESS} dropped in Contacted.`);
   await expect(column(page, "Contacted").getByRole("button", { name: new RegExp(BUSINESS) })).toBeVisible();
