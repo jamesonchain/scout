@@ -10,6 +10,7 @@ import { BrandKitPanel } from "@/components/leads/brand-kit-panel";
 import { ContactsPanel } from "@/components/leads/contacts-panel";
 import { IssuesList } from "@/components/leads/issues-list";
 import { LeadNotes } from "@/components/leads/lead-notes";
+import { ReportPanel } from "@/components/reports/report-panel";
 import { SiteScreenshots } from "@/components/leads/site-screenshots";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
@@ -22,7 +23,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { routes } from "@/config/routes";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { collectContacts } from "@/lib/leads/contacts";
+import { env } from "@/env";
 import { getLeadDetail } from "@/server/leads/queries";
+import { getLatestLeadReport } from "@/server/reports/queries";
+import { rescuePendingPreview } from "@/server/reports/rescue";
 import { rescueQueuedScan } from "@/server/scan/rescue";
 import type { StoredSignals } from "@/server/scan/store";
 import { fileUrl } from "@/server/storage";
@@ -33,13 +37,15 @@ export const metadata: Metadata = { title: "Lead" };
 export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const { id } = await params;
   const { workspace } = await requireWorkspace();
-  const lead = await getLeadDetail(workspace.id, id);
+  const [lead, report] = await Promise.all([getLeadDetail(workspace.id, id), getLatestLeadReport(workspace.id, id)]);
   if (!lead) notFound();
 
   const { business, scan, brandKit } = lead;
   if (scan?.status === "queued") await rescueQueuedScan(scan.id, workspace.id);
   const now = new Date();
   const scanning = scan?.status === "queued" || scan?.status === "running";
+  if (report?.previewStatus === "pending") await rescuePendingPreview(report.id);
+  const previewPending = report?.previewStatus === "pending";
   const completed = scan?.status === "completed" && scan.opportunityScore !== null;
   const signals = (scan?.signals ?? null) as StoredSignals | null;
   const contacts = collectContacts({
@@ -186,6 +192,31 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         </div>
 
         <aside className="flex flex-col gap-6" aria-label="Lead details">
+          {completed ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Audit report</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ReportPanel
+                  leadId={lead.lead.id}
+                  report={
+                    report
+                      ? {
+                          id: report.id,
+                          url: new URL(routes.report(report.slug), env.NEXT_PUBLIC_APP_URL).toString(),
+                          pdfUrl: routes.reportPdf(report.slug),
+                          previewStatus: report.previewStatus,
+                          viewCount: report.viewCount,
+                          lastViewed: report.lastViewedAt ? formatRelativeTime(report.lastViewedAt, now) : null,
+                          outdated: report.scanId !== scan.id,
+                        }
+                      : null
+                  }
+                />
+              </CardContent>
+            </Card>
+          ) : null}
           <Card>
             <CardHeader>
               <CardTitle>Contacts found</CardTitle>
@@ -222,7 +253,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
           </Card>
         </aside>
       </div>
-      <ScanWatcher active={scanning} />
+      <ScanWatcher active={scanning || previewPending} />
     </Container>
   );
 }
