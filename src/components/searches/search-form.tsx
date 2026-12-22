@@ -40,7 +40,7 @@ export function SearchForm({ defaults }: { defaults: { niche?: string | null; lo
           aria-describedby="niche-hint niche-error"
         />
       </FormField>
-      <div className="-mt-3 flex flex-wrap gap-1.5" aria-label="Suggested niches">
+      <div role="group" className="-mt-3 flex flex-wrap gap-1.5" aria-label="Suggested niches">
         {SUGGESTED_NICHES.map((suggestion) => (
           <button
             key={suggestion}
