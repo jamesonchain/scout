@@ -26,7 +26,7 @@ export function PipelineColumn({ stage, deals, now, onOpen }: Props) {
     <section
       aria-labelledby={headingId}
       className={cn(
-        "flex w-72 shrink-0 flex-col rounded-lg border bg-muted/30 transition-colors motion-reduce:transition-none",
+        "flex max-h-full w-72 shrink-0 flex-col rounded-lg border bg-muted/30 transition-colors motion-reduce:transition-none",
         isOver && "border-brand/40 bg-brand-subtle/40",
       )}
     >
@@ -42,12 +42,12 @@ export function PipelineColumn({ stage, deals, now, onOpen }: Props) {
         {total > 0 ? <span className="num text-xs text-muted-foreground">{formatMoney(total)}</span> : null}
       </header>
       <SortableContext id={stage.id} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
-        <ul ref={setNodeRef} className="flex min-h-24 flex-1 flex-col gap-2 px-2 pb-2">
+        <ul ref={setNodeRef} className="flex min-h-24 flex-col gap-2 overflow-y-auto px-2 pb-2">
           {deals.map((deal) => (
             <SortableDealCard key={deal.id} deal={deal} stageId={stage.id} now={now} onOpen={onOpen} />
           ))}
           {deals.length === 0 ? (
-            <li className="flex flex-1 items-center justify-center rounded-md border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
+            <li className="flex items-center justify-center rounded-md border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
               Drop deals here
             </li>
           ) : null}
