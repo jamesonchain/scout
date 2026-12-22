@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
     SENTRY_DSN: process.env.SENTRY_DSN ?? "",
   },
   cacheComponents: true,
+  // Native binary: load it from node_modules at runtime instead of bundling it.
+  serverExternalPackages: ["@resvg/resvg-js"],
   partialPrefetching: true,
   // First-party proxy for PostHog so analytics isn't blocked by ad blockers.
   async rewrites() {
