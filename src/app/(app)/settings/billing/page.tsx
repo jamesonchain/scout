@@ -29,7 +29,7 @@ export default async function BillingSettingsPage({ searchParams }: PageProps<"/
       {checkoutId ? <CheckoutReturn key={checkoutId} checkoutId={checkoutId} recorded={recorded} /> : null}
       {params.invoice === "unavailable" ? (
         <p role="status" className="rounded-[10px] border bg-card px-4 py-3 text-sm text-muted-foreground">
-          That invoice is not ready yet. Invoices and receipts are also in Manage subscription.
+          That invoice is still being prepared. Try again in a minute.
         </p>
       ) : null}
       <CurrentPlan
