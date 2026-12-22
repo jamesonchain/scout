@@ -50,6 +50,8 @@ export const orders = pgTable(
     feeCents: integer().notNull().default(0),
     refundedCents: integer().notNull().default(0),
     chargebackCents: integer().notNull().default(0),
+    /** Latest dispute status from the provider, e.g. needs_response, won or lost. */
+    disputeStatus: text(),
     creditsGranted: integer().notNull().default(0),
     invoiceUrl: text(),
     metadata: jsonb().$type<Record<string, unknown>>(),
