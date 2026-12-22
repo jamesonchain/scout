@@ -1,6 +1,7 @@
 import type { StepRunner } from "@/server/discovery/pipeline";
 import type { ContextDevClient } from "@/server/providers/context-dev";
 import type { FileStorage } from "@/server/storage/types";
+import { dropBlockedMeasurements } from "./blocked";
 import { extractHtmlSignals } from "./html/signals";
 import { captureMobile, lookupBrand, scrapePage } from "./providers/context-dev";
 import { imageExtension } from "./providers/data-url";
@@ -188,23 +189,33 @@ export async function runScanPipeline(
     return { security, links };
   });
 
-  const score = scoreScan({
-    url: finalUrl,
-    html: loaded?.signals ?? null,
+  // A page loaded in a browser while PageSpeed or our own checks hit bot protection: ignore the wall.
+  const measured = dropBlockedMeasurements({
+    renderedUrl: loaded?.finalUrl ?? null,
     mobile,
     desktop,
     security: checks.security,
     links: checks.links,
+  });
+  warnings.push(...measured.warnings);
+
+  const score = scoreScan({
+    url: finalUrl,
+    html: loaded?.signals ?? null,
+    mobile: measured.mobile,
+    desktop: measured.desktop,
+    security: measured.security,
+    links: measured.links,
     now: deps.now(),
   });
 
   return {
     finalUrl,
     html: loaded?.signals ?? null,
-    mobile,
-    desktop,
-    security: checks.security,
-    links: checks.links,
+    mobile: measured.mobile,
+    desktop: measured.desktop,
+    security: measured.security,
+    links: measured.links,
     brand,
     keys: { ...(loaded?.keys ?? { desktop: null, html: null, markdown: null }), mobile: mobileKey },
     score,
