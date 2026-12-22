@@ -6,6 +6,7 @@
 import { spawn } from "node:child_process";
 import { loadEnvConfig } from "@next/env";
 import { isLocalDatabaseUrl } from "../src/lib/db-url";
+import { E2E_BILLING_ENV } from "../e2e/support/billing-env";
 
 loadEnvConfig(process.cwd());
 
@@ -19,7 +20,9 @@ const port = process.env.E2E_PORT ?? "3100";
 // Next loads .env.local too, but never overrides variables already set here.
 const child = spawn("pnpm", ["exec", "next", "start", "--port", port], {
   stdio: "inherit",
-  env: { ...process.env, DATABASE_URL: url },
+  // Billing uses a fake token and test products and secret, so tests can send
+  // signed webhooks and can never reach the real Polar sandbox.
+  env: { ...process.env, DATABASE_URL: url, ...E2E_BILLING_ENV },
 });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
