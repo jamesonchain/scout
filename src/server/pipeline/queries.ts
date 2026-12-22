@@ -16,6 +16,7 @@ export type PipelineDeal = {
   nextStep: string | null;
   nextStepAt: Date | null;
   lostReason: string | null;
+  proposalId: string | null;
   proposalStatus: string | null;
 };
 
@@ -56,17 +57,21 @@ export async function getPipeline(workspaceId: string) {
       .orderBy(asc(deals.position)),
   ]);
 
-  const statuses = new Map<string, string>();
+  const statuses = new Map<string, { id: string; status: string }>();
   if (rows.length > 0) {
     const latest = await db
-      .select({ dealId: proposals.dealId, status: proposals.status })
+      .select({ id: proposals.id, dealId: proposals.dealId, status: proposals.status })
       .from(proposals)
       .where(and(eq(proposals.workspaceId, workspaceId), inArray(proposals.dealId, rows.map((r) => r.id))))
       .orderBy(desc(proposals.createdAt));
-    for (const p of latest) if (!statuses.has(p.dealId)) statuses.set(p.dealId, p.status);
+    for (const p of latest) if (!statuses.has(p.dealId)) statuses.set(p.dealId, { id: p.id, status: p.status });
   }
 
-  const dealsView: PipelineDeal[] = rows.map((r) => ({ ...r, proposalStatus: statuses.get(r.id) ?? null }));
+  const dealsView: PipelineDeal[] = rows.map((r) => ({
+    ...r,
+    proposalId: statuses.get(r.id)?.id ?? null,
+    proposalStatus: statuses.get(r.id)?.status ?? null,
+  }));
   return { stages: stages as PipelineStageView[], deals: dealsView };
 }
 
