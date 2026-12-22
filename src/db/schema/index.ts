@@ -19,3 +19,4 @@ export * from "./credit-ledger";
 export * from "./webhook-events";
 export * from "./usage-costs";
 export * from "./audit-log";
+export * from "./relations";
