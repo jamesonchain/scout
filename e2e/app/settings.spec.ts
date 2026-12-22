@@ -40,11 +40,12 @@ test.describe("settings", () => {
 
   test("validates the booking link", async ({ page }) => {
     await page.goto("/settings/branding");
-    await page.getByLabel("Booking link").fill("cal.com/erin");
-    await page.getByRole("button", { name: "Save" }).click();
+    const section = page.getByRole("region", { name: "Report call to action" });
+    await section.getByLabel("Booking link").fill("cal.com/erin");
+    await section.getByRole("button", { name: "Save" }).click();
     await expect(page.locator("#bookingUrl-error")).toContainText("https://");
-    await page.getByLabel("Booking link").fill("https://cal.com/erin");
-    await page.getByRole("button", { name: "Save" }).click();
+    await section.getByLabel("Booking link").fill("https://cal.com/erin");
+    await section.getByRole("button", { name: "Save" }).click();
     await slowExpect(page.getByText("Branding saved.")).toBeVisible();
   });
 
