@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("auth", () => {
+  test("protected pages redirect to login and keep the destination", async ({ page }) => {
+    await page.goto("/overview");
+    await expect(page).toHaveURL(/\/login\?next=%2Foverview$/);
+    await expect(page.getByRole("heading", { name: "Sign in to Scout" })).toBeVisible();
+  });
+
+  test("login offers Google and email", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+    await expect(page.getByLabel("Work email")).toBeVisible();
+  });
+
+  test("an invalid email is rejected before sending", async ({ page }) => {
+    await page.goto("/login");
+    await page.getByLabel("Work email").fill("not-an-email");
+    await page.getByRole("button", { name: "Continue with email" }).click();
+    await expect(page.getByRole("alert")).toHaveText("Enter a valid email address.");
+  });
+
+  test("an expired magic link explains what happened", async ({ page }) => {
+    await page.goto("/login?error=EXPIRED_TOKEN");
+    await expect(page.getByRole("alert")).toContainText("expired or was already used");
+  });
+
+  test("an unknown invite token shows a clear message", async ({ page }) => {
+    await page.goto("/invite/does-not-exist");
+    await expect(page.getByRole("heading", { name: "Invite not found" })).toBeVisible();
+  });
+
+  test("home links to sign in", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/login$/);
+  });
+});
