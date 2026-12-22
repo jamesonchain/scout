@@ -67,3 +67,11 @@ pushed immediately.
   Agency 3).
 - **Trusted origins.** Only `NEXT_PUBLIC_APP_URL` may call auth endpoints.
   Requests from other origins get 403.
+
+## 2026-12-22 — Stage 3 app shell
+
+- **Streamed shell.** The app layout reads the session inside `<Suspense>`, so
+  the sidebar and top bar stream in behind a skeleton. A side effect: pages
+  inside the shell that call `notFound()` render the 404 page with status 200,
+  because the status is sent before the page streams. Crawlers never see these
+  signed-in pages, so this is acceptable.
