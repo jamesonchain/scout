@@ -17,3 +17,10 @@ export const PLAN_PRODUCT_ENV = {
 export function isPaidPlanId(value: string): value is PaidPlanId {
   return (PAID_PLAN_IDS as readonly string[]).includes(value);
 }
+
+/**
+ * Polar's merchant of record fee, used to estimate fees per order for the
+ * profit records: 4% plus 40 cents per transaction. Orders do not carry the
+ * fee, so this is an estimate; see DECISIONS.md.
+ */
+export const PROVIDER_FEE = { basisPoints: 400, fixedCents: 40 } as const;
