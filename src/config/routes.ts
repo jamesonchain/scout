@@ -7,6 +7,8 @@ export const routes = {
   searches: "/searches",
   newSearch: "/searches/new",
   search: (id: string) => `/searches/${id}`,
+  leads: "/leads",
+  lead: (id: string) => `/leads/${id}`,
   settings: "/settings",
   settingsProfile: "/settings/profile",
   settingsTeam: "/settings/team",
