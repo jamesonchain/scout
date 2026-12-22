@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Scout
 
-## Getting Started
+Scout is a SaaS web app. This repository is currently the project skeleton:
+Next.js (App Router), TypeScript (strict), Tailwind CSS and ESLint, with
+environment validation in place. Features come next.
 
-First, run the development server:
+## Requirements
+
+- Node.js 20.9 or later
+- pnpm
+
+## Install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/jamesonchain/scout.git
+cd scout
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Configure `.env.local`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open `.env.local` and fill in the values. Every variable is listed and grouped
+in `.env.example` with a comment explaining what it is for.
 
-## Learn More
+These are **required** now (validated by `src/env.ts`):
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | What to put |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string |
+| `BETTER_AUTH_SECRET` | Random string, 32+ characters (`openssl rand -base64 32`) |
+| `BETTER_AUTH_URL` | App URL, e.g. `http://localhost:3000` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | From a Google Cloud OAuth client |
+| `RESEND_API_KEY` | From your Resend dashboard |
+| `EMAIL_FROM` | Sender, e.g. `Scout <hello@yourdomain.com>` |
+| `NEXT_PUBLIC_APP_URL` | App URL, e.g. `http://localhost:3000` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Everything else is optional for now. If a required variable is missing or
+invalid, the app fails with an error naming each one.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`.env.local` is git-ignored. Never commit it.
 
-## Deploy on Vercel
+## Run
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm dev      # development server at http://localhost:3000
+pnpm build    # production build
+pnpm start    # run the production build
+pnpm lint     # lint
+```
