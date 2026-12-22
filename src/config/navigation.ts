@@ -1,4 +1,4 @@
-import { LayoutDashboard, Radar, Settings, Users, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, LifeBuoy, Radar, Settings, Users, type LucideIcon } from "lucide-react";
 import { routes } from "@/config/routes";
 
 export type NavItem = {
@@ -18,6 +18,7 @@ export const MAIN_NAV: NavItem[] = [
 
 export const SECONDARY_NAV: NavItem[] = [
   { title: "Settings", href: routes.settings, icon: Settings, shortcut: ["g", ","] },
+  { title: "Help", href: routes.help, icon: LifeBuoy, shortcut: ["g", "h"] },
 ];
 
 /** True when `pathname` is the item's page or one of its sub-pages. */
