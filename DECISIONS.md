@@ -371,3 +371,5 @@ pushed immediately.
   server is never reused, so a test can never write to Neon. `src/db` uses
   node-postgres for local URLs and the Neon driver otherwise. A full run now
   takes about 15 seconds.
+- **Vercel region pinned to fra1.** `vercel.json` sets `regions: ["fra1"]` so
+  functions run next to the Neon database in Frankfurt.
