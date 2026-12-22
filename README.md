@@ -49,3 +49,20 @@ Required from the start:
 Everything else is optional until the stage that uses it. Sentry and PostHog
 switch on automatically when `SENTRY_DSN` and `NEXT_PUBLIC_POSTHOG_KEY` are
 set. `.env.local` is git-ignored; never commit it.
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Development server |
+| `pnpm build` / `pnpm start` | Production build and server |
+| `pnpm typecheck` | TypeScript, no emit |
+| `pnpm lint` | ESLint |
+| `pnpm test` | Unit tests (Vitest) |
+| `pnpm test:e2e` | Playwright smoke tests against a production build |
+| `pnpm db:generate` | Generate a migration from schema changes |
+| `pnpm db:migrate` | Apply migrations |
+| `pnpm db:seed` | Upsert reference data (plans) |
+| `pnpm db:studio` | Browse the database |
+
+Run `pnpm exec playwright install chromium` once before the first e2e run.
