@@ -99,3 +99,10 @@ pushed immediately.
 - **Hosting region.** The Neon database is in AWS eu-central-1 (Frankfurt), so
   Vercel functions should run in `fra1` next to it. From far away each query
   costs about 165 ms, and a shell render makes several in sequence.
+
+## 2026-12-22 — Stage 4 discovery engine
+
+- **Listing parser over Yelp.** Context.dev has Google Maps and Yelp listing
+  parsers. Yelp results carry no website, and Scout audits websites, so the
+  Google Maps parser is the primary source. One call returns up to about 200
+  places for 1 credit.
