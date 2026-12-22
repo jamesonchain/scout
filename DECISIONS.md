@@ -87,3 +87,7 @@ pushed immediately.
 - **Activity chart.** One grouped query per source (searches, leads, scans,
   report views) over the last 30 days, bucketed by UTC day and zero filled in
   TypeScript. With no activity the chart is replaced by an empty state.
+- **Lazy provisioning is serialized.** If the sign up hook failed, the first
+  visit creates the workspace. Parallel first requests take a per-user Postgres
+  advisory lock and re-check, so they share one workspace instead of racing on
+  the slug.
