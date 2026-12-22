@@ -1,4 +1,4 @@
-import type { IssueCategory, IssueSeverity } from "@/db/schema";
+import type { BrandColor, IssueCategory, IssueSeverity } from "@/db/schema";
 
 /** Everything read from a page's HTML that the scoring engine needs. */
 export type HtmlSignals = {
@@ -86,11 +86,12 @@ export type BrandData = {
   slogan: string | null;
   logoUrl: string | null;
   iconUrl: string | null;
-  colors: { hex: string; name?: string }[];
+  colors: BrandColor[];
   fonts: { name: string; usage?: string }[];
   socials: { type: string; url: string }[];
   email: string | null;
   phone: string | null;
+  address: string | null;
 };
 
 /** The input to the scoring engine: every check for one site. */
