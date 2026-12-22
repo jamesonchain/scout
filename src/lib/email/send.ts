@@ -22,7 +22,12 @@ export type SendEmailInput = {
  * Sends one transactional email through Resend and records its cost.
  * Throws when Resend rejects the send so callers can surface the error.
  */
-export async function sendEmail(input: SendEmailInput): Promise<{ id: string }> {
+export async function sendEmail(input: SendEmailInput): Promise<{ id: string | null }> {
+  // .test is reserved (RFC 2606) and can never receive mail: used by test users.
+  if (/\.test$/i.test(input.to.split("@")[1] ?? "")) {
+    console.info(`Skipped email "${input.tag}" to a .test address`);
+    return { id: null };
+  }
   const { data, error } = await resend.emails.send(
     {
       from: env.EMAIL_FROM,
