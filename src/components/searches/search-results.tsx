@@ -1,6 +1,8 @@
 import { ExternalLink, Star } from "lucide-react";
+import Link from "next/link";
 import { ScanStatusCell } from "@/components/scans/scan-status-cell";
 import { Badge } from "@/components/ui/badge";
+import { routes } from "@/config/routes";
 import { formatNumber } from "@/lib/format";
 import type { SearchResultRow } from "@/server/searches/queries";
 
@@ -43,7 +45,9 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
             {results.map((row) => (
               <tr key={row.leadId} className="transition-colors hover:bg-muted/30">
                 <td className="max-w-72 px-4 py-3">
-                  <div className="truncate font-medium">{row.name}</div>
+                  <Link href={routes.lead(row.leadId)} className="block truncate font-medium hover:underline">
+                    {row.name}
+                  </Link>
                   {row.website ? (
                     <a
                       href={row.website}
