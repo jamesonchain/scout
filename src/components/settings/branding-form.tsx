@@ -20,7 +20,7 @@ export function BrandingForm({
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
 
   return (
-    <form action={action}>
+    <form noValidate action={action}>
       <SettingsSection
         title="Report call to action"
         description="Every audit report ends with this card, so prospects know who to contact and how to book a call."
