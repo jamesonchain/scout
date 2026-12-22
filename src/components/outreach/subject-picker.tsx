@@ -23,7 +23,7 @@ export function SubjectPicker({ options, value, onChange, disabled }: Props) {
               key={option}
               className={cn(
                 "group flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-sm transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring",
-                selected ? "border-primary/40 bg-primary/5" : "border-transparent hover:bg-muted/60",
+                selected ? "border-brand/40 bg-brand-subtle" : "border-transparent hover:bg-muted/60",
               )}
             >
               <input
@@ -39,7 +39,7 @@ export function SubjectPicker({ options, value, onChange, disabled }: Props) {
               </span>
               <span className="min-w-0 flex-1">{option}</span>
               <Check
-                className={cn("size-4 shrink-0 text-primary", selected ? "opacity-100" : "opacity-0")}
+                className={cn("size-4 shrink-0 text-brand", selected ? "opacity-100" : "opacity-0")}
                 aria-hidden="true"
               />
             </label>
