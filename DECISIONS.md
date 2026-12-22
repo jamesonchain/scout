@@ -106,3 +106,9 @@ pushed immediately.
   parsers. Yelp results carry no website, and Scout audits websites, so the
   Google Maps parser is the primary source. One call returns up to about 200
   places for 1 credit.
+- **Web search is a gap filler.** Context.dev web search mostly returns
+  directories and "10 best" roundups. Results on known directory and social
+  domains, and titles that read as roundups, are dropped. Business names come
+  from the title segment that matches the domain, otherwise the last segment
+  that is not a tagline, otherwise the domain. The search is skipped when
+  Maps already fills all 100 result slots, which saves 2 credits.
