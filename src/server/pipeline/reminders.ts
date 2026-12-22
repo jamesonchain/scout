@@ -1,6 +1,7 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
 import { and, eq, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { routes } from "@/config/routes";
 import { db } from "@/db";
 import { deals, pipelineStages, users, workspaces } from "@/db/schema";
@@ -10,6 +11,7 @@ import { sendEmail } from "@/lib/email/send";
 import { dueState } from "@/lib/pipeline/next-step";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const owners = alias(users, "owner");
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 /**
@@ -28,14 +30,14 @@ export async function sendDueReminders(now: Date = new Date()): Promise<{ emails
       leadId: deals.leadId,
       nextStep: deals.nextStep,
       nextStepAt: deals.nextStepAt,
-      email: sql<string | null>`coalesce(${users.email}, owner.email)`,
-      userId: sql<string | null>`coalesce(${users.id}, owner.id)`,
+      email: sql<string | null>`coalesce(${users.email}, ${owners.email})`,
+      userId: sql<string | null>`coalesce(${users.id}, ${owners.id})`,
     })
     .from(deals)
     .innerJoin(pipelineStages, eq(pipelineStages.id, deals.stageId))
     .innerJoin(workspaces, eq(workspaces.id, deals.workspaceId))
     .leftJoin(users, eq(users.id, deals.ownerId))
-    .leftJoin(sql`${users} as owner`, sql`owner.id = ${workspaces.ownerId}`)
+    .leftJoin(owners, eq(owners.id, workspaces.ownerId))
     .where(
       and(
         isNotNull(deals.nextStepAt),
