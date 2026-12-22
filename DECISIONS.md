@@ -404,7 +404,9 @@ pushed immediately.
   rebrands reports already shared and a refund brings the watermark back.
   Stored PDFs are dropped when the plan or white label settings change.
 - **Invoice links are fetched on each click** from Polar (they are signed and
-  expire), falling back to the receipt, then to a note on the billing page.
+  expire). Polar only has an invoice once one is generated, so a missing
+  invoice triggers generation and the receipt is shown meanwhile, then a note
+  on the billing page if neither is ready.
 - **E2E billing never reaches Polar.** The e2e server gets a fake token, test
   product ids and a test webhook secret, and the tests send signed webhooks
   exactly as Polar would.
