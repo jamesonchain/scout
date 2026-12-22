@@ -17,12 +17,12 @@ test.describe("auth", () => {
     await page.goto("/login");
     await page.getByLabel("Work email").fill("not-an-email");
     await page.getByRole("button", { name: "Continue with email" }).click();
-    await expect(page.getByRole("alert")).toHaveText("Enter a valid email address.");
+    await expect(page.locator("#login-error")).toHaveText("Enter a valid email address.");
   });
 
   test("an expired magic link explains what happened", async ({ page }) => {
     await page.goto("/login?error=EXPIRED_TOKEN");
-    await expect(page.getByRole("alert")).toContainText("expired or was already used");
+    await expect(page.locator("#login-error")).toContainText("expired or was already used");
   });
 
   test("an unknown invite token shows a clear message", async ({ page }) => {
