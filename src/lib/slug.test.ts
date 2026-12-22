@@ -9,6 +9,8 @@ describe("slugify", () => {
     ["Smith & Sons", "smith-and-sons"],
     ["web--design!!", "web-design"],
     ["UPPER case 123", "upper-case-123"],
+    ["Jane's workspace", "janes-workspace"],
+    ["James’ studio", "james-studio"],
   ])("slugifies %j as %j", (input, expected) => {
     expect(slugify(input)).toBe(expected);
   });
