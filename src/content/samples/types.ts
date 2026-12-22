@@ -1,4 +1,4 @@
-import type { CategoryScores, IssueSeverity, ReportTheme, ScoreCategory } from "@/db/schema";
+import type { CategoryScores, IssueCategory, IssueSeverity, ReportTheme } from "@/db/schema";
 import type { RedesignCopy } from "@/lib/reports/redesign-copy";
 
 /**
@@ -17,7 +17,7 @@ export type SampleReport = {
   categoryScores: CategoryScores;
   issueCount: number;
   issues: {
-    category: ScoreCategory;
+    category: IssueCategory;
     severity: IssueSeverity;
     title: string;
     description: string;
