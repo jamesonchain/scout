@@ -2,11 +2,16 @@ import { test as teardown } from "@playwright/test";
 import { deleteSeededBusinesses } from "./support/seed-searches";
 import { E2E_EMAIL_DOMAIN, createTestAuth } from "./support/test-auth";
 
-/** Deletes every e2e test user, the workspaces they own and seeded businesses. */
+/** Deletes every e2e test user, the workspaces they own, their orders and seeded businesses. */
 teardown("delete test users", async () => {
   const { pool } = createTestAuth();
   try {
     const pattern = `%@${E2E_EMAIL_DOMAIN}`;
+    // Orders keep their workspace from being deleted by accident, so remove them first.
+    await pool.query(
+      `delete from orders where workspace_id in (select w.id from workspaces w join users u on u.id = w.owner_id where u.email like $1)`,
+      [pattern],
+    );
     await pool.query(
       `delete from workspaces where owner_id in (select id from users where email like $1)`,
       [pattern],
