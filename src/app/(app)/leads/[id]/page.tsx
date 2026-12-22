@@ -10,6 +10,7 @@ import { BrandKitPanel } from "@/components/leads/brand-kit-panel";
 import { ContactsPanel } from "@/components/leads/contacts-panel";
 import { IssuesList } from "@/components/leads/issues-list";
 import { LeadNotes } from "@/components/leads/lead-notes";
+import { OutreachPanel } from "@/components/outreach/outreach-panel";
 import { ReportPanel } from "@/components/reports/report-panel";
 import { SiteScreenshots } from "@/components/leads/site-screenshots";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
@@ -25,6 +26,7 @@ import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { collectContacts } from "@/lib/leads/contacts";
 import { env } from "@/env";
 import { getLeadDetail } from "@/server/leads/queries";
+import { getLeadOutreach } from "@/server/outreach/queries";
 import { getLatestLeadReport } from "@/server/reports/queries";
 import { rescuePendingPreview } from "@/server/reports/rescue";
 import { rescueQueuedScan } from "@/server/scan/rescue";
@@ -37,7 +39,11 @@ export const metadata: Metadata = { title: "Lead" };
 export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const { id } = await params;
   const { workspace } = await requireWorkspace();
-  const [lead, report] = await Promise.all([getLeadDetail(workspace.id, id), getLatestLeadReport(workspace.id, id)]);
+  const [lead, report, outreach] = await Promise.all([
+    getLeadDetail(workspace.id, id),
+    getLatestLeadReport(workspace.id, id),
+    getLeadOutreach(workspace.id, id),
+  ]);
   if (!lead) notFound();
 
   const { business, scan, brandKit } = lead;
@@ -53,6 +59,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     site: signals?.html ?? null,
     brand: brandKit ? { socials: brandKit.socials } : null,
   });
+  const recipient = contacts.find((c) => c.type === "email")?.value ?? null;
 
   return (
     <Container size="xl" className="flex flex-col gap-8 py-8">
@@ -181,6 +188,26 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                     No problems found. This site is in good shape, so it is probably not worth a pitch.
                   </p>
                 )}
+              </section>
+              <section aria-labelledby="outreach-heading" className="flex flex-col gap-3">
+                <h2 id="outreach-heading" className="text-sm font-medium">
+                  Outreach
+                </h2>
+                <OutreachPanel
+                  key={outreach?.createdAt.toISOString() ?? "none"}
+                  leadId={lead.lead.id}
+                  recipient={recipient}
+                  aiConfigured={Boolean(env.AI_API_KEY)}
+                  outreach={
+                    outreach
+                      ? {
+                          initial: outreach.initial,
+                          followUps: outreach.followUps,
+                          written: formatRelativeTime(outreach.createdAt, now),
+                        }
+                      : null
+                  }
+                />
               </section>
               {scan.completedAt ? (
                 <p className="text-xs text-muted-foreground">
