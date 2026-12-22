@@ -51,6 +51,8 @@ export const proposals = pgTable(
     currency: text().notNull().default("usd"),
     timeline: text(),
     terms: text(),
+    /** Days the proposal stays open once sent; sets expiresAt when sent. */
+    validDays: integer().notNull().default(14),
     status: proposalStatusEnum().notNull().default("draft"),
     sentAt: timestamp({ withTimezone: true }),
     viewedAt: timestamp({ withTimezone: true }),
