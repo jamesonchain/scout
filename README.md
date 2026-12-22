@@ -129,6 +129,21 @@ the email or open it in your own mail app. Scout never sends email to
 prospects. Writing needs `AI_API_KEY`; see `/help/cold-email` for the rules
 on cold email.
 
+## Pipeline and proposals
+
+`/pipeline` is a board with seven stages: New, Contacted, Replied, Meeting,
+Proposal, Won and Lost. Add a lead from its profile; opening an outreach
+email in your mail app moves it to Contacted for you. Drag deals with the
+mouse, or focus a card and press Space, the arrow keys and Space again.
+Click a card to set its value, next step and date. Scout emails you on the
+day a next step is due (hourly Inngest job, one digest per person).
+
+On Pro and Agency, **Create proposal** in a deal starts a proposal from
+your service's usual scope. Set prices, timeline and terms, then **Send**:
+the link `/p/<slug>` goes live and the deal moves to Proposal. When the
+client accepts there, the deal moves to Won with the proposal total as its
+value, which is the revenue the overview reports, and you get an email.
+
 ## Background jobs
 
 Discovery searches and website scans run as [Inngest](https://www.inngest.com) functions served
