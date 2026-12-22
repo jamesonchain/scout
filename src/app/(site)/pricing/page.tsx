@@ -7,13 +7,13 @@ import { SectionHeading } from "@/components/marketing/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
 import { PRICING_FAQ } from "@/content/pricing-faq";
+import { pricingSummary } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, softwareApplicationSchema } from "@/lib/seo/schema";
 
 export const metadata = pageMetadata({
   title: "Pricing",
-  description:
-    "Start free with 5 leads. Starter $29 once for 100 leads, Pro $49 a month for 400 leads with white label and proposals, Agency $149 once for 1,000 leads and 3 seats.",
+  description: pricingSummary(),
   path: routes.pricing,
 });
 
