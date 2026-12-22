@@ -208,3 +208,37 @@ pushed immediately.
   results show each lead's Opportunity Score with a Scan button and a
   "Scan all" action; the lead page (Stage 6) will scan on open, and credits
   are charged there through the ledger.
+
+## Stage 6: Leads table and lead profile
+
+- **A credit unlocks a lead.** A lead's first scan spends 1 credit through
+  the ledger (`lead_unlock`, keyed `unlock:<lead id>` so it can never be
+  charged twice) and sets `unlocked_at`. Re-scans, cached scans and
+  everything else about an unlocked lead are free. A bulk request is all or
+  nothing: if the workspace cannot pay for every lead, nothing is charged
+  and the message says how many credits it needs. A per-workspace advisory
+  lock stops two requests spending the same credit.
+- **Credits are spent on value, not on Scout's cost.** A lead whose domain
+  was scanned by another workspace in the last 14 days still costs a credit
+  to unlock, even though Scout pays nothing for the cached scan.
+- **Opening a lead scans it.** As the spec asks, a lead's page starts its
+  first scan when opened. The scan starts from the browser after the page
+  loads, never during server rendering, so link prefetching cannot spend a
+  credit. The leads page says up front that a first scan uses 1 credit.
+- **Client-side table.** The table loads up to 2,000 leads and filters and
+  sorts in the browser with TanStack Table v9 (sorting, selection and
+  column visibility features only, to keep the bundle small). Filtering is a
+  pure function shared with CSV export, so the export always matches what
+  is on screen.
+- **Saved views are shared.** A view stores filters, sorting and hidden
+  columns, validated with Zod on write and read (invalid state falls back to
+  defaults). Views belong to the workspace, up to 20.
+- **CSV export runs in the browser** from the rows already loaded: the
+  filtered list or the selection. Cells that start with = + - @ are prefixed
+  with an apostrophe so spreadsheets do not run them as formulas; a byte
+  order mark keeps names with accents intact in Excel.
+- **Contacts found** merge the listing, the website's own tel:, mailto: and
+  social links, and the brand profile, without duplicates (phones compare by
+  digits). Nothing is guessed or scraped from other sites.
+- **Notes** are saved explicitly (button or Cmd/Ctrl Enter) and each save
+  adds a timeline event; the UI updates first and rolls back on failure.
