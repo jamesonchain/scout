@@ -133,3 +133,6 @@ pushed immediately.
 - **Discovery is free to the user.** Finding businesses does not spend lead
   credits; auditing a lead does (Stage 6). To bound provider spend a workspace
   can run 3 searches at once and 30 per day.
+- **Costs.** Context.dev reports the credits each call used; Scout records
+  them in `usage_costs` at $2 per 1,000 credits (pay as you go and overage).
+  Nominatim and Overpass are free and not recorded.
