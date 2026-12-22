@@ -38,7 +38,17 @@ const SEVERITY_COLORS: Record<IssueSeverity, { bg: string; fg: string }> = {
 };
 
 const s = StyleSheet.create({
-  page: { paddingTop: 48, paddingBottom: 64, paddingHorizontal: 48, fontFamily: "Geist", fontSize: 10, color: ZINC_900, lineHeight: 1.45 },
+  // Ligatures off: with them, "fi" and "tt" copy out of the PDF as missing letters.
+  page: {
+    paddingTop: 48,
+    paddingBottom: 64,
+    paddingHorizontal: 48,
+    fontFamily: "Geist",
+    fontSize: 10,
+    color: ZINC_900,
+    lineHeight: 1.45,
+    fontFeatureSettings: { liga: false, clig: false },
+  },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingBottom: 12, marginBottom: 24, borderBottomWidth: 1.5 },
   brand: { fontSize: 12, fontWeight: 600 },
   muted: { color: ZINC_500 },
@@ -47,7 +57,7 @@ const s = StyleSheet.create({
   h2: { fontSize: 15, fontWeight: 600, letterSpacing: -0.2, marginBottom: 12 },
   card: { borderWidth: 1, borderColor: ZINC_200, borderRadius: 8, padding: 16 },
   num: { fontFamily: "Geist Mono", fontWeight: 500 },
-  footer: { position: "absolute", bottom: 28, left: 48, right: 48, flexDirection: "row", justifyContent: "space-between", fontSize: 8, color: ZINC_500 },
+  footer: { position: "absolute", bottom: 28, left: 48, right: 48, fontSize: 8, color: ZINC_500 },
 });
 
 function Header({ data }: { data: ReportPdfData }) {
@@ -71,10 +81,9 @@ function Footer({ data }: { data: ReportPdfData }) {
       ? `Prepared by ${data.footer.agencyName} · Made with Scout`
       : `Prepared by ${data.footer.agencyName} · Audit by Scout`;
   return (
-    <View style={s.footer} fixed>
-      <Text>{credit}</Text>
-      <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
-    </View>
+    <Text style={s.footer} fixed>
+      {credit}
+    </Text>
   );
 }
 
@@ -111,8 +120,10 @@ export function ReportDocument({ data }: { data: ReportPdfData }) {
         {data.health !== null ? (
           <View style={[s.card, { flexDirection: "row", gap: 24, marginBottom: 24 }]}>
             <View style={{ width: 110, alignItems: "center", justifyContent: "center" }}>
-              <Text style={[s.num, { fontSize: 40, color: TONES[qualityTone(data.health)] }]}>{data.health}</Text>
-              <Text style={s.muted}>Website health / 100</Text>
+              <Text style={[s.num, { fontSize: 40, lineHeight: 1, marginBottom: 6, color: TONES[qualityTone(data.health)] }]}>
+                {data.health}
+              </Text>
+              <Text style={[s.muted, { textAlign: "center" }]}>Website health / 100</Text>
             </View>
             <View style={{ flex: 1, justifyContent: "center" }}>
               {data.categories.map((c) => (
