@@ -1,0 +1,157 @@
+{
+  "slug": "southwood-home-and-garden-tulsa",
+  "search": {
+    "niche": "landscaping",
+    "location": "Tulsa, OK"
+  },
+  "business": {
+    "name": "Southwood Home & Garden",
+    "website": "http://www.southwoodgardencenter.com",
+    "city": "Tulsa",
+    "category": "Garden center"
+  },
+  "auditedAt": "2026-12-22T23:40:13.589Z",
+  "opportunityScore": 41,
+  "categoryScores": {
+    "seo": 88,
+    "links": 100,
+    "speed": 54,
+    "trust": 70,
+    "design": 100,
+    "mobile": 100,
+    "security": 100,
+    "conversion": 55,
+    "accessibility": 53
+  },
+  "issueCount": 14,
+  "issues": [
+    {
+      "category": "speed",
+      "severity": "high",
+      "title": "Slow on phones",
+      "description": "Google rates the site 49/100 for speed on mobile. Most visitors from a local search are on a phone, and many leave before a slow page finishes loading.",
+      "fix": "Compress and resize images, remove unused plugins and scripts, and serve the site from a fast host with caching."
+    },
+    {
+      "category": "speed",
+      "severity": "high",
+      "title": "Main content appears late",
+      "description": "The largest image or heading takes 15.3s to appear on phones. Google treats anything over 2.5s as slow.",
+      "fix": "Serve the hero image in a modern format (WebP or AVIF) at the size it is shown, and preload it."
+    },
+    {
+      "category": "conversion",
+      "severity": "high",
+      "title": "Phone number is not tappable",
+      "description": "Phone visitors cannot tap to call, so they have to copy or memorise the number, and many give up.",
+      "fix": "Make the phone number a tap-to-call link and show it in the header on mobile."
+    },
+    {
+      "category": "trust",
+      "severity": "high",
+      "title": "No reviews or testimonials",
+      "description": "The site shows no customer reviews or testimonials, which is the first thing most people check before calling a local business.",
+      "fix": "Show recent Google reviews on the home page, with a few named testimonials near the contact form."
+    },
+    {
+      "category": "speed",
+      "severity": "medium",
+      "title": "Blank screen while loading",
+      "description": "Visitors see a blank screen for 4.6s before anything appears.",
+      "fix": "Inline the critical styles, load fonts with font-display: swap, and defer scripts that block the page."
+    },
+    {
+      "category": "conversion",
+      "severity": "medium",
+      "title": "No online booking or quotes",
+      "description": "Visitors cannot book an appointment or request a quote online, which is how a growing share of customers prefer to buy.",
+      "fix": "Add a \"Book now\" or \"Get a free quote\" button linked to a booking tool or a quote form."
+    },
+    {
+      "category": "accessibility",
+      "severity": "medium",
+      "title": "Images without descriptions",
+      "description": "13 of 38 images have no alt text, so screen readers and Google cannot tell what they show.",
+      "fix": "Add a short description to every meaningful image, for example \"Technician repairing a furnace\"."
+    },
+    {
+      "category": "accessibility",
+      "severity": "medium",
+      "title": "Text hard to read",
+      "description": "Some text does not stand out enough from its background, which makes it hard to read in sunlight or with weaker eyesight.",
+      "fix": "Darken light grey text and avoid text over busy images, aiming for a contrast ratio of at least 4.5:1."
+    },
+    {
+      "category": "accessibility",
+      "severity": "medium",
+      "title": "Form fields without labels",
+      "description": "Some form fields have no label, so screen reader users cannot tell what to type.",
+      "fix": "Give every form field a visible label connected to it."
+    },
+    {
+      "category": "accessibility",
+      "severity": "medium",
+      "title": "Zoom is disabled",
+      "description": "The site stops visitors from pinching to zoom, which locks out anyone who needs larger text.",
+      "fix": "Remove user-scalable=no and maximum-scale=1 from the viewport tag."
+    },
+    {
+      "category": "speed",
+      "severity": "low",
+      "title": "Heavy page",
+      "description": "The home page downloads 4.8 MB, which is slow and costly on mobile data.",
+      "fix": "Compress images and video, and drop fonts and scripts the page does not use."
+    },
+    {
+      "category": "seo",
+      "severity": "low",
+      "title": "No business details for Google",
+      "description": "The site does not describe the business in the structured format Google reads for hours, address, phone and reviews.",
+      "fix": "Add LocalBusiness structured data (JSON-LD) with the name, address, phone, hours and service area."
+    },
+    {
+      "category": "seo",
+      "severity": "low",
+      "title": "Vague link text",
+      "description": "Some links say things like \"click here\" or \"read more\", which tells Google nothing about the page they point to.",
+      "fix": "Use descriptive link text, such as \"see our roof repair prices\"."
+    },
+    {
+      "category": "accessibility",
+      "severity": "low",
+      "title": "Page language not set",
+      "description": "The page does not declare its language, so screen readers may read it with the wrong pronunciation.",
+      "fix": "Add the language to the html tag, for example lang=\"en\"."
+    }
+  ],
+  "theme": {
+    "primary": "#b0bc22",
+    "accent": "#434b2b"
+  },
+  "redesignCopy": {
+    "headline": "Welcome to Southwood Home & Garden",
+    "subheadline": "Green Country’s largest independent garden center helping gardeners in and around Tulsa create beautiful spaces outdoors and in.",
+    "ctaLabel": "Shop now",
+    "services": [
+      {
+        "title": "Landscaping Services",
+        "description": "Professional landscaping services to help you design and maintain your outdoor spaces."
+      },
+      {
+        "title": "Design Studio",
+        "description": "Expert design guidance to help you create beautiful indoor and outdoor environments."
+      },
+      {
+        "title": "Delivery & Installations",
+        "description": "Reliable delivery and installation services for your plants and garden materials."
+      }
+    ],
+    "trustLine": "For 40 years we have been dedicated to helping gardeners in Tulsa."
+  },
+  "images": {
+    "desktop": "/samples/southwood-home-and-garden-tulsa/desktop.jpg",
+    "mobile": "/samples/southwood-home-and-garden-tulsa/mobile.jpg",
+    "redesign": "/samples/southwood-home-and-garden-tulsa/redesign.png",
+    "logo": "/samples/southwood-home-and-garden-tulsa/logo.png"
+  }
+}
