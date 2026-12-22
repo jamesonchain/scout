@@ -1,0 +1,228 @@
+import { AlertTriangle, ArrowLeft, ExternalLink, Globe, Star } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Container } from "@/components/layout/container";
+import { PageHeader } from "@/components/layout/page-header";
+import { ActivityTimeline } from "@/components/leads/activity-timeline";
+import { AutoScan } from "@/components/leads/auto-scan";
+import { BrandKitPanel } from "@/components/leads/brand-kit-panel";
+import { ContactsPanel } from "@/components/leads/contacts-panel";
+import { IssuesList } from "@/components/leads/issues-list";
+import { LeadNotes } from "@/components/leads/lead-notes";
+import { SiteScreenshots } from "@/components/leads/site-screenshots";
+import { ScanLeadButton } from "@/components/scans/scan-lead-button";
+import { ScanWatcher } from "@/components/scans/scan-watcher";
+import { CategoryBars } from "@/components/scores/category-bars";
+import { ScoreRing } from "@/components/scores/score-ring";
+import { EmptyState } from "@/components/states/empty-state";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
+import { routes } from "@/config/routes";
+import { formatNumber, formatRelativeTime } from "@/lib/format";
+import { collectContacts } from "@/lib/leads/contacts";
+import { getLeadDetail } from "@/server/leads/queries";
+import { rescueQueuedScan } from "@/server/scan/rescue";
+import type { StoredSignals } from "@/server/scan/store";
+import { fileUrl } from "@/server/storage";
+import { requireWorkspace } from "@/server/workspaces/current";
+
+export const metadata: Metadata = { title: "Lead" };
+
+export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
+  const { id } = await params;
+  const { workspace } = await requireWorkspace();
+  const lead = await getLeadDetail(workspace.id, id);
+  if (!lead) notFound();
+
+  const { business, scan, brandKit } = lead;
+  if (scan?.status === "queued") await rescueQueuedScan(scan.id, workspace.id);
+  const now = new Date();
+  const scanning = scan?.status === "queued" || scan?.status === "running";
+  const completed = scan?.status === "completed" && scan.opportunityScore !== null;
+  const signals = (scan?.signals ?? null) as StoredSignals | null;
+  const contacts = collectContacts({
+    business,
+    site: signals?.html ?? null,
+    brand: brandKit ? { socials: brandKit.socials } : null,
+  });
+
+  return (
+    <Container size="xl" className="flex flex-col gap-8 py-8">
+      <div className="flex flex-col gap-4">
+        <Link
+          href={routes.leads}
+          className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Leads
+        </Link>
+        <PageHeader
+          title={business.name}
+          description={
+            <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {business.website ? (
+                <a
+                  href={business.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 hover:text-foreground hover:underline"
+                >
+                  <Globe className="size-3.5" aria-hidden="true" />
+                  {business.domain}
+                  <ExternalLink className="size-3" aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              ) : null}
+              {[business.category, business.city].filter(Boolean).join(" · ") || null}
+              {business.rating !== null ? (
+                <span className="inline-flex items-center gap-1">
+                  <Star className="size-3.5 fill-warning text-warning" aria-hidden="true" />
+                  <span className="num">{business.rating.toFixed(1)}</span>
+                  {business.reviewCount !== null ? (
+                    <span className="num">({formatNumber(business.reviewCount)})</span>
+                  ) : null}
+                </span>
+              ) : null}
+            </span>
+          }
+          actions={
+            completed && business.website ? (
+              <ScanLeadButton leadIds={[lead.lead.id]} size="default">
+                Scan again
+              </ScanLeadButton>
+            ) : null
+          }
+        />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-6">
+          {!business.website ? (
+            <EmptyState
+              icon={Globe}
+              title="No website listed"
+              description="This business has no website on its listing, so there is nothing to scan. It may be a lead for a brand new site."
+              action={
+                <Button asChild variant="outline">
+                  <Link href={routes.leads}>Back to leads</Link>
+                </Button>
+              }
+            />
+          ) : !scan ? (
+            <Card>
+              <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+                <Spinner className="size-5" />
+                <p className="font-medium">Starting the website scan</p>
+                <p className="max-w-sm text-sm text-muted-foreground">
+                  The first scan of a lead uses 1 credit. It checks speed, mobile, search, design and more.
+                </p>
+                <AutoScan leadId={lead.lead.id} />
+              </CardContent>
+            </Card>
+          ) : scanning ? (
+            <Card>
+              <CardContent className="flex flex-col items-center gap-3 py-12 text-center" role="status">
+                <Spinner className="size-5" />
+                <p className="font-medium">Scanning {business.domain}</p>
+                <p className="max-w-sm text-sm text-muted-foreground">
+                  Loading the site on desktop and mobile, running Google PageSpeed and checking links. This usually
+                  takes under a minute.
+                </p>
+              </CardContent>
+            </Card>
+          ) : scan.status === "failed" ? (
+            <div role="alert" className="flex flex-col items-center gap-4 rounded-lg border px-6 py-12 text-center">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-danger-subtle">
+                <AlertTriangle className="size-5 text-danger" aria-hidden="true" />
+              </div>
+              <div className="flex max-w-sm flex-col gap-1">
+                <p className="font-medium">The scan didn&apos;t finish</p>
+                <p className="text-sm text-muted-foreground">{scan.error ?? "Something went wrong."}</p>
+              </div>
+              <ScanLeadButton leadIds={[lead.lead.id]} size="default">
+                Try again
+              </ScanLeadButton>
+            </div>
+          ) : completed ? (
+            <>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Website score</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-center">
+                  <ScoreRing score={scan.opportunityScore as number} />
+                  <div className="min-w-0 flex-1">
+                    <CategoryBars scores={scan.categoryScores ?? {}} />
+                  </div>
+                </CardContent>
+              </Card>
+              <section aria-labelledby="screenshots-heading" className="flex flex-col gap-3">
+                <h2 id="screenshots-heading" className="text-sm font-medium">
+                  Screenshots
+                </h2>
+                <SiteScreenshots desktop={fileUrl(scan.screenshotDesktopKey)} mobile={fileUrl(scan.screenshotMobileKey)} />
+              </section>
+              <section aria-labelledby="issues-heading" className="flex flex-col gap-3">
+                <h2 id="issues-heading" className="text-sm font-medium">
+                  Issues <span className="num text-muted-foreground">{scan.issues.length}</span>
+                </h2>
+                {scan.issues.length > 0 ? (
+                  <IssuesList issues={scan.issues} />
+                ) : (
+                  <p className="rounded-lg border px-4 py-6 text-sm text-muted-foreground">
+                    No problems found. This site is in good shape, so it is probably not worth a pitch.
+                  </p>
+                )}
+              </section>
+              {scan.completedAt ? (
+                <p className="text-xs text-muted-foreground">
+                  Scanned {formatRelativeTime(scan.completedAt, now)}. Scans are reused for 14 days.
+                </p>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+
+        <aside className="flex flex-col gap-6" aria-label="Lead details">
+          <Card>
+            <CardHeader>
+              <CardTitle>Contacts found</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ContactsPanel contacts={contacts} />
+            </CardContent>
+          </Card>
+          {brandKit ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Brand kit</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <BrandKitPanel kit={brandKit} />
+              </CardContent>
+            </Card>
+          ) : null}
+          <Card>
+            <CardHeader>
+              <CardTitle>Notes</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <LeadNotes leadId={lead.lead.id} initialNotes={lead.lead.notes} />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Activity</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ActivityTimeline events={lead.events} now={now} />
+            </CardContent>
+          </Card>
+        </aside>
+      </div>
+      <ScanWatcher active={scanning} />
+    </Container>
+  );
+}
