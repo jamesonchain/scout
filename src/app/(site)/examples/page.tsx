@@ -24,7 +24,7 @@ export default function ExamplesPage() {
           id="examples-heading"
           eyebrow="Sample reports"
           title="Real reports on real local businesses"
-          description="We searched four niches in four cities with Scout, scanned what came up, and kept the report each business would get. Nothing here is edited or made up."
+          description="We ran real searches with Scout in cities in the US and UK, scanned what came up, and kept the report each business would get. Nothing here is edited or made up."
         />
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {SAMPLES.map((sample, index) => (
