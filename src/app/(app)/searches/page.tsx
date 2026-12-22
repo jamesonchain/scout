@@ -1,9 +1,12 @@
-import { Radar } from "lucide-react";
+import { Plus, Radar } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { SearchList } from "@/components/searches/search-list";
 import { EmptyState } from "@/components/states/empty-state";
+import { Button } from "@/components/ui/button";
+import { routes } from "@/config/routes";
 import { listRecentSearches } from "@/server/searches/queries";
 import { requireWorkspace } from "@/server/workspaces/current";
 
@@ -18,12 +21,25 @@ export default async function SearchesPage() {
       <PageHeader
         title="Searches"
         description="Every discovery run in this workspace, newest first."
+        actions={
+          <Button asChild>
+            <Link href={routes.newSearch}>
+              <Plus aria-hidden="true" />
+              New search
+            </Link>
+          </Button>
+        }
       />
       {searches.length === 0 ? (
         <EmptyState
           icon={Radar}
           title="No searches yet"
           description="Searches find local businesses by niche and city. They show up here with their progress and results."
+          action={
+            <Button asChild variant="outline">
+              <Link href={routes.newSearch}>Start a search</Link>
+            </Button>
+          }
         />
       ) : (
         <SearchList searches={searches} />
