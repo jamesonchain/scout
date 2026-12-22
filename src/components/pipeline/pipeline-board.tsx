@@ -20,6 +20,7 @@ import { moveDealAction } from "@/app/(app)/pipeline/actions";
 import { formatMoney } from "@/lib/format";
 import { locate, moveCard, positionAfterMove, type Board } from "@/lib/pipeline/board";
 import { DealCard } from "./deal-card";
+import { DealProposalSection } from "./deal-proposal-section";
 import { DealSheet, type SheetDeal } from "./deal-sheet";
 import { PipelineColumn } from "./pipeline-column";
 
@@ -32,8 +33,6 @@ type Props = {
   deals: BoardDeal[];
   /** Today, from the server, so due dates read the same on both sides. */
   now: Date;
-  /** Renders extra content in the deal sheet, such as its proposal. */
-  renderSheetExtra?: (deal: SheetDeal) => React.ReactNode;
 };
 
 function buildBoard(stages: Stage[], deals: BoardDeal[]): Board {
@@ -45,7 +44,7 @@ function buildBoard(stages: Stage[], deals: BoardDeal[]): Board {
 const byId = (deals: BoardDeal[]) => Object.fromEntries(deals.map((d) => [d.id, d]));
 
 /** The kanban board. Drag with a pointer, or focus a card and use Space and the arrow keys. */
-export function PipelineBoard({ stages, deals: initialDeals, now, renderSheetExtra }: Props) {
+export function PipelineBoard({ stages, deals: initialDeals, now }: Props) {
   const [source, setSource] = useState(initialDeals);
   const [deals, setDeals] = useState<Record<string, BoardDeal>>(() => byId(initialDeals));
   const [board, setBoard] = useState<Board>(() => buildBoard(stages, initialDeals));
@@ -221,7 +220,9 @@ export function PipelineBoard({ stages, deals: initialDeals, now, renderSheetExt
           setDeals((d) => Object.fromEntries(Object.entries(d).filter(([key]) => key !== id)));
         }}
       >
-        {open && renderSheetExtra ? renderSheetExtra(open) : null}
+        {open ? (
+          <DealProposalSection dealId={open.id} proposalId={open.proposalId} proposalStatus={open.proposalStatus} />
+        ) : null}
       </DealSheet>
     </div>
   );
