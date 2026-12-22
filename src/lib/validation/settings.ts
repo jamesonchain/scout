@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeHex } from "@/lib/color";
 
 const optionalUrl = (label: string) =>
   z
@@ -41,6 +42,17 @@ export const brandingSettingsSchema = z.object({
     .transform((v) => (v === "" ? null : v)),
   ctaPhotoUrl: optionalUrl("Photo link"),
   bookingUrl: optionalUrl("Booking link"),
+});
+
+/** Agency logo, color and the white label switch for reports and proposals. */
+export const whiteLabelSettingsSchema = z.object({
+  logoUrl: optionalUrl("Logo link"),
+  brandColor: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || normalizeHex(v) !== null, "Use a hex color like #1d4ed8.")
+    .transform((v) => (v === "" ? null : normalizeHex(v))),
+  whiteLabel: z.boolean(),
 });
 
 /** Flattens Zod issues into one message per field for forms. */

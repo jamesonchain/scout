@@ -3,6 +3,7 @@ import {
   brandingSettingsSchema,
   fieldErrors,
   inviteSchema,
+  whiteLabelSettingsSchema,
   profileSettingsSchema,
   workspaceSettingsSchema,
 } from "@/lib/validation/settings";
@@ -64,5 +65,27 @@ describe("brandingSettingsSchema", () => {
     expect(fieldErrors(result.error!)).toEqual({
       bookingUrl: "Booking link must be a full link starting with https://",
     });
+  });
+});
+
+describe("whiteLabelSettingsSchema", () => {
+  it("normalizes the brand color and keeps blanks empty", () => {
+    expect(whiteLabelSettingsSchema.parse({ logoUrl: "", brandColor: " #ABC ", whiteLabel: true })).toEqual({
+      logoUrl: null,
+      brandColor: "#aabbcc",
+      whiteLabel: true,
+    });
+    expect(whiteLabelSettingsSchema.parse({ logoUrl: "", brandColor: "", whiteLabel: false }).brandColor).toBeNull();
+  });
+
+  it("explains a color it cannot read", () => {
+    const result = whiteLabelSettingsSchema.safeParse({ logoUrl: "", brandColor: "orange", whiteLabel: false });
+    expect(result.success).toBe(false);
+    expect(fieldErrors(result.error!)).toEqual({ brandColor: "Use a hex color like #1d4ed8." });
+  });
+
+  it("needs an https logo link", () => {
+    const result = whiteLabelSettingsSchema.safeParse({ logoUrl: "ftp://x", brandColor: "", whiteLabel: false });
+    expect(fieldErrors(result.error!)).toEqual({ logoUrl: "Logo link must be a full link starting with https://" });
   });
 });
