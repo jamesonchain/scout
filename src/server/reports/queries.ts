@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq } from "drizzle-orm";
 import { REPORT_TOP_ISSUES } from "@/config/reports";
 import { db } from "@/db";
 import { businesses, issues, leads, reports, scans, workspaces } from "@/db/schema";
+import { brandingFor } from "@/lib/billing/branding";
 import { redesignCopySchema } from "@/lib/reports/redesign-copy";
 import { fileUrl } from "@/server/storage";
 
@@ -45,8 +46,8 @@ export async function getPublicReport(slug: string) {
     workspaceId: report.workspaceId,
     leadId: report.leadId,
     theme: report.theme,
-    watermark: report.watermark,
-    whiteLabel: report.whiteLabel,
+    // Branding follows the workspace's plan today, not the plan it had when the report was made.
+    ...brandingFor(workspace.planId, workspace.whiteLabel),
     createdAt: report.createdAt,
     previewStatus: report.previewStatus,
     redesignImageUrl: fileUrl(report.redesignImageKey),
