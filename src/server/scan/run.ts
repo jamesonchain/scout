@@ -1,0 +1,117 @@
+import "server-only";
+import * as Sentry from "@sentry/nextjs";
+import { and, eq, gt } from "drizzle-orm";
+import { db } from "@/db";
+import { brandKits, scans } from "@/db/schema";
+import { BRAND_KIT_MAX_AGE_DAYS, DAY_MS } from "@/config/scan";
+import { env } from "@/env";
+import { inlineSteps } from "@/server/discovery/run";
+import type { StepRunner } from "@/server/discovery/pipeline";
+import { getContextDev, recordContextDevCost } from "@/server/providers/context-dev";
+import { getStorage } from "@/server/storage";
+import { fetchHtml } from "./checks/fetch-html";
+import { checkLinks } from "./checks/links";
+import { isPublicHost } from "./checks/public-host";
+import { checkSecurity } from "./checks/security";
+import { runPageSpeed } from "./pagespeed/client";
+import { runScanPipeline, ScanError } from "./pipeline";
+import { failScan, markScanRunning } from "./progress";
+import { saveScanResults } from "./store";
+
+/** Shown when a scan fails for a reason that is not the website itself. */
+export const GENERIC_SCAN_ERROR = "Something went wrong while scanning this website. Please try again.";
+
+const MOBILE_CATEGORIES = ["performance", "accessibility", "best-practices", "seo"] as const;
+
+/**
+ * Runs a queued scan end to end. Safe to call more than once: only the
+ * runner that claims the scan does the work. A ScanError fails the scan
+ * with its message; other errors are rethrown so the job runner can retry.
+ */
+export async function runScan(
+  scanId: string,
+  step: StepRunner,
+  options: { workspaceId?: string | null; claimed?: boolean } = {},
+): Promise<void> {
+  const scan = await step("load-scan", async () => {
+    const [row] = await db
+      .select({ businessId: scans.businessId, domain: scans.domain, url: scans.url, status: scans.status })
+      .from(scans)
+      .where(eq(scans.id, scanId))
+      .limit(1);
+    if (!row) return null;
+    const [kit] = await db
+      .select({ id: brandKits.id })
+      .from(brandKits)
+      .where(
+        and(
+          eq(brandKits.businessId, row.businessId),
+          gt(brandKits.updatedAt, new Date(Date.now() - BRAND_KIT_MAX_AGE_DAYS * DAY_MS)),
+        ),
+      )
+      .limit(1);
+    return { ...row, hasRecentBrandKit: Boolean(kit) };
+  });
+  if (!scan || scan.status === "completed" || scan.status === "failed") return;
+
+  const started = options.claimed
+    ? scan.status === "running"
+    : await step("mark-running", () => markScanRunning(scanId));
+  if (!started) return;
+
+  try {
+    const output = await runScanPipeline(
+      { scanId, url: scan.url, domain: scan.domain },
+      {
+        step,
+        contextDev: getContextDev(),
+        fetchHtml: (url) => fetchHtml(url),
+        pageSpeed: (url, strategy) =>
+          runPageSpeed({
+            url,
+            strategy,
+            categories: strategy === "mobile" ? [...MOBILE_CATEGORIES] : ["performance"],
+            apiKey: env.PAGESPEED_API_KEY,
+          }),
+        security: (host) => checkSecurity(host),
+        links: (urls) => checkLinks(urls),
+        isPublicHost: (host) => isPublicHost(host),
+        storage: getStorage(),
+        onCost: (operation, credits) =>
+          recordContextDevCost({
+            operation,
+            credits,
+            workspaceId: options.workspaceId,
+            referenceType: "scan",
+            referenceId: scanId,
+          }),
+        fetchBrand: !scan.hasRecentBrandKit,
+        now: () => new Date(),
+      },
+    );
+    for (const warning of output.warnings) {
+      Sentry.captureMessage(`Scan check failed: ${warning}`, { level: "warning", tags: { scanId } });
+    }
+    await step("save-scan", () => saveScanResults({ scanId, businessId: scan.businessId, output }));
+  } catch (error) {
+    if (error instanceof ScanError) {
+      await step("fail-scan", () => failScan(scanId, error.message));
+      return;
+    }
+    throw error;
+  }
+}
+
+/** Runs a scan without a job runner, failing it with a generic message on errors. */
+export async function runScanInline(
+  scanId: string,
+  options: { workspaceId?: string | null; claimed?: boolean } = {},
+): Promise<void> {
+  try {
+    await runScan(scanId, inlineSteps, options);
+  } catch (error) {
+    Sentry.captureException(error, { tags: { area: "scan", scanId } });
+    console.error("Scan failed", scanId, error);
+    await failScan(scanId, GENERIC_SCAN_ERROR);
+  }
+}
