@@ -15,6 +15,9 @@ export const routes = {
   settingsProfile: "/settings/profile",
   settingsTeam: "/settings/team",
   settingsBranding: "/settings/branding",
+  settingsBilling: "/settings/billing",
+  /** Redirects to an order's invoice or receipt at the payment provider. */
+  invoice: (orderId: string) => `/api/billing/invoices/${orderId}`,
   invite: (token: string) => `/invite/${token}`,
   /** Public audit report shared with a prospect. */
   report: (slug: string) => `/r/${slug}`,
