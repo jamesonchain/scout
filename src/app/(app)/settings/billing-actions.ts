@@ -8,7 +8,7 @@ import { isCheckoutRecorded } from "@/server/billing/queries";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 /** Sends the buyer to the payment provider's checkout for a plan. */
-export async function checkoutAction(planId: string, _: ActionResult | null): Promise<ActionResult> {
+export async function checkoutAction(planId: string): Promise<ActionResult> {
   if (!isPaidPlanId(planId)) return fail("Choose a plan to buy.");
   const { user, workspace, role } = await requireWorkspace();
   let url: string;
@@ -26,7 +26,7 @@ export async function checkoutAction(planId: string, _: ActionResult | null): Pr
 }
 
 /** Opens the payment provider's customer portal. */
-export async function billingPortalAction(_: ActionResult | null): Promise<ActionResult> {
+export async function billingPortalAction(): Promise<ActionResult> {
   const { workspace, role } = await requireWorkspace();
   let url: string;
   try {
