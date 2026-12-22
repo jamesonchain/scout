@@ -42,6 +42,14 @@ export async function grantCredits(input: GrantCreditsInput, executor: Executor 
   return rows.length > 0;
 }
 
+/**
+ * Serializes credit changes for one workspace until the transaction ends, so
+ * two requests can never spend or revoke the same credit.
+ */
+export async function lockWorkspaceCredits(tx: Transaction, workspaceId: string) {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`credits:${workspaceId}`}))`);
+}
+
 /** Current credit balance: the sum of every ledger entry for the workspace. */
 export async function getCreditBalance(workspaceId: string, executor: Executor = db) {
   const [row] = await executor
@@ -95,7 +103,7 @@ export async function unlockLeads(input: {
 }): Promise<UnlockResult> {
   if (input.leadIds.length === 0) return { ok: true, charged: [] };
   return db.transaction(async (tx) => {
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`credits:${input.workspaceId}`}))`);
+    await lockWorkspaceCredits(tx, input.workspaceId);
     const locked = await tx
       .select({ id: leads.id })
       .from(leads)
