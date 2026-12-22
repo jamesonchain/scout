@@ -4,11 +4,11 @@
  * are accepted by the running app. Never imported by app code.
  */
 import * as nextEnvModule from "@next/env";
-import { Pool } from "@neondatabase/serverless";
+import { Pool } from "pg";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { testUtils } from "better-auth/plugins";
-import { drizzle } from "drizzle-orm/neon-serverless";
+import { drizzle } from "drizzle-orm/node-postgres";
 import { accounts } from "../../src/db/schema/accounts";
 import { sessions } from "../../src/db/schema/sessions";
 import { users } from "../../src/db/schema/users";

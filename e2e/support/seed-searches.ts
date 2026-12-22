@@ -1,4 +1,4 @@
-import type { Pool } from "@neondatabase/serverless";
+import type { Pool } from "pg";
 import { randomUUID } from "node:crypto";
 
 /** Domain suffix for seeded businesses, so cleanup never touches real cache rows. */

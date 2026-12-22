@@ -1,4 +1,4 @@
-import type { Pool } from "@neondatabase/serverless";
+import type { Pool } from "pg";
 
 /** Reads a lead's deal with its stage key, for assertions. */
 export async function dealForLead(

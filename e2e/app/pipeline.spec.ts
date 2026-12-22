@@ -30,7 +30,7 @@ test.beforeAll(async ({ browser }) => {
   }
 });
 
-async function withPool<T>(fn: (pool: import("@neondatabase/serverless").Pool) => Promise<T>): Promise<T> {
+async function withPool<T>(fn: (pool: import("pg").Pool) => Promise<T>): Promise<T> {
   const { pool } = createTestAuth();
   try {
     return await fn(pool);
