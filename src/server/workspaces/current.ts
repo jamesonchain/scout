@@ -3,6 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { cache } from "react";
 import { db } from "@/db";
 import { members, type MemberRole } from "@/db/schema/members";
+import { users } from "@/db/schema/users";
 import { workspaces, type Workspace } from "@/db/schema/workspaces";
 import { requireUser, type SessionUser } from "@/server/auth/session";
 import { provisionWorkspaceForUser } from "./provision";
@@ -36,9 +37,22 @@ export async function getCurrentWorkspace(user: SessionUser): Promise<WorkspaceM
 
 export type WorkspaceContext = WorkspaceMembership & { user: SessionUser };
 
-/** Signed in user plus their current workspace; redirects to /login if signed out. */
+/**
+ * Signed in user plus their current workspace; redirects to /login if signed
+ * out. Fields that change during a session (last workspace, onboarding) are
+ * read fresh from the database because the session cookie cache can be stale.
+ */
 export const requireWorkspace = cache(async (): Promise<WorkspaceContext> => {
-  const user = await requireUser();
+  const sessionUser = await requireUser();
+  const [fresh] = await db
+    .select({
+      lastWorkspaceId: users.lastWorkspaceId,
+      onboardingCompletedAt: users.onboardingCompletedAt,
+    })
+    .from(users)
+    .where(eq(users.id, sessionUser.id))
+    .limit(1);
+  const user = { ...sessionUser, ...fresh };
   const membership = await getCurrentWorkspace(user);
   return { user, ...membership };
 });
