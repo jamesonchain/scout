@@ -2,8 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
-import { brandingSettingsSchema, fieldErrors } from "@/lib/validation/settings";
-import { SettingsPermissionError, updateBranding } from "@/server/workspaces/settings";
+import { brandingSettingsSchema, fieldErrors, whiteLabelSettingsSchema } from "@/lib/validation/settings";
+import {
+  SettingsPermissionError,
+  WhiteLabelPlanError,
+  updateBranding,
+  updateWhiteLabel,
+} from "@/server/workspaces/settings";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 export async function updateBrandingAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -23,4 +28,28 @@ export async function updateBrandingAction(_: ActionResult | null, formData: For
   }
   revalidatePath("/settings/branding");
   return ok("Branding saved.");
+}
+
+export async function updateWhiteLabelAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const parsed = whiteLabelSettingsSchema.safeParse({
+    logoUrl: formData.get("logoUrl") ?? "",
+    brandColor: formData.get("brandColor") ?? "",
+    whiteLabel: formData.get("whiteLabel") === "on",
+  });
+  if (!parsed.success) return invalid(fieldErrors(parsed.error));
+
+  const { user, workspace, role } = await requireWorkspace();
+  try {
+    await updateWhiteLabel({
+      workspaceId: workspace.id,
+      planId: workspace.planId,
+      actor: { id: user.id, role },
+      ...parsed.data,
+    });
+  } catch (error) {
+    if (error instanceof SettingsPermissionError || error instanceof WhiteLabelPlanError) return fail(error.message);
+    throw error;
+  }
+  revalidatePath("/settings/branding");
+  return ok(parsed.data.whiteLabel ? "White label is on." : "Saved.");
 }
