@@ -21,6 +21,7 @@ export * from "./webhook-events";
 export * from "./usage-costs";
 export * from "./audit-log";
 export * from "./stored-files";
+export * from "./saved-views";
 export * from "./relations";
 export * from "./sessions";
 export * from "./accounts";
