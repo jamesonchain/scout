@@ -1,0 +1,54 @@
+import { z } from "zod";
+
+const optionalUrl = (label: string) =>
+  z
+    .string()
+    .trim()
+    .max(500, `${label} is too long.`)
+    .transform((v) => (v === "" ? null : v))
+    .pipe(
+      z
+        .url({ protocol: /^https?$/, error: `${label} must be a full link starting with https://` })
+        .nullable(),
+    );
+
+export const workspaceSettingsSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Workspace name must be at least 2 characters.")
+    .max(60, "Workspace name must be at most 60 characters."),
+});
+
+export const profileSettingsSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Enter your name.")
+    .max(80, "Name must be at most 80 characters."),
+});
+
+export const inviteSchema = z.object({
+  email: z.email("Enter a valid email address.").trim().toLowerCase(),
+  role: z.enum(["admin", "member"], { error: "Choose a role." }),
+});
+
+export const brandingSettingsSchema = z.object({
+  ctaName: z
+    .string()
+    .trim()
+    .max(80, "Name must be at most 80 characters.")
+    .transform((v) => (v === "" ? null : v)),
+  ctaPhotoUrl: optionalUrl("Photo link"),
+  bookingUrl: optionalUrl("Booking link"),
+});
+
+/** Flattens Zod issues into one message per field for forms. */
+export function fieldErrors(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? "form");
+    out[key] ??= issue.message;
+  }
+  return out;
+}
