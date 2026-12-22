@@ -38,3 +38,32 @@ pushed immediately.
   `plans` table by `pnpm db:seed`. Provider product ids stay in env.
 - **AI provider.** Google Gemini through the official SDK, behind one AI
   interface so the provider can be swapped.
+
+## 2026-12-22 — Stage 2 auth, workspaces and onboarding
+
+- **Auth tables.** Better Auth uses our `users` table plus new `sessions`,
+  `accounts` and `verifications` tables mapped through the Drizzle adapter's
+  `schema` option. Magic link tokens are stored hashed and expire in 15 minutes.
+- **Sessions.** 30 day sessions refreshed daily, with a 5 minute cookie cache.
+  Because the cache can be stale, fields that change mid-session
+  (`onboarding_completed_at`, `last_workspace_id`) are read fresh from the
+  database in `requireWorkspace`.
+- **Workspace provisioning.** A Better Auth `user.create.after` hook creates the
+  workspace, owner membership, the seven pipeline stages and 5 trial credits in
+  one transaction. If the hook fails, `getCurrentWorkspace` provisions lazily
+  on the next visit, so sign up never strands a user.
+- **Route protection.** `src/proxy.ts` (Next 16's renamed middleware) only
+  checks for a session cookie and redirects to `/login?next=…`. Every protected
+  page validates the session on the server. `/login` itself never redirects in
+  the proxy, which avoids loops on stale cookies.
+- **Cache Components.** Session reads sit inside `<Suspense>` boundaries with
+  skeleton fallbacks, as Cache Components requires. Layout chrome prerenders.
+- **Onboarding.** Answers are saved on the workspace. Finishing onboarding
+  creates the first search (queued) and opens it. Discovery runs it in Stage 4.
+- **Invites.** Pending invites are `members` rows with status `invited`, a
+  32 character token and a 7 day expiry. They hold a seat, so a workspace can't
+  over-invite. Accepting requires the invited email, makes the workspace
+  current and skips onboarding. Seat limits come from the plan (trial 1,
+  Agency 3).
+- **Trusted origins.** Only `NEXT_PUBLIC_APP_URL` may call auth endpoints.
+  Requests from other origins get 403.
