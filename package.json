@@ -19,7 +19,8 @@
     "db:test:up": "docker compose up -d --wait test-db",
     "db:test:prepare": "tsx scripts/prepare-test-db.ts",
     "e2e:server": "tsx scripts/e2e-server.ts",
-    "polar:products": "tsx scripts/polar-products.ts"
+    "polar:products": "tsx scripts/polar-products.ts",
+    "samples:capture": "node --env-file=.env.local --conditions react-server --import tsx scripts/capture-samples.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
