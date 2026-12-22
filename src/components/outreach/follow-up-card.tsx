@@ -10,10 +10,11 @@ type Props = {
   draft: { id: string; subject: string; body: string };
   recipient: string | null;
   onBodyChange: (body: string) => void;
+  onOpenEmail?: () => void;
 };
 
 /** One follow up: when to send it, its threaded subject and the email. */
-export function FollowUpCard({ index, delayDays, draft, recipient, onBodyChange }: Props) {
+export function FollowUpCard({ index, delayDays, draft, recipient, onBodyChange, onOpenEmail }: Props) {
   const label = `follow up ${index}`;
   return (
     <article className="flex flex-col gap-3 rounded-lg border p-4" aria-labelledby={`follow-up-${index}`}>
@@ -33,7 +34,13 @@ export function FollowUpCard({ index, delayDays, draft, recipient, onBodyChange 
         {draft.subject}
       </p>
       <DraftBody draftId={draft.id} body={draft.body} onChange={onBodyChange} label={label} />
-      <DraftActions subject={draft.subject} body={draft.body} recipient={recipient} label={label} />
+      <DraftActions
+        subject={draft.subject}
+        body={draft.body}
+        recipient={recipient}
+        label={label}
+        onOpenEmail={onOpenEmail}
+      />
     </article>
   );
 }
