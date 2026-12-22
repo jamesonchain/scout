@@ -69,6 +69,12 @@ export async function getPublicReport(slug: string) {
     },
     issues: topIssues,
     issueCount: total,
+    /** Storage keys, for server-side rendering (PDF) without a round trip over HTTP. */
+    files: {
+      desktop: scan.screenshotDesktopKey,
+      redesign: report.redesignImageKey,
+      pdf: report.pdfKey,
+    },
   };
 }
 
