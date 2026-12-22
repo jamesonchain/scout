@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   index,
   integer,
@@ -5,6 +6,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { id, timestamps } from "./_columns";
 import { businesses } from "./businesses";
@@ -58,6 +60,10 @@ export const scans = pgTable(
   (t) => [
     index("scans_domain_expires_idx").on(t.domain, t.expiresAt),
     index("scans_business_idx").on(t.businessId),
+    // At most one scan in progress per domain, so concurrent requests share it.
+    uniqueIndex("scans_domain_active_idx")
+      .on(t.domain)
+      .where(sql`${t.status} in ('queued', 'running')`),
   ],
 );
 
