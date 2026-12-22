@@ -1,0 +1,101 @@
+import { Check, Minus } from "lucide-react";
+import { getPlan, type PlanDefinition, type PlanId } from "@/config/plans";
+import { formatNumber } from "@/lib/format";
+import { planPriceParts } from "@/lib/pricing";
+
+const COLUMNS: { id: PlanId; title: string }[] = [
+  { id: "trial", title: "Free trial" },
+  { id: "starter", title: "Starter" },
+  { id: "pro_monthly", title: "Pro" },
+  { id: "agency", title: "Agency" },
+];
+
+type Cell = string | boolean;
+
+/** Rows of the comparison, each read from the plan config. */
+export const COMPARISON_ROWS: { label: string; value: (plan: PlanDefinition) => Cell }[] = [
+  {
+    label: "Price",
+    value: (plan) => {
+      if (plan.priceCents === 0) return "Free";
+      if (plan.id === "pro_monthly") {
+        const yearly = planPriceParts(getPlan("pro_yearly"));
+        const monthly = planPriceParts(plan);
+        return `${monthly.amount}${monthly.suffix} or ${yearly.amount}${yearly.suffix}`;
+      }
+      const price = planPriceParts(plan);
+      return `${price.amount} ${price.suffix}`;
+    },
+  },
+  {
+    label: "Leads",
+    value: (plan) => (plan.interval === "monthly" ? `${formatNumber(plan.credits)} every month` : formatNumber(plan.credits)),
+  },
+  { label: "Seats", value: (plan) => formatNumber(plan.seats) },
+  { label: "Website scans and Opportunity Score", value: () => true },
+  { label: "Shareable audit reports and PDF", value: () => true },
+  { label: "Redesign preview", value: () => true },
+  { label: "Outreach email drafts", value: () => true },
+  { label: "Pipeline", value: () => true },
+  { label: "Proposals with online accept", value: (plan) => plan.features.proposals },
+  { label: "White label reports", value: (plan) => plan.features.whiteLabel },
+  { label: "No Scout watermark", value: (plan) => !plan.features.watermark },
+];
+
+function CellValue({ value }: { value: Cell }) {
+  if (value === true) {
+    return (
+      <>
+        <Check className="mx-auto size-4 text-success" aria-hidden="true" />
+        <span className="sr-only">Included</span>
+      </>
+    );
+  }
+  if (value === false) {
+    return (
+      <>
+        <Minus className="mx-auto size-4 text-muted-foreground/60" aria-hidden="true" />
+        <span className="sr-only">Not included</span>
+      </>
+    );
+  }
+  return <span className="num">{value}</span>;
+}
+
+/** Side by side plan comparison, generated from the plan config. */
+export function PlanComparison() {
+  const plans = COLUMNS.map((column) => ({ ...column, plan: getPlan(column.id) }));
+  return (
+    <div className="overflow-x-auto rounded-[10px] border">
+      <table className="w-full min-w-[640px] border-collapse text-sm">
+        <caption className="sr-only">What each plan includes</caption>
+        <thead>
+          <tr className="border-b bg-muted/40">
+            <th scope="col" className="px-4 py-3 text-left font-medium">
+              Plan
+            </th>
+            {plans.map(({ id, title }) => (
+              <th key={id} scope="col" className="px-4 py-3 text-center font-medium">
+                {title}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {COMPARISON_ROWS.map((row) => (
+            <tr key={row.label} className="border-b last:border-b-0">
+              <th scope="row" className="px-4 py-3 text-left font-normal text-muted-foreground">
+                {row.label}
+              </th>
+              {plans.map(({ id, plan }) => (
+                <td key={id} className="px-4 py-3 text-center">
+                  <CellValue value={row.value(plan)} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
