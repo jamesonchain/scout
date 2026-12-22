@@ -37,6 +37,7 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand-subtle: var(--brand-subtle);
+  --color-brand-text: var(--brand-text);
   --color-success: var(--success);
   --color-success-subtle: var(--success-subtle);
   --color-warning: var(--warning);
@@ -95,6 +96,8 @@
   --brand: oklch(0.705 0.213 47.604);
   --brand-foreground: oklch(0.141 0.005 285.823);
   --brand-subtle: oklch(0.98 0.016 73.684);
+  /* Orange 700: brand colored text that passes WCAG AA on white. */
+  --brand-text: oklch(0.553 0.195 38.402);
   --success: oklch(0.527 0.154 150.069);
   --success-subtle: oklch(0.982 0.018 155.826);
   --warning: oklch(0.555 0.163 48.998);
@@ -141,6 +144,7 @@
   --brand: oklch(0.75 0.183 55.934);
   --brand-foreground: oklch(0.141 0.005 285.823);
   --brand-subtle: oklch(0.75 0.183 55.934 / 12%);
+  --brand-text: oklch(0.75 0.183 55.934);
   --success: oklch(0.792 0.209 151.711);
   --success-subtle: oklch(0.792 0.209 151.711 / 12%);
   --warning: oklch(0.828 0.189 84.429);
