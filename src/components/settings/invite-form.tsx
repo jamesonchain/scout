@@ -30,7 +30,7 @@ export function InviteForm({
   }, [state]);
 
   return (
-    <form action={action} ref={formRef}>
+    <form noValidate action={action} ref={formRef}>
       <SettingsSection
         title="Invite a teammate"
         description={
