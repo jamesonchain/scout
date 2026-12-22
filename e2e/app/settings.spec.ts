@@ -7,6 +7,9 @@ import { createSignedInState } from "../support/signed-in-state";
 const STATE = `e2e/.auth/settings-${process.pid}.json`;
 
 test.describe.configure({ mode: "serial" });
+// Each save revalidates the whole shell: several remote database round trips.
+test.use({ actionTimeout: 20_000 });
+const slowExpect = expect.configure({ timeout: 20_000 });
 test.use({ storageState: STATE });
 test.beforeAll(async () => {
   await createSignedInState(STATE, "settings");
@@ -17,8 +20,8 @@ test.describe("settings", () => {
     await page.goto("/settings");
     await page.getByLabel("Name", { exact: true }).fill("Erin Design Co");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Workspace renamed.")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Workspace: Erin Design Co/ })).toBeVisible();
+    await slowExpect(page.getByText("Workspace renamed.")).toBeVisible();
+    await slowExpect(page.getByRole("button", { name: /Workspace: Erin Design Co/ })).toBeVisible();
   });
 
   test("rejects a too short workspace name", async ({ page }) => {
@@ -32,7 +35,7 @@ test.describe("settings", () => {
     await page.goto("/settings/profile");
     await page.getByLabel("Full name").fill("Erin Q Tester");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Profile saved.")).toBeVisible();
+    await slowExpect(page.getByText("Profile saved.")).toBeVisible();
   });
 
   test("validates the booking link", async ({ page }) => {
@@ -42,7 +45,7 @@ test.describe("settings", () => {
     await expect(page.locator("#bookingUrl-error")).toContainText("https://");
     await page.getByLabel("Booking link").fill("https://cal.com/erin");
     await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Branding saved.")).toBeVisible();
+    await slowExpect(page.getByText("Branding saved.")).toBeVisible();
   });
 
   test("the free trial has one seat, so invites are disabled", async ({ page }) => {
