@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("app shell", () => {
+  test("shows the sidebar, workspace and credits", async ({ page }) => {
+    await page.goto("/overview");
+    const nav = page.getByRole("navigation", { name: "Main navigation" }).or(page.locator("[data-sidebar=sidebar]"));
+    await expect(nav.getByRole("link", { name: "Overview" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Searches" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Workspace: Erin's workspace/ })).toBeVisible();
+    await expect(page.getByRole("meter", { name: "Lead credits" })).toHaveAttribute("aria-valuenow", "5");
+  });
+
+  test("overview shows stat cards and the empty activity state", async ({ page }) => {
+    await page.goto("/overview");
+    await expect(page.getByRole("heading", { name: "Welcome back, Erin" })).toBeVisible();
+    for (const label of ["Leads", "Sites audited", "Report views", "Revenue won"]) {
+      await expect(page.getByText(label, { exact: true })).toBeVisible();
+    }
+    await expect(page.getByText("No activity in the last 30 days")).toBeVisible();
+  });
+
+  test("cmd k opens the command menu and navigates", async ({ page }) => {
+    await page.goto("/overview");
+    await page.keyboard.press("ControlOrMeta+k");
+    const dialog = page.getByRole("dialog", { name: "Command menu" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByPlaceholder("Type a command or search…").fill("settings");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/settings$/);
+  });
+
+  test("g then s goes to searches", async ({ page }) => {
+    await page.goto("/overview");
+    await page.locator("body").click();
+    await page.keyboard.press("g");
+    await page.keyboard.press("s");
+    await expect(page).toHaveURL(/\/searches$/);
+    await expect(page.getByRole("heading", { name: "Searches" })).toBeVisible();
+  });
+
+  test("the sidebar collapses and remembers it", async ({ page }) => {
+    await page.goto("/overview");
+    const sidebar = page.locator("[data-slot=sidebar][data-state]").first();
+    await expect(sidebar).toHaveAttribute("data-state", "expanded");
+    await page.getByRole("button", { name: "Toggle sidebar" }).first().click();
+    await expect(sidebar).toHaveAttribute("data-state", "collapsed");
+    await page.reload();
+    await expect(sidebar).toHaveAttribute("data-state", "collapsed");
+  });
+
+  test("unknown searches show the 404 page", async ({ page }) => {
+    const response = await page.goto("/searches/srch_doesnotexist");
+    expect(response?.status()).toBe(404);
+  });
+});
