@@ -1,4 +1,4 @@
-/** Help center articles. Each slug has a page under src/app/(site)/help/[slug]. */
+/** Help center articles. Each slug has its own page folder under src/app/(site)/help. */
 export type HelpArticle = {
   slug: string;
   title: string;
