@@ -51,7 +51,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm build && pnpm start --port ${PORT}`,
+    // The server runs on the local test database (DATABASE_URL_TEST), never Neon.
+    // Set E2E_SKIP_BUILD=1 to reuse the last production build.
+    command: process.env.E2E_SKIP_BUILD ? "pnpm e2e:server" : "pnpm build && pnpm e2e:server",
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
