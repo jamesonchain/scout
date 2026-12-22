@@ -15,6 +15,7 @@ export type PipelineDeal = {
   position: number;
   nextStep: string | null;
   nextStepAt: Date | null;
+  lostReason: string | null;
   proposalStatus: string | null;
 };
 
@@ -46,6 +47,7 @@ export async function getPipeline(workspaceId: string) {
         position: deals.position,
         nextStep: deals.nextStep,
         nextStepAt: deals.nextStepAt,
+        lostReason: deals.lostReason,
       })
       .from(deals)
       .innerJoin(leads, eq(leads.id, deals.leadId))
