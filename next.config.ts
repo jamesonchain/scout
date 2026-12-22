@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   // Native binary: load it from node_modules at runtime instead of bundling it.
   serverExternalPackages: ["@resvg/resvg-js"],
+  // Fonts read from disk by image and PDF rendering.
+  outputFileTracingIncludes: {
+    "/*": ["./assets/fonts/**/*"],
+  },
   partialPrefetching: true,
   // First-party proxy for PostHog so analytics isn't blocked by ad blockers.
   async rewrites() {
