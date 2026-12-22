@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { REPORT_TOP_ISSUES } from "@/config/reports";
 import { SAMPLES } from "@/content/samples";
-import { sampleAuditDate, sampleHost, sampleReportData, sampleTheme } from "./samples";
+import { DEMO_ISSUE_COUNT, sampleAuditDate, sampleHost, sampleReportData, sampleTheme, toDemoLead } from "./samples";
 
 const sample = SAMPLES[0]!;
 
@@ -28,5 +28,21 @@ describe("sample helpers", () => {
   it("formats the host and date", () => {
     expect(sampleHost(sample)).not.toMatch(/^www\./);
     expect(sampleAuditDate(sample)).toMatch(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/);
+  });
+});
+
+describe("toDemoLead", () => {
+  it("keeps only what the demo shows", () => {
+    const lead = toDemoLead(sample);
+    expect(lead.issues.length).toBeLessThanOrEqual(DEMO_ISSUE_COUNT);
+    expect(lead.reportPath).toBe(`/examples/${sample.slug}`);
+    expect(lead).not.toHaveProperty("business");
+  });
+
+  it("points report links in drafts at the sample page", () => {
+    const lead = toDemoLead(sample);
+    if (!lead.email) return;
+    expect(lead.email.friendly).not.toContain("{{report_link}}");
+    expect(lead.email.friendly).toContain(`/examples/${sample.slug}`);
   });
 });
