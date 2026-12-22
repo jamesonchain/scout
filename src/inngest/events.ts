@@ -10,3 +10,8 @@ export const searchRequested = eventType("scout/search.requested", {
 export const scanRequested = eventType("scout/scan.requested", {
   schema: z.object({ scanId: z.string(), workspaceId: z.string() }),
 });
+
+/** A report was created (or its preview retried); write the copy and render the redesign preview. */
+export const reportPreviewRequested = eventType("scout/report.preview.requested", {
+  schema: z.object({ reportId: z.string(), workspaceId: z.string() }),
+});
