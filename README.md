@@ -27,3 +27,25 @@ pnpm db:migrate              # create the tables
 pnpm db:seed                 # insert the plans
 pnpm dev                     # http://localhost:3000
 ```
+
+## Environment variables
+
+Every variable is listed in [.env.example](.env.example), grouped with a
+comment saying what it is for. `src/env.ts` validates them with Zod at
+startup and names any variable that is missing or invalid.
+
+Required from the start:
+
+| Variable | What to put |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string (Neon: use the pooled URL) |
+| `BETTER_AUTH_SECRET` | 32+ random characters: `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | App URL, e.g. `http://localhost:3000` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google Cloud OAuth client |
+| `RESEND_API_KEY` | Resend dashboard → API keys |
+| `EMAIL_FROM` | Verified sender, e.g. `Scout <hello@yourdomain.com>` |
+| `NEXT_PUBLIC_APP_URL` | App URL, e.g. `http://localhost:3000` |
+
+Everything else is optional until the stage that uses it. Sentry and PostHog
+switch on automatically when `SENTRY_DSN` and `NEXT_PUBLIC_POSTHOG_KEY` are
+set. `.env.local` is git-ignored; never commit it.
