@@ -25,17 +25,28 @@ export const getUserWorkspaces = cache(async (userId: string): Promise<Workspace
  * still a member, otherwise their first. Provisions one if none exists, so a
  * failed sign up hook heals itself on the next visit.
  */
-export async function getCurrentWorkspace(user: SessionUser): Promise<WorkspaceMembership> {
+export async function getCurrentWorkspace(
+  user: SessionUser,
+): Promise<WorkspaceMembership & { memberships: WorkspaceMembership[] }> {
   const memberships = await getUserWorkspaces(user.id);
   const preferred =
     memberships.find((m) => m.workspace.id === user.lastWorkspaceId) ?? memberships[0];
-  if (preferred) return preferred;
+  if (preferred) return { ...preferred, memberships };
 
-  const workspace = await provisionWorkspaceForUser(user);
-  return { workspace, role: "owner" };
+  // The cached membership list is empty for the rest of this request, so
+  // hand back the provisioned workspace as the list too.
+  const provisioned: WorkspaceMembership = {
+    workspace: await provisionWorkspaceForUser(user),
+    role: "owner",
+  };
+  return { ...provisioned, memberships: [provisioned] };
 }
 
-export type WorkspaceContext = WorkspaceMembership & { user: SessionUser };
+export type WorkspaceContext = WorkspaceMembership & {
+  user: SessionUser;
+  /** Every active workspace the user belongs to, oldest first. */
+  memberships: WorkspaceMembership[];
+};
 
 /**
  * Signed in user plus their current workspace; redirects to /login if signed
