@@ -44,6 +44,8 @@ export async function getPublicProposal(slug: string) {
         ctaName: workspaces.ctaName,
         ctaPhotoUrl: workspaces.ctaPhotoUrl,
         bookingUrl: workspaces.bookingUrl,
+        logoUrl: workspaces.logoUrl,
+        brandColor: workspaces.brandColor,
       },
       creator: { name: users.name, email: users.email, image: users.image },
     })
