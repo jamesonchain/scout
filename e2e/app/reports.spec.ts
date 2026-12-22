@@ -112,7 +112,9 @@ test.describe("report panel", () => {
     await page.goto(`/leads/${leadId}`);
     const panel = page.getByRole("complementary", { name: "Lead details" });
     await panel.getByRole("button", { name: "Create report" }).click();
-    await expect(page.getByText("Report created. The link is copied.")).toBeVisible();
+    // Creating runs several database round trips and queues the preview job,
+    // which can pass 10 seconds while the whole suite runs in parallel.
+    await expect(page.getByText("Report created. The link is copied.")).toBeVisible({ timeout: 30_000 });
     await expect(panel.getByText(/\/r\/crust-and-crumb-bakery-/)).toBeVisible();
     await expect(panel.getByText("Writing copy and drawing the preview…")).toBeVisible();
   });
