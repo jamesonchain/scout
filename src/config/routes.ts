@@ -17,6 +17,8 @@ export const routes = {
   /** Public audit report shared with a prospect. */
   report: (slug: string) => `/r/${slug}`,
   reportPdf: (slug: string) => `/r/${slug}/pdf`,
+  help: "/help",
+  helpArticle: (slug: string) => `/help/${slug}`,
 } as const;
 
 /** Path prefixes that need a signed in user. The proxy redirects early; pages re-check. */

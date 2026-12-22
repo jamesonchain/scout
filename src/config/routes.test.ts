@@ -20,3 +20,11 @@ describe("public report routes", () => {
     expect(isProtectedPath(routes.report("acme-abc"))).toBe(false);
   });
 });
+
+describe("help routes", () => {
+  it("are public", () => {
+    expect(routes.helpArticle("cold-email")).toBe("/help/cold-email");
+    expect(isProtectedPath(routes.help)).toBe(false);
+    expect(isProtectedPath(routes.helpArticle("cold-email"))).toBe(false);
+  });
+});
