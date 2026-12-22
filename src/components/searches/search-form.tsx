@@ -95,6 +95,12 @@ export function SearchForm({ defaults }: { defaults: { niche?: string | null; lo
         </FormField>
       </div>
 
+      {state && !state.ok && state.error ? (
+        <p id="search-form-error" role="alert" className="rounded-md border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger">
+          {state.error}
+        </p>
+      ) : null}
+
       <div className="flex items-center justify-between gap-4 border-t pt-6">
         <p className="text-xs text-muted-foreground">Finding businesses is free. Credits are used when you audit one.</p>
         <SubmitButton>
