@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
-import { MAX_BULK_SCAN, SCAN_QUEUE_RESCUE_AFTER_MS } from "@/config/scan";
+import { MAX_BULK_SCAN } from "@/config/scan";
 import { PageHeader } from "@/components/layout/page-header";
 import { RerunSearchButton } from "@/components/searches/rerun-search-button";
 import { SearchProgress } from "@/components/searches/search-progress";
@@ -35,11 +35,10 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
   const stalled = isStalled(search);
   const results = search.status === "completed" ? await listSearchResults(workspace.id, search.id) : [];
   const scanning = results.filter((r) => r.scanStatus === "queued" || r.scanStatus === "running");
-  // Run scans the job runner never picked up, one per render to keep Context.dev calls serial.
-  const stuck = scanning.find(
-    (r) => r.scanStatus === "queued" && r.scanId && r.scanCreatedAt && Date.now() - r.scanCreatedAt.getTime() > SCAN_QUEUE_RESCUE_AFTER_MS,
-  );
-  if (stuck?.scanId) await rescueQueuedScan(stuck.scanId, workspace.id);
+  // Run a scan the job runner never picked up; the claim checks its age. One
+  // per render keeps Context.dev calls serial.
+  const queued = scanning.find((r) => r.scanStatus === "queued" && r.scanId);
+  if (queued?.scanId) await rescueQueuedScan(queued.scanId, workspace.id);
   const unscanned = results.filter((r) => r.website && (r.scanStatus === null || r.scanStatus === "failed"));
 
   return (
