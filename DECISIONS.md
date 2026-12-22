@@ -410,3 +410,6 @@ pushed immediately.
 - **E2E billing never reaches Polar.** The e2e server gets a fake token, test
   product ids and a test webhook secret, and the tests send signed webhooks
   exactly as Polar would.
+- **Checkout retries without the email if Polar refuses it.** Polar checks
+  that a prefilled email can receive mail; when it rejects one, checkout
+  opens with an empty email field instead of failing.
