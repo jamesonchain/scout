@@ -5,6 +5,7 @@ import { businesses } from "@/db/schema/businesses";
 import { leads } from "@/db/schema/leads";
 import { members } from "@/db/schema/members";
 import { searchResults } from "@/db/schema/search-results";
+import { scans } from "@/db/schema/scans";
 import { searches } from "@/db/schema/searches";
 import type { SearchSnapshot } from "@/lib/search-progress";
 
@@ -67,10 +68,14 @@ export async function listSearchResults(workspaceId: string, searchId: string) {
       distanceKm: searchResults.distanceKm,
       via: searchResults.via,
       opportunityScore: leads.opportunityScore,
+      scanId: scans.id,
+      scanStatus: scans.status,
+      scanCreatedAt: scans.createdAt,
     })
     .from(searchResults)
     .innerJoin(leads, eq(leads.id, searchResults.leadId))
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
+    .leftJoin(scans, eq(scans.id, leads.latestScanId))
     .where(and(eq(searchResults.searchId, searchId), eq(leads.workspaceId, workspaceId)))
     .orderBy(asc(searchResults.rank));
 }
