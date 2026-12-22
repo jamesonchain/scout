@@ -1,4 +1,4 @@
-import { LayoutDashboard, LifeBuoy, Radar, Settings, Users, type LucideIcon } from "lucide-react";
+import { Kanban, LayoutDashboard, LifeBuoy, Radar, Settings, Users, type LucideIcon } from "lucide-react";
 import { routes } from "@/config/routes";
 
 export type NavItem = {
@@ -14,6 +14,7 @@ export const MAIN_NAV: NavItem[] = [
   { title: "Overview", href: routes.overview, icon: LayoutDashboard, shortcut: ["g", "o"] },
   { title: "Searches", href: routes.searches, icon: Radar, shortcut: ["g", "s"] },
   { title: "Leads", href: routes.leads, icon: Users, shortcut: ["g", "l"] },
+  { title: "Pipeline", href: routes.pipeline, icon: Kanban, shortcut: ["g", "p"] },
 ];
 
 export const SECONDARY_NAV: NavItem[] = [
