@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, LogOut, Monitor, Moon, Radar, Search, Sun } from "lucide-react";
+import { Building2, LogOut, Monitor, Moon, Plus, Radar, Search, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -74,6 +74,12 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
           <CommandInput placeholder="Type a command or search…" />
           <CommandList>
             <CommandEmpty>No results.</CommandEmpty>
+            <CommandGroup heading="Actions">
+              <CommandItem value="new search find businesses" onSelect={() => run(() => router.push(routes.newSearch))}>
+                <Plus aria-hidden="true" />
+                New search
+              </CommandItem>
+            </CommandGroup>
             <CommandGroup heading="Go to">
               {[...MAIN_NAV, ...SECONDARY_NAV].map((item) => (
                 <CommandItem key={item.href} onSelect={() => run(() => router.push(item.href))}>
