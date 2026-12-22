@@ -1,0 +1,35 @@
+import { boolean, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { id, timestamps } from "./_columns";
+import { plans } from "./plans";
+import { users } from "./users";
+
+export const workspaces = pgTable("workspaces", {
+  id: id("ws"),
+  name: text().notNull(),
+  slug: text().notNull().unique(),
+  ownerId: text()
+    .notNull()
+    .references(() => users.id, { onDelete: "restrict" }),
+  /** Current paid plan; null while on the free trial. */
+  planId: text().references(() => plans.id),
+  /** Set for subscription plans; credits renew until this date. */
+  planRenewsAt: timestamp({ withTimezone: true }),
+
+  // Onboarding answers
+  serviceType: text(),
+  niche: text(),
+  city: text(),
+
+  // Report call to action and white label settings
+  ctaName: text(),
+  ctaPhotoUrl: text(),
+  bookingUrl: text(),
+  logoUrl: text(),
+  brandColor: text(),
+  whiteLabel: boolean().notNull().default(false),
+
+  ...timestamps,
+});
+
+export type Workspace = typeof workspaces.$inferSelect;
+export type NewWorkspace = typeof workspaces.$inferInsert;
