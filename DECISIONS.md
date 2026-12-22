@@ -78,3 +78,6 @@ pushed immediately.
 - **Navigation shows shipped areas only.** The sidebar lists Overview,
   Searches and Settings. Leads, Pipeline and Reports are added in the stage that
   builds them, so there are no dead links or placeholder pages.
+- **Credits meter.** Shows the ledger balance against everything granted, in
+  Geist Mono. It turns amber at 20% left and red at zero. The balance comes from
+  the ledger sum, never a cached counter.
