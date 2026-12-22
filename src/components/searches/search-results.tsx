@@ -1,4 +1,5 @@
 import { ExternalLink, Star } from "lucide-react";
+import { ScanStatusCell } from "@/components/scans/scan-status-cell";
 import { Badge } from "@/components/ui/badge";
 import { formatNumber } from "@/lib/format";
 import type { SearchResultRow } from "@/server/searches/queries";
@@ -14,12 +15,15 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
   return (
     <div className="overflow-hidden rounded-lg border">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[40rem] text-sm">
+        <table className="w-full min-w-[48rem] text-sm">
           <caption className="sr-only">Businesses found, nearest first</caption>
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
             <tr>
               <th scope="col" className="px-4 py-2.5 font-medium">
                 Business
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-medium">
+                Opportunity
               </th>
               <th scope="col" className="px-4 py-2.5 font-medium">
                 Category
@@ -52,6 +56,14 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
                       <span className="sr-only">(opens in a new tab)</span>
                     </a>
                   ) : null}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <ScanStatusCell
+                    leadId={row.leadId}
+                    hasWebsite={Boolean(row.website)}
+                    score={row.opportunityScore}
+                    status={row.scanStatus}
+                  />
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{row.category ?? "—"}</td>
                 <td className="px-4 py-3 text-right whitespace-nowrap">
