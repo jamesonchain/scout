@@ -67,3 +67,11 @@ describe("planFeatures", () => {
     expect(planFeatures("topup")).toEqual(planFeatures(null));
   });
 });
+
+describe("plan descriptions", () => {
+  it("state the real yearly price against twelve monthly payments", () => {
+    const monthly = getPlan("pro_monthly").priceCents / 100;
+    const yearly = getPlan("pro_yearly").priceCents / 100;
+    expect(getPlan("pro_yearly").description).toContain(`$${yearly} instead of $${monthly * 12}`);
+  });
+});

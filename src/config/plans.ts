@@ -62,7 +62,7 @@ export const PLANS: readonly PlanDefinition[] = [
   {
     id: "pro_yearly",
     name: "Pro (yearly)",
-    description: "Pro billed yearly. Two months free.",
+    description: "Pro billed yearly: $390 instead of $588.",
     priceCents: 39000,
     interval: "yearly",
     credits: 400,
