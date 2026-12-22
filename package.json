@@ -20,6 +20,7 @@
   "dependencies": {
     "@google/genai": "3.12.0",
     "@neondatabase/serverless": "^1.2.2",
+    "@resvg/resvg-js": "2.6.2",
     "@sentry/nextjs": "^11.28.0",
     "@tanstack/react-table": "^9.3.3",
     "aws4fetch": "^1.0.20",
