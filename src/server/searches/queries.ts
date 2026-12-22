@@ -70,7 +70,6 @@ export async function listSearchResults(workspaceId: string, searchId: string) {
       opportunityScore: leads.opportunityScore,
       scanId: scans.id,
       scanStatus: scans.status,
-      scanCreatedAt: scans.createdAt,
     })
     .from(searchResults)
     .innerJoin(leads, eq(leads.id, searchResults.leadId))
