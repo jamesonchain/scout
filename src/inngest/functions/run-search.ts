@@ -4,6 +4,7 @@ import type { StepRunner } from "@/server/discovery/pipeline";
 import { failSearch } from "@/server/searches/progress";
 import { inngest } from "../client";
 import { searchRequested } from "../events";
+import { CONTEXT_DEV_CONCURRENCY } from "./run-scan";
 
 /**
  * Runs a discovery search as a durable job. Each provider call is its own
@@ -15,9 +16,9 @@ export const runSearchFunction = inngest.createFunction(
     name: "Run discovery search",
     triggers: [searchRequested],
     retries: 2,
-    // One search per event, at most 2 at once per workspace and 10 overall.
+    // One search per event; shares the Context.dev limit with scans, 2 per workspace.
     idempotency: "event.data.searchId",
-    concurrency: [{ key: "event.data.workspaceId", limit: 2 }, { limit: 10 }],
+    concurrency: [CONTEXT_DEV_CONCURRENCY, { key: "event.data.workspaceId", limit: 2 }],
     onFailure: async ({ event, error }) => {
       const searchId = event.data.event.data.searchId;
       Sentry.captureException(error, { tags: { area: "discovery", searchId } });
