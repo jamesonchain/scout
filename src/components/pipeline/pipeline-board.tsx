@@ -195,7 +195,7 @@ export function PipelineBoard({ stages, deals: initialDeals, now }: Props) {
           },
         }}
       >
-        <div className="-mx-4 flex min-h-0 flex-1 gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="-mx-4 flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           {stages.map((stage) => (
             <PipelineColumn
               key={stage.id}
