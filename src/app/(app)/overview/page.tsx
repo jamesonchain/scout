@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ActivityChart } from "@/components/overview/activity-chart";
 import { StatCard } from "@/components/overview/stat-card";
 import { SearchList } from "@/components/searches/search-list";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/states/empty-state";
 import { routes } from "@/config/routes";
 import { buildActivitySeries } from "@/lib/activity";
@@ -93,6 +94,11 @@ export default async function OverviewPage() {
             icon={Radar}
             title="No searches yet"
             description="Searches you run show up here with their progress and results."
+            action={
+              <Button asChild variant="outline">
+                <Link href={routes.newSearch}>Start a search</Link>
+              </Button>
+            }
           />
         ) : (
           <SearchList searches={searches} />
