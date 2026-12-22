@@ -68,3 +68,22 @@ describe("generateObject", () => {
     });
   });
 });
+
+describe("generateObject modelSchema", () => {
+  it("shows the model schema but validates with the main schema", async () => {
+    let sent: Record<string, unknown> | undefined;
+    const p: AiProvider = {
+      name: "fake",
+      model: "m",
+      async generateJson(request) {
+        sent = request.schema;
+        return { text: '{"headline":"  Hi  "}', usage };
+      },
+    };
+    const lenient = z.object({ headline: z.string().transform((s) => s.trim()) });
+    const strict = z.object({ headline: z.string().max(5) });
+    const result = await generateObject({ ...base, schema: lenient, modelSchema: strict, provider: p, onCost: async () => {} });
+    expect(result).toEqual({ headline: "Hi" });
+    expect(sent).toMatchObject({ properties: { headline: { maxLength: 5 } } });
+  });
+});

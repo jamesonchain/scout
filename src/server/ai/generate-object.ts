@@ -7,7 +7,10 @@ export type CostSink = (call: { model: string; usage: AiUsage; costMicroUsd: num
 
 export type GenerateObjectInput<T> = {
   provider: AiProvider;
+  /** Validates (and may transform) the answer. */
   schema: z.ZodType<T>;
+  /** The shape shown to the model, when it should differ from `schema` (e.g. strict limits as hints). */
+  modelSchema?: z.ZodType;
   system: string;
   prompt: string;
   maxOutputTokens?: number;
@@ -24,7 +27,7 @@ const MAX_ATTEMPTS = 2;
  * provider errors. Every call that returned tokens is reported to onCost.
  */
 export async function generateObject<T>(input: GenerateObjectInput<T>): Promise<T> {
-  const jsonSchema = toModelSchema(input.schema);
+  const jsonSchema = toModelSchema(input.modelSchema ?? input.schema);
   let lastError: unknown;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
