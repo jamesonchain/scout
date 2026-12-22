@@ -136,3 +136,9 @@ pushed immediately.
 - **Costs.** Context.dev reports the credits each call used; Scout records
   them in `usage_costs` at $2 per 1,000 credits (pay as you go and overage).
   Nominatim and Overpass are free and not recorded.
+- **Inngest with an in-app safety net.** Searches run as an Inngest function
+  with one step per provider call, idempotent by search id, 2 at a time per
+  workspace. Starting a search is an atomic claim from `queued`, so only one
+  runner ever does the work. If sending the event fails, the search runs in
+  the app with `after()`. If it sits in the queue for 45 seconds (Inngest not
+  synced or backed up), viewing it claims it and runs it in the app.
