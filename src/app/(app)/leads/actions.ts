@@ -12,7 +12,15 @@ export async function scanLeadsAction(leadIds: string[]): Promise<ActionResult> 
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Choose leads to scan.");
 
   const { user, workspace } = await requireWorkspace();
-  const outcomes = await requestLeadScans({ workspaceId: workspace.id, leadIds: parsed.data, actorId: user.id });
+  const result = await requestLeadScans({ workspaceId: workspace.id, leadIds: parsed.data, actorId: user.id });
+  if (!result.ok) {
+    return fail(
+      result.balance === 0
+        ? `You're out of credits. Scanning ${result.needed === 1 ? "this lead" : `these ${result.needed} leads`} needs ${result.needed} ${result.needed === 1 ? "credit" : "credits"}.`
+        : `Scanning these leads needs ${result.needed} credits and you have ${result.balance}. Select fewer leads or add credits.`,
+    );
+  }
+  const { outcomes } = result;
   const started = outcomes.filter((o) => o.status !== "skipped");
   if (started.length === 0) {
     return fail(outcomes.some((o) => o.status === "skipped" && o.reason === "no_website")
@@ -25,7 +33,11 @@ export async function scanLeadsAction(leadIds: string[]): Promise<ActionResult> 
     actorId: user.id,
     targetType: "lead",
     targetId: parsed.data.length === 1 ? parsed.data[0] : undefined,
-    metadata: { leads: parsed.data.length, queued: outcomes.filter((o) => o.status === "queued").length },
+    metadata: {
+      leads: parsed.data.length,
+      queued: outcomes.filter((o) => o.status === "queued").length,
+      creditsSpent: result.charged,
+    },
   });
   const cached = started.filter((o) => o.status === "reused").length;
   if (started.length === 1) return ok(cached ? "Loaded a recent scan." : "Scanning the website…");
