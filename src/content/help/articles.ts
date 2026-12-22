@@ -1,0 +1,23 @@
+/** Help center articles. Each slug has a page under src/app/(site)/help/[slug]. */
+export type HelpArticle = {
+  slug: string;
+  title: string;
+  description: string;
+  category: "Outreach" | "Reports" | "Leads" | "Billing";
+  /** ISO date the article was last checked. */
+  updated: string;
+};
+
+export const HELP_ARTICLES: HelpArticle[] = [
+  {
+    slug: "cold-email",
+    title: "Cold email rules",
+    description: "What the law expects when you email a business you haven't worked with, and how to stay well clear of spam.",
+    category: "Outreach",
+    updated: "2026-12-22",
+  },
+];
+
+export function getHelpArticle(slug: string): HelpArticle | undefined {
+  return HELP_ARTICLES.find((a) => a.slug === slug);
+}
