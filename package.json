@@ -21,7 +21,8 @@
     "e2e:server": "tsx scripts/e2e-server.ts",
     "polar:products": "tsx scripts/polar-products.ts",
     "samples:capture": "node --env-file=.env.local --conditions react-server --import tsx scripts/capture-samples.ts",
-    "samples:drafts": "node --env-file=.env.local --conditions react-server --import tsx scripts/capture-sample-drafts.ts"
+    "samples:drafts": "node --env-file=.env.local --conditions react-server --import tsx scripts/capture-sample-drafts.ts",
+    "product:screenshots": "tsx scripts/capture-screenshots.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
