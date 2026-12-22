@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { PLAN_HIGHLIGHTS, type PaidPlanId } from "@/config/billing";
 import { getPlan } from "@/config/plans";
 import { formatMoney } from "@/lib/format";
+import { proYearlySavingsLabel } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
 type Interval = "monthly" | "yearly";
@@ -140,7 +141,7 @@ export function PlanPicker({ currentPlanId, hasActiveSubscription, canManage, bi
           featured
           current={hasActiveSubscription}
           toggle={<IntervalToggle value={interval} onChange={setProInterval} />}
-          note={interval === "yearly" ? "Two months free" : "Cancel any time"}
+          note={interval === "yearly" ? proYearlySavingsLabel() : "Cancel any time"}
           action={buy(proPlanId, "Start Pro", hasActiveSubscription)}
         />
         <PlanCard
