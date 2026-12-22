@@ -112,3 +112,8 @@ pushed immediately.
   from the title segment that matches the domain, otherwise the last segment
   that is not a tagline, otherwise the domain. The search is skipped when
   Maps already fills all 100 result slots, which saves 2 credits.
+- **OpenStreetMap is the fallback.** Overpass runs when Context.dev is not
+  configured or Maps finds fewer than 10 businesses in range. OSM coverage of
+  business websites is thin (3 plumbers in Austin) and public Overpass
+  instances are often overloaded, so three endpoints are tried in order and a
+  failure only adds a warning.
