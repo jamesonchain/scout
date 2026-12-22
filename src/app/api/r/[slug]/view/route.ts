@@ -36,7 +36,9 @@ export async function POST(request: Request, ctx: RouteContext<"/api/r/[slug]/vi
   if (result?.first) after(() => notifyReportOpened(report.id));
 
   const maxAge = Math.round(REPORT_VIEW_DEDUPE_MS / 1000);
+  // Secure only over https, or browsers drop the cookie on local http and every reload counts.
+  const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
   return noContent({
-    "set-cookie": `${cookieName}=1; Max-Age=${maxAge}; Path=/api/r/${slug}; HttpOnly; SameSite=Lax; Secure`,
+    "set-cookie": `${cookieName}=1; Max-Age=${maxAge}; Path=/api/r/${slug}; HttpOnly; SameSite=Lax${secure}`,
   });
 }
