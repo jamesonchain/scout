@@ -1,12 +1,19 @@
-import { Clock, MapPin, Radar } from "lucide-react";
+import { AlertTriangle, Clock, MapPin, Radar, Timer } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { RerunSearchButton } from "@/components/searches/rerun-search-button";
+import { SearchProgress } from "@/components/searches/search-progress";
+import { SearchResults } from "@/components/searches/search-results";
 import { SearchStatusBadge } from "@/components/searches/search-status-badge";
 import { EmptyState } from "@/components/states/empty-state";
+import { Button } from "@/components/ui/button";
+import { routes } from "@/config/routes";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
-import { getSearch } from "@/server/searches/queries";
+import { isStalled, isTerminal } from "@/lib/search-progress";
+import { getSearch, listSearchResults } from "@/server/searches/queries";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 export const metadata: Metadata = { title: "Search" };
@@ -17,7 +24,9 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
   const search = await getSearch(workspace.id, id);
   if (!search) notFound();
 
-  const active = search.status === "queued" || search.status === "running";
+  const finished = isTerminal(search.status);
+  const stalled = isStalled(search);
+  const results = search.status === "completed" ? await listSearchResults(workspace.id, search.id) : [];
 
   return (
     <Container className="flex flex-col gap-8 py-8">
@@ -35,52 +44,67 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
             </span>
           </span>
         }
-        actions={<SearchStatusBadge status={search.status} />}
+        actions={
+          <div className="flex items-center gap-2">
+            <SearchStatusBadge status={search.status} />
+            {finished ? <RerunSearchButton searchId={search.id} variant="outline" size="sm" /> : null}
+          </div>
+        }
       />
 
-      {active ? (
-        <section aria-label="Progress" className="flex flex-col gap-2">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">{search.progressMessage ?? "Working"}</span>
-            <span className="num text-muted-foreground">{search.progress}%</span>
-          </div>
-          <div
-            className="h-1.5 overflow-hidden rounded-full bg-muted"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={search.progress}
-          >
-            <div
-              className="h-full rounded-full bg-brand transition-[width] duration-500"
-              style={{ width: `${Math.max(2, search.progress)}%` }}
-            />
-          </div>
-        </section>
+      {!finished && !stalled ? (
+        <SearchProgress
+          searchId={search.id}
+          initial={{
+            status: search.status,
+            progress: search.progress,
+            message: search.progressMessage,
+            resultCount: search.resultCount,
+            error: search.error,
+          }}
+        />
+      ) : null}
+
+      {stalled ? (
+        <EmptyState
+          icon={Timer}
+          title="This search stalled"
+          description="It stopped making progress before it finished. Run it again to start over."
+          action={<RerunSearchButton searchId={search.id} />}
+        />
       ) : null}
 
       {search.status === "failed" ? (
         <EmptyState
-          icon={Radar}
+          icon={AlertTriangle}
           title="This search failed"
-          description={search.error ?? "Discovery stopped before it finished. Start the search again."}
+          description={search.error ?? "Discovery stopped before it finished. Run it again to retry."}
+          action={<RerunSearchButton searchId={search.id} />}
         />
-      ) : search.resultCount === 0 ? (
+      ) : null}
+
+      {search.status === "completed" && results.length === 0 ? (
         <EmptyState
           icon={Radar}
-          title={active ? "Looking for businesses" : "No businesses found"}
-          description={
-            active
-              ? `Scout is searching for ${search.niche.toLowerCase()} near ${search.location}. Results appear here as they are found.`
-              : "Try a wider radius or a nearby city."
+          title="No businesses with websites found"
+          description="Scout only keeps businesses that list their own website. Try a wider radius, a nearby city or a broader niche."
+          action={
+            <Button asChild variant="outline">
+              <Link href={routes.newSearch}>New search</Link>
+            </Button>
           }
         />
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          <span className="num text-foreground">{formatNumber(search.resultCount)}</span> businesses
-          found.
-        </p>
-      )}
+      ) : null}
+
+      {results.length > 0 ? (
+        <section aria-labelledby="results-heading" className="flex flex-col gap-4">
+          <h2 id="results-heading" className="text-sm text-muted-foreground">
+            <span className="num font-medium text-foreground">{formatNumber(results.length)}</span>{" "}
+            {results.length === 1 ? "business" : "businesses"} with websites, nearest first
+          </h2>
+          <SearchResults results={results} />
+        </section>
+      ) : null}
     </Container>
   );
 }
