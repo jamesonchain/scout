@@ -1,7 +1,10 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
+import { businesses } from "@/db/schema/businesses";
+import { leads } from "@/db/schema/leads";
 import { members } from "@/db/schema/members";
+import { searchResults } from "@/db/schema/search-results";
 import { searches } from "@/db/schema/searches";
 import type { SearchSnapshot } from "@/lib/search-progress";
 
@@ -47,3 +50,29 @@ export async function getSearchSnapshotForUser(userId: string, searchId: string)
     .limit(1);
   return row ?? null;
 }
+
+/** Businesses a search found, nearest first, scoped to the workspace. */
+export async function listSearchResults(workspaceId: string, searchId: string) {
+  return db
+    .select({
+      leadId: leads.id,
+      name: businesses.name,
+      domain: businesses.domain,
+      website: businesses.website,
+      category: businesses.category,
+      city: businesses.city,
+      rating: businesses.rating,
+      reviewCount: businesses.reviewCount,
+      phone: businesses.phone,
+      distanceKm: searchResults.distanceKm,
+      via: searchResults.via,
+      opportunityScore: leads.opportunityScore,
+    })
+    .from(searchResults)
+    .innerJoin(leads, eq(leads.id, searchResults.leadId))
+    .innerJoin(businesses, eq(businesses.id, leads.businessId))
+    .where(and(eq(searchResults.searchId, searchId), eq(leads.workspaceId, workspaceId)))
+    .orderBy(asc(searchResults.rank));
+}
+
+export type SearchResultRow = Awaited<ReturnType<typeof listSearchResults>>[number];
