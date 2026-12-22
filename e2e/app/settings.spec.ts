@@ -1,0 +1,44 @@
+import { expect, test } from "@playwright/test";
+
+test.describe.configure({ mode: "serial" });
+
+test.describe("settings", () => {
+  test("renames the workspace", async ({ page }) => {
+    await page.goto("/settings");
+    await page.getByLabel("Name", { exact: true }).fill("Erin Design Co");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Workspace renamed.")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Workspace: Erin Design Co/ })).toBeVisible();
+  });
+
+  test("rejects a too short workspace name", async ({ page }) => {
+    await page.goto("/settings");
+    await page.getByLabel("Name", { exact: true }).fill("E");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.locator("#name-error")).toHaveText("Workspace name must be at least 2 characters.");
+  });
+
+  test("saves the profile name", async ({ page }) => {
+    await page.goto("/settings/profile");
+    await page.getByLabel("Full name").fill("Erin Q Tester");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Profile saved.")).toBeVisible();
+  });
+
+  test("validates the booking link", async ({ page }) => {
+    await page.goto("/settings/branding");
+    await page.getByLabel("Booking link").fill("cal.com/erin");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.locator("#bookingUrl-error")).toContainText("https://");
+    await page.getByLabel("Booking link").fill("https://cal.com/erin");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Branding saved.")).toBeVisible();
+  });
+
+  test("the free trial has one seat, so invites are disabled", async ({ page }) => {
+    await page.goto("/settings/team");
+    await expect(page.getByText("seat used", { exact: false })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send invite" })).toBeDisabled();
+    await expect(page.getByText("(you)")).toBeVisible();
+  });
+});
