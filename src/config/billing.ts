@@ -24,3 +24,11 @@ export function isPaidPlanId(value: string): value is PaidPlanId {
  * fee, so this is an estimate; see DECISIONS.md.
  */
 export const PROVIDER_FEE = { basisPoints: 400, fixedCents: 40 } as const;
+
+/** What each plan card lists, in order. Kept beside the prices in plans.ts. */
+export const PLAN_HIGHLIGHTS: Record<Exclude<PaidPlanId, "pro_yearly">, readonly string[]> = {
+  starter: ["100 leads, paid once", "Audit reports and outreach drafts", "Credits never expire"],
+  pro_monthly: ["400 leads every month", "White label reports", "Proposals with online accept"],
+  agency: ["1,000 leads, paid once", "3 seats for your team", "White label reports and proposals"],
+  topup: ["100 more leads", "Works on any plan", "Credits never expire"],
+};
