@@ -20,9 +20,7 @@ export default defineConfig({
   // Production builds answer fast on the local database; 10s leaves room for a cold start.
   expect: { timeout: 10_000 },
   fullyParallel: true,
-  // Every signed in test writes to the same remote database; four workers
-  // keep its round trips fast enough to stay well inside the timeouts.
-  workers: process.env.CI ? 2 : 4,
+  workers: process.env.CI ? 2 : undefined,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
