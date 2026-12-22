@@ -120,9 +120,12 @@ function DealForm({
     <form action={save} className="flex min-h-0 flex-1 flex-col">
       <SheetHeader className="border-b">
         <SheetTitle>{deal.title}</SheetTitle>
-        <SheetDescription className="flex items-center gap-3">
-          {deal.domain ? <span>{deal.domain}</span> : null}
-          <Link href={routes.lead(deal.leadId)} className="inline-flex items-center gap-0.5 text-foreground hover:underline">
+        <SheetDescription className="flex min-w-0 flex-col items-start gap-1">
+          {deal.domain ? <span className="max-w-full truncate">{deal.domain}</span> : null}
+          <Link
+            href={routes.lead(deal.leadId)}
+            className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-foreground hover:underline"
+          >
             Open lead <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </Link>
         </SheetDescription>
