@@ -18,7 +18,12 @@ import type { DealFormInput } from "@/lib/pipeline/deal-schema";
 import { dateToDateInput } from "@/lib/pipeline/next-step";
 import type { DealCardData } from "./deal-card";
 
-export type SheetDeal = DealCardData & { leadId: string; stageId: string; lostReason: string | null };
+export type SheetDeal = DealCardData & {
+  leadId: string;
+  stageId: string;
+  lostReason: string | null;
+  proposalId: string | null;
+};
 type Stage = { id: string; name: string; kind: "open" | "won" | "lost" };
 
 type Props = {
