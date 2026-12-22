@@ -1,0 +1,94 @@
+import "server-only";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { db } from "@/db";
+import { businesses, deals, leads, pipelineStages, proposals } from "@/db/schema";
+
+export type PipelineDeal = {
+  id: string;
+  stageId: string;
+  leadId: string;
+  title: string;
+  domain: string | null;
+  opportunityScore: number | null;
+  valueCents: number;
+  currency: string;
+  position: number;
+  nextStep: string | null;
+  nextStepAt: Date | null;
+  proposalStatus: string | null;
+};
+
+export type PipelineStageView = {
+  id: string;
+  key: string;
+  name: string;
+  kind: "open" | "won" | "lost";
+};
+
+/** The workspace's stages in order and every deal on the board. */
+export async function getPipeline(workspaceId: string) {
+  const [stages, rows] = await Promise.all([
+    db
+      .select({ id: pipelineStages.id, key: pipelineStages.key, name: pipelineStages.name, kind: pipelineStages.kind })
+      .from(pipelineStages)
+      .where(eq(pipelineStages.workspaceId, workspaceId))
+      .orderBy(asc(pipelineStages.position)),
+    db
+      .select({
+        id: deals.id,
+        stageId: deals.stageId,
+        leadId: deals.leadId,
+        title: deals.title,
+        domain: businesses.domain,
+        opportunityScore: leads.opportunityScore,
+        valueCents: deals.valueCents,
+        currency: deals.currency,
+        position: deals.position,
+        nextStep: deals.nextStep,
+        nextStepAt: deals.nextStepAt,
+      })
+      .from(deals)
+      .innerJoin(leads, eq(leads.id, deals.leadId))
+      .innerJoin(businesses, eq(businesses.id, leads.businessId))
+      .where(eq(deals.workspaceId, workspaceId))
+      .orderBy(asc(deals.position)),
+  ]);
+
+  const statuses = new Map<string, string>();
+  if (rows.length > 0) {
+    const latest = await db
+      .select({ dealId: proposals.dealId, status: proposals.status })
+      .from(proposals)
+      .where(and(eq(proposals.workspaceId, workspaceId), inArray(proposals.dealId, rows.map((r) => r.id))))
+      .orderBy(desc(proposals.createdAt));
+    for (const p of latest) if (!statuses.has(p.dealId)) statuses.set(p.dealId, p.status);
+  }
+
+  const dealsView: PipelineDeal[] = rows.map((r) => ({ ...r, proposalStatus: statuses.get(r.id) ?? null }));
+  return { stages: stages as PipelineStageView[], deals: dealsView };
+}
+
+/** The lead's deal, if it is on the pipeline, with its stage. */
+export async function getLeadDeal(workspaceId: string, leadId: string) {
+  const [row] = await db
+    .select({ deal: deals, stage: { id: pipelineStages.id, name: pipelineStages.name, kind: pipelineStages.kind } })
+    .from(deals)
+    .innerJoin(pipelineStages, eq(pipelineStages.id, deals.stageId))
+    .where(and(eq(deals.workspaceId, workspaceId), eq(deals.leadId, leadId)))
+    .orderBy(desc(deals.createdAt))
+    .limit(1);
+  return row ?? null;
+}
+
+/** A single deal with its lead's business, for the deal sheet and proposals. */
+export async function getDeal(workspaceId: string, dealId: string) {
+  const [row] = await db
+    .select({ deal: deals, business: businesses, stage: pipelineStages })
+    .from(deals)
+    .innerJoin(leads, eq(leads.id, deals.leadId))
+    .innerJoin(businesses, eq(businesses.id, leads.businessId))
+    .innerJoin(pipelineStages, eq(pipelineStages.id, deals.stageId))
+    .where(and(eq(deals.workspaceId, workspaceId), eq(deals.id, dealId)))
+    .limit(1);
+  return row ?? null;
+}
