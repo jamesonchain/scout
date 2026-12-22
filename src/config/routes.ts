@@ -5,6 +5,7 @@ export const routes = {
   onboarding: "/onboarding",
   overview: "/overview",
   searches: "/searches",
+  newSearch: "/searches/new",
   search: (id: string) => `/searches/${id}`,
   settings: "/settings",
   settingsProfile: "/settings/profile",
