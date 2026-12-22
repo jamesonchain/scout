@@ -155,6 +155,26 @@ describe("runScanPipeline", () => {
     expect(result.warnings).toContain("pagespeed mobile: FAILED_DOCUMENT_REQUEST");
   });
 
+  it("ignores checks that only reached the site's bot protection", async () => {
+    const wall = (strategy: "mobile" | "desktop") => {
+      const result = parsePageSpeed(strategy === "mobile" ? psiMobile : psiDesktop, strategy);
+      return { ...result, failedAudits: [{ id: "http-status-code", title: "Error status", displayValue: null }] };
+    };
+    const d = deps({
+      pageSpeed: vi.fn(async (_url: string, strategy: "mobile" | "desktop") => wall(strategy)),
+      security: vi.fn(async () => ({ https: false, redirectsToHttps: false, finalUrl: null, error: "ECONNRESET" })),
+      links: vi.fn(async (urls: string[]) => ({
+        checked: Math.min(urls.length, 20),
+        broken: urls.slice(0, 20).map((url) => ({ url, status: null })),
+      })),
+    });
+    const result = await runScanPipeline(input, d);
+    expect(result).toMatchObject({ mobile: null, desktop: null, security: null, links: null });
+    expect(result.html?.title).toContain("A-Denver Roofing");
+    expect(result.score.issues.map((issue) => issue.code)).not.toContain("error_status");
+    expect(result.warnings.filter((w) => w.includes("bot protection"))).toHaveLength(4);
+  });
+
   it("does not fetch private addresses directly", async () => {
     const d = deps({ isPublicHost: vi.fn(async () => false) });
     const result = await runScanPipeline(input, d);
