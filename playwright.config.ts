@@ -15,8 +15,12 @@ const STORAGE_STATE = "e2e/.auth/user.json";
 export default defineConfig({
   testDir: "./e2e",
   // Server actions round trip to a remote Postgres, so allow more than the 5s default.
-  expect: { timeout: 10_000 },
+  // Latency to the database varies a lot from a laptop; 20s keeps slow trips from failing.
+  expect: { timeout: 20_000 },
   fullyParallel: true,
+  // Every signed in test writes to the same remote database; four workers
+  // keep its round trips fast enough to stay well inside the timeouts.
+  workers: process.env.CI ? 2 : 4,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? "github" : "list",
