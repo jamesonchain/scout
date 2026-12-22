@@ -102,3 +102,9 @@ export function getPlan(id: PlanId): PlanDefinition {
   if (!plan) throw new Error(`Unknown plan: ${id}`);
   return plan;
 }
+
+/** Display name for a workspace's plan; null means the free trial. */
+export function planDisplayName(planId: string | null | undefined): string {
+  if (!planId) return getPlan("trial").name;
+  return PLANS.find((p) => p.id === planId)?.name ?? "Paid plan";
+}
