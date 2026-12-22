@@ -2,7 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Dark mode follows the html class, except inside .force-light (prospect-facing pages). */
+@custom-variant dark (&:is(.dark *):not(.force-light, .force-light *));
 
 /*
  * Scout design tokens.
@@ -68,7 +69,8 @@
   --radius-4xl: 32px;
 }
 
-:root {
+:root,
+.force-light {
   --radius: 10px;
 
   --background: oklch(1 0 0);
@@ -177,6 +179,13 @@
   ::selection {
     background: color-mix(in oklch, var(--brand) 25%, transparent);
   }
+}
+
+/* Pages a prospect sees always render light, whatever the visitor's theme. */
+.force-light {
+  color-scheme: light;
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 /* Numbers and scores always use Geist Mono with tabular figures. */
