@@ -18,6 +18,8 @@ export const workspaces = pgTable("workspaces", {
   billingCustomerId: text(),
   /** The current Pro subscription at the payment provider, if any. */
   subscriptionId: text(),
+  /** The plan the subscription is for; webhooks can deliver it before its first order. */
+  subscriptionPlanId: text().references(() => plans.id),
   /** The provider's subscription status, e.g. active, past_due or canceled. */
   subscriptionStatus: text(),
   /** True when the subscription ends at planRenewsAt instead of renewing. */
