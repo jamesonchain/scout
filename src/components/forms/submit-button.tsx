@@ -9,7 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 export function SubmitButton({ children, ...props }: ComponentProps<typeof Button>) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" disabled={pending || props.disabled} {...props}>
+    <Button type="submit" {...props} disabled={pending || props.disabled}>
       {pending ? <Spinner /> : null}
       {children}
     </Button>
