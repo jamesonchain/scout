@@ -1,0 +1,26 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
+import { brandingSettingsSchema, fieldErrors } from "@/lib/validation/settings";
+import { SettingsPermissionError, updateBranding } from "@/server/workspaces/settings";
+import { requireWorkspace } from "@/server/workspaces/current";
+
+export async function updateBrandingAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const parsed = brandingSettingsSchema.safeParse({
+    ctaName: formData.get("ctaName") ?? "",
+    ctaPhotoUrl: formData.get("ctaPhotoUrl") ?? "",
+    bookingUrl: formData.get("bookingUrl") ?? "",
+  });
+  if (!parsed.success) return invalid(fieldErrors(parsed.error));
+
+  const { user, workspace, role } = await requireWorkspace();
+  try {
+    await updateBranding({ workspaceId: workspace.id, actor: { id: user.id, role }, ...parsed.data });
+  } catch (error) {
+    if (error instanceof SettingsPermissionError) return fail(error.message);
+    throw error;
+  }
+  revalidatePath("/settings/branding");
+  return ok("Branding saved.");
+}
