@@ -373,3 +373,38 @@ pushed immediately.
   takes about 15 seconds.
 - **Vercel region pinned to fra1.** `vercel.json` sets `regions: ["fra1"]` so
   functions run next to the Neon database in Frankfurt.
+- **Polar SDK API version 2026-10.** The installed SDK (1.9) ships several
+  dated API versions; 2026-10 is the one its README calls current. Products
+  are tagged with `scout_plan` metadata so `pnpm polar:products` can run
+  again without duplicates.
+- **Credits arrive only by webhook.** Checkout never grants anything; the
+  `order.paid` webhook does, keyed `order:<provider>:<order id>` in the
+  ledger. Webhooks are processed inline (they are quick) after being stored
+  by their webhook id: a delivery already processed answers 200 without
+  acting, a failure answers 500 so Polar retries. A refund for an order that
+  has not arrived yet fails on purpose, for the same reason.
+- **The plan is derived, never set directly.** `resolvePlan` picks the best
+  of an active subscription (active, trialing or past due) and any one time
+  plan bought and not fully refunded or charged back: Agency over Pro over
+  Starter. Top ups never set a plan. Every billing event recomputes it.
+- **Credits never expire.** Purchases add up, Pro's monthly 400 roll over,
+  and a canceled subscription keeps what it already received. Simpler to
+  explain and kinder than resets.
+- **Pro yearly gets 400 leads a month.** Polar charges once a year, so the
+  payment grants month one and an hourly Inngest job grants months two to
+  twelve on each monthly anniversary of that payment, keyed per order and
+  month so it never double grants.
+- **Refunds take back a proportional share of credits**, capped at the
+  current balance so it never goes negative: spent credits stay spent. A
+  lost chargeback counts as a full refund for credits and plan.
+- **Fees are estimated** at Polar's 4% + 40¢ per order, because Polar's
+  order payload does not carry the fee. Stage 12's profit records use it.
+- **Branding follows the current plan.** Reports used to copy the watermark
+  and white label flag at creation; now they are read live, so upgrading
+  rebrands reports already shared and a refund brings the watermark back.
+  Stored PDFs are dropped when the plan or white label settings change.
+- **Invoice links are fetched on each click** from Polar (they are signed and
+  expire), falling back to the receipt, then to a note on the billing page.
+- **E2E billing never reaches Polar.** The e2e server gets a fake token, test
+  product ids and a test webhook secret, and the tests send signed webhooks
+  exactly as Polar would.
