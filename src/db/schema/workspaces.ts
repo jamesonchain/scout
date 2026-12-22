@@ -18,6 +18,8 @@ export const workspaces = pgTable("workspaces", {
   billingCustomerId: text(),
   /** The current Pro subscription at the payment provider, if any. */
   subscriptionId: text(),
+  /** The provider's subscription status, e.g. active, past_due or canceled. */
+  subscriptionStatus: text(),
 
   // Onboarding answers
   serviceType: text(),
