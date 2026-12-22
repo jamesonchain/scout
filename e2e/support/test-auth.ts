@@ -3,7 +3,7 @@
  * app's database, secret and table mapping, so the session cookies it issues
  * are accepted by the running app. Never imported by app code.
  */
-import nextEnv from "@next/env";
+import * as nextEnvModule from "@next/env";
 import { Pool } from "@neondatabase/serverless";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -14,6 +14,8 @@ import { sessions } from "../../src/db/schema/sessions";
 import { users } from "../../src/db/schema/users";
 import { verifications } from "../../src/db/schema/verifications";
 
+// @next/env is CommonJS: depending on the loader its API is on the module or on `default`.
+const nextEnv = (nextEnvModule as typeof nextEnvModule & { default?: typeof nextEnvModule }).default ?? nextEnvModule;
 nextEnv.loadEnvConfig(process.cwd());
 
 export const E2E_EMAIL_DOMAIN = "e2e.scout.test";
