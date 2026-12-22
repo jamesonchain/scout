@@ -204,6 +204,12 @@ terminal running `pnpm dev`.
 
 Run `pnpm exec playwright install chromium` once before the first e2e run.
 
+End-to-end tests never touch Neon. They need Docker running: Playwright
+starts the Postgres in `docker-compose.yml`, applies every migration to it,
+and serves the production build connected to `DATABASE_URL_TEST`. The test
+scripts refuse any `DATABASE_URL_TEST` that is not on this machine. Set
+`E2E_SKIP_BUILD=1` to reuse the last build.
+
 ## Project layout
 
 ```
