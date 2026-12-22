@@ -16,7 +16,7 @@ describe("scoreMobile", () => {
       healthyInput({ html: healthySignals({ viewport: { present: false, content: null, blocksZoom: false } }) }),
     );
     expect(result.issues).toMatchObject([{ code: "no_viewport_meta", severity: "critical" }]);
-    expect(result.score).toBe(50);
+    expect(result.score).toBe(20);
   });
 
   it("flags a fixed-width viewport", () => {

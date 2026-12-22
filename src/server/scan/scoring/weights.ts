@@ -32,15 +32,14 @@ export function clampScore(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
-/** 100 minus the penalty for each issue, never below 0. */
+/** A category with a critical issue is failing, whatever else it gets right. */
+export const CRITICAL_CAP = 20;
+
+/** 100 minus the penalty for each issue, never below 0, capped when anything is critical. */
 export function penaltyScore(issues: IssueDraft[], extraPenalty = 0): number {
   const penalty = issues.reduce((sum, issue) => sum + SEVERITY_PENALTY[issue.severity], extraPenalty);
-  return clampScore(100 - penalty);
-}
-
-/** Averages a Lighthouse category score with Scout's own rule score. */
-export function blend(lighthouse: number | null | undefined, rules: number): number {
-  return typeof lighthouse === "number" ? clampScore((lighthouse + rules) / 2) : rules;
+  const score = clampScore(100 - penalty);
+  return issues.some((issue) => issue.severity === "critical") ? Math.min(score, CRITICAL_CAP) : score;
 }
 
 export const seconds = (ms: number) => `${(ms / 1000).toFixed(1)}s`;

@@ -24,6 +24,10 @@ describe("scoring weights", () => {
     expect(penaltyScore([issue("low")], 25)).toBe(70);
   });
 
+  it("cap a category with a critical issue", () => {
+    expect(penaltyScore([issue("critical")])).toBe(20);
+  });
+
   it("blend a Lighthouse score with the rule score", () => {
     expect(blend(80, 60)).toBe(70);
     expect(blend(null, 60)).toBe(60);
