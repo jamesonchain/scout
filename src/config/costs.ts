@@ -6,6 +6,11 @@ import type { CostProvider } from "@/db/schema/usage-costs";
  * that applied at the time of each call.
  */
 export const UNIT_COSTS_MICRO_USD = {
+  context_dev: {
+    // Pay as you go and plan overage: $2 / 1,000 credits. Calls report the
+    // credits they used; multiply by this.
+    credit: 2_000,
+  },
   resend: {
     // Resend Pro: $20 / 50,000 emails.
     email: 400,
