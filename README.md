@@ -83,7 +83,7 @@ terminal running `pnpm dev`.
 | `pnpm typecheck` | TypeScript, no emit |
 | `pnpm lint` | ESLint |
 | `pnpm test` | Unit tests (Vitest) |
-| `pnpm test:e2e` | Playwright smoke tests against a production build |
+| `pnpm test:e2e` | Playwright smoke and signed-in app tests against a production build |
 | `pnpm db:generate` | Generate a migration from schema changes |
 | `pnpm db:migrate` | Apply migrations |
 | `pnpm db:seed` | Upsert reference data (plans) |
