@@ -1,0 +1,179 @@
+"use client";
+
+import { type RowSelectionState, type SortingState, useTable } from "@tanstack/react-table";
+import { ArrowDown, ArrowUp, ChevronsUpDown, Download, SearchX } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ScanWatcher } from "@/components/scans/scan-watcher";
+import { EmptyState } from "@/components/states/empty-state";
+import { Button } from "@/components/ui/button";
+import { downloadText } from "@/lib/download";
+import { leadsCsvFilename, leadsToCsv } from "@/lib/leads/csv";
+import type { LeadRow } from "@/lib/leads/types";
+import {
+  DEFAULT_VIEW,
+  filterLeads,
+  type LeadColumnId,
+  type LeadsViewState,
+  type SavedLeadsView,
+} from "@/lib/leads/view-state";
+import { cn } from "@/lib/utils";
+import { leadColumns, leadFeatures } from "./lead-columns";
+import { LeadsBulkBar } from "./leads-bulk-bar";
+import { LeadsToolbar } from "./leads-toolbar";
+import { SavedViewsMenu } from "./saved-views-menu";
+
+/**
+ * The leads table: search, filters, sorting, column visibility, saved
+ * views, bulk selection, bulk scan and CSV export. Filtering runs on the
+ * loaded rows so it is instant.
+ */
+export function LeadsTable({ rows, views }: { rows: LeadRow[]; views: SavedLeadsView[] }) {
+  const [state, setState] = useState<LeadsViewState>(DEFAULT_VIEW);
+  const [activeViewId, setActiveViewId] = useState<string | null>(null);
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+
+  const data = useMemo(() => filterLeads(rows, state), [rows, state]);
+  const categories = useMemo(
+    () => [...new Set(rows.map((r) => r.category).filter((c): c is string => Boolean(c)))].sort(),
+    [rows],
+  );
+  const searches = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const r of rows) if (r.searchId && r.searchLabel) seen.set(r.searchId, r.searchLabel);
+    return [...seen].map(([id, label]) => ({ id, label }));
+  }, [rows]);
+  const columnVisibility = useMemo(
+    () => Object.fromEntries(state.hidden.map((id) => [id, false])),
+    [state.hidden],
+  );
+
+  const table = useTable({
+    features: leadFeatures,
+    columns: leadColumns,
+    data,
+    getRowId: (row) => row.id,
+    enableMultiSort: true,
+    state: { sorting: state.sorting as SortingState, rowSelection, columnVisibility },
+    onSortingChange: (updater) =>
+      setState((current) => ({
+        ...current,
+        sorting: (typeof updater === "function" ? updater(current.sorting as SortingState) : updater)
+          .slice(0, 3)
+          .map((s) => ({ id: s.id as LeadColumnId, desc: s.desc })),
+      })),
+    onRowSelectionChange: setRowSelection,
+  });
+
+  const changeState = (next: LeadsViewState) => {
+    setState(next);
+    setActiveViewId(null);
+  };
+  const applyView = (view: SavedLeadsView | null) => {
+    setState(view?.state ?? DEFAULT_VIEW);
+    setActiveViewId(view?.id || null);
+    setRowSelection({});
+  };
+
+  const selected = data.filter((r) => rowSelection[r.id]);
+  const scanning = rows.some((r) => r.scanStatus === "queued" || r.scanStatus === "running");
+  const exportRows = (list: LeadRow[]) => downloadText(leadsCsvFilename(new Date()), leadsToCsv(list));
+
+  return (
+    <div className="flex flex-col gap-4">
+      <LeadsToolbar state={state} onChange={changeState} categories={categories} searches={searches}>
+        <Button variant="outline" onClick={() => exportRows(data)} disabled={data.length === 0}>
+          <Download aria-hidden="true" />
+          <span className="hidden sm:inline">Export</span>
+        </Button>
+        <SavedViewsMenu views={views} state={state} activeViewId={activeViewId} onApply={applyView} />
+      </LeadsToolbar>
+
+      {selected.length > 0 ? (
+        <LeadsBulkBar
+          count={selected.length}
+          scannableIds={selected.filter((r) => r.website && r.scanStatus !== "queued" && r.scanStatus !== "running").map((r) => r.id)}
+          onExport={() => exportRows(selected)}
+          onClear={() => setRowSelection({})}
+        />
+      ) : null}
+
+      {data.length === 0 ? (
+        <EmptyState
+          icon={SearchX}
+          title="No leads match"
+          description="Try a different search or clear the filters to see every lead."
+          action={
+            <Button variant="outline" onClick={() => changeState({ ...state, query: "", scan: "all", minScore: null, category: null, searchId: null })}>
+              Clear filters
+            </Button>
+          }
+        />
+      ) : (
+        <div className="overflow-hidden rounded-lg border">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[56rem] text-sm">
+              <caption className="sr-only">
+                Leads, {data.length} shown. Column headers with buttons can be sorted.
+              </caption>
+              <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+                {table.getHeaderGroups().map((group) => (
+                  <tr key={group.id}>
+                    {group.headers.map((header) => {
+                      const sorted = header.column.getIsSorted();
+                      return (
+                        <th
+                          key={header.id}
+                          scope="col"
+                          aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
+                          className={cn("h-9 px-3 font-medium whitespace-nowrap", header.column.id === "select" && "w-10")}
+                        >
+                          {header.column.getCanSort() ? (
+                            <button
+                              type="button"
+                              onClick={header.column.getToggleSortingHandler()}
+                              className="-mx-1 inline-flex items-center gap-1 rounded-sm px-1 py-0.5 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                            >
+                              <table.FlexRender header={header} />
+                              {sorted === "asc" ? (
+                                <ArrowUp className="size-3" aria-hidden="true" />
+                              ) : sorted === "desc" ? (
+                                <ArrowDown className="size-3" aria-hidden="true" />
+                              ) : (
+                                <ChevronsUpDown className="size-3 opacity-40" aria-hidden="true" />
+                              )}
+                            </button>
+                          ) : (
+                            <table.FlexRender header={header} />
+                          )}
+                        </th>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </thead>
+              <tbody className="divide-y">
+                {table.getRowModel().rows.map((row) => (
+                  <tr
+                    key={row.id}
+                    data-state={row.getIsSelected() ? "selected" : undefined}
+                    className="transition-colors hover:bg-muted/30 data-[state=selected]:bg-brand/5"
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <td key={cell.id} className={cn("h-12 px-3", cell.column.id === "name" && "max-w-64")}>
+                        <table.FlexRender cell={cell} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+      <p className="text-xs text-muted-foreground" aria-live="polite">
+        <span className="num">{data.length}</span> of <span className="num">{rows.length}</span> leads
+      </p>
+      <ScanWatcher active={scanning} />
+    </div>
+  );
+}
