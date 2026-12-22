@@ -1,0 +1,132 @@
+{
+ "partial": false,
+ "brand": {
+  "domain": "a-denverroofing.com",
+  "name": "A-Denver Roofing",
+  "description": "A-Denver Roofing provides residential and commercial roofing services in Denver, Colorado, and surrounding Front Range areas. The company handles roof inspections, repairs, installations, and replacements, with options including asphalt shingles, slate, tile, wood shake, metal, and synthetic materials. Its commercial services include flat and industrial roofing, leak detection, thermal imaging, and roof restoration and coatings. A-Denver Roofing also offers emergency repairs for hail and wind damage and help with roof insurance claims. The company says it has served the area since 1977 and is licensed and insured.",
+  "slogan": "Denver Roofing Experts You Can Rely On Since 1977",
+  "language": "en",
+  "is_nsfw": false,
+  "logo": {
+   "light": {
+    "url": "https://media.brand.dev/96408646-e483-407c-9edb-5c287fa0a798.png",
+    "width": 1223,
+    "height": 320
+   },
+   "dark": {
+    "url": "https://media.brand.dev/e75ea096-3d8b-4057-ba1f-56a0cdaadab6.png",
+    "width": 1223,
+    "height": 320
+   }
+  },
+  "icon": {
+   "light": null,
+   "dark": null
+  },
+  "favicon": {
+   "url": "https://media.brand.dev/0450f971-e6f9-425d-a098-7e5a16db3957.png",
+   "width": 48,
+   "height": 48
+  },
+  "colors": {
+   "primary": "#e5202a",
+   "background": "#102438",
+   "text": "#ffffff",
+   "palette": [
+    {
+     "hex": "#e5202a",
+     "name": "Fiery Red",
+     "source": "site"
+    },
+    {
+     "hex": "#4c4c4c",
+     "name": "Shady Character",
+     "source": "logo"
+    },
+    {
+     "hex": "#ffffff",
+     "name": "White",
+     "source": "logo"
+    }
+   ]
+  },
+  "fonts": [
+   {
+    "family": "bebas-neue-pro-expanded",
+    "source": "custom",
+    "used_for": [
+     "h1",
+     "h2"
+    ],
+    "faces": [
+     {
+      "url": "https://media.brand.dev/fonts/77d29ea0cb25e307b832ad0a270742faea2c502e46b904fbf978d40a509bbf21.woff2",
+      "style": "normal",
+      "weight": "700",
+      "width": "normal",
+      "unicode_range": null
+     }
+    ]
+   },
+   {
+    "family": "Montserrat",
+    "source": "custom",
+    "used_for": [
+     "h3",
+     "h4",
+     "p",
+     "button"
+    ],
+    "faces": [
+     {
+      "url": "https://media.brand.dev/fonts/1c64d1caa7e05a4eb97a1823336be219217855e0911f08ce0de7d17984b9de74.woff2",
+      "style": "normal",
+      "weight": "400",
+      "width": "normal",
+      "unicode_range": null
+     }
+    ]
+   }
+  ],
+  "socials": {
+   "instagram": "https://instagram.com/a_denverroofing",
+   "yelp": "https://yelp.com/biz/a-denver-roofing-lakewood-2",
+   "linkedin": "https://linkedin.com/company/a-denver-roofing",
+   "youtube": "https://youtube.com/channel/UC2hfceXrOh2M5GiMWb8scMA"
+  },
+  "links": {
+   "careers": null,
+   "privacy": "https://www.a-denverroofing.com/privacy-policy/",
+   "terms": "https://www.a-denverroofing.com/terms-and-conditions/",
+   "contact": "https://www.a-denverroofing.com/contact-us/",
+   "blog": null,
+   "pricing": null
+  },
+  "industries": [],
+  "employees": {
+   "count": null,
+   "min": 11,
+   "max": 50
+  },
+  "address": {
+   "street_address": "1600 Broadway #1600",
+   "city": "Denver",
+   "region": "Colorado",
+   "region_code": "CO",
+   "postal_code": "80202",
+   "country": "United States",
+   "country_code": "US"
+  },
+  "stock": null,
+  "email": null,
+  "phone": null
+ },
+ "cache_metadata": {
+  "status": "miss",
+  "age_ms": 0
+ },
+ "key_metadata": {
+  "credits_consumed": 20,
+  "burst": true
+ }
+}
