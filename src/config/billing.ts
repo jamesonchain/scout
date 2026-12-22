@@ -32,3 +32,10 @@ export const PLAN_HIGHLIGHTS: Record<Exclude<PaidPlanId, "pro_yearly">, readonly
   agency: ["1,000 leads, paid once", "3 seats for your team", "White label reports and proposals"],
   topup: ["100 more leads", "Works on any plan", "Credits never expire"],
 };
+
+/** What the free trial card lists on the marketing site. */
+export const TRIAL_HIGHLIGHTS: readonly string[] = [
+  "5 leads, no card needed",
+  "Audit reports and outreach drafts",
+  "Reports carry a Scout watermark",
+];
