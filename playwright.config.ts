@@ -14,6 +14,8 @@ const STORAGE_STATE = "e2e/.auth/user.json";
  */
 export default defineConfig({
   testDir: "./e2e",
+  // Starts the local test Postgres and applies migrations before any test.
+  globalSetup: "./e2e/global-setup.ts",
   // Server actions round trip to a remote Postgres, so allow more than the 5s default.
   // Latency to the database varies a lot from a laptop; 20s keeps slow trips from failing.
   expect: { timeout: 20_000 },
