@@ -5,6 +5,7 @@ import { PlanComparison } from "@/components/marketing/plan-comparison";
 import { PricingPlans } from "@/components/marketing/pricing-plans";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { JsonLd } from "@/components/seo/json-ld";
+import { getPlan } from "@/config/plans";
 import { routes } from "@/config/routes";
 import { PRICING_FAQ } from "@/content/pricing-faq";
 import { pricingSummary } from "@/lib/pricing";
@@ -26,7 +27,7 @@ export default function PricingPage() {
           id="pricing-heading"
           eyebrow="Pricing"
           title="Pay for the leads you scan. Nothing else."
-          description="Searching is free. A lead costs one credit the first time you scan it, and credits never expire. Start with five on us."
+          description={`Searching is free. A lead costs one credit the first time you scan it, and credits never expire. Your first ${getPlan("trial").credits} are on us.`}
         />
         <PricingPlans />
       </Container>
