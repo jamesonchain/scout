@@ -1,6 +1,7 @@
 import "server-only";
 import { createPolar, webhooks } from "@polar-sh/sdk/2026-10";
 import { productIdsByPlan } from "@/lib/billing/product-plans";
+import { isRejectedEmailError } from "@/server/payments/polar/errors";
 import { toBillingEvent } from "@/server/payments/polar/normalize";
 import { WebhookVerificationError, type PaymentProvider } from "@/server/payments/types";
 
@@ -31,15 +32,22 @@ export function createPolarProvider(config: PolarProviderConfig): PaymentProvide
     async createCheckout(input) {
       const productId = productIdsByPlan(config.products)[input.planId];
       if (!productId) throw new Error(`No Polar product is set for the ${input.planId} plan.`);
-      const checkout = await polar.checkouts.create({
+      const body = {
         products: [productId],
         external_customer_id: input.workspaceId,
-        customer_email: input.customerEmail,
         customer_name: input.customerName,
         metadata: { workspace_id: input.workspaceId, user_id: input.userId, plan_id: input.planId },
         success_url: input.successUrl,
         return_url: input.returnUrl,
-      });
+      };
+      let checkout;
+      try {
+        checkout = await polar.checkouts.create({ ...body, customer_email: input.customerEmail });
+      } catch (error) {
+        // Polar refuses some sign in emails; let the buyer type one on the checkout page instead.
+        if (!isRejectedEmailError(error)) throw error;
+        checkout = await polar.checkouts.create(body);
+      }
       return { id: checkout.id, url: checkout.url };
     },
 
