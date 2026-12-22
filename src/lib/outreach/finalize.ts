@@ -1,5 +1,3 @@
-import { REPORT_LINK_TOKEN, SENDER_NAME_TOKEN } from "@/config/outreach";
-
 /** Added to every draft so each email offers the prospect an easy way out. */
 export const OPT_OUT_LINE = "P.S. Not interested? Just reply \"no thanks\" and I won't email again.";
 
