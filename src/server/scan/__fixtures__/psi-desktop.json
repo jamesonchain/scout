@@ -1,0 +1,83 @@
+{
+ "kind": "pagespeedonline#result",
+ "id": "https://www.a-denverroofing.com/",
+ "analysisUTCTimestamp": "2026-12-22T12:16:31.259Z",
+ "lighthouseResult": {
+  "requestedUrl": "https://a-denverroofing.com/",
+  "finalDisplayedUrl": "https://www.a-denverroofing.com/",
+  "lighthouseVersion": "13.9.0",
+  "categories": {
+   "performance": {
+    "id": "performance",
+    "title": "Performance",
+    "score": 0.7
+   }
+  },
+  "audits": {
+   "first-contentful-paint": {
+    "id": "first-contentful-paint",
+    "title": "First Contentful Paint",
+    "score": 0.96,
+    "scoreDisplayMode": "numeric",
+    "displayValue": "0.8 s",
+    "numericValue": 763.0410128350942
+   },
+   "largest-contentful-paint": {
+    "id": "largest-contentful-paint",
+    "title": "Largest Contentful Paint",
+    "score": 0.24,
+    "scoreDisplayMode": "numeric",
+    "displayValue": "3.5 s",
+    "numericValue": 3483.2734189006287
+   },
+   "total-blocking-time": {
+    "id": "total-blocking-time",
+    "title": "Total Blocking Time",
+    "score": 0.89,
+    "scoreDisplayMode": "numeric",
+    "displayValue": "150 ms",
+    "numericValue": 150.49999999999977
+   },
+   "cumulative-layout-shift": {
+    "id": "cumulative-layout-shift",
+    "title": "Cumulative Layout Shift",
+    "score": 1,
+    "scoreDisplayMode": "numeric",
+    "displayValue": "0.032",
+    "numericValue": 0.03181664107037492
+   },
+   "speed-index": {
+    "id": "speed-index",
+    "title": "Speed Index",
+    "score": 0.22,
+    "scoreDisplayMode": "numeric",
+    "displayValue": "3.2 s",
+    "numericValue": 3192.4339591611524
+   },
+   "server-response-time": {
+    "id": "server-response-time",
+    "title": "Reduce initial server response time",
+    "score": 0,
+    "scoreDisplayMode": "metricSavings",
+    "displayValue": "Root document took 920 ms",
+    "numericValue": 915
+   },
+   "interactive": {
+    "id": "interactive",
+    "title": "Time to Interactive",
+    "score": 0.58,
+    "scoreDisplayMode": "numeric",
+    "displayValue": "4.1 s",
+    "numericValue": 4051.462361783108
+   },
+   "total-byte-weight": {
+    "id": "total-byte-weight",
+    "title": "Avoid enormous network payloads",
+    "score": 0.5,
+    "scoreDisplayMode": "metricSavings",
+    "displayValue": "Total size was 8,722 KiB",
+    "numericValue": 8931645
+   }
+  }
+ }
+}
