@@ -4,9 +4,14 @@ import { db } from "@/db";
 import { businesses, leadEvents, leads, scans } from "@/db/schema";
 import { MAX_BULK_SCAN } from "@/config/scan";
 import { normalizeWebsite } from "@/lib/domain";
+import { unlockLeads } from "@/server/credits/ledger";
 import { chooseScanAction } from "./cache";
 import { enqueueScans } from "./enqueue";
 import { failScan } from "./progress";
+
+export type ScanRequestResult =
+  | { ok: true; outcomes: LeadScanOutcome[]; charged: number }
+  | { ok: false; reason: "credits"; needed: number; balance: number };
 
 export type LeadScanOutcome =
   | { leadId: string; status: "reused" | "joined" | "queued"; scanId: string }
@@ -15,15 +20,16 @@ export type LeadScanOutcome =
 /**
  * Points each lead at a scan of its website: a cached one from the last 14
  * days, one already in progress, or a new one queued for the job runner.
+ * The first scan of a lead unlocks it for one credit; later scans are free.
  * Leads are scoped to the workspace, so a member can only scan their own.
  */
 export async function requestLeadScans(input: {
   workspaceId: string;
   leadIds: string[];
   actorId?: string | null;
-}): Promise<LeadScanOutcome[]> {
+}): Promise<ScanRequestResult> {
   const leadIds = [...new Set(input.leadIds)].slice(0, MAX_BULK_SCAN);
-  if (leadIds.length === 0) return [];
+  if (leadIds.length === 0) return { ok: true, outcomes: [], charged: 0 };
 
   const rows = await db
     .select({
@@ -35,6 +41,10 @@ export async function requestLeadScans(input: {
     .from(leads)
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
     .where(and(eq(leads.workspaceId, input.workspaceId), inArray(leads.id, leadIds)));
+
+  const scannable = rows.filter((r) => r.domain && normalizeWebsite(r.website)).map((r) => r.leadId);
+  const unlock = await unlockLeads({ workspaceId: input.workspaceId, leadIds: scannable, actorId: input.actorId });
+  if (!unlock.ok) return { ok: false, reason: "credits", needed: unlock.needed, balance: unlock.balance };
 
   const now = new Date();
   const outcomes: LeadScanOutcome[] = [];
@@ -117,5 +127,5 @@ export async function requestLeadScans(input: {
   }
 
   await enqueueScans(toEnqueue, input.workspaceId);
-  return outcomes;
+  return { ok: true, outcomes, charged: unlock.charged.length };
 }
