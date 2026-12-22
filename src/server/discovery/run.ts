@@ -18,11 +18,15 @@ export const inlineSteps: StepRunner = (_id, fn) => fn();
 
 /**
  * Runs a queued search end to end: discovery, then saving leads. Safe to
- * call more than once; finished searches are left alone. A DiscoveryError
+ * call more than once: only the runner that claims the search does the work. A DiscoveryError
  * fails the search with its message; other errors are rethrown so the job
  * runner can retry them.
  */
-export async function runSearch(searchId: string, step: StepRunner): Promise<void> {
+export async function runSearch(
+  searchId: string,
+  step: StepRunner,
+  options: { claimed?: boolean } = {},
+): Promise<void> {
   const search = await step("load-search", async () => {
     // Only plain fields: step results are serialized as JSON between retries.
     const [row] = await db
@@ -41,7 +45,10 @@ export async function runSearch(searchId: string, step: StepRunner): Promise<voi
   });
   if (!search || search.status === "completed" || search.status === "failed") return;
 
-  const started = await step("mark-running", () => markSearchRunning(searchId));
+  // A runner that already claimed the search (see claimStaleQueuedSearch) skips the claim.
+  const started = options.claimed
+    ? search.status === "running"
+    : await step("mark-running", () => markSearchRunning(searchId));
   if (!started) return;
 
   try {
@@ -81,9 +88,9 @@ export async function runSearch(searchId: string, step: StepRunner): Promise<voi
 }
 
 /** Runs a search without a job runner, failing it with a generic message on errors. */
-export async function runSearchInline(searchId: string): Promise<void> {
+export async function runSearchInline(searchId: string, options: { claimed?: boolean } = {}): Promise<void> {
   try {
-    await runSearch(searchId, inlineSteps);
+    await runSearch(searchId, inlineSteps, options);
   } catch (error) {
     Sentry.captureException(error, { tags: { area: "discovery", searchId } });
     console.error("Search failed", searchId, error);
