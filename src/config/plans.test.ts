@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLANS, getPlan, planDisplayName } from "@/config/plans";
+import { PLANS, getPlan, planDisplayName, planFeatures } from "@/config/plans";
 
 describe("plans", () => {
   it("matches the published pricing", () => {
@@ -49,5 +49,21 @@ describe("planDisplayName", () => {
 
   it("falls back for retired plan ids", () => {
     expect(planDisplayName("legacy_2025")).toBe("Paid plan");
+  });
+});
+
+describe("planFeatures", () => {
+  it("returns the trial watermark for no plan or an unknown plan", () => {
+    expect(planFeatures(null).watermark).toBe(true);
+    expect(planFeatures("nope").watermark).toBe(true);
+  });
+
+  it("returns paid plan features", () => {
+    expect(planFeatures("agency")).toEqual({ whiteLabel: true, proposals: true, watermark: false });
+    expect(planFeatures("starter").watermark).toBe(false);
+  });
+
+  it("ignores top ups", () => {
+    expect(planFeatures("topup")).toEqual(planFeatures(null));
   });
 });

@@ -108,3 +108,12 @@ export function planDisplayName(planId: string | null | undefined): string {
   if (!planId) return getPlan("trial").name;
   return PLANS.find((p) => p.id === planId)?.name ?? "Paid plan";
 }
+
+/**
+ * Features a workspace has on its current plan; the free trial when it has
+ * none or the id is unknown. Top ups never change features.
+ */
+export function planFeatures(planId: string | null | undefined): PlanDefinition["features"] {
+  const plan = PLANS.find((p) => p.id === planId && !p.isTopUp) ?? getPlan("trial");
+  return plan.features;
+}
