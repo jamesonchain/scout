@@ -1,8 +1,10 @@
 /**
  * Creates Scout's paid products at Polar and writes their ids into
  * .env.local. Safe to run repeatedly: a product tagged with the same plan id
- * is reused, never duplicated. Runs against POLAR_SERVER (sandbox unless set
- * to production).
+ * is reused, never duplicated, and its name and description are brought in
+ * line with src/config/plans.ts. A price that differs from the config is
+ * reported, because Polar prices cannot be edited in place. Runs against
+ * POLAR_SERVER (sandbox unless set to production).
  * Usage: pnpm polar:products
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -37,22 +39,36 @@ async function main() {
 
   const polar = createPolar({ accessToken, environment, eventQueue: null });
 
-  const existing = new Map<string, string>();
+  const existing = new Map<string, { id: string; amounts: number[] }>();
   for (let page = 1; ; page += 1) {
     const result = await polar.products.list({ is_archived: false, limit: 100, page });
     for (const product of result.items) {
       const planId = product.metadata?.[PLAN_METADATA_KEY];
-      if (typeof planId === "string" && !existing.has(planId)) existing.set(planId, product.id);
+      if (typeof planId === "string" && !existing.has(planId)) {
+        const amounts = product.prices.flatMap((price) => ("price_amount" in price ? [price.price_amount] : []));
+        existing.set(planId, { id: product.id, amounts });
+      }
     }
     if (page >= result.pagination.max_page) break;
   }
 
   let envText = readFileSync(ENV_FILE, "utf8");
+  let mismatched = 0;
   for (const planId of PAID_PLAN_IDS) {
     const plan = getPlan(planId);
-    let productId = existing.get(planId);
-    if (productId) {
-      console.log(`${productName(planId)}: already exists`);
+    const found = existing.get(planId);
+    let productId: string;
+    if (found) {
+      productId = found.id;
+      await polar.products.update(found.id, { name: productName(planId), description: plan.description });
+      if (!found.amounts.includes(plan.priceCents)) {
+        mismatched += 1;
+        console.error(
+          `${productName(planId)}: PRICE MISMATCH. Polar has ${found.amounts.join(", ")} cents, the config says ${plan.priceCents}.`,
+        );
+      } else {
+        console.log(`${productName(planId)}: already exists, name and description synced`);
+      }
     } else {
       const base = {
         name: productName(planId),
@@ -71,6 +87,7 @@ async function main() {
   }
   writeFileSync(ENV_FILE, envText);
   console.log(`Wrote ${PAID_PLAN_IDS.length} product ids to ${ENV_FILE} (${environment}).`);
+  if (mismatched > 0) process.exitCode = 1;
 }
 
 main().catch((error) => {
