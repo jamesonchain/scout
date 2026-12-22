@@ -6,7 +6,8 @@ import { usageCosts, type CostProvider } from "@/db/schema/usage-costs";
 export type RecordCostInput = {
   provider: CostProvider;
   operation: string;
-  costMicroUsd: number;
+  /** Price of one unit; multiplied by `units`. */
+  unitCostMicroUsd: number;
   units?: number;
   workspaceId?: string | null;
   referenceType?: string;
@@ -24,7 +25,7 @@ export async function recordCost(input: RecordCostInput): Promise<void> {
       provider: input.provider,
       operation: input.operation,
       units: input.units ?? 1,
-      costMicroUsd: Math.round(input.costMicroUsd * (input.units ?? 1)),
+      costMicroUsd: Math.round(input.unitCostMicroUsd * (input.units ?? 1)),
       workspaceId: input.workspaceId ?? null,
       referenceType: input.referenceType,
       referenceId: input.referenceId,
