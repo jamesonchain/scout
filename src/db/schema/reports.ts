@@ -13,6 +13,8 @@ import { scans } from "./scans";
 import { users } from "./users";
 import { workspaces } from "./workspaces";
 
+export type ReportPreviewStatus = "pending" | "ready" | "failed";
+
 export type ReportTheme = {
   primary: string;
   accent?: string;
@@ -37,6 +39,8 @@ export const reports = pgTable(
     slug: text().notNull().unique(),
     title: text().notNull(),
     theme: jsonb().$type<ReportTheme>(),
+    /** Redesign preview generation: copy and image are made in the background. */
+    previewStatus: text().$type<ReportPreviewStatus>().notNull().default("pending"),
     redesignImageKey: text(),
     /** AI-written hero and services copy used by the redesign preview. */
     redesignCopy: jsonb(),
