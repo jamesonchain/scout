@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Sentry DSNs are public; expose it to the browser without renaming the variable.
+  env: {
+    SENTRY_DSN: process.env.SENTRY_DSN ?? "",
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
