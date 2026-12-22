@@ -1,14 +1,39 @@
 import "server-only";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { searches } from "@/db/schema/searches";
 
-/** Marks a queued search as running. Returns false if it already finished. */
+const running = { status: "running" as const, progress: 1, progressMessage: "Starting", error: null };
+
+/**
+ * Claims a queued search for one runner by marking it running. Atomic: if
+ * two runners race, exactly one gets true.
+ */
 export async function markSearchRunning(searchId: string): Promise<boolean> {
   const rows = await db
     .update(searches)
-    .set({ status: "running", startedAt: new Date(), progress: 1, progressMessage: "Starting", error: null })
-    .where(and(eq(searches.id, searchId), inArray(searches.status, ["queued", "running"])))
+    .set({ ...running, startedAt: new Date() })
+    .where(and(eq(searches.id, searchId), eq(searches.status, "queued")))
+    .returning({ id: searches.id });
+  return rows.length > 0;
+}
+
+/**
+ * Claims a search that has sat in the queue longer than `olderThanMs`, so it
+ * can run in the app when the job runner never picked it up. Atomic like
+ * markSearchRunning.
+ */
+export async function claimStaleQueuedSearch(searchId: string, olderThanMs: number): Promise<boolean> {
+  const rows = await db
+    .update(searches)
+    .set({ ...running, startedAt: new Date() })
+    .where(
+      and(
+        eq(searches.id, searchId),
+        eq(searches.status, "queued"),
+        lt(searches.createdAt, new Date(Date.now() - olderThanMs)),
+      ),
+    )
     .returning({ id: searches.id });
   return rows.length > 0;
 }
