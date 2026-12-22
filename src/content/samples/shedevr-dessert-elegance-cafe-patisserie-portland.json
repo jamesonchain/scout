@@ -1,0 +1,163 @@
+{
+  "slug": "shedevr-dessert-elegance-cafe-patisserie-portland",
+  "search": {
+    "niche": "bakery",
+    "location": "Portland, OR"
+  },
+  "business": {
+    "name": "Shedevr Dessert Elegance Cafe-Patisserie",
+    "website": "http://www.dessertelegance.net",
+    "city": "Portland",
+    "category": "Bakery"
+  },
+  "auditedAt": "2026-12-22T23:46:03.676Z",
+  "opportunityScore": 51,
+  "categoryScores": {
+    "seo": 79,
+    "links": 100,
+    "speed": 44,
+    "trust": 65,
+    "design": 85,
+    "mobile": 100,
+    "security": 60,
+    "conversion": 25,
+    "accessibility": 100
+  },
+  "issueCount": 15,
+  "issues": [
+    {
+      "category": "speed",
+      "severity": "high",
+      "title": "Slow on phones",
+      "description": "Google rates the site 45/100 for speed on mobile. Most visitors from a local search are on a phone, and many leave before a slow page finishes loading.",
+      "fix": "Compress and resize images, remove unused plugins and scripts, and serve the site from a fast host with caching."
+    },
+    {
+      "category": "speed",
+      "severity": "high",
+      "title": "Main content appears late",
+      "description": "The largest image or heading takes 12.5s to appear on phones. Google treats anything over 2.5s as slow.",
+      "fix": "Serve the hero image in a modern format (WebP or AVIF) at the size it is shown, and preload it."
+    },
+    {
+      "category": "conversion",
+      "severity": "high",
+      "title": "No contact form",
+      "description": "There is no form for visitors to send an enquiry, so anyone who does not want to call has no way to reach the business.",
+      "fix": "Add a short enquiry form (name, phone or email, message) on the home and contact pages."
+    },
+    {
+      "category": "conversion",
+      "severity": "high",
+      "title": "Phone number is not tappable",
+      "description": "Phone visitors cannot tap to call, so they have to copy or memorise the number, and many give up.",
+      "fix": "Make the phone number a tap-to-call link and show it in the header on mobile."
+    },
+    {
+      "category": "trust",
+      "severity": "high",
+      "title": "No reviews or testimonials",
+      "description": "The site shows no customer reviews or testimonials, which is the first thing most people check before calling a local business.",
+      "fix": "Show recent Google reviews on the home page, with a few named testimonials near the contact form."
+    },
+    {
+      "category": "security",
+      "severity": "high",
+      "title": "Insecure address still works",
+      "description": "Typing the address without https opens an insecure copy of the site instead of sending visitors to the secure one.",
+      "fix": "Add a permanent (301) redirect from http:// to https:// for every page."
+    },
+    {
+      "category": "speed",
+      "severity": "medium",
+      "title": "Slow on desktop",
+      "description": "Google rates the site 43/100 for speed on desktop computers.",
+      "fix": "Reduce page weight and defer scripts that are not needed to show the first screen."
+    },
+    {
+      "category": "speed",
+      "severity": "medium",
+      "title": "Page freezes while loading",
+      "description": "Scripts block taps and scrolling for 0.7s while the page loads.",
+      "fix": "Remove unused scripts and load chat widgets, trackers and sliders after the page is ready."
+    },
+    {
+      "category": "seo",
+      "severity": "medium",
+      "title": "No search description",
+      "description": "The page has no meta description, so Google picks random text from the page to show under the title.",
+      "fix": "Write a 140–160 character description that says what the business does, where, and why to choose it."
+    },
+    {
+      "category": "seo",
+      "severity": "medium",
+      "title": "No main heading",
+      "description": "The page has no main heading (H1), which helps Google understand what the page is about.",
+      "fix": "Add one clear H1 heading near the top that names the main service and area."
+    },
+    {
+      "category": "conversion",
+      "severity": "medium",
+      "title": "No online booking or quotes",
+      "description": "Visitors cannot book an appointment or request a quote online, which is how a growing share of customers prefer to buy.",
+      "fix": "Add a \"Book now\" or \"Get a free quote\" button linked to a booking tool or a quote form."
+    },
+    {
+      "category": "design",
+      "severity": "medium",
+      "title": "Outdated page code",
+      "description": "The page uses long-deprecated HTML (background), a sign it was built by hand many years ago.",
+      "fix": "Move the styling into CSS as part of a redesign."
+    },
+    {
+      "category": "speed",
+      "severity": "low",
+      "title": "Content jumps while loading",
+      "description": "Text and buttons move as images and ads load, so visitors tap the wrong thing.",
+      "fix": "Set width and height on images and embeds, and reserve space for banners."
+    },
+    {
+      "category": "seo",
+      "severity": "low",
+      "title": "No business details for Google",
+      "description": "The site does not describe the business in the structured format Google reads for hours, address, phone and reviews.",
+      "fix": "Add LocalBusiness structured data (JSON-LD) with the name, address, phone, hours and service area."
+    },
+    {
+      "category": "trust",
+      "severity": "low",
+      "title": "No social profiles linked",
+      "description": "The site does not link to any social profiles, which visitors use to check that a business is active.",
+      "fix": "Link to active profiles such as Facebook, Instagram or Google Business in the footer."
+    }
+  ],
+  "theme": {
+    "primary": "#eed6d8"
+  },
+  "redesignCopy": {
+    "headline": "Shedevr Dessert Elegance Cafe-Patisserie",
+    "subheadline": "Order delicious desserts and treats from our menu for pickup, delivery, or shipping in Portland.",
+    "ctaLabel": "Start an order",
+    "services": [
+      {
+        "title": "Pickup",
+        "description": "Place your order online and pick up your items directly from our cafe-patisserie."
+      },
+      {
+        "title": "Delivery",
+        "description": "Get your favorite desserts and treats delivered straight to your door."
+      },
+      {
+        "title": "Dessert Catering",
+        "description": "Explore our dessert catering menu for your next event or gathering."
+      }
+    ],
+    "trustLine": ""
+  },
+  "images": {
+    "desktop": "/samples/shedevr-dessert-elegance-cafe-patisserie-portland/desktop.jpg",
+    "mobile": "/samples/shedevr-dessert-elegance-cafe-patisserie-portland/mobile.jpg",
+    "redesign": "/samples/shedevr-dessert-elegance-cafe-patisserie-portland/redesign.png",
+    "logo": "/samples/shedevr-dessert-elegance-cafe-patisserie-portland/logo.png"
+  }
+}
