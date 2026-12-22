@@ -1,0 +1,53 @@
+import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Container } from "@/components/layout/container";
+import { routes } from "@/config/routes";
+import { HELP_ARTICLES } from "@/content/help/articles";
+
+export const metadata: Metadata = {
+  title: "Help center",
+  description: "Guides for finding, auditing and pitching local businesses with Scout.",
+};
+
+export default function HelpPage() {
+  const categories = [...new Set(HELP_ARTICLES.map((a) => a.category))];
+
+  return (
+    <Container size="md" className="flex flex-col gap-12 py-16 sm:py-24">
+      <header className="flex flex-col gap-3">
+        <h1 className="text-3xl font-semibold tracking-tight">Help center</h1>
+        <p className="max-w-xl text-muted-foreground">
+          Guides for finding, auditing and pitching local businesses with Scout.
+        </p>
+      </header>
+
+      {categories.map((category) => (
+        <section key={category} aria-labelledby={`help-${category}`} className="flex flex-col gap-3">
+          <h2 id={`help-${category}`} className="text-sm font-medium text-muted-foreground">
+            {category}
+          </h2>
+          <ul className="divide-y overflow-hidden rounded-lg border">
+            {HELP_ARTICLES.filter((a) => a.category === category).map((article) => (
+              <li key={article.slug}>
+                <Link
+                  href={routes.helpArticle(article.slug)}
+                  className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+                >
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="font-medium">{article.title}</span>
+                    <span className="text-sm text-muted-foreground">{article.description}</span>
+                  </div>
+                  <ArrowRight
+                    className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </Container>
+  );
+}
