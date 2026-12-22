@@ -293,3 +293,36 @@ pushed immediately.
   are rasterized with resvg because React PDF cannot draw SVG.
 - **Email to `.test` addresses is never sent** (RFC 2606 reserved), so
   test users never cost an email or hurt sender reputation.
+
+## Stage 8: Outreach
+
+- **One AI call writes the whole set**: five subject lines, a first email in
+  each tone (friendly, direct, expert) and two follow ups, so all of them
+  share the same facts and the cost stays near $0.002 a lead. Recorded in
+  `usage_costs` as `ai/outreach_drafts`.
+- **Writing emails creates the report first** when the lead has none for its
+  latest scan, because every email must link the real audit.
+- **The model writes placeholders, Scout fills them.** `{{report_link}}` and
+  `{{sender_name}}` are replaced with exact values; if the model leaves one
+  out, Scout adds it. Models get URLs and names subtly wrong; this never does.
+- **Every draft ends with a fixed opt-out line** added by Scout, not the
+  model, so it is always present and always the same.
+- **Issues for the pitch are picked in code**, worst first, preferring the
+  categories the user's service fixes, one per category, low severity only
+  when nothing else was found. The model never sees issues it should not
+  lead with.
+- **Bodies are never clipped.** A clipped subject line still reads well; a
+  clipped email does not. A body far over the limit fails and is retried.
+- **Scout never sends outreach.** Drafts are copied or opened with a
+  `mailto:` link in the user's own mail app, one prospect at a time. The
+  recipient is the business email found on the listing or website.
+- **One subject line for the whole thread.** Choosing a subject applies it to
+  all three first emails and sets the follow ups to `Re:` it, so follow ups
+  thread under whichever tone was sent.
+- **Rewriting replaces edits**, after a confirmation, and is limited to five
+  times per lead per day to cap AI cost.
+- **Edits save optimistically** and roll back with a toast if the save fails.
+- **The help center starts with the cold email rules article** (CAN-SPAM,
+  CASL, PECR and GDPR, Spam Act, deliverability), linked from every set of
+  drafts. It lives in a public `(site)` route group that the marketing site
+  will share in Stage 11.
