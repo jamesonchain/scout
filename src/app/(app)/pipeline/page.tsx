@@ -1,0 +1,42 @@
+import { Kanban } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Container } from "@/components/layout/container";
+import { PageHeader } from "@/components/layout/page-header";
+import { PipelineBoard } from "@/components/pipeline/pipeline-board";
+import { EmptyState } from "@/components/states/empty-state";
+import { Button } from "@/components/ui/button";
+import { routes } from "@/config/routes";
+import { getPipeline } from "@/server/pipeline/queries";
+import { requireWorkspace } from "@/server/workspaces/current";
+
+export const metadata: Metadata = { title: "Pipeline" };
+
+export default async function PipelinePage() {
+  const { workspace } = await requireWorkspace();
+  const { stages, deals } = await getPipeline(workspace.id);
+  const now = new Date();
+
+  return (
+    <Container size="xl" className="flex min-h-0 flex-1 flex-col gap-6 py-8">
+      <PageHeader
+        title="Pipeline"
+        description="Every lead you are working, from first email to won. Drag a deal to move it."
+      />
+      {deals.length === 0 ? (
+        <EmptyState
+          icon={Kanban}
+          title="No deals yet"
+          description="Open a lead and add it to the pipeline, or email it from Scout and it moves to Contacted for you."
+          action={
+            <Button asChild>
+              <Link href={routes.leads}>Go to leads</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <PipelineBoard stages={stages} deals={deals} now={now} />
+      )}
+    </Container>
+  );
+}
