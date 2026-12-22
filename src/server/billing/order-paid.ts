@@ -1,0 +1,111 @@
+import "server-only";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { orders } from "@/db/schema/orders";
+import { users } from "@/db/schema/users";
+import { workspaces } from "@/db/schema/workspaces";
+import { getPlan } from "@/config/plans";
+import { creditReasonForOrder } from "@/lib/billing/credit-reason";
+import { estimateProviderFeeCents } from "@/lib/billing/fees";
+import { writeAudit } from "@/server/audit/log";
+import { syncWorkspacePlan } from "@/server/billing/sync-plan";
+import { grantCredits, lockWorkspaceCredits } from "@/server/credits/ledger";
+import type { PaidOrder } from "@/server/payments/types";
+
+export type HandlerResult = { status: "processed" } | { status: "ignored"; reason: string };
+
+/**
+ * Records a paid order and grants its credits through the ledger, then
+ * updates the workspace's plan. Safe to run more than once for the same
+ * order: the order row is unique per provider order and the grant has a key.
+ */
+export async function handleOrderPaid(provider: string, order: PaidOrder): Promise<HandlerResult> {
+  if (!order.workspaceId) return { status: "ignored", reason: "The order names no workspace." };
+  const workspaceId = order.workspaceId;
+  const plan = getPlan(order.planId);
+
+  return db.transaction(async (tx) => {
+    const [workspace] = await tx.select({ id: workspaces.id }).from(workspaces).where(eq(workspaces.id, workspaceId));
+    if (!workspace) return { status: "ignored" as const, reason: `Workspace ${workspaceId} does not exist.` };
+    await lockWorkspaceCredits(tx, workspaceId);
+
+    // The buyer may have been deleted since checkout; keep the order either way.
+    const [buyer] = order.userId
+      ? await tx.select({ id: users.id }).from(users).where(eq(users.id, order.userId))
+      : [];
+
+    await tx
+      .insert(orders)
+      .values({
+        workspaceId,
+        userId: buyer?.id ?? null,
+        planId: order.planId,
+        provider,
+        providerOrderId: order.providerOrderId,
+        providerCheckoutId: order.providerCheckoutId,
+        providerCustomerId: order.providerCustomerId,
+        providerSubscriptionId: order.providerSubscriptionId,
+        billingReason: order.billingReason,
+        status: "paid",
+        currency: order.currency,
+        amountCents: order.amountCents,
+        taxCents: order.taxCents,
+        feeCents: estimateProviderFeeCents(order.amountCents + order.taxCents),
+        paidAt: order.paidAt,
+      })
+      .onConflictDoNothing({ target: [orders.provider, orders.providerOrderId] });
+
+    const [saved] = await tx
+      .select({ id: orders.id, creditsGranted: orders.creditsGranted })
+      .from(orders)
+      .where(and(eq(orders.provider, provider), eq(orders.providerOrderId, order.providerOrderId)));
+    if (!saved) throw new Error(`Order ${order.providerOrderId} was not saved.`);
+
+    if (saved.creditsGranted === 0) {
+      await grantCredits(
+        {
+          workspaceId,
+          amount: plan.credits,
+          reason: creditReasonForOrder(order.planId, order.billingReason),
+          idempotencyKey: `order:${provider}:${order.providerOrderId}`,
+          orderId: saved.id,
+          actorId: buyer?.id,
+          note: plan.name,
+        },
+        tx,
+      );
+      await tx.update(orders).set({ creditsGranted: plan.credits }).where(eq(orders.id, saved.id));
+    }
+
+    await tx
+      .update(workspaces)
+      .set({
+        billingCustomerId: order.providerCustomerId,
+        // A paid subscription order means the subscription is active, and the
+        // first one can arrive before the subscription event.
+        ...(order.providerSubscriptionId
+          ? {
+              subscriptionId: order.providerSubscriptionId,
+              subscriptionPlanId: order.planId,
+              subscriptionStatus: "active",
+            }
+          : {}),
+      })
+      .where(eq(workspaces.id, workspaceId));
+    await syncWorkspacePlan(tx, workspaceId);
+
+    await writeAudit(
+      {
+        action: "billing.order_paid",
+        workspaceId,
+        actorId: buyer?.id ?? null,
+        actorType: "webhook",
+        targetType: "order",
+        targetId: saved.id,
+        metadata: { planId: order.planId, amountCents: order.amountCents, credits: plan.credits },
+      },
+      tx,
+    );
+    return { status: "processed" as const };
+  });
+}
