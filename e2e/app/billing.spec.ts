@@ -118,11 +118,12 @@ test("pro turns on white label until the subscription ends", async ({ request, p
   await expect(page.getByRole("button", { name: "Manage subscription" })).toBeVisible();
 
   await page.goto("/settings/branding");
-  const whiteLabel = page.getByRole("checkbox", { name: /Remove Scout branding/ });
+  const section = page.getByRole("region", { name: "White label" });
+  const whiteLabel = section.getByRole("checkbox", { name: /Remove Scout branding/ });
   await expect(whiteLabel).toBeEnabled();
-  await page.getByLabel("Agency color").fill("#1D4ED8");
+  await section.getByLabel("Agency color").fill("#1D4ED8");
   await whiteLabel.check();
-  await page.getByRole("button", { name: "Save" }).nth(1).click();
+  await section.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("White label is on.")).toBeVisible();
   await expect.poll(async () => (await billing()).whiteLabel).toBe(true);
 
