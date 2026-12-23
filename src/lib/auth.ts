@@ -31,7 +31,11 @@ export const auth = betterAuth({
   appName: "Scout",
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
-  trustedOrigins: [env.NEXT_PUBLIC_APP_URL],
+  // Apple posts its callback from its own origin.
+  trustedOrigins: [
+    env.NEXT_PUBLIC_APP_URL,
+    ...(providers.apple ? ["https://appleid.apple.com"] : []),
+  ],
 
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -70,6 +74,10 @@ export const auth = betterAuth({
             clientSecret: env.GITHUB_CLIENT_SECRET,
           }),
         }
+      : {}),
+    // Off until AUTH_APPLE_ENABLED=true and both keys are set.
+    ...(providers.apple && env.APPLE_CLIENT_ID && env.APPLE_CLIENT_SECRET
+      ? { apple: { clientId: env.APPLE_CLIENT_ID, clientSecret: env.APPLE_CLIENT_SECRET } }
       : {}),
   },
 
