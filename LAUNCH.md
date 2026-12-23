@@ -27,7 +27,7 @@ Scout uses Neon in Frankfurt; Vercel functions are pinned to `fra1`
 ## 2. Deploy to Vercel on your domain
 
 1. Import `jamesonchain/scout` in Vercel (framework: Next.js; the defaults
-   are right). Node 24 or later.
+   are right), on Node 24.
 2. In **Settings → Domains**, add `scout.example.com` and create the DNS
    record Vercel shows. If you also add `www`, redirect it to the apex (or
    the other way round), so there is one canonical address.
@@ -48,5 +48,6 @@ Scout uses Neon in Frankfurt; Vercel functions are pinned to `fra1`
    `NEXT_PUBLIC_APP_URL` is built into the pages: after changing it,
    redeploy. Every canonical tag, share image, sitemap entry, report and
    proposal link comes from it.
-4. Deploy. The build runs typecheck and fails on a missing required
-   variable, naming it.
+4. Deploy. The app checks every variable when it starts and names any
+   that is missing or invalid, so a typo shows up in the build or function
+   logs straight away.
