@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { completeOnboarding, type OnboardingState } from "@/app/onboarding/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,9 +55,11 @@ export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
   const field = (["serviceType", "niche", "city"] as const)[step]!;
 
   // Pick up where this tab left off. Read after mount, so the server markup matches.
+  const restored = useRef(false);
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const draft = readDraft();
+      restored.current = true;
       if (!draft) return;
       setAnswers((current) => ({
         serviceType: draft.answers.serviceType || current.serviceType,
@@ -70,6 +72,8 @@ export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
   }, []);
 
   useEffect(() => {
+    // Until the draft is read, saving would overwrite it with the empty start.
+    if (!restored.current) return;
     try {
       window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ step, answers }));
     } catch {
