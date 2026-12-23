@@ -50,6 +50,8 @@ export const businesses = pgTable(
     category: text(),
     rating: real(),
     reviewCount: integer(),
+    /** Social profiles from listings. Profiles found on the website live in business_contacts. */
+    socials: jsonb().$type<BusinessSocial[]>(),
     source: businessSourceEnum().notNull(),
     sourceId: text(),
     raw: jsonb(),
