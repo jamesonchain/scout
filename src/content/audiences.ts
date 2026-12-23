@@ -9,6 +9,8 @@ export type Audience = {
   id: AudienceId;
   /** Short name, as in the footer: "Web designers". */
   label: string;
+  /** The same name mid-sentence: "web designers", "SEO freelancers". */
+  inSentence: string;
   metaTitle: string;
   metaDescription: string;
   title: string;
@@ -29,6 +31,7 @@ export const AUDIENCES: readonly Audience[] = [
   {
     id: "web-designers",
     label: "Web designers",
+    inSentence: "web designers",
     metaTitle: "Scout for web designers: find businesses that need a new website",
     metaDescription:
       "Find local businesses with dated, slow or broken websites, show them a redesign of their own homepage, and pitch with a report in their brand colors.",
@@ -82,6 +85,7 @@ export const AUDIENCES: readonly Audience[] = [
   {
     id: "seo-freelancers",
     label: "SEO freelancers",
+    inSentence: "SEO freelancers",
     metaTitle: "Scout for SEO freelancers: local SEO prospects with audits ready",
     metaDescription:
       "Find local businesses with missing titles, no search description, slow pages and broken links. Send each one a plain English audit and a drafted pitch.",
@@ -134,6 +138,7 @@ export const AUDIENCES: readonly Audience[] = [
   {
     id: "agencies",
     label: "Agencies",
+    inSentence: "agencies",
     metaTitle: "Scout for agencies: a shared lead pipeline with white label reports",
     metaDescription: `Find, audit and pitch local businesses as a team. Agency includes ${agency.seats} seats, ${agency.credits.toLocaleString("en-US")} leads, white label reports and proposals, paid once.`,
     title: "Fill your agency's pipeline with local clients",
