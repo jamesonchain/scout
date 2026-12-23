@@ -29,6 +29,8 @@ const envSchema = z.object({
   RESEND_API_KEY: required(str()),
   EMAIL_FROM: required(str()),
   NEXT_PUBLIC_APP_URL: required(z.url()),
+  // Where people reach a human. Set explicitly: never derived from the app URL.
+  SUPPORT_EMAIL: optional(z.email()),
 
   // Optional for now
   GITHUB_CLIENT_ID: optional(str()),
