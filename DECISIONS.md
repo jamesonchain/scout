@@ -508,3 +508,4 @@ pushed immediately.
 ## Brand
 
 - **The S is as tall as the "t", as specified.** Geist Bold's "t" is 0.662em; the S is drawn at that height plus the 0.012em overshoot Geist's round letters have, so its curve sits on the baseline like the "c" and "o". The exported PNGs in `brand/` draw the S a little taller (cap height) with a wider gap; the component follows the written spec, with the gap set from Geist's own S side bearing so the S spaces like a letter.
+- **The logo is text with a drawn S.** "cout" is real Geist Bold text. A transparent "S" with negative letter spacing equal to its width sits before the drawing, so the logo copies, indexes and reads as "Scout", and links around it pass the label-in-name check, with no visible change. The whole logo is `role="img"` named "Scout". The dot follows the theme; a `theme` prop pins it for fixed light or dark surfaces.
