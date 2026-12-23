@@ -123,3 +123,20 @@ In Cloudflare, **Turnstile**, open the Scout widget and add
 and secret (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`), never
 the always-pass test keys. Scout checks that each token was issued for your
 domain and for the sign in action.
+
+## 7. Sync Inngest
+
+Searches, scans and report previews run as Inngest functions, and two
+schedules run there too: Pro yearly credits (hourly, at :20) and deal
+reminders (hourly, at :05). Without a sync, searches and scans still finish
+inside the app, more slowly, but the schedules never run.
+
+1. Install the Inngest integration from the Vercel marketplace on the
+   Scout project. It sets `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` for
+   Production and syncs on every deploy.
+2. Or by hand: copy both keys from the Inngest dashboard (Production
+   environment) into Vercel, redeploy, then in Inngest **Apps → Sync new
+   app** enter `https://scout.example.com/api/inngest`.
+3. In Inngest, check the app shows five functions: `run-search`,
+   `run-scan`, `generate-report-preview`, `grant-yearly-credits` and
+   `send-deal-reminders`.
