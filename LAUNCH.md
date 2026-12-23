@@ -73,9 +73,15 @@ runtime; no plugin is needed.
    `NEXT_PUBLIC_APP_URL` is built into the pages: after changing it,
    redeploy. Every canonical tag, share image, sitemap entry, report and
    proposal link comes from it.
-4. Deploy. The app checks every variable when it starts and names any
+5. Deploy: push to `main`, or **Deploys → Trigger deploy** in the
+   dashboard. The app checks every variable when it starts and names any
    that is missing or invalid, so a typo shows up in the build or function
    logs straight away.
+
+Netlify ends any request after 60 seconds, and that limit cannot be raised.
+Scout is built around it: every slow call (Context.dev, PageSpeed, Gemini)
+runs as its own Inngest step with a 45 second timeout, and the search
+progress stream closes at 50 seconds and reconnects.
 
 ## 3. Switch Polar to production
 
