@@ -127,7 +127,7 @@ export function PricingPlans() {
           title="Free trial"
           highlights={TRIAL_HIGHLIGHTS}
           note="Try Scout on real leads"
-          cta={{ label: "Start free", href: routes.login }}
+          cta={{ label: "Start free", href: routes.signup }}
         />
         <PlanCard
           planId="starter"
