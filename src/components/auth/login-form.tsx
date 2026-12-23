@@ -3,6 +3,7 @@
 import { ArrowLeft, Mail } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
+import { GitHubIcon } from "@/components/auth/github-icon";
 import { GoogleIcon } from "@/components/auth/google-icon";
 import { Turnstile, type TurnstileHandle } from "@/components/auth/turnstile";
 import { Button } from "@/components/ui/button";
@@ -28,11 +29,14 @@ export function LoginForm({
   next,
   initialError,
   turnstileSiteKey,
+  providers = {},
 }: {
   next: string;
   initialError: string | null;
   /** Cloudflare Turnstile site key; sign in skips the check when it is not set. */
   turnstileSiteKey?: string | null;
+  /** Optional providers that are switched on; Google is always shown. */
+  providers?: { github?: boolean; apple?: boolean };
 }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
@@ -159,10 +163,18 @@ export function LoginForm({
         </p>
       </div>
 
-      <Button variant="outline" size="lg" onClick={() => void continueWith("google")} disabled={busy}>
-        {status === "google" ? <Spinner /> : <GoogleIcon className="size-4" />}
-        Continue with Google
-      </Button>
+      <div className="flex flex-col gap-2">
+        <Button variant="outline" size="lg" onClick={() => void continueWith("google")} disabled={busy}>
+          {status === "google" ? <Spinner /> : <GoogleIcon className="size-4" />}
+          Continue with Google
+        </Button>
+        {providers.github ? (
+          <Button variant="outline" size="lg" onClick={() => void continueWith("github")} disabled={busy}>
+            {status === "github" ? <Spinner /> : <GitHubIcon className="size-4" />}
+            Continue with GitHub
+          </Button>
+        ) : null}
+      </div>
 
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
