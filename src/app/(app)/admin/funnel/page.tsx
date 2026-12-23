@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
+import { Users } from "lucide-react";
+import Link from "next/link";
 import { FunnelChart } from "@/components/admin/funnel-chart";
 import { WindowForm } from "@/components/admin/window-form";
+import { EmptyState } from "@/components/states/empty-state";
+import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
 import { funnelSteps } from "@/lib/admin/funnel";
 import { profitWindow } from "@/lib/admin/profit";
@@ -31,9 +35,22 @@ export default async function AdminFunnelPage({ searchParams }: PageProps<"/admi
             <span className="num">{window.to}</span>, and how far each got.
           </p>
         </div>
-        <div className="rounded-[10px] border bg-card p-6">
-          <FunnelChart steps={steps} />
-        </div>
+        {steps[0]!.count === 0 ? (
+          <EmptyState
+            icon={Users}
+            title="No sign ups in this window"
+            description="The funnel fills in as people sign up and start using Scout."
+            action={
+              <Button asChild size="sm" variant="outline">
+                <Link href={routes.adminFunnel}>Show the whole contest window</Link>
+              </Button>
+            }
+          />
+        ) : (
+          <div className="rounded-[10px] border bg-card p-6">
+            <FunnelChart steps={steps} />
+          </div>
+        )}
       </section>
     </div>
   );
