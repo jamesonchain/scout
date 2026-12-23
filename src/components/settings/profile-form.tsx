@@ -32,7 +32,7 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
             className="max-w-sm"
           />
         </FormField>
-        <FormField id="profile-email" label="Email" hint="You sign in with this email.">
+        <FormField id="profile-email" label="Email" hint="Sign in links are sent to this email.">
           <Input id="profile-email" value={email} readOnly disabled className="max-w-sm" aria-describedby="profile-email-hint" />
         </FormField>
       </SettingsSection>
