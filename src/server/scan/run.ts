@@ -10,6 +10,7 @@ import { inlineSteps } from "@/server/discovery/run";
 import type { StepRunner } from "@/server/discovery/pipeline";
 import { fixtureScanServices } from "@/server/e2e/fixture-services";
 import { getContextDev, recordContextDevCost } from "@/server/providers/context-dev";
+import { notifyScanFinished } from "@/server/notifications/triggers/scan-finished";
 import { getStorage } from "@/server/storage";
 import { fetchHtml } from "./checks/fetch-html";
 import { checkLinks } from "./checks/links";
@@ -100,7 +101,15 @@ export async function runScan(
     for (const warning of output.warnings) {
       Sentry.captureMessage(`Scan check failed: ${warning}`, { level: "warning", tags: { scanId } });
     }
-    await step("save-scan", () => saveScanResults({ scanId, businessId: scan.businessId, output }));
+    const saved = await step("save-scan", () => saveScanResults({ scanId, businessId: scan.businessId, output }));
+    await step("notify-scan-finished", () =>
+      notifyScanFinished({
+        scanId,
+        opportunityScore: output.score.opportunityScore,
+        issues: output.score.issues.length,
+        leads: saved.waiting,
+      }),
+    );
   } catch (error) {
     if (error instanceof ScanError) {
       await step("fail-scan", () => failScan(scanId, error.message));
