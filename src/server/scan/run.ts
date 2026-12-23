@@ -5,8 +5,10 @@ import { db } from "@/db";
 import { brandKits, scans } from "@/db/schema";
 import { BRAND_KIT_MAX_AGE_DAYS, DAY_MS } from "@/config/scan";
 import { env } from "@/env";
+import { isOfflineE2e } from "@/lib/offline-e2e";
 import { inlineSteps } from "@/server/discovery/run";
 import type { StepRunner } from "@/server/discovery/pipeline";
+import { fixtureScanServices } from "@/server/e2e/fixture-services";
 import { getContextDev, recordContextDevCost } from "@/server/providers/context-dev";
 import { getStorage } from "@/server/storage";
 import { fetchHtml } from "./checks/fetch-html";
@@ -14,7 +16,7 @@ import { checkLinks } from "./checks/links";
 import { isPublicHost } from "./checks/public-host";
 import { checkSecurity } from "./checks/security";
 import { runPageSpeed } from "./pagespeed/client";
-import { runScanPipeline, ScanError } from "./pipeline";
+import { runScanPipeline, ScanError, type ScanDeps } from "./pipeline";
 import { failScan, markScanRunning } from "./progress";
 import { saveScanResults } from "./store";
 
@@ -60,22 +62,28 @@ export async function runScan(
   if (!started) return;
 
   try {
+    const services: Pick<ScanDeps, "contextDev" | "fetchHtml" | "pageSpeed" | "security" | "links" | "isPublicHost"> =
+      isOfflineE2e()
+        ? await fixtureScanServices()
+        : {
+            contextDev: getContextDev(),
+            fetchHtml: (url) => fetchHtml(url),
+            pageSpeed: (url, strategy) =>
+              runPageSpeed({
+                url,
+                strategy,
+                categories: strategy === "mobile" ? [...MOBILE_CATEGORIES] : ["performance"],
+                apiKey: env.PAGESPEED_API_KEY,
+              }),
+            security: (host) => checkSecurity(host),
+            links: (urls) => checkLinks(urls),
+            isPublicHost: (host) => isPublicHost(host),
+          };
     const output = await runScanPipeline(
       { scanId, url: scan.url, domain: scan.domain },
       {
         step,
-        contextDev: getContextDev(),
-        fetchHtml: (url) => fetchHtml(url),
-        pageSpeed: (url, strategy) =>
-          runPageSpeed({
-            url,
-            strategy,
-            categories: strategy === "mobile" ? [...MOBILE_CATEGORIES] : ["performance"],
-            apiKey: env.PAGESPEED_API_KEY,
-          }),
-        security: (host) => checkSecurity(host),
-        links: (urls) => checkLinks(urls),
-        isPublicHost: (host) => isPublicHost(host),
+        ...services,
         storage: getStorage(),
         onCost: (operation, credits) =>
           recordContextDevCost({
