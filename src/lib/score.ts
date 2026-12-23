@@ -29,9 +29,12 @@ export function opportunityTone(score: number): ScoreTone {
   return qualityTone(100 - clampScore(score));
 }
 
+/** An Opportunity Score at or above this is a hot lead. */
+export const HOT_LEAD_SCORE = 70;
+
 export function opportunityLabel(score: number): string {
   const s = clampScore(score);
-  if (s >= 70) return "Hot lead";
+  if (s >= HOT_LEAD_SCORE) return "Hot lead";
   if (s >= 40) return "Warm lead";
   return "Low priority";
 }
