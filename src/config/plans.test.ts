@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLANS, getPlan, planDisplayName, planFeatures } from "@/config/plans";
+import { PLANS, canExportLeads, getPlan, planDisplayName, planFeatures } from "@/config/plans";
 
 describe("plans", () => {
   it("matches the published pricing", () => {
@@ -73,5 +73,14 @@ describe("plan descriptions", () => {
     const monthly = getPlan("pro_monthly").priceCents / 100;
     const yearly = getPlan("pro_yearly").priceCents / 100;
     expect(getPlan("pro_yearly").description).toContain(`$${yearly} instead of $${monthly * 12}`);
+  });
+});
+
+describe("canExportLeads", () => {
+  it("is part of every paid plan, not the free trial", () => {
+    expect(canExportLeads(null)).toBe(false);
+    expect(canExportLeads("trial")).toBe(false);
+    expect(canExportLeads("topup")).toBe(false);
+    for (const id of ["starter", "pro_monthly", "pro_yearly", "agency"]) expect(canExportLeads(id)).toBe(true);
   });
 });

@@ -117,3 +117,9 @@ export function planFeatures(planId: string | null | undefined): PlanDefinition[
   const plan = PLANS.find((p) => p.id === planId && !p.isTopUp) ?? getPlan("trial");
   return plan.features;
 }
+
+/** CRM ready exports (contacts, issues, report links) come with any paid plan: Starter and above. */
+export function canExportLeads(planId: string | null | undefined): boolean {
+  const plan = PLANS.find((p) => p.id === planId && !p.isTopUp);
+  return plan !== undefined && plan.id !== "trial";
+}
