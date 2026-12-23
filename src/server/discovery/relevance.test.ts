@@ -72,6 +72,26 @@ describe("isRelevantToNiche", () => {
     expect(isRelevantToNiche(listing({ name: "Kunik", category: "Orthodontist", raw: {} }), "Dentists")).toBe(true);
   });
 
+  it("judges by the main categories, not one ticked far down the list", () => {
+    const travel = listing({
+      name: "Belaruz Hedryz Nigeria Enterprises",
+      category: "Travel agency",
+      raw: {
+        categories: ["Travel agency", "Computer accessories store", "General contractor", "Import export company", "Real estate agent", "Real estate consultant"],
+      },
+    });
+    expect(isRelevantToNiche(travel, "Real estate agents")).toBe(false);
+    const agency = listing({ name: "Centre for Online Business", category: "Real estate agency", raw: { categories: ["Real estate agency", "Book publisher"] } });
+    expect(isRelevantToNiche(agency, "Real estate agents")).toBe(true);
+    const second = listing({ name: "Lagos Homes", category: "Interior designer", raw: { categories: ["Interior designer", "Real estate consultant"] } });
+    expect(isRelevantToNiche(second, "Real estate agents")).toBe(true);
+  });
+
+  it("checks a stored business with its search's source", () => {
+    expect(isRelevantToNiche({ name: "Rose City Rolls", category: "Bakery", via: "maps", raw: null }, "Bakeries")).toBe(true);
+    expect(isRelevantToNiche({ name: "Wanderlust Tours", category: "Travel agency", via: "maps", raw: null }, "Real estate agents")).toBe(false);
+  });
+
   it("trusts OpenStreetMap tags", () => {
     expect(isRelevantToNiche(listing({ via: "osm" }), "Plumbers")).toBe(true);
   });

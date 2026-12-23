@@ -43,22 +43,33 @@ const asText = (values: unknown[]) =>
     .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
     .map((value) => value.trim().toLowerCase());
 
+/** What the niche check reads: a fresh listing, or a business as stored with its search's source. */
+export type NicheCandidate = Pick<DiscoveredBusiness, "name" | "category"> & {
+  via: DiscoveredBusiness["via"] | (string & {});
+  raw: Record<string, unknown> | null;
+};
+
+/** How many of a listing's specific categories count: its main trade and the next one. */
+const MAIN_CATEGORIES = 2;
+
 /**
- * True when a map or web listing belongs to the niche. Its category decides:
- * a listing whose categories name another trade is dropped even if its name
- * matches (a "Hardware store" called "Plumbing Supplies" is not a plumber).
- * The name decides only when the categories are missing or generic. Map
- * searches drift to whatever is nearby, so these are checked. OpenStreetMap
- * results are found by the niche's own tags and always belong.
+ * True when a map or web listing belongs to the niche. Its main categories
+ * decide: a listing whose first specific categories name another trade is
+ * off niche even if a later category or its name matches (a "Travel agency"
+ * that also ticks "Real estate agent" sixth is not an estate agent, and a
+ * "Hardware store" called "Plumbing Supplies" is not a plumber). The name
+ * decides only when the categories are missing or generic. Map searches
+ * drift to whatever is nearby, so these are checked. OpenStreetMap results
+ * are found by the niche's own tags and always belong.
  */
-export function isRelevantToNiche(business: DiscoveredBusiness, niche: string): boolean {
+export function isRelevantToNiche(business: NicheCandidate, niche: string): boolean {
   if (business.via === "osm") return true;
   const words = nicheWords(niche);
   if (words.length === 0) return true;
   const fits = (text: string) => words.some((word) => textMatches(text, word));
-  const categories = asText([business.category, ...(Array.isArray(business.raw.categories) ? business.raw.categories : [])]);
-  if (categories.some(fits)) return true;
+  const listed = business.raw && Array.isArray(business.raw.categories) ? business.raw.categories : [];
+  const categories = [...new Set(asText([business.category, ...listed]))];
   const specific = categories.filter((c) => !GENERIC_CATEGORIES.has(c));
-  if (specific.length > 0) return false;
-  return fits(business.name.toLowerCase());
+  if (specific.length > 0) return specific.slice(0, MAIN_CATEGORIES).some(fits);
+  return categories.some(fits) || fits(business.name.toLowerCase());
 }
