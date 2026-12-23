@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { supportsStructuredOutput } from "@/config/ai";
 import { EXTERNAL_CALL_TIMEOUT_MS } from "@/config/runtime";
 import { AiError, type AiProvider, type JsonRequest, type JsonResponse } from "./types";
 
@@ -13,7 +14,7 @@ export type GeminiClient = {
         system_instruction: string;
         input: string;
         store: boolean;
-        response_format: { type: "text"; mime_type: "application/json"; schema: Record<string, unknown> };
+        response_format?: { type: "text"; mime_type: "application/json"; schema: Record<string, unknown> };
         generation_config: { max_output_tokens?: number; temperature?: number; thinking_level: "minimal" };
       },
       options: { timeout_ms: number },
@@ -29,6 +30,11 @@ const statusOf = (error: unknown) =>
     ? error.status
     : undefined;
 
+/** For models without a schema parameter: the schema goes in the instructions instead. */
+export function withSchemaInstructions(system: string, schema: Record<string, unknown>): string {
+  return `${system}\n\nReply with one JSON object only, no other text and no code fences. It must match this JSON Schema:\n${JSON.stringify(schema)}`;
+}
+
 /** Rate limits, timeouts and server errors are worth another try. */
 function isRetryable(status: number | undefined) {
   return status === undefined || status === 408 || status === 429 || status >= 500;
@@ -42,6 +48,7 @@ function isRetryable(status: number | undefined) {
  */
 export function createGeminiProvider(options: { client: GeminiClient; model: string }): AiProvider {
   const { client, model } = options;
+  const structured = supportsStructuredOutput(model);
   return {
     name: "gemini",
     model,
@@ -51,10 +58,12 @@ export function createGeminiProvider(options: { client: GeminiClient; model: str
         interaction = await client.interactions.create(
           {
             model,
-            system_instruction: request.system,
+            system_instruction: structured ? request.system : withSchemaInstructions(request.system, request.schema),
             input: request.prompt,
             store: false,
-            response_format: { type: "text", mime_type: "application/json", schema: request.schema },
+            ...(structured
+              ? { response_format: { type: "text" as const, mime_type: "application/json" as const, schema: request.schema } }
+              : {}),
             generation_config: {
               max_output_tokens: request.maxOutputTokens,
               temperature: request.temperature,
@@ -67,6 +76,7 @@ export function createGeminiProvider(options: { client: GeminiClient; model: str
         const status = statusOf(error);
         throw new AiError(`Gemini request failed${status ? ` (${status})` : ""}`, isRetryable(status), {
           cause: error,
+          status,
         });
       }
 
