@@ -10,6 +10,7 @@ import { ScoreRing } from "@/components/scores/score-ring";
 import { SCORE_CATEGORIES, SEVERITY_LABELS } from "@/config/score-categories";
 import { useCountUp } from "@/hooks/use-count-up";
 import type { DemoLead as DemoLeadData } from "@/lib/samples";
+import { ExampleBadge } from "@/components/marketing/example-badge";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
@@ -191,7 +192,10 @@ export function DemoLead({ leads }: { leads: DemoLeadData[] }) {
   return (
     <div className="overflow-hidden rounded-[10px] border bg-card shadow-sm">
       <div className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
-        <p className="text-xs font-medium text-muted-foreground">Live demo · real leads</p>
+        <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <ExampleBadge />
+          Interactive demo with example leads from real public sites
+        </p>
         <p className="text-xs text-muted-foreground">No sign up needed</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)]">
@@ -230,7 +234,10 @@ export function DemoLead({ leads }: { leads: DemoLeadData[] }) {
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
             <div className="min-w-0">
-              <h3 className="truncate font-medium">{lead.name}</h3>
+              <h3 className="flex min-w-0 items-center gap-2 font-medium">
+                <span className="truncate">{lead.name}</span>
+                <ExampleBadge />
+              </h3>
               <p className="truncate text-xs text-muted-foreground">{lead.host}</p>
             </div>
             <div role="tablist" aria-label="Lead steps" className="flex gap-1" onKeyDown={tabs.onKeyDown}>
