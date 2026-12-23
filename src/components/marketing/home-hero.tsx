@@ -19,7 +19,7 @@ export function HomeHero() {
       </p>
       <div className="flex flex-col items-center gap-3 sm:flex-row">
         <Button asChild size="lg" variant="brand" className="h-11 px-5 text-base">
-          <Link href={routes.login}>
+          <Link href={routes.signup}>
             Start free <ArrowRight data-icon="inline-end" aria-hidden="true" />
           </Link>
         </Button>
