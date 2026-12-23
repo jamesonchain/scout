@@ -14,6 +14,14 @@ export const scanRequested = eventType("scout/scan.requested", {
   schema: z.object({ scanId: z.string(), workspaceId: z.string() }),
 });
 
+/**
+ * A lead was scanned from the 14 day cache, so no scan job ran: find the
+ * business's public contacts from that scan's stored home page.
+ */
+export const contactsRequested = eventType("scout/contacts.requested", {
+  schema: z.object({ scanId: z.string(), workspaceId: z.string() }),
+});
+
 /** A report was created (or its preview retried); write the copy and render the redesign preview. */
 export const reportPreviewRequested = eventType("scout/report.preview.requested", {
   schema: z.object({ reportId: z.string(), workspaceId: z.string() }),
