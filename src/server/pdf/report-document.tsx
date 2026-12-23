@@ -1,4 +1,5 @@
-import { Document, Image, Link, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Circle, Document, Image, Link, Page, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
+import { BRAND_ORANGE, S_PATH, S_VIEWBOX } from "@/components/brand/logo";
 import { SEVERITY_LABELS } from "@/config/score-categories";
 import type { IssueSeverity } from "@/db/schema";
 import { qualityTone, type ScoreTone } from "@/lib/score";
@@ -74,16 +75,49 @@ function Header({ data }: { data: ReportPdfData }) {
   );
 }
 
-function Footer({ data }: { data: ReportPdfData }) {
-  const credit = data.footer.whiteLabel
-    ? `Prepared by ${data.footer.agencyName}`
-    : data.footer.watermark
-      ? `Prepared by ${data.footer.agencyName} · Made with Scout`
-      : `Prepared by ${data.footer.agencyName} · Audit by Scout`;
+/**
+ * The full Scout logo in PDF: the S as vector, "cout" as Geist Bold text.
+ * Same geometry as <Logo>. At line height 1, React PDF draws Geist's
+ * baseline 0.035em below the bottom of the line (measured), so the S drops
+ * by that plus its 0.012em overshoot.
+ */
+function PdfLogo({ size }: { size: number }) {
+  const height = size * 0.674;
   return (
-    <Text style={s.footer} fixed>
-      {credit}
-    </Text>
+    <View style={{ flexDirection: "row", alignItems: "flex-end" }}>
+      <Svg
+        viewBox={S_VIEWBOX}
+        style={{ width: (height * 51) / 78, height, marginBottom: size * -0.047, marginRight: size * 0.002 }}
+      >
+        <Path d={S_PATH} fill="none" stroke={BRAND_ORANGE} strokeWidth={14} strokeLinecap="round" />
+        <Circle cx={31} cy={70} r={10} fill="#09090B" />
+      </Svg>
+      <Text style={{ fontSize: size, fontWeight: 700, letterSpacing: -0.05 * size, lineHeight: 1, color: "#09090B" }}>
+        cout
+      </Text>
+    </View>
+  );
+}
+
+function Footer({ data }: { data: ReportPdfData }) {
+  const prepared = `Prepared by ${data.footer.agencyName}`;
+  if (data.footer.whiteLabel) {
+    return (
+      <Text style={s.footer} fixed>
+        {prepared}
+      </Text>
+    );
+  }
+  // Free plan: a larger "Made with" credit with the logo. Paid: a small one.
+  const logoSize = data.footer.watermark ? 11 : 8;
+  return (
+    <View style={[s.footer, { flexDirection: "row", alignItems: "flex-end" }]} fixed>
+      {/* Font size set here: React PDF works out line height from the same style. */}
+      <Text style={{ fontSize: 8, lineHeight: 1 }}>
+        {prepared} · {data.footer.watermark ? "Made with " : "Audit by "}
+      </Text>
+      <PdfLogo size={logoSize} />
+    </View>
   );
 }
 
