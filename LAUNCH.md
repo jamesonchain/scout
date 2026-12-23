@@ -85,3 +85,17 @@ organization, products, token and webhook. Nothing carries over.
    Its secret is the production `POLAR_WEBHOOK_SECRET`.
 5. In Vercel set `POLAR_SERVER=production`, the token, the secret and the
    five product ids, then redeploy.
+
+## 4. Verify the Resend domain
+
+Magic links, report-opened alerts, deal reminders and invites are sent by
+Resend from `EMAIL_FROM`. Until its domain is verified, Resend only
+delivers to your own address.
+
+1. In Resend, **Domains → Add domain**: `scout.example.com` (or a
+   subdomain such as `mail.scout.example.com`), region EU.
+2. Add the DKIM, SPF (MX and TXT) and DMARC records Resend shows to your
+   DNS, then press **Verify**. It usually takes a few minutes.
+3. Set `EMAIL_FROM` to an address on that domain, such as
+   `Scout <hello@scout.example.com>`, and `RESEND_API_KEY` to a key with
+   sending access.
