@@ -1,8 +1,8 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
 import { after } from "next/server";
-import { inngest } from "@/inngest/client";
 import { searchRequested } from "@/inngest/events";
+import { sendJobs } from "@/inngest/send";
 import { runSearchInline } from "@/server/discovery/run";
 import { failSearch } from "./progress";
 
@@ -16,7 +16,7 @@ export type EnqueueOutcome = "queued" | "inline" | "failed";
  */
 export async function enqueueSearch(search: { id: string; workspaceId: string }): Promise<EnqueueOutcome> {
   try {
-    await inngest.send(searchRequested.create({ searchId: search.id, workspaceId: search.workspaceId }));
+    await sendJobs(searchRequested.create({ searchId: search.id, workspaceId: search.workspaceId }));
     return "queued";
   } catch (error) {
     Sentry.captureException(error, { level: "warning", tags: { area: "discovery", fallback: "inline" } });
