@@ -94,10 +94,14 @@ export function creditsLowMessage(input: { workspaceId: string; balance: number;
   };
 }
 
-/** One digest per person per day, listing every deal whose next step is due. */
+/**
+ * One digest per person per reminder run, listing every deal whose next step
+ * is due. period names the run (e.g. "2026-12-23T09") so a retry of the same
+ * run dedupes while a deal set due later that day still gets its own digest.
+ */
 export function nextStepDueMessage(input: {
   userId: string;
-  day: string;
+  period: string;
   deals: { businessName: string; nextStep: string | null }[];
 }): NotificationMessage {
   const [first] = input.deals;
@@ -114,6 +118,6 @@ export function nextStepDueMessage(input: {
     title,
     body,
     href: routes.pipeline,
-    dedupeKey: `next-step-due:${input.userId}:${input.day}`,
+    dedupeKey: `next-step-due:${input.userId}:${input.period}`,
   };
 }

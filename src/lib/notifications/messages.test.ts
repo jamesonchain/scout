@@ -102,20 +102,20 @@ describe("nextStepDueMessage", () => {
   it("names the deal and its step when only one is due", () => {
     const message = nextStepDueMessage({
       userId: "u_1",
-      day: "2026-12-23",
+      period: "2026-12-23T09",
       deals: [{ businessName: "Toothbar", nextStep: "Send the proposal" }],
     });
     expect(message).toEqual({
       title: "Next step due: Toothbar",
       body: "Send the proposal",
       href: "/pipeline",
-      dedupeKey: "next-step-due:u_1:2026-12-23",
+      dedupeKey: "next-step-due:u_1:2026-12-23T09",
     });
   });
 
   it("lists up to three businesses in a digest", () => {
     const deals = ["A", "B", "C", "D", "E"].map((businessName) => ({ businessName, nextStep: null }));
-    const message = nextStepDueMessage({ userId: "u", day: "d", deals });
+    const message = nextStepDueMessage({ userId: "u", period: "p", deals });
     expect(message.title).toBe("5 next steps due");
     expect(message.body).toBe("A, B, C and 2 more.");
   });
