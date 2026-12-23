@@ -11,7 +11,7 @@ export const metadata = pageMetadata({
 });
 
 const PROCESSORS: { name: string; purpose: string }[] = [
-  { name: "Vercel", purpose: "Hosts the app. Our servers run in Frankfurt, Germany." },
+  { name: "Netlify", purpose: "Hosts the app. Our servers run in Frankfurt, Germany." },
   { name: "Neon", purpose: "Our Postgres database, in Frankfurt, Germany." },
   { name: "Cloudflare", purpose: "Stores screenshots and generated images." },
   { name: "Polar", purpose: "Merchant of record: checkout, payments, tax, receipts and invoices." },
