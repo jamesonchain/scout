@@ -1,5 +1,6 @@
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { CATEGORY_ORDER } from "@/config/score-categories";
 
 const STEPS = [
@@ -22,16 +23,20 @@ export function HowItWorks() {
   return (
     <section id="how-it-works" aria-labelledby="how-heading" className="border-t">
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
-        <SectionHeading id="how-heading" eyebrow="How it works" title="From a city to a client in three steps" />
-        <ol className="grid gap-px overflow-hidden rounded-[10px] border bg-border md:grid-cols-3">
+        <Reveal>
+          <SectionHeading id="how-heading" eyebrow="How it works" title="From a city to a client in three steps" />
+        </Reveal>
+        <RevealGroup as="ol" className="grid gap-px overflow-hidden rounded-[10px] border bg-border md:grid-cols-3">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="flex flex-col gap-3 bg-card p-6 sm:p-8">
-              <span className="num text-sm text-brand-text">{String(index + 1).padStart(2, "0")}</span>
-              <h3 className="text-lg font-medium">{step.title}</h3>
-              <p className="text-sm text-muted-foreground text-pretty">{step.body}</p>
+            <li key={step.title} className="bg-card p-6 sm:p-8">
+              <RevealItem className="flex flex-col gap-3">
+                <span className="num text-sm text-brand-text">{String(index + 1).padStart(2, "0")}</span>
+                <h3 className="text-lg font-medium">{step.title}</h3>
+                <p className="text-sm text-muted-foreground text-pretty">{step.body}</p>
+              </RevealItem>
             </li>
           ))}
-        </ol>
+        </RevealGroup>
       </Container>
     </section>
   );
