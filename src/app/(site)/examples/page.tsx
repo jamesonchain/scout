@@ -26,6 +26,7 @@ export default function ExamplesPage() {
           title="Real reports on real local businesses"
           description="We ran real searches with Scout in cities in the US and UK, scanned what came up, and kept the report each business would get. Nothing here is edited or made up."
         />
+        <h2 className="sr-only">All sample reports</h2>
         <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {SAMPLES.map((sample, index) => (
             <li key={sample.slug} className="flex">
