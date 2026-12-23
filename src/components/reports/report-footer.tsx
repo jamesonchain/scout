@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { siteConfig } from "@/config/site";
 
 type Props = {
   /** Paid plans with white label on: the agency's name replaces Scout's. */
