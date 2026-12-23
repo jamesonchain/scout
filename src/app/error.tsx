@@ -2,6 +2,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
+import { HomeActions } from "@/components/navigation/home-actions";
 import { ErrorState } from "@/components/states/error-state";
 
 /** Route-level error boundary: reports to Sentry and offers a retry. */
@@ -23,6 +24,7 @@ export default function Error({
         title="This page failed to load"
         description="It has been reported. Try again, and if it keeps happening, reload the page."
         onRetry={reset}
+        actions={<HomeActions />}
       />
     </main>
   );
