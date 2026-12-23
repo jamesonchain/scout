@@ -3,7 +3,7 @@ import type { IssueCategory, IssueSeverity } from "@/db/schema";
 import { cn } from "@/lib/utils";
 
 const severityClasses: Record<IssueSeverity, string> = {
-  critical: "bg-danger text-white",
+  critical: "bg-danger text-danger-foreground",
   high: "bg-danger-subtle text-danger",
   medium: "bg-warning-subtle text-warning",
   low: "bg-muted text-muted-foreground",
