@@ -7,9 +7,11 @@ test.describe("auth", () => {
     await expect(page.getByRole("heading", { name: "Sign in to Scout" })).toBeVisible();
   });
 
-  test("login offers Google and email", async ({ page }) => {
+  test("login offers Google, GitHub and email, but not Apple while its flag is off", async ({ page }) => {
     await page.goto("/login");
     await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continue with GitHub" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continue with Apple" })).toHaveCount(0);
     await expect(page.getByLabel("Work email")).toBeVisible();
   });
 
