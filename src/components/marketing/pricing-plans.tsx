@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { PLAN_HIGHLIGHTS, TRIAL_HIGHLIGHTS } from "@/config/billing";
 import { getPlan, type PlanId } from "@/config/plans";
@@ -61,7 +62,8 @@ function PlanCard({
   const plan = getPlan(planId);
   const price = planPriceParts(plan);
   return (
-    <li
+    <RevealItem
+      as="li"
       aria-label={`${title} plan`}
       className={cn(
         "flex flex-col gap-6 rounded-[10px] border bg-card p-6",
@@ -90,7 +92,7 @@ function PlanCard({
       <Button asChild variant={featured ? "brand" : "outline"} size="lg" className="w-full">
         <Link href={cta.href}>{cta.label}</Link>
       </Button>
-    </li>
+    </RevealItem>
   );
 }
 
@@ -106,7 +108,7 @@ export function PricingPlans() {
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <RevealGroup as="ul" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <PlanCard
           planId="trial"
           title="Free trial"
@@ -137,7 +139,7 @@ export function PricingPlans() {
           note={`${getPlan("agency").seats} seats, no subscription`}
           cta={{ label: "Get Agency", href: BILLING_LINK }}
         />
-      </ul>
+      </RevealGroup>
       <div className="flex flex-col gap-3 rounded-[10px] border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
           <h3 className="font-medium">Top up</h3>
