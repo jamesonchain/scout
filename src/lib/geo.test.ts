@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distanceKm, isWithinRadius, zoomForRadiusKm } from "./geo";
+import { bboxAround, bboxContains, bboxSizeKm, distanceKm, isWithinRadius, zoomForRadiusKm } from "./geo";
 
 const austin = { lat: 30.2672, lng: -97.7431 };
 const roundRock = { lat: 30.5083, lng: -97.6789 };
@@ -41,5 +41,24 @@ describe("zoomForRadiusKm", () => {
   it("clamps extreme radii", () => {
     expect(zoomForRadiusKm(0)).toBe(15);
     expect(zoomForRadiusKm(5000)).toBe(8);
+  });
+});
+
+describe("bounding boxes", () => {
+  const austin = { lat: 30.2672, lng: -97.7431 };
+
+  it("builds a box that just contains the circle", () => {
+    const box = bboxAround(austin, 10);
+    const { widthKm, heightKm } = bboxSizeKm(box);
+    expect(widthKm).toBeCloseTo(20, 0);
+    expect(heightKm).toBeCloseTo(20, 0);
+    expect(bboxContains(box, austin)).toBe(true);
+    expect(bboxContains(box, { lat: austin.lat + 0.2, lng: austin.lng })).toBe(false);
+  });
+
+  it("stays on the globe near the poles and the date line", () => {
+    const box = bboxAround({ lat: 89.9, lng: 179.9 }, 50);
+    expect(box.north).toBeLessThanOrEqual(90);
+    expect(box.east).toBeLessThanOrEqual(180);
   });
 });
