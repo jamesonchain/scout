@@ -5,8 +5,8 @@ import { CATEGORY_ORDER } from "@/config/score-categories";
 
 const STEPS = [
   {
-    title: "Search a niche and a city",
-    body: "Type “dentists” and “Leeds”. Scout pulls the local businesses that list a website and drops duplicates.",
+    title: "Search a niche anywhere",
+    body: "Type “dentists” and any city, region or country. Scout finds local businesses from OpenStreetMap and map listings, with or without a website, and drops duplicates. Finding them is free.",
   },
   {
     title: "Scan and score each site",
