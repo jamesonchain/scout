@@ -1,9 +1,10 @@
 import "server-only";
 import { Resend } from "resend";
 import { UNIT_COSTS_MICRO_USD } from "@/config/costs";
+import { siteConfig } from "@/config/site";
 import { env } from "@/env";
 import { recordCost } from "@/server/usage/record-cost";
-import type { EmailContent } from "./layout";
+import { type EmailContent, withSupportLine } from "./layout";
 
 const resend = new Resend(env.RESEND_API_KEY);
 
@@ -34,8 +35,9 @@ export async function sendEmail(input: SendEmailInput): Promise<{ id: string | n
       to: input.to,
       subject: input.content.subject,
       html: input.content.html,
-      text: input.content.text,
-      replyTo: input.replyTo,
+      text: withSupportLine(input.content.text),
+      // Replies reach a person: support, unless the email is about someone else (a proposal signer).
+      replyTo: input.replyTo ?? siteConfig.supportEmail,
       tags: [{ name: "type", value: input.tag }],
     },
     input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : undefined,
