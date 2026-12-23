@@ -18,7 +18,7 @@ const GENERATE_ERRORS: Record<Exclude<GenerateOutreachResult, { ok: true }>["rea
   locked: "Scan this lead before writing emails.",
   not_scanned: "Wait for the website scan to finish, then write the emails.",
   rate_limited: `These emails have been written ${OUTREACH_DAILY_LIMIT_PER_LEAD} times today. Edit them, or try again tomorrow.`,
-  ai_unavailable: "Email writing is not set up. Add AI_API_KEY to the environment.",
+  ai_unavailable: "Email writing isn't available right now. Please try again later.",
   ai_failed: "The writer didn't respond. Try again in a moment.",
 };
 
