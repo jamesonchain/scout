@@ -238,11 +238,12 @@ where a run stopped and never pays twice.
   after the request finishes, so you can skip it while working on the UI.
   Both functions share a limit of 2 Context.dev calls at a time, the most
   the account allows before billing at double rate.
-- **Production:** set `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` (the
-  Inngest Vercel integration sets both), then sync the app in the Inngest
-  dashboard. A search that waits in the queue for more than 45 seconds is run
-  by the app instead, so a missing sync slows searches down but never
-  strands them.
+- **Production:** set `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` on
+  Netlify, then sync `https://tryscout.website/api/inngest` in the Inngest
+  dashboard (see [LAUNCH.md](LAUNCH.md)). A search that waits in the queue for
+  more than 45 seconds is run by the app instead, but Netlify stops every
+  request at 60 seconds, so that fallback is a safety net, not a substitute:
+  production needs a working sync.
 
 ## Google sign in
 
