@@ -12,7 +12,9 @@ import { verifications } from "@/db/schema/verifications";
 import { env } from "@/env";
 import { sendEmail } from "@/lib/email/send";
 import { magicLinkEmail } from "@/lib/email/templates/magic-link";
+import { githubProviderOptions } from "@/lib/sign-in/github";
 import { ACCOUNT_LINKING } from "@/lib/sign-in/linking";
+import { enabledProviders } from "@/lib/sign-in/providers";
 import { turnstileOptions } from "@/lib/turnstile";
 import { signInGuard } from "@/server/auth/sign-in-guard";
 import { provisionWorkspaceForUser } from "@/server/workspaces/provision";
@@ -21,6 +23,8 @@ const MAGIC_LINK_MINUTES = 15;
 
 // Every new account starts at magic link or Google sign in; both need a
 // Turnstile token when the keys are set.
+const providers = enabledProviders(env);
+
 const turnstile = turnstileOptions(env.TURNSTILE_SECRET_KEY, env.NEXT_PUBLIC_APP_URL);
 
 export const auth = betterAuth({
@@ -58,6 +62,15 @@ export const auth = betterAuth({
       clientSecret: env.GOOGLE_CLIENT_SECRET,
       prompt: "select_account",
     },
+    // Only when both keys are set; the button hides otherwise.
+    ...(providers.github && env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
+      ? {
+          github: githubProviderOptions({
+            clientId: env.GITHUB_CLIENT_ID,
+            clientSecret: env.GITHUB_CLIENT_SECRET,
+          }),
+        }
+      : {}),
   },
 
   // Rate limits and throwaway inbox checks on sign in, shared by every server instance.
