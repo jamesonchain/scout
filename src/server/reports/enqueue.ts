@@ -1,8 +1,8 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
 import { after } from "next/server";
-import { inngest } from "@/inngest/client";
 import { reportPreviewRequested } from "@/inngest/events";
+import { sendJobs } from "@/inngest/send";
 import { runReportPreviewInline } from "./run-inline";
 
 /**
@@ -12,7 +12,7 @@ import { runReportPreviewInline } from "./run-inline";
  */
 export async function enqueueReportPreview(reportId: string, workspaceId: string): Promise<"queued" | "inline"> {
   try {
-    await inngest.send(reportPreviewRequested.create({ reportId, workspaceId }));
+    await sendJobs(reportPreviewRequested.create({ reportId, workspaceId }));
     return "queued";
   } catch (error) {
     Sentry.captureException(error, { level: "warning", tags: { area: "report_preview", fallback: "inline" } });
