@@ -136,13 +136,14 @@ export function LeadsTable({
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-lg border">
-          <div className="overflow-x-auto">
+        // From 1280px the table fits, so nothing scrolls sideways and the header can stick under the top bar.
+        <div className="overflow-hidden rounded-lg border xl:overflow-clip">
+          <div className="overflow-x-auto xl:overflow-visible">
             <table className="w-full min-w-[56rem] text-sm">
               <caption className="sr-only">
                 Leads, {data.length} shown. Column headers with buttons can be sorted.
               </caption>
-              <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
+              <thead className="text-left text-xs text-muted-foreground">
                 {table.getHeaderGroups().map((group) => (
                   <tr key={group.id}>
                     {group.headers.map((header) => {
@@ -152,7 +153,10 @@ export function LeadsTable({
                           key={header.id}
                           scope="col"
                           aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
-                          className={cn("h-9 px-3 font-medium whitespace-nowrap", header.column.id === "select" && "w-10")}
+                          className={cn(
+                            "h-10 border-b bg-muted px-4 font-medium whitespace-nowrap xl:sticky xl:top-12 xl:z-10",
+                            header.column.id === "select" && "w-12 pr-0",
+                          )}
                         >
                           {header.column.getCanSort() ? (
                             <button
@@ -183,10 +187,17 @@ export function LeadsTable({
                   <tr
                     key={row.id}
                     data-state={row.getIsSelected() ? "selected" : undefined}
-                    className="transition-colors hover:bg-muted/30 data-[state=selected]:bg-brand/5"
+                    className="group transition-colors hover:bg-muted/40 data-[state=selected]:bg-brand/5"
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className={cn("h-12 px-3", cell.column.id === "name" && "max-w-64")}>
+                      <td
+                        key={cell.id}
+                        className={cn(
+                          "h-14 px-4 py-2",
+                          cell.column.id === "select" && "pr-0",
+                          cell.column.id === "name" && "max-w-72",
+                        )}
+                      >
                         <table.FlexRender cell={cell} />
                       </td>
                     ))}
