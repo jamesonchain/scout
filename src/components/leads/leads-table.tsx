@@ -1,14 +1,12 @@
 "use client";
 
 import { type RowSelectionState, type SortingState, useTable } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ChevronsUpDown, Download, SearchX } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown, SearchX } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
-import { downloadText } from "@/lib/download";
-import { leadsCsvFilename, leadsToCsv } from "@/lib/leads/csv";
 import type { LeadRow } from "@/lib/leads/types";
 import {
   DEFAULT_VIEW,
@@ -21,6 +19,7 @@ import {
 } from "@/lib/leads/view-state";
 import { cn } from "@/lib/utils";
 import { leadColumns, leadFeatures } from "./lead-columns";
+import { ExportMenu } from "./export-menu";
 import { LeadsBulkBar } from "./leads-bulk-bar";
 import { LeadsToolbar } from "./leads-toolbar";
 import { SavedViewsMenu } from "./saved-views-menu";
@@ -30,7 +29,16 @@ import { SavedViewsMenu } from "./saved-views-menu";
  * views, bulk selection, bulk scan and CSV export. Filtering runs on the
  * loaded rows so it is instant.
  */
-export function LeadsTable({ rows, views }: { rows: LeadRow[]; views: SavedLeadsView[] }) {
+export function LeadsTable({
+  rows,
+  views,
+  canExport,
+}: {
+  rows: LeadRow[];
+  views: SavedLeadsView[];
+  /** Starter and above: CRM ready exports. */
+  canExport: boolean;
+}) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   // The view lives in the URL, so Back and links to this page bring it back.
@@ -93,15 +101,11 @@ export function LeadsTable({ rows, views }: { rows: LeadRow[]; views: SavedLeads
 
   const selected = data.filter((r) => rowSelection[r.id]);
   const scanning = rows.some((r) => r.scanStatus === "queued" || r.scanStatus === "running");
-  const exportRows = (list: LeadRow[]) => downloadText(leadsCsvFilename(new Date()), leadsToCsv(list));
 
   return (
     <div className="flex flex-col gap-4">
       <LeadsToolbar state={state} onChange={changeState} categories={categories} countries={countries} searches={searches}>
-        <Button variant="outline" onClick={() => exportRows(data)} disabled={data.length === 0}>
-          <Download aria-hidden="true" />
-          <span className="hidden sm:inline">Export</span>
-        </Button>
+        <ExportMenu leadIds={data.length === rows.length ? null : data.map((r) => r.id)} canExport={canExport} />
         <SavedViewsMenu views={views} state={state} activeViewId={activeViewId} onApply={applyView} />
       </LeadsToolbar>
 
@@ -109,7 +113,8 @@ export function LeadsTable({ rows, views }: { rows: LeadRow[]; views: SavedLeads
         <LeadsBulkBar
           count={selected.length}
           scannableIds={selected.filter((r) => r.website && r.scanStatus !== "queued" && r.scanStatus !== "running").map((r) => r.id)}
-          onExport={() => exportRows(selected)}
+          selectedIds={selected.map((r) => r.id)}
+          canExport={canExport}
           onClear={() => setRowSelection({})}
         />
       ) : null}

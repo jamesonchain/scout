@@ -1,20 +1,23 @@
 "use client";
 
-import { Download, X } from "lucide-react";
+import { X } from "lucide-react";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
 import { Button } from "@/components/ui/button";
 import { MAX_BULK_SCAN } from "@/config/scan";
+import { ExportMenu } from "./export-menu";
 
 /** Actions for the selected leads: bulk scan and CSV export. */
 export function LeadsBulkBar({
   count,
+  selectedIds,
   scannableIds,
-  onExport,
+  canExport,
   onClear,
 }: {
   count: number;
+  selectedIds: string[];
   scannableIds: string[];
-  onExport: () => void;
+  canExport: boolean;
   onClear: () => void;
 }) {
   const scanIds = scannableIds.slice(0, MAX_BULK_SCAN);
@@ -34,10 +37,7 @@ export function LeadsBulkBar({
             {scannableIds.length > MAX_BULK_SCAN ? ` of ${scannableIds.length}` : ""}
           </ScanLeadButton>
         ) : null}
-        <Button variant="outline" onClick={onExport}>
-          <Download aria-hidden="true" />
-          Export CSV
-        </Button>
+        <ExportMenu leadIds={selectedIds} canExport={canExport} label="Export selected" />
         <Button variant="ghost" onClick={onClear}>
           <X aria-hidden="true" />
           Clear
