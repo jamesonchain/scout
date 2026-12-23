@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { leadColumns, leadFeatures } from "./lead-columns";
 import { ExportMenu } from "./export-menu";
 import { LeadsBulkBar } from "./leads-bulk-bar";
+import { LeadsSummary } from "./leads-summary";
 import { LeadsToolbar } from "./leads-toolbar";
 import { SavedViewsMenu } from "./saved-views-menu";
 
@@ -108,6 +109,7 @@ export function LeadsTable({
 
   return (
     <div className="flex flex-col gap-4">
+      <LeadsSummary rows={rows} state={state} onChange={changeState} />
       <LeadsToolbar state={state} onChange={changeState} categories={categories} countries={countries} searches={searches}>
         <ExportMenu leadIds={data.length === rows.length ? null : data.map((r) => r.id)} canExport={canExport} />
         <SavedViewsMenu views={views} state={state} activeViewId={activeViewId} onApply={applyView} />
