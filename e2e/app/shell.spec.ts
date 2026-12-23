@@ -6,7 +6,7 @@ test.describe("app shell", () => {
     const nav = page.getByRole("navigation", { name: "Main navigation" });
     await expect(nav.getByRole("link", { name: "Overview" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Searches" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Workspace: Erin's workspace/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Erin's workspace .*Switch workspace$/ })).toBeVisible();
     await expect(page.getByRole("meter", { name: "Lead credits" })).toHaveAttribute("aria-valuenow", "5");
   });
 

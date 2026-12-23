@@ -21,7 +21,7 @@ test.describe("settings", () => {
     await page.getByLabel("Name", { exact: true }).fill("Erin Design Co");
     await page.getByRole("button", { name: "Save" }).click();
     await slowExpect(page.getByText("Workspace renamed.")).toBeVisible();
-    await slowExpect(page.getByRole("button", { name: /Workspace: Erin Design Co/ })).toBeVisible();
+    await slowExpect(page.getByRole("button", { name: /^Erin Design Co .*Switch workspace$/ })).toBeVisible();
   });
 
   test("rejects a too short workspace name", async ({ page }) => {

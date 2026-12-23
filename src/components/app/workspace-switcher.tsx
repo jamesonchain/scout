@@ -61,13 +61,14 @@ export function WorkspaceSwitcher({
             <SidebarMenuButton
               size="lg"
               className="data-[state=open]:bg-sidebar-accent"
-              aria-label={`Workspace: ${current.name}. Switch workspace`}
             >
               <WorkspaceMark name={current.name} />
               <span className="flex min-w-0 flex-1 flex-col text-left leading-tight">
                 <span className="truncate text-sm font-medium">{current.name}</span>
                 <span className="truncate text-xs text-muted-foreground">{current.planName}</span>
               </span>
+              {/* The visible name and plan lead the accessible name, as WCAG 2.5.3 asks. */}
+              <span className="sr-only">Switch workspace</span>
               {pending ? (
                 <Spinner className="size-3.5 text-muted-foreground" />
               ) : (
