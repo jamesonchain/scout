@@ -9,10 +9,22 @@ const strokes: Record<ScoreTone, string> = {
 
 /**
  * The Opportunity Score as a ring. Colors follow the website's health, so a
- * hot lead (weak site) shows red.
+ * hot lead (weak site) shows red. `display` draws an in-between number while
+ * the score counts up; color, label and the spoken score stay on `score`.
  */
-export function ScoreRing({ score, size = 112, className }: { score: number; size?: number; className?: string }) {
+export function ScoreRing({
+  score,
+  display,
+  size = 112,
+  className,
+}: {
+  score: number;
+  display?: number;
+  size?: number;
+  className?: string;
+}) {
   const value = clampScore(score);
+  const drawn = display === undefined ? value : clampScore(display);
   const tone = opportunityTone(value);
   const stroke = 8;
   const radius = (size - stroke) / 2;
@@ -30,12 +42,17 @@ export function ScoreRing({ score, size = 112, className }: { score: number; siz
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - value / 100)}
-          className={cn(strokes[tone], "transition-[stroke-dashoffset] duration-700 ease-out motion-reduce:transition-none")}
+          strokeDashoffset={circumference * (1 - drawn / 100)}
+          className={cn(
+            strokes[tone],
+            display === undefined && "transition-[stroke-dashoffset] duration-700 ease-out motion-reduce:transition-none",
+          )}
         />
       </svg>
       <figcaption className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="num text-3xl font-semibold tracking-tight">{value}</span>
+        <span className="num text-3xl font-semibold tracking-tight" aria-hidden="true">
+          {drawn}
+        </span>
         <span className="text-[11px] text-muted-foreground">{opportunityLabel(value)}</span>
         <span className="sr-only">Opportunity Score {value} out of 100</span>
       </figcaption>
