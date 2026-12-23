@@ -48,12 +48,13 @@ async function Shell({ children }: { children: React.ReactNode }) {
             planName: planDisplayName(m.workspace.planId),
           }))}
         />
-        <SidebarInset>
+        {/* min-w-0 lets wide content such as the pipeline board scroll inside the page instead of widening it. */}
+        <SidebarInset className="min-w-0">
           <AppTopbar
             user={{ name: user.name, email: user.email, image: user.image }}
             credits={{ balance: credits.balance, granted: credits.granted }}
           />
-          <div className="flex flex-1 flex-col">{children}</div>
+          <div className="flex min-w-0 flex-1 flex-col">{children}</div>
         </SidebarInset>
       </SidebarProvider>
       <IdentifyUser userId={user.id} workspaceId={workspace.id} />
