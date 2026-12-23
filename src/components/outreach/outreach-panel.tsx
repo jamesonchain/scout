@@ -1,6 +1,6 @@
 "use client";
 
-import { Mail, RefreshCw, ShieldCheck } from "lucide-react";
+import { AlertTriangle, FileText, Mail, RefreshCw, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -70,17 +70,28 @@ export function OutreachPanel({
   const [drafts, setDrafts] = useState(outreach);
   const [tone, setTone] = useState<OutreachTone>("friendly");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  /** Why the AI writer failed, while the template can still stand in. */
+  const [failure, setFailure] = useState<string | null>(null);
   const idPrefix = useId();
 
-  const generate = () =>
+  const generate = (useTemplate = false) =>
     startGenerate(async () => {
       setConfirmOpen(false);
-      const result = await generateOutreachAction(leadId);
+      const result = await generateOutreachAction(leadId, { useTemplate });
       if (!result.ok) {
-        toast.error(result.error);
+        if (result.templateAvailable && !drafts) setFailure(result.error);
+        else
+          toast.error(result.error, {
+            action: result.templateAvailable ? { label: "Use the template", onClick: () => generate(true) } : undefined,
+          });
         return;
       }
-      toast.success("Emails written. Pick a tone and a subject, then send from your inbox.");
+      setFailure(null);
+      toast.success(
+        useTemplate
+          ? "Template filled in with this lead's details. Edit it, then send from your inbox."
+          : "Emails written. Pick a tone and a subject, then send from your inbox.",
+      );
       router.refresh();
     });
 
@@ -127,12 +138,30 @@ export function OutreachPanel({
               : "Three first emails in different tones, two follow ups and five subject lines that offer this business its first website. Uses 1 credit the first time."}
           </p>
         </div>
-        <Button onClick={generate} disabled={!aiConfigured}>
-          <Mail aria-hidden="true" />
-          Write emails
-        </Button>
+        {failure ? (
+          <div role="alert" className="flex max-w-md items-start gap-2 rounded-md border border-warning/40 bg-warning-subtle px-3 py-2 text-left text-sm">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+            <p>
+              {failure} <span className="text-muted-foreground">You can still start from a ready made template with this lead&apos;s details.</span>
+            </p>
+          </div>
+        ) : null}
+        <div className="flex flex-wrap justify-center gap-2">
+          {aiConfigured ? (
+            <Button onClick={() => generate()} variant={failure ? "outline" : "default"}>
+              <Mail aria-hidden="true" />
+              {failure ? "Try the AI again" : "Write emails"}
+            </Button>
+          ) : null}
+          {failure || !aiConfigured ? (
+            <Button onClick={() => generate(true)}>
+              <FileText aria-hidden="true" />
+              Use the template
+            </Button>
+          ) : null}
+        </div>
         {!aiConfigured ? (
-          <p className="text-xs text-muted-foreground">Email writing turns on once AI_API_KEY is set.</p>
+          <p className="text-xs text-muted-foreground">AI writing turns on once AI_API_KEY is set. The template uses this lead&apos;s real details.</p>
         ) : null}
       </div>
     );
@@ -199,7 +228,7 @@ export function OutreachPanel({
               <DialogClose asChild>
                 <Button variant="outline">Keep these</Button>
               </DialogClose>
-              <Button onClick={generate}>
+              <Button onClick={() => generate()}>
                 {generating ? <Spinner /> : <RefreshCw aria-hidden="true" />}
                 Rewrite
               </Button>
