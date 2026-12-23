@@ -1,6 +1,5 @@
 import { AlertTriangle, ExternalLink, Globe, Star } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
@@ -11,6 +10,7 @@ import { BrandKitPanel } from "@/components/leads/brand-kit-panel";
 import { ContactFoundBadge } from "@/components/leads/contact-found-badge";
 import { ContactsPanel } from "@/components/leads/contacts-panel";
 import { NoWebsiteBadge } from "@/components/leads/no-website-badge";
+import { NoWebsiteSummary } from "@/components/leads/no-website-summary";
 import { IssuesList } from "@/components/leads/issues-list";
 import { LeadNotes } from "@/components/leads/lead-notes";
 import { OutreachPanel } from "@/components/outreach/outreach-panel";
@@ -21,8 +21,6 @@ import { ScanLeadButton } from "@/components/scans/scan-lead-button";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { CategoryBars } from "@/components/scores/category-bars";
 import { ScoreRing } from "@/components/scores/score-ring";
-import { EmptyState } from "@/components/states/empty-state";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { routes } from "@/config/routes";
@@ -123,15 +121,10 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {!business.website ? (
-            <EmptyState
-              icon={Globe}
-              title="No website listed"
-              description="This business has no website on its listing, so there is nothing to scan. It may be a lead for a brand new site."
-              action={
-                <Button asChild variant="outline">
-                  <Link href={routes.leads}>Back to leads</Link>
-                </Button>
-              }
+            <NoWebsiteSummary
+              score={lead.lead.opportunityScore}
+              reviewCount={business.reviewCount}
+              hasSocial={contacts.some((c) => c.type === "social")}
             />
           ) : !scan ? (
             <Card>
