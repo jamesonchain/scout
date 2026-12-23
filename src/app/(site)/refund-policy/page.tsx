@@ -23,6 +23,7 @@ export default function RefundPolicyPage() {
   return (
     <LegalPage
       title="Refund policy"
+      path={routes.refundPolicy}
       updated="2026-12-23"
       summary={`Ask within ${REFUND_WINDOW_DAYS} days of a payment and we refund the leads you have not used. Refunded credits are removed from your workspace. Pro can be canceled at any time and stays active until the end of the period you paid for.`}
     >
