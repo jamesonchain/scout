@@ -1,6 +1,5 @@
-import {
-  formatMoneyExact, describe, expect, it } from "vitest";
-import { formatMoney, formatNumber, formatRelativeTime } from "@/lib/format";
+import { describe, expect, it } from "vitest";
+import { formatMoney, formatMoneyExact, formatNumber, formatRelativeTime } from "@/lib/format";
 
 const now = new Date("2026-12-22T12:00:00Z");
 const ago = (s: number) => new Date(now.getTime() - s * 1000);
