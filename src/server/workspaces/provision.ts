@@ -5,10 +5,12 @@ import { DEFAULT_PIPELINE_STAGES } from "@/config/pipeline";
 import { db, type Transaction } from "@/db";
 import { members } from "@/db/schema/members";
 import { pipelineStages } from "@/db/schema/pipeline-stages";
+import { trialClaims } from "@/db/schema/trial-claims";
 import { users } from "@/db/schema/users";
 import { workspaces } from "@/db/schema/workspaces";
 import { writeAudit } from "@/server/audit/log";
 import { grantCredits } from "@/server/credits/ledger";
+import { normalizeEmail } from "@/lib/abuse/email";
 import { newId } from "@/lib/id";
 import { slugify } from "@/lib/slug";
 import { defaultWorkspaceName } from "@/lib/workspace-name";
@@ -38,8 +40,22 @@ async function insertWorkspace(tx: Transaction, name: string, ownerId: string) {
 }
 
 /**
+ * Claims the free trial for this inbox. False when another account with the
+ * same normalized address (e.g. jane+2@ or j.ane@gmail) already had it.
+ */
+async function claimTrial(tx: Transaction, user: { id: string; email: string }): Promise<boolean> {
+  const [claim] = await tx
+    .insert(trialClaims)
+    .values({ normalizedEmail: normalizeEmail(user.email), userId: user.id })
+    .onConflictDoNothing()
+    .returning({ normalizedEmail: trialClaims.normalizedEmail });
+  return Boolean(claim);
+}
+
+/**
  * Creates a user's first workspace in one transaction: the workspace, the
- * owner membership, the default pipeline stages and the free trial credits.
+ * owner membership, the default pipeline stages and the free trial credits
+ * (once per inbox: a repeat sign up gets a workspace but no free leads).
  * Concurrent calls for the same user are serialized with an advisory lock,
  * so parallel first requests share one workspace instead of racing.
  */
@@ -82,17 +98,30 @@ export async function provisionWorkspaceForUser(user: {
       })),
     );
 
-    await grantCredits(
-      {
-        workspaceId: workspace.id,
-        amount: trial.credits,
-        reason: "trial_grant",
-        idempotencyKey: `trial:${workspace.id}`,
-        actorId: user.id,
-        note: `${trial.name}: ${trial.credits} leads`,
-      },
-      tx,
-    );
+    if (await claimTrial(tx, user)) {
+      await grantCredits(
+        {
+          workspaceId: workspace.id,
+          amount: trial.credits,
+          reason: "trial_grant",
+          idempotencyKey: `trial:${workspace.id}`,
+          actorId: user.id,
+          note: `${trial.name}: ${trial.credits} leads`,
+        },
+        tx,
+      );
+    } else {
+      await writeAudit(
+        {
+          action: "trial.already_claimed",
+          workspaceId: workspace.id,
+          actorId: user.id,
+          targetType: "workspace",
+          targetId: workspace.id,
+        },
+        tx,
+      );
+    }
 
     await tx.update(users).set({ lastWorkspaceId: workspace.id }).where(eq(users.id, user.id));
 
