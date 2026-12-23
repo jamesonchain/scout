@@ -6,9 +6,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return ogImage({
-    eyebrow: "Refund policy",
-    title: `Refunds within ${REFUND_WINDOW_DAYS} days of a purchase`,
-    description: "How refunds work for one time plans, Pro subscriptions and top ups.",
-  });
+  return ogImage({ title: `Refunds within ${REFUND_WINDOW_DAYS} days of a purchase` });
 }
