@@ -21,7 +21,8 @@ export async function markSearchRunning(searchId: string): Promise<boolean> {
 /**
  * Claims a search that has sat in the queue longer than `olderThanMs`, so it
  * can run in the app when the job runner never picked it up. Atomic like
- * markSearchRunning.
+ * markSearchRunning. Measured from the last update, so a search queued
+ * again for "Load more" gets the same grace period as a new one.
  */
 export async function claimStaleQueuedSearch(searchId: string, olderThanMs: number): Promise<boolean> {
   const rows = await db
@@ -31,7 +32,7 @@ export async function claimStaleQueuedSearch(searchId: string, olderThanMs: numb
       and(
         eq(searches.id, searchId),
         eq(searches.status, "queued"),
-        lt(searches.createdAt, new Date(Date.now() - olderThanMs)),
+        lt(searches.updatedAt, new Date(Date.now() - olderThanMs)),
       ),
     )
     .returning({ id: searches.id });
