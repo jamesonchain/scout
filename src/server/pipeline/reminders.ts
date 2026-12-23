@@ -9,6 +9,7 @@ import { env } from "@/env";
 import { dealReminderEmail, type ReminderItem } from "@/lib/email/templates/deal-reminder";
 import { nextStepDueMessage } from "@/lib/notifications/messages";
 import { dueState } from "@/lib/pipeline/next-step";
+import { groupDueDeals } from "@/lib/pipeline/reminder-groups";
 import { deliverNotification, type NotifyDeps } from "@/server/notifications/deliver";
 import { notifyDeps } from "@/server/notifications/notify";
 
@@ -54,21 +55,11 @@ export async function sendDueReminders(
     )
     .limit(500);
 
-  // One digest per person per workspace, so costs land on the right workspace.
-  const byRecipient = new Map<string, { email: string; userId: string; workspaceId: string; deals: typeof due }>();
-  for (const deal of due) {
-    if (!deal.email || !deal.userId) continue;
-    const key = `${deal.email}:${deal.workspaceId}`;
-    const group = byRecipient.get(key) ?? { email: deal.email, userId: deal.userId, workspaceId: deal.workspaceId, deals: [] };
-    group.deals.push(deal);
-    byRecipient.set(key, group);
-  }
-
   let emails = 0;
   let reminded = 0;
   const hour = now.toISOString().slice(0, 13);
 
-  for (const group of byRecipient.values()) {
+  for (const group of groupDueDeals(due)) {
     const claimed = await db
       .update(deals)
       .set({ reminderSentAt: now })
