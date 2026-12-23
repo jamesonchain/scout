@@ -87,6 +87,14 @@ export function Logo({
       )}
       style={{ fontSize }}
     >
+      {/*
+        The S as real text too, so the logo reads, copies and is indexed as
+        "Scout", and links around it pass label-in-name checks. It is drawn
+        transparent and takes no space: Geist Bold's S is 0.681em wide.
+      */}
+      <span className="text-transparent" style={{ letterSpacing: "-0.681em" }}>
+        S
+      </span>
       <SMark theme={theme} style={{ marginRight: "0.002em" }} />
       cout
     </span>
