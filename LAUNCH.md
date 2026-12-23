@@ -38,9 +38,10 @@ database with it (and update the privacy policy, which names the region).
 pnpm installs). Netlify detects Next.js and runs it with its OpenNext
 runtime; no plugin is needed.
 
-1. Create the project; the CLI links this folder to it:
+1. Create the project; the CLI links this folder to it. Scout's project is
+   `tryscout-519` (Netlify added the number because `tryscout` was taken):
    ```bash
-   netlify sites:create --name scout-app
+   netlify sites:create --name tryscout --account-slug jamesonchain
    ```
 2. Connect the repository so every push to `main` builds on Netlify's Linux
    machines (a deploy from your Mac would ship macOS image binaries): in
@@ -49,7 +50,7 @@ runtime; no plugin is needed.
    `jamesonchain/scout`**, branch `main`.
 3. **Domain management → Add a domain**: `tryscout.website`, then add
    `www.tryscout.website` too; Netlify redirects `www` to the apex. At your
-   DNS host, point both at `scout-app.netlify.app` with CNAME records (an
+   DNS host, point both at `tryscout-519.netlify.app` with CNAME records (an
    apex CNAME works on Cloudflare, which flattens it). On Cloudflare keep
    both records **DNS only** (grey cloud), so Netlify can issue the HTTPS
    certificate and see real visitor addresses.
