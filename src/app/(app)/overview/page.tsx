@@ -31,7 +31,7 @@ import {
 } from "@/server/overview/widgets";
 import { requireWorkspace } from "@/server/workspaces/current";
 
-export const metadata: Metadata = { title: "Overview" };
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function OverviewPage() {
   const { user, workspace } = await requireWorkspace();
@@ -65,7 +65,7 @@ export default async function OverviewPage() {
 
   return (
     <Container className="flex flex-col gap-8 py-8">
-      <PageHeader title={firstName ? `Welcome back, ${firstName}` : "Overview"} description={workspace.name} />
+      <PageHeader title={firstName ? `Welcome back, ${firstName}` : "Dashboard"} description={workspace.name} />
 
       {stats.leads === 0 ? (
         <EmptyState
