@@ -5,10 +5,13 @@ import { siteConfig } from "@/config/site";
 /** Web app manifest: name, colors and icons for installs and home screens. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    // A stable identity, so a later change to start_url doesn't make a second app.
+    id: "/",
     name: siteConfig.name,
     short_name: siteConfig.name,
     description: siteConfig.description,
     start_url: routes.overview,
+    scope: "/",
     display: "standalone",
     theme_color: "#F97316",
     background_color: "#09090b",
