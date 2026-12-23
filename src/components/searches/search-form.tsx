@@ -7,6 +7,7 @@ import { FormField } from "@/components/forms/form-field";
 import { SubmitButton } from "@/components/forms/submit-button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NICHES, nicheHint } from "@/config/niches";
 import { SUGGESTED_NICHES } from "@/config/onboarding";
 import { DEFAULT_RADIUS_KM, RADIUS_OPTIONS_KM, WHOLE_AREA_KM } from "@/config/search";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,7 @@ export function SearchForm({ defaults }: { defaults: { niche?: string | null; lo
       <FormField
         id="niche"
         label="Niche"
-        hint="The kind of business you want to pitch, like dentists or roofers."
+        hint={nicheHint(niche)}
         error={errors.niche}
       >
         <Input
@@ -38,7 +39,13 @@ export function SearchForm({ defaults }: { defaults: { niche?: string | null; lo
           placeholder="Dentists"
           aria-invalid={errors.niche ? true : undefined}
           aria-describedby="niche-hint niche-error"
+          list="niche-options"
         />
+        <datalist id="niche-options">
+          {NICHES.map((option) => (
+            <option key={option.id} value={option.label} />
+          ))}
+        </datalist>
       </FormField>
       <div role="group" className="-mt-3 flex flex-wrap gap-1.5" aria-label="Suggested niches">
         {SUGGESTED_NICHES.map((suggestion) => (
