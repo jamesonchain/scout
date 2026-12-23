@@ -24,7 +24,16 @@ function Money({ cents, currency, muted }: { cents: number; currency: string; mu
  * Every order paid in the window, in the profit report's column order, with
  * what each one kept. Shows no customer details: only the provider's order id.
  */
-export function ProfitOrdersTable({ orders, summary }: { orders: ProfitOrder[]; summary: ProfitSummary }) {
+export function ProfitOrdersTable({
+  orders,
+  summary,
+  customWindow,
+}: {
+  orders: ProfitOrder[];
+  summary: ProfitSummary;
+  /** True when a range other than the contest window is shown. */
+  customWindow: boolean;
+}) {
   const currency = summary.currencies[0] ?? "usd";
   return (
     <section aria-labelledby="profit-orders-heading" className="flex flex-col gap-4">
@@ -38,7 +47,11 @@ export function ProfitOrdersTable({ orders, summary }: { orders: ProfitOrder[]; 
           description="Orders appear here as soon as Polar confirms a payment."
           action={
             <Button asChild size="sm" variant="outline">
-              <Link href={routes.admin}>Show the whole contest window</Link>
+              {customWindow ? (
+                <Link href={routes.admin}>Show the whole contest window</Link>
+              ) : (
+                <Link href={routes.pricing}>Open the pricing page</Link>
+              )}
             </Button>
           }
         />
