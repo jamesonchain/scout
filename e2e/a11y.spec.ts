@@ -19,6 +19,7 @@ const PAGES = [
   "/terms",
   "/refund-policy",
   "/login",
+  "/signup",
 ];
 
 // Reveal animations start transparent; with reduced motion everything is shown at once.
