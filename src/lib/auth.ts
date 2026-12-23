@@ -21,8 +21,8 @@ import { provisionWorkspaceForUser } from "@/server/workspaces/provision";
 
 const MAGIC_LINK_MINUTES = 15;
 
-// Every new account starts at magic link or Google sign in; both need a
-// Turnstile token when the keys are set.
+// Every new account starts at magic link or social sign in (Google, GitHub,
+// Apple); both need a Turnstile token when the keys are set.
 const providers = enabledProviders(env);
 
 const turnstile = turnstileOptions(env.TURNSTILE_SECRET_KEY, env.NEXT_PUBLIC_APP_URL);
