@@ -39,6 +39,15 @@ export const leadFeatures = tableFeatures({
 
 const helper = createColumnHelper<typeof leadFeatures, LeadRow>();
 const dash = <span className="text-muted-foreground">—</span>;
+/** Never wraps: a long value is cut with an ellipsis and shown in full on hover. */
+const OneLine = ({ value }: { value: string | null }) =>
+  value ? (
+    <span className="block max-w-48 truncate whitespace-nowrap" title={value}>
+      {value}
+    </span>
+  ) : (
+    dash
+  );
 const dateFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
 
 export const leadColumns = helper.columns([
@@ -104,13 +113,13 @@ export const leadColumns = helper.columns([
     header: LEAD_COLUMN_LABELS.category,
     sortFn: "alphanumeric",
     sortUndefined: "last",
-    cell: ({ getValue }) => getValue() ?? dash,
+    cell: ({ getValue }) => <OneLine value={getValue()} />,
   }),
   helper.accessor("city", {
     header: LEAD_COLUMN_LABELS.city,
     sortFn: "alphanumeric",
     sortUndefined: "last",
-    cell: ({ getValue }) => getValue() ?? dash,
+    cell: ({ getValue }) => <OneLine value={getValue()} />,
   }),
   helper.accessor("rating", {
     header: LEAD_COLUMN_LABELS.rating,
