@@ -577,3 +577,7 @@ pushed immediately.
 - **Gemma gets the schema in its instructions.** Google documents system instructions, thinking on or off and the Interactions API for Gemma 4, but not structured output. So Gemma requests carry no `response_format`; the JSON Schema is appended to the system instruction instead, and the answer goes through the same Zod validation and one retry as Gemini's.
 - **Every call records the model that answered.** usage_costs metadata has `model` and, when the fallback answered, `fallbackFrom`. Gemma 4 is listed as free of charge with no paid tier price; until a bill confirms that, its calls are recorded at the primary model's price so a fallback never makes costs look lower.
 - **Not tested live yet.** The Google project has no billing, so every model, Gemma included, currently returns 403 "free tier not available". The adapter, fallback and cost records are covered by unit tests; the first live call after billing is enabled will confirm Gemma's JSON answers.
+
+## Messages for leads without an email
+
+- **Messages replace emails when there is a phone but no email.** If Scout found a phone or WhatsApp number for a lead but no email address, and the lead is not on the do not contact list, the outreach section offers "Write messages" instead of "Write emails": a WhatsApp or SMS opener, two follow ups and a 30 second call script (opening line, the offer, and an answer to "how much does it cost"). Leads with an email keep the email drafts. Messages and emails share the same daily writing limit.
