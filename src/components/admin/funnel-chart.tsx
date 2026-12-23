@@ -5,7 +5,8 @@ const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFracti
 
 /**
  * The conversion funnel as horizontal bars, each scaled to sign ups, with
- * the rate from the step before. A plain list underneath for screen readers.
+ * the rate from the step before. The bars are decoration; each step's label
+ * and numbers are plain text, so screen readers hear the same funnel.
  */
 export function FunnelChart({ steps }: { steps: FunnelStep[] }) {
   return (
