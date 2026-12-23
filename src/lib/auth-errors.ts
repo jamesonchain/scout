@@ -9,7 +9,7 @@ export function authErrorMessage(code: string | null | undefined): string | null
     case "ACCESS_DENIED":
       return "Sign in was cancelled. Try again, or use your email instead.";
     case "ACCOUNT_NOT_LINKED":
-      return "This email is already used with a different sign in method. Use your email link instead.";
+      return "This email already has a Scout account with another sign in method. Sign in that way, then connect this one in Settings.";
     default:
       return "We couldn't sign you in. Please try again.";
   }

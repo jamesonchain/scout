@@ -16,6 +16,10 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage("access_denied")).toMatch(/cancelled/);
   });
 
+  it("explains how to connect a method an existing account has not linked", () => {
+    expect(authErrorMessage("account_not_linked")).toMatch(/connect this one in Settings/);
+  });
+
   it("falls back to a generic message", () => {
     expect(authErrorMessage("SOMETHING_NEW")).toBe("We couldn't sign you in. Please try again.");
   });
