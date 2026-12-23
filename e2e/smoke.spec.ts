@@ -4,7 +4,7 @@ test.describe("smoke", () => {
   test("home page renders the headline and how it works", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Scout/);
-    await expect(page.getByRole("heading", { level: 1, name: /Find local businesses with weak websites/ })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Find businesses anywhere in the world that need a website/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "From a city to a client in three steps" })).toBeVisible();
   });
 
