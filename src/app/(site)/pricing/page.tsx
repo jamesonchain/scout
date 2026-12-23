@@ -4,6 +4,7 @@ import { FaqList } from "@/components/marketing/faq-list";
 import { PlanComparison } from "@/components/marketing/plan-comparison";
 import { PricingPlans } from "@/components/marketing/pricing-plans";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getPlan } from "@/config/plans";
 import { routes } from "@/config/routes";
@@ -22,6 +23,7 @@ export default function PricingPage() {
   return (
     <>
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
+        <PageTrail back={{ href: routes.home, label: "Home" }} crumbs={[{ label: "Home", href: routes.home }, { label: "Pricing" }]} />
         <SectionHeading
           as="h1"
           id="pricing-heading"
