@@ -1,9 +1,10 @@
-import { AlertTriangle, ArrowLeft, ExternalLink, Globe, Star } from "lucide-react";
+import { AlertTriangle, ExternalLink, Globe, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { ActivityTimeline } from "@/components/leads/activity-timeline";
 import { AutoScan } from "@/components/leads/auto-scan";
 import { BrandKitPanel } from "@/components/leads/brand-kit-panel";
@@ -70,13 +71,10 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   return (
     <Container size="xl" className="flex flex-col gap-8 py-8">
       <div className="flex flex-col gap-4">
-        <Link
-          href={routes.leads}
-          className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Leads
-        </Link>
+        <PageTrail
+          back={{ href: routes.leads, label: "Leads" }}
+          crumbs={[{ label: "Leads", href: routes.leads }, { label: business.name }]}
+        />
         <PageHeader
           title={business.name}
           description={
