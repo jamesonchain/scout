@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { businesses } from "@/db/schema/businesses";
 import { leads } from "@/db/schema/leads";
@@ -68,6 +68,7 @@ export async function listSearchResults(workspaceId: string, searchId: string) {
       distanceKm: searchResults.distanceKm,
       via: searchResults.via,
       opportunityScore: leads.opportunityScore,
+      unlocked: isNotNull(leads.unlockedAt).mapWith(Boolean),
       scanId: scans.id,
       scanStatus: scans.status,
     })
