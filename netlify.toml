@@ -1,9 +1,10 @@
 # Netlify builds Scout with its Next.js runtime (the OpenNext adapter), which
 # it detects on its own: no plugin entry is needed.
 #
-# The functions region (Frankfurt, `fra`, next to the Neon database) is a
-# site setting, not a file setting: Project configuration > Functions >
-# Region. It needs a Pro plan. See LAUNCH.md.
+# Functions run in Netlify's default region, US East (Ohio, `cmh`), and the
+# production Neon database sits next to them in aws-us-east-2. Changing the
+# region is a site setting (Project configuration > Functions > Region) that
+# needs a Pro plan; move the database with it. See LAUNCH.md.
 
 [build]
   command = "pnpm build"
