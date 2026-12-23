@@ -63,6 +63,9 @@ const envSchema = z.object({
   SENTRY_DSN: optional(z.url()),
   SENTRY_AUTH_TOKEN: optional(str()),
   ADMIN_EMAILS: optional(str()),
+  // Development only: caps businesses per search and scans per request so a
+  // live test spends few credits. Ignored when NODE_ENV is production.
+  DEV_CREDIT_CAP: optional(z.coerce.number().int().positive()),
 });
 
 export type Env = z.infer<typeof envSchema>;
