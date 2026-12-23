@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { routes } from "@/config/routes";
 import { type ActionResult, fail, invalid } from "@/lib/action-result";
@@ -9,7 +10,9 @@ import { writeAudit } from "@/server/audit/log";
 import { createSearch } from "@/server/searches/create";
 import { enqueueSearch } from "@/server/searches/enqueue";
 import { searchLimitReason } from "@/server/searches/limits";
+import { requeueSearchForMore } from "@/server/searches/progress";
 import { getSearch } from "@/server/searches/queries";
+import { rateLimitError } from "@/server/rate-limit";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 async function start(input: { niche: string; location: string; radiusKm: number }): Promise<string | ActionResult> {
@@ -53,4 +56,25 @@ export async function rerunSearchAction(searchId: string): Promise<ActionResult>
   const started = await start({ niche: previous.niche, location: previous.location, radiusKm: previous.radiusKm });
   if (typeof started !== "string") return started;
   redirect(routes.search(started));
+}
+
+/** Searches the next tiles of a finished search and adds what they find to it. Free, like any search. */
+export async function loadMoreSearchAction(searchId: string): Promise<ActionResult> {
+  const { user, workspace } = await requireWorkspace();
+  const limited = await rateLimitError("search", workspace.id);
+  if (limited) return fail(limited);
+
+  const next = await requeueSearchForMore(workspace.id, searchId);
+  if (!next) return fail("There is nothing more to load for this search.");
+  await enqueueSearch(next);
+  await writeAudit({
+    action: "search.load_more",
+    workspaceId: workspace.id,
+    actorId: user.id,
+    targetType: "search",
+    targetId: searchId,
+    metadata: { tilesDone: next.tilesDone },
+  });
+  revalidatePath(routes.search(searchId));
+  return { ok: true };
 }
