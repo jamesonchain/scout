@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { businesses } from "@/db/schema";
 import type { ListingContacts } from "@/lib/contacts/build";
 import type { StepRunner } from "@/server/discovery/pipeline";
+import { rescoreBusinessLeads } from "@/server/leads/rescore";
 import { getStorage } from "@/server/storage";
 import { ENRICH_TTL_MS, type EnrichDeps, enrichContacts } from "./enrich";
 import { saveBusinessContacts } from "./store";
@@ -19,7 +20,7 @@ const decoder = new TextDecoder();
 
 /**
  * Finds and saves a business's public contacts after a scan, reading the
- * home page the scan already stored. Skipped when another workspace's run
+ * home page the scan already stored, then rescores its leads. Skipped when another workspace's run
  * found them in the last 14 days. Never fails the scan: contacts are extra.
  */
 export async function enrichBusiness(
@@ -57,5 +58,7 @@ export async function enrichBusiness(
 
   const contacts = await enrichContacts({ siteDomain: business.domain, homepage, listing }, deps);
   await deps.step("contacts-save", () => saveBusinessContacts(input.businessId, contacts));
+  // An email or phone changes how reachable the business is, which counts toward its leads' scores.
+  await deps.step("contacts-rescore", async () => (await rescoreBusinessLeads([input.businessId])).size);
   return { contacts: contacts.length };
 }
