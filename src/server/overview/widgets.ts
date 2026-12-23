@@ -7,14 +7,14 @@ const DAY_MS = 86_400_000;
 
 export type TopOpportunity = { leadId: string; name: string; domain: string | null; score: number };
 
-/** Scanned leads with the highest Opportunity Score: the weakest websites. */
+/** Leads with the highest Opportunity Score; of two that tie, the one with more reviews. */
 export async function getTopOpportunities(workspaceId: string, limit = 5): Promise<TopOpportunity[]> {
   const rows = await db
     .select({ leadId: leads.id, name: businesses.name, domain: businesses.domain, score: leads.opportunityScore })
     .from(leads)
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
     .where(and(eq(leads.workspaceId, workspaceId), isNull(leads.archivedAt), isNotNull(leads.opportunityScore)))
-    .orderBy(desc(leads.opportunityScore), desc(leads.createdAt))
+    .orderBy(desc(leads.opportunityScore), sql`${businesses.reviewCount} desc nulls last`, desc(leads.createdAt))
     .limit(limit);
   return rows.map((row) => ({ ...row, score: row.score ?? 0 }));
 }
