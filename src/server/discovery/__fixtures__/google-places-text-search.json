@@ -1,0 +1,45 @@
+{
+  "places": [
+    {
+      "id": "ChIJ-sample-plumber-1",
+      "displayName": { "text": "Northern Quarter Plumbing & Heating", "languageCode": "en" },
+      "formattedAddress": "14 Tib Street, Manchester M4 1SH, UK",
+      "location": { "latitude": 53.4838, "longitude": -2.2349 },
+      "websiteUri": "https://www.nqplumbing.co.uk/?utm_source=gmb",
+      "nationalPhoneNumber": "0161 496 0012",
+      "internationalPhoneNumber": "+44 161 496 0012",
+      "rating": 4.7,
+      "userRatingCount": 63,
+      "types": ["plumber", "point_of_interest", "establishment"],
+      "primaryTypeDisplayName": { "text": "Plumber", "languageCode": "en" },
+      "addressComponents": [
+        { "longText": "14", "shortText": "14", "types": ["street_number"], "languageCode": "en" },
+        { "longText": "Manchester", "shortText": "Manchester", "types": ["postal_town"], "languageCode": "en" },
+        { "longText": "England", "shortText": "England", "types": ["administrative_area_level_1", "political"], "languageCode": "en" },
+        { "longText": "United Kingdom", "shortText": "GB", "types": ["country", "political"], "languageCode": "en" },
+        { "longText": "M4 1SH", "shortText": "M4 1SH", "types": ["postal_code"], "languageCode": "en" }
+      ]
+    },
+    {
+      "id": "ChIJ-sample-plumber-2",
+      "displayName": { "text": "Dave's Drains", "languageCode": "en" },
+      "formattedAddress": "3 Ancoats Road, Manchester M4 6AX, UK",
+      "location": { "latitude": 53.4851, "longitude": -2.2201 },
+      "nationalPhoneNumber": "07700 900123",
+      "internationalPhoneNumber": "+44 7700 900123",
+      "rating": 5,
+      "userRatingCount": 4,
+      "types": ["plumber", "point_of_interest", "establishment"],
+      "primaryTypeDisplayName": { "text": "Plumber", "languageCode": "en" },
+      "addressComponents": [
+        { "longText": "United Kingdom", "shortText": "GB", "types": ["country", "political"], "languageCode": "en" }
+      ]
+    },
+    {
+      "id": "ChIJ-sample-no-contact",
+      "displayName": { "text": "Unnamed Van", "languageCode": "en" },
+      "types": ["plumber"]
+    }
+  ],
+  "nextPageToken": "sample-next-page"
+}
