@@ -16,6 +16,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
     category: "Outreach",
     updated: "2026-12-22",
   },
+  {
+    slug: "credits",
+    title: "How credits work",
+    description: "What uses a credit, what is free, and how plans, top ups and refunds change your balance.",
+    category: "Billing",
+    updated: "2026-12-23",
+  },
 ];
 
 export function getHelpArticle(slug: string): HelpArticle | undefined {
