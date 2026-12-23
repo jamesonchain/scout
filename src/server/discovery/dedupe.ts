@@ -2,8 +2,8 @@ import { type LatLng, distanceKm, isWithinRadius } from "@/lib/geo";
 import { groupSameBusinesses } from "./identity";
 import type { DiscoveredBusiness } from "./types";
 
-/** Richer sources first: Maps has ratings and coordinates, search has neither. */
-const VIA_RANK: Record<DiscoveredBusiness["via"], number> = { maps: 0, osm: 1, search: 2 };
+/** Richer sources first: Places and Maps have ratings and coordinates, search has neither. */
+const VIA_RANK: Record<DiscoveredBusiness["via"], number> = { places: 0, maps: 1, osm: 2, search: 3 };
 
 const FILLABLE = [
   "domain",

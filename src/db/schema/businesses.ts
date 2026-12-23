@@ -16,6 +16,7 @@ export const businessSourceEnum = pgEnum("business_source", [
   "context_dev",
   "osm",
   "manual",
+  "google_places",
 ]);
 
 /** A social profile a listing gave for the business, e.g. { type: "instagram", url }. */

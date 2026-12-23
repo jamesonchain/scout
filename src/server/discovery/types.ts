@@ -2,7 +2,7 @@ import type { BusinessSocial } from "@/db/schema/businesses";
 import type { BBox, LatLng } from "@/lib/geo";
 
 /** Where a discovered business came from. Matches `business_source`. */
-export type DiscoverySource = "context_dev" | "osm";
+export type DiscoverySource = "context_dev" | "osm" | "google_places";
 
 /** How big a place is: a town or city, a state or region, or a whole country. */
 export type PlaceKind = "place" | "region" | "country";
@@ -50,7 +50,7 @@ export type DiscoveredBusiness = {
   /** The source's own id, e.g. a Google place id or "node/123". */
   sourceId: string;
   /** How the business was found, used to rank duplicates. */
-  via: "maps" | "search" | "osm";
+  via: "maps" | "search" | "osm" | "places";
   raw: Record<string, unknown>;
 };
 
