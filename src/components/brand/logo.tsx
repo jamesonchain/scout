@@ -92,8 +92,3 @@ export function Logo({
     </span>
   );
 }
-
-/** @deprecated Use <Logo variant="mark" />. Kept until every caller moves over. */
-export function LogoMark({ className }: { className?: string }) {
-  return <Logo variant="mark" size={24} className={className} />;
-}
