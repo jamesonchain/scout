@@ -1,6 +1,7 @@
 import "server-only";
 import ContextDev from "context.dev";
 import { UNIT_COSTS_MICRO_USD } from "@/config/costs";
+import { EXTERNAL_CALL_TIMEOUT_MS } from "@/config/runtime";
 import { env } from "@/env";
 import { recordCost } from "@/server/usage/record-cost";
 
@@ -12,7 +13,9 @@ let client: ContextDev | null = null;
 /** Shared Context.dev client, or null when CONTEXT_DEV_API_KEY is not set. */
 export function getContextDev(): ContextDevClient | null {
   if (!env.CONTEXT_DEV_API_KEY) return null;
-  client ??= new ContextDev({ apiKey: env.CONTEXT_DEV_API_KEY, timeout: 150_000, maxRetries: 2 });
+  // No retries inside a call: three tries would overrun the function limit.
+  // Each call is its own Inngest step, and Inngest retries the step instead.
+  client ??= new ContextDev({ apiKey: env.CONTEXT_DEV_API_KEY, timeout: EXTERNAL_CALL_TIMEOUT_MS, maxRetries: 0 });
   return client;
 }
 
