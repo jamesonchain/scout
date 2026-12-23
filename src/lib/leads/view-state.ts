@@ -36,10 +36,33 @@ export const SCAN_FILTERS = {
   in_progress: "Scanning",
 } as const;
 
+export const WEBSITE_FILTERS = {
+  all: "With or without",
+  has: "Has a website",
+  none: "No website",
+} as const;
+
+/** Ways to reach a business a lead must have; all chosen ones must match. */
+export const CONTACT_FILTERS = {
+  contact: "Contact found",
+  email: "Has email",
+  phone: "Has phone",
+  social: "Has social",
+} as const;
+export type ContactFilter = keyof typeof CONTACT_FILTERS;
+
+/** Distance choices in km from the centre of the search that found the lead. */
+export const DISTANCE_FILTERS_KM = [2, 5, 10, 25] as const;
+
 export const leadsViewSchema = z.object({
   query: z.string().trim().max(100).default(""),
   scan: z.enum(["all", "scanned", "unscanned", "in_progress"]).default("all"),
+  website: z.enum(["all", "has", "none"]).default("all"),
+  has: z.array(z.enum(["contact", "email", "phone", "social"])).max(4).default([]),
   minScore: z.number().int().min(0).max(100).nullable().default(null),
+  maxScore: z.number().int().min(0).max(100).nullable().default(null),
+  country: z.string().length(2).nullable().default(null),
+  maxDistanceKm: z.number().positive().max(1000).nullable().default(null),
   category: z.string().max(100).nullable().default(null),
   searchId: z.string().max(60).nullable().default(null),
   sorting: z
@@ -61,8 +84,46 @@ export function parseViewState(value: unknown): LeadsViewState {
 
 /** True when the state filters out any leads. */
 export function hasActiveFilters(state: LeadsViewState): boolean {
-  return state.query !== "" || state.scan !== "all" || state.minScore !== null || state.category !== null || state.searchId !== null;
+  return state.query !== "" || activeFilterCount(state) > 0;
 }
+
+/** How many filters (not the search box) narrow the view, for the Filter button's badge. */
+export function activeFilterCount(state: LeadsViewState): number {
+  return (
+    Number(state.scan !== "all") +
+    Number(state.website !== "all") +
+    state.has.length +
+    Number(state.minScore !== null || state.maxScore !== null) +
+    Number(state.country !== null) +
+    Number(state.maxDistanceKm !== null) +
+    Number(state.category !== null) +
+    Number(state.searchId !== null)
+  );
+}
+
+/** The view with every filter and the search box cleared; sorting and columns are kept. */
+export function clearFilters(state: LeadsViewState): LeadsViewState {
+  return {
+    ...state,
+    query: "",
+    scan: "all",
+    website: "all",
+    has: [],
+    minScore: null,
+    maxScore: null,
+    country: null,
+    maxDistanceKm: null,
+    category: null,
+    searchId: null,
+  };
+}
+
+const HAS: Record<ContactFilter, (row: LeadRow) => boolean> = {
+  contact: (row) => row.contactFound,
+  email: (row) => row.hasEmail,
+  phone: (row) => row.hasPhone,
+  social: (row) => row.hasSocial,
+};
 
 /** Applies the view's filters. Sorting is left to the table. */
 export function filterLeads(rows: LeadRow[], state: LeadsViewState): LeadRow[] {
@@ -75,7 +136,13 @@ export function filterLeads(rows: LeadRow[], state: LeadsViewState): LeadRow[] {
     if (state.scan === "scanned" && row.scanStatus !== "completed") return false;
     if (state.scan === "unscanned" && row.scanStatus !== null && row.scanStatus !== "failed") return false;
     if (state.scan === "in_progress" && row.scanStatus !== "queued" && row.scanStatus !== "running") return false;
+    if (state.website === "has" && !row.website) return false;
+    if (state.website === "none" && row.website) return false;
+    if (!state.has.every((kind) => HAS[kind](row))) return false;
     if (state.minScore !== null && (row.opportunityScore === null || row.opportunityScore < state.minScore)) return false;
+    if (state.maxScore !== null && (row.opportunityScore === null || row.opportunityScore > state.maxScore)) return false;
+    if (state.country !== null && row.countryCode !== state.country) return false;
+    if (state.maxDistanceKm !== null && (row.distanceKm === null || row.distanceKm > state.maxDistanceKm)) return false;
     if (state.category !== null && row.category !== state.category) return false;
     if (state.searchId !== null && row.searchId !== state.searchId) return false;
     return true;
@@ -96,7 +163,12 @@ export function viewToSearchParams(state: LeadsViewState, viewId: string | null 
   if (viewId) params.set("view", viewId);
   if (state.query) params.set("q", state.query);
   if (state.scan !== DEFAULT_VIEW.scan) params.set("scan", state.scan);
+  if (state.website !== "all") params.set("website", state.website);
+  if (state.has.length > 0) params.set("has", state.has.join(","));
   if (state.minScore !== null) params.set("min", String(state.minScore));
+  if (state.maxScore !== null) params.set("max", String(state.maxScore));
+  if (state.country !== null) params.set("country", state.country);
+  if (state.maxDistanceKm !== null) params.set("within", String(state.maxDistanceKm));
   if (state.category !== null) params.set("category", state.category);
   if (state.searchId !== null) params.set("search", state.searchId);
   const sort = state.sorting.map((s) => `${s.id}.${s.desc ? "desc" : "asc"}`).join(",");
@@ -109,12 +181,20 @@ export function viewToSearchParams(state: LeadsViewState, viewId: string | null 
 /** Reads a view from URL search params; anything missing or invalid falls back to the default. */
 export function viewFromSearchParams(params: URLSearchParams): { state: LeadsViewState; viewId: string | null } {
   const min = params.get("min");
+  const max = params.get("max");
+  const within = params.get("within");
+  const has = params.get("has");
   const sort = params.get("sort");
   const hidden = params.get("hidden");
   const candidate: Record<keyof LeadsViewState, unknown> = {
     query: params.get("q") ?? undefined,
     scan: params.get("scan") ?? undefined,
+    website: params.get("website") ?? undefined,
+    has: has ? has.split(",") : undefined,
     minScore: min !== null && /^\d+$/.test(min) ? Number(min) : undefined,
+    maxScore: max !== null && /^\d+$/.test(max) ? Number(max) : undefined,
+    country: params.get("country")?.toUpperCase() ?? undefined,
+    maxDistanceKm: within !== null && /^\d+(\.\d+)?$/.test(within) ? Number(within) : undefined,
     category: params.get("category") ?? undefined,
     searchId: params.get("search") ?? undefined,
     sorting: sort

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { LeadRow } from "./types";
 import {
+  activeFilterCount,
+  clearFilters,
   DEFAULT_VIEW,
   filterLeads,
   hasActiveFilters,
@@ -68,6 +70,37 @@ describe("filterLeads", () => {
     expect(ids({ minScore: 0 })).toEqual(["a", "e"]);
   });
 
+  it("filters by website", () => {
+    const mixed = [row({ id: "w" }), row({ id: "n", website: null, domain: null })];
+    expect(filterLeads(mixed, { ...DEFAULT_VIEW, website: "none" }).map((r) => r.id)).toEqual(["n"]);
+    expect(filterLeads(mixed, { ...DEFAULT_VIEW, website: "has" }).map((r) => r.id)).toEqual(["w"]);
+  });
+
+  it("needs every chosen way to reach the business", () => {
+    const reach = [
+      row({ id: "p" }),
+      row({ id: "pe", hasEmail: true }),
+      row({ id: "all", hasEmail: true, hasSocial: true }),
+      row({ id: "none", hasPhone: false, contactFound: false }),
+    ];
+    const pick = (has: LeadsViewState["has"]) => filterLeads(reach, { ...DEFAULT_VIEW, has }).map((r) => r.id);
+    expect(pick(["contact"])).toEqual(["p", "pe", "all"]);
+    expect(pick(["email"])).toEqual(["pe", "all"]);
+    expect(pick(["email", "social"])).toEqual(["all"]);
+    expect(pick(["phone"])).toEqual(["p", "pe", "all"]);
+  });
+
+  it("filters by score range", () => {
+    expect(ids({ minScore: 40, maxScore: 69 })).toEqual([]);
+    expect(ids({ maxScore: 39 })).toEqual(["e"]);
+  });
+
+  it("filters by country and distance", () => {
+    const places = [row({ id: "uk", countryCode: "GB", distanceKm: 1 }), row({ id: "far", distanceKm: 40 }), row({ id: "web", distanceKm: null })];
+    expect(filterLeads(places, { ...DEFAULT_VIEW, country: "GB" }).map((r) => r.id)).toEqual(["uk"]);
+    expect(filterLeads(places, { ...DEFAULT_VIEW, maxDistanceKm: 10 }).map((r) => r.id)).toEqual(["uk"]);
+  });
+
   it("filters by category and search", () => {
     expect(ids({ category: "Bakery" })).toEqual(["b"]);
     expect(ids({ searchId: "srch_1" })).toEqual(["a", "c", "d", "e"]);
@@ -96,6 +129,16 @@ describe("hasActiveFilters", () => {
     expect(hasActiveFilters(DEFAULT_VIEW)).toBe(false);
     expect(hasActiveFilters({ ...DEFAULT_VIEW, hidden: [], sorting: [] })).toBe(false);
     expect(hasActiveFilters({ ...DEFAULT_VIEW, minScore: 40 })).toBe(true);
+    expect(hasActiveFilters({ ...DEFAULT_VIEW, website: "none" })).toBe(true);
+  });
+
+  it("counts a score range once and each contact need on its own", () => {
+    expect(activeFilterCount({ ...DEFAULT_VIEW, minScore: 40, maxScore: 69, has: ["email", "phone"] })).toBe(3);
+  });
+
+  it("clears filters but keeps sorting and columns", () => {
+    const busy = { ...DEFAULT_VIEW, query: "x", website: "none" as const, has: ["email" as const], hidden: [] };
+    expect(clearFilters(busy)).toEqual({ ...DEFAULT_VIEW, hidden: [] });
   });
 });
 
@@ -108,7 +151,12 @@ describe("view search params", () => {
     const state: LeadsViewState = {
       query: "dental",
       scan: "scanned",
+      website: "none",
+      has: ["email", "social"],
       minScore: 40,
+      maxScore: 69,
+      country: "NG",
+      maxDistanceKm: 5,
       category: "Dentist",
       searchId: "srch_1",
       sorting: [
