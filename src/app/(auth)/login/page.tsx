@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/login-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { routes } from "@/config/routes";
+import { env } from "@/env";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { safeRedirect } from "@/lib/safe-redirect";
 import { getSession } from "@/server/auth/session";
@@ -20,7 +21,8 @@ async function LoginGate({ searchParams }: PageProps<"/login">) {
   if (session) redirect(next);
 
   const error = authErrorMessage(typeof params.error === "string" ? params.error : null);
-  return <LoginForm next={next} initialError={error} />;
+  // Read at request time, so each deployment (and the e2e server) can set its own key.
+  return <LoginForm next={next} initialError={error} turnstileSiteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null} />;
 }
 
 function LoginSkeleton() {
