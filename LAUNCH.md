@@ -116,6 +116,20 @@ client:
 
 Keep the localhost entries for development.
 
+**GitHub sign in.** OAuth apps take one callback URL, so make a production
+one: GitHub **Settings → Developer settings → OAuth Apps → New OAuth App**,
+homepage `https://scout.example.com`, callback
+`https://scout.example.com/api/auth/callback/github`. In Vercel, set
+`GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (Production) to its id and a new
+secret. Leave both empty to hide the button.
+
+**Sign in with Apple (when you are ready).** In Apple Developer, make a
+Services ID with Sign in with Apple, domain `scout.example.com` and return URL
+`https://scout.example.com/api/auth/callback/apple`. Make a key for Sign in
+with Apple and use it to sign a client secret JWT. In Vercel set
+`APPLE_CLIENT_ID` (the Services ID), `APPLE_CLIENT_SECRET` (the JWT) and
+`AUTH_APPLE_ENABLED=true`, then redeploy. The JWT lasts six months at most.
+
 ## 6. Turnstile
 
 In Cloudflare, **Turnstile**, open the Scout widget and add
