@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NON_BUSINESS_DOMAINS } from "@/config/directories";
+import { socialProfile } from "@/lib/contacts/socials";
 import { normalizeDomain, normalizeWebsite } from "@/lib/domain";
 import type { DiscoveredBusiness } from "../types";
 
@@ -39,9 +40,10 @@ function stripNamePrefix(address: string | null | undefined, name: string): stri
 }
 
 /**
- * Normalizes Google Maps places into businesses. Places without a website,
- * or whose website is a directory or social profile, are dropped: Scout
- * audits websites, so they are not leads.
+ * Normalizes Google Maps places into businesses. Places without a website
+ * are kept when they list a phone or address, since they need a website
+ * most. A website that is really a social profile is kept as that profile;
+ * one on a directory is ignored.
  */
 export function normalizeGooglePlaces(data: unknown): DiscoveredBusiness[] {
   const parsed = googleMapsResultsSchema.safeParse(data);
@@ -53,9 +55,15 @@ export function normalizeGooglePlaces(data: unknown): DiscoveredBusiness[] {
     if (!place.success) continue;
     const p = place.data;
 
-    const website = normalizeWebsite(p.website);
-    const domain = normalizeDomain(website);
-    if (!website || !domain || NON_BUSINESS_DOMAINS.has(domain)) continue;
+    const profile = p.website ? socialProfile(p.website) : null;
+    let website = profile ? null : normalizeWebsite(p.website);
+    let domain = normalizeDomain(website);
+    if (!domain || NON_BUSINESS_DOMAINS.has(domain)) {
+      website = null;
+      domain = null;
+    }
+    const address = stripNamePrefix(p.address, p.name) ?? p.street_addr ?? null;
+    if (!website && !p.google_phone && !address) continue;
 
     businesses.push({
       name: p.name.trim(),
@@ -63,7 +71,7 @@ export function normalizeGooglePlaces(data: unknown): DiscoveredBusiness[] {
       website,
       phone: p.google_phone ?? null,
       email: null,
-      address: stripNamePrefix(p.address, p.name) ?? p.street_addr ?? null,
+      address,
       city: p.city ?? null,
       region: p.state ?? null,
       postalCode: p.postal_code ?? null,
@@ -73,6 +81,7 @@ export function normalizeGooglePlaces(data: unknown): DiscoveredBusiness[] {
       category: p.google_category?.[0] ?? p.primary_tags?.[0] ?? null,
       rating: p.rating ?? null,
       reviewCount: p.number_of_reviews ?? null,
+      socials: profile ? [profile] : [],
       source: "context_dev",
       sourceId: p.place_id,
       via: "maps",

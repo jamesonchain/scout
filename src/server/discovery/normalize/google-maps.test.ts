@@ -5,10 +5,22 @@ import { normalizeGooglePlaces } from "./google-maps";
 const results = normalizeGooglePlaces(fixture.parsed.data);
 
 describe("normalizeGooglePlaces", () => {
-  it("keeps only places with a website", () => {
+  it("keeps places without a website when they list a phone or address", () => {
     expect(fixture.parsed.data.results).toHaveLength(13);
-    expect(results).toHaveLength(11);
-    expect(results.every((b) => b.website?.startsWith("http"))).toBe(true);
+    expect(results).toHaveLength(13);
+    expect(results.filter((b) => b.website === null)).toHaveLength(2);
+    expect(results.filter((b) => b.website).every((b) => b.website?.startsWith("http"))).toBe(true);
+  });
+
+  it("reads a social profile listed as the website as that profile", () => {
+    const [place] = normalizeGooglePlaces({
+      results: [{ place_id: "p1", name: "Glow Nails", website: "https://instagram.com/glownails", google_phone: "0801 234 5678" }],
+    });
+    expect(place).toMatchObject({ website: null, domain: null, socials: [{ type: "instagram", url: "https://instagram.com/glownails" }] });
+  });
+
+  it("drops places with no website, phone or address", () => {
+    expect(normalizeGooglePlaces({ results: [{ place_id: "p2", name: "Ghost Co" }] })).toEqual([]);
   });
 
   it("normalizes the first place", () => {

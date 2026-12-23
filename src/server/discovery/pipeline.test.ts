@@ -32,13 +32,13 @@ describe("discoverBusinesses", () => {
     const { deps: d, steps } = deps();
     const result = await discoverBusinesses(query, d);
 
-    const domains = result.businesses.map((b) => b.domain);
+    const domains = result.businesses.flatMap((b) => (b.domain ? [b.domain] : []));
     expect(new Set(domains).size).toBe(domains.length);
     expect(result.businesses.map((b) => b.name)).not.toContain("Peanut Plumbing, LLC");
     expect(result.location.city).toBe("Austin");
     expect(result.warnings).toEqual([]);
-    // The recorded Maps sample has fewer than 10 businesses in range, so OSM runs too.
-    expect(steps).toEqual(["geocode", "maps-listings", "web-search", "openstreetmap"]);
+    // With places that have no website counted, the Maps sample has 10 in range, so OSM is skipped.
+    expect(steps).toEqual(["geocode", "maps-listings", "web-search"]);
     expect(result.sourceCounts.maps).toBeGreaterThan(0);
     expect(result.sourceCounts.search).toBeGreaterThan(0);
   });
