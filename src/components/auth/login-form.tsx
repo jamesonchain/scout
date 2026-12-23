@@ -3,6 +3,7 @@
 import { ArrowLeft, Mail } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
+import { AppleIcon } from "@/components/auth/apple-icon";
 import { GitHubIcon } from "@/components/auth/github-icon";
 import { GoogleIcon } from "@/components/auth/google-icon";
 import { Turnstile, type TurnstileHandle } from "@/components/auth/turnstile";
@@ -172,6 +173,12 @@ export function LoginForm({
           <Button variant="outline" size="lg" onClick={() => void continueWith("github")} disabled={busy}>
             {status === "github" ? <Spinner /> : <GitHubIcon className="size-4" />}
             Continue with GitHub
+          </Button>
+        ) : null}
+        {providers.apple ? (
+          <Button variant="outline" size="lg" onClick={() => void continueWith("apple")} disabled={busy}>
+            {status === "apple" ? <Spinner /> : <AppleIcon className="size-4" />}
+            Continue with Apple
           </Button>
         ) : null}
       </div>
