@@ -32,15 +32,33 @@ database with it (and update the privacy policy, which names the region).
    Both are safe to run again. Run `db:migrate` the same way after any
    future release that adds a migration in `drizzle/`.
 
-## 2. Deploy to Vercel on your domain
+## 2. Deploy to Netlify on your domain
 
-1. Import `jamesonchain/scout` in Vercel (framework: Next.js; the defaults
-   are right), on Node 24.
-2. In **Settings → Domains**, add `scout.example.com` and create the DNS
-   record Vercel shows. If you also add `www`, redirect it to the apex (or
-   the other way round), so there is one canonical address.
-3. In **Settings → Environment Variables**, for **Production**, add every
-   variable from `.env.example`. These change from development:
+`netlify.toml` holds the build settings (`pnpm build`, Node 24, hoisted
+pnpm installs). Netlify detects Next.js and runs it with its OpenNext
+runtime; no plugin is needed.
+
+1. Create the project and link this folder to it:
+   ```bash
+   netlify sites:create --name scout-app
+   netlify link --name scout-app
+   ```
+2. Connect the repository so every push to `main` builds on Netlify's Linux
+   machines (a deploy from your Mac would ship macOS image binaries): in
+   the Netlify dashboard, **Project configuration → Build & deploy →
+   Continuous deployment → Link repository → GitHub →
+   `jamesonchain/scout`**, branch `main`.
+3. **Domain management → Add a domain**: `scout.example.com`, then add
+   `www.scout.example.com` too; Netlify redirects `www` to the apex. At your
+   DNS host, point both at `scout-app.netlify.app` with CNAME records (an
+   apex CNAME works on Cloudflare, which flattens it). On Cloudflare keep
+   both records **DNS only** (grey cloud), so Netlify can issue the HTTPS
+   certificate and see real visitor addresses.
+4. Set every variable from `.env.example` for production. Variables in
+   `netlify.toml` do not reach functions, so set them on the project, with
+   the CLI (`netlify env:set NAME value --context production`) or in bulk
+   from a file you delete afterwards (`netlify env:import file.env`). These
+   change from development:
 
    | Variable | Production value |
    | --- | --- |
