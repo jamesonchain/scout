@@ -84,7 +84,7 @@ test("a new user goes from sign up to a won client", async ({ page, browser, req
     const panel = page.getByRole("complementary", { name: "Lead details" });
     await panel.getByRole("button", { name: "Create report" }).click();
     await expect(page.getByText("Report created. The link is copied.")).toBeVisible({ timeout: 30_000 });
-    reportUrl = (await panel.getByRole("link", { name: "Open" }).getAttribute("href")) ?? "";
+    reportUrl = (await panel.getByRole("link", { name: "Open", exact: true }).getAttribute("href")) ?? "";
     const path = new URL(reportUrl).pathname;
     expect(path).toMatch(/^\/r\/[\w-]+$/);
 
