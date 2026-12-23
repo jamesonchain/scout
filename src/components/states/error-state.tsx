@@ -2,6 +2,7 @@
 
 import { AlertTriangle, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 /** Shown when a view fails to load. Always offers a retry. */
@@ -34,6 +35,12 @@ export function ErrorState({
       <Button variant="outline" onClick={onRetry}>
         <RotateCw /> Try again
       </Button>
+      <p className="text-xs text-muted-foreground">
+        Still stuck? Email{" "}
+        <a href={`mailto:${siteConfig.supportEmail}`} className="underline underline-offset-4 hover:text-foreground">
+          {siteConfig.supportEmail}
+        </a>
+      </p>
     </div>
   );
 }
