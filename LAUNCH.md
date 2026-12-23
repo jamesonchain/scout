@@ -99,3 +99,19 @@ delivers to your own address.
 3. Set `EMAIL_FROM` to an address on that domain, such as
    `Scout <hello@scout.example.com>`, and `RESEND_API_KEY` to a key with
    sending access.
+
+## 5. Update Google sign in
+
+In Google Cloud, **APIs & Services → Credentials**, open Scout's OAuth
+client:
+
+1. **Authorized JavaScript origins:** add `https://scout.example.com`.
+2. **Authorized redirect URIs:** add
+   `https://scout.example.com/api/auth/callback/google`.
+3. On the **OAuth consent screen**, add `scout.example.com` to the
+   authorized domains, set the privacy and terms links to
+   `https://scout.example.com/privacy` and `https://scout.example.com/terms`,
+   and publish the app (switch it from Testing to In production) so anyone
+   can sign in.
+
+Keep the localhost entries for development.
