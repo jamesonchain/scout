@@ -15,6 +15,7 @@ import { SearchStatusBadge } from "@/components/searches/search-status-badge";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
+import { WHOLE_AREA_KM } from "@/config/search";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { isStalled, isTerminal } from "@/lib/search-progress";
 import { getSearch, listSearchResults } from "@/server/searches/queries";
@@ -55,7 +56,7 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="size-3.5" aria-hidden="true" />
-              Within <span className="num">{search.radiusKm}</span> km
+              {search.radiusKm === WHOLE_AREA_KM ? "Whole area" : <>Within <span className="num">{search.radiusKm}</span> km</>}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="size-3.5" aria-hidden="true" />
