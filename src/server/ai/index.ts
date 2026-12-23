@@ -39,7 +39,7 @@ export function aiCostRecorder(context: {
   referenceType?: string;
   referenceId?: string;
 }): CostSink {
-  return async ({ model, usage, costMicroUsd, attempt }) => {
+  return async ({ model, usage, costMicroUsd, attempt, fallbackFrom }) => {
     await recordCost({
       provider: "ai",
       operation: context.operation,
@@ -47,7 +47,13 @@ export function aiCostRecorder(context: {
       workspaceId: context.workspaceId,
       referenceType: context.referenceType,
       referenceId: context.referenceId,
-      metadata: { model, attempt, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens },
+      metadata: {
+        model,
+        attempt,
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
+        ...(fallbackFrom ? { fallbackFrom } : {}),
+      },
     });
   };
 }
