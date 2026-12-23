@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import {
+  formatMoneyExact, describe, expect, it } from "vitest";
 import { formatMoney, formatNumber, formatRelativeTime } from "@/lib/format";
 
 const now = new Date("2026-12-22T12:00:00Z");
@@ -28,4 +29,15 @@ describe("formatMoney", () => {
   it("drops cents for whole amounts", () => expect(formatMoney(2900)).toBe("$29"));
   it("keeps cents otherwise", () => expect(formatMoney(2950)).toBe("$29.50"));
   it("formats large amounts", () => expect(formatMoney(149000)).toBe("$1,490"));
+});
+
+describe("formatMoneyExact", () => {
+  it("always shows cents", () => {
+    expect(formatMoneyExact(2900)).toBe("$29.00");
+    expect(formatMoneyExact(123456)).toBe("$1,234.56");
+  });
+
+  it("shows losses with a minus sign", () => {
+    expect(formatMoneyExact(-236)).toBe("-$2.36");
+  });
 });

@@ -36,3 +36,13 @@ export function formatMoney(cents: number, currency = "usd"): string {
     minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
   }).format(cents / 100);
 }
+
+/** Integer cents → "$1,234.00" or "-$2.36": always two decimals, for financial tables. */
+export function formatMoneyExact(cents: number, currency = "usd"): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currency.toUpperCase(),
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
+}
