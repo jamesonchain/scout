@@ -1,6 +1,7 @@
 import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BackLink } from "@/components/navigation/back-link";
 import { ReportCta } from "@/components/reports/report-cta";
 import { ReportFooter } from "@/components/reports/report-footer";
 import { ReportView } from "@/components/reports/report-view";
@@ -45,6 +46,10 @@ export default async function ReportPage({ params }: PageProps<"/r/[slug]">) {
 
   return (
     <>
+      {/* Only for someone who opened the report from inside Scout; a prospect sees nothing here. */}
+      <div className="mx-auto w-full max-w-4xl px-4 pt-3 empty:hidden sm:px-6">
+        <BackLink href={routes.leads} label="Leads" onlyInApp />
+      </div>
       <ReportView
         theme={theme}
         data={{
