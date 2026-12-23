@@ -10,6 +10,19 @@ export type ChangelogEntry = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-23",
+    title: "Find businesses anywhere, with their contacts",
+    summary: "Search any niche in any city, region or country, including businesses that have no website yet.",
+    changes: [
+      "Worldwide search from OpenStreetMap, with map listings where it is thin, free of credits",
+      "Whole cities searched piece by piece, with Load more to go further out",
+      "No website leads with their own badge, filter, score and pitch",
+      "Public emails, phones, WhatsApp, social pages and owner names found when you scan a lead",
+      "Gmail, Outlook and WhatsApp buttons, an outreach log with follow up reminders and a do not contact list",
+      "CRM export for HubSpot, Pipedrive and Google Sheets on Starter and above",
+    ],
+  },
+  {
+    date: "2026-12-23",
     title: "Marketing site and sample reports",
     summary: "A public site with an interactive demo, real sample reports and honest pricing.",
     changes: [
