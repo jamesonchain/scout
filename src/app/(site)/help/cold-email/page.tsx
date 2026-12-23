@@ -1,17 +1,18 @@
 import { ArrowLeft } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Prose } from "@/components/help/prose";
 import { Container } from "@/components/layout/container";
 import { routes } from "@/config/routes";
 import { getHelpArticle } from "@/content/help/articles";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 const article = getHelpArticle("cold-email")!;
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: article.title,
   description: article.description,
-};
+  path: routes.helpArticle(article.slug),
+});
 
 const updated = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(article.updated));
 
