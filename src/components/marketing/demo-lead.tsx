@@ -8,6 +8,7 @@ import { CategoryBars } from "@/components/scores/category-bars";
 import { ScoreBadge } from "@/components/scores/score-badge";
 import { ScoreRing } from "@/components/scores/score-ring";
 import { SCORE_CATEGORIES, SEVERITY_LABELS } from "@/config/score-categories";
+import { useCountUp } from "@/hooks/use-count-up";
 import type { DemoLead as DemoLeadData } from "@/lib/samples";
 import { cn } from "@/lib/utils";
 
@@ -57,10 +58,12 @@ function useRovingTabs<T extends string>(ids: readonly T[], active: T, onChange:
 }
 
 function ScoreStep({ lead }: { lead: DemoLeadData }) {
+  // The score counts up the first time the demo scrolls into view, and again for each lead picked.
+  const { ref, value } = useCountUp<HTMLDivElement>(lead.opportunityScore);
   return (
     <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-center">
-      <div className="flex flex-col items-center gap-2">
-        <ScoreRing score={lead.opportunityScore} />
+      <div ref={ref} className="flex flex-col items-center gap-2">
+        <ScoreRing score={lead.opportunityScore} display={value} />
         <p className="text-center text-xs text-muted-foreground">Opportunity Score</p>
       </div>
       <CategoryBars scores={lead.categoryScores} />
