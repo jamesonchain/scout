@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ProductShot } from "@/components/marketing/product-shot";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { routes } from "@/config/routes";
 import { DEMO_SAMPLE } from "@/content/samples";
 import type { Feature } from "@/content/features";
@@ -34,8 +35,12 @@ function ReportVisual({ alt }: { alt: string }) {
 /** One feature: copy on one side, a real screenshot on the other, alternating down the page. */
 export function FeatureRow({ feature, flip = false, as: Heading = "h2" }: { feature: Feature; flip?: boolean; as?: "h2" | "h3" }) {
   return (
-    <section aria-labelledby={`feature-${feature.id}`} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-      <div className={cn("flex flex-col gap-5", flip && "lg:order-2")}>
+    <RevealGroup
+      as="section"
+      aria-labelledby={`feature-${feature.id}`}
+      className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16"
+    >
+      <RevealItem className={cn("flex flex-col gap-5", flip && "lg:order-2")}>
         <p className="text-sm font-medium text-brand-text">{feature.eyebrow}</p>
         <Heading id={`feature-${feature.id}`} className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
           {feature.title}
@@ -49,14 +54,14 @@ export function FeatureRow({ feature, flip = false, as: Heading = "h2" }: { feat
             </li>
           ))}
         </ul>
-      </div>
-      <div className={cn(flip && "lg:order-1")}>
+      </RevealItem>
+      <RevealItem className={cn(flip && "lg:order-1")}>
         {feature.visual === "report" ? (
           <ReportVisual alt={feature.visualAlt} />
         ) : (
           <ProductShot screen={feature.visual} alt={feature.visualAlt} />
         )}
-      </div>
-    </section>
+      </RevealItem>
+    </RevealGroup>
   );
 }
