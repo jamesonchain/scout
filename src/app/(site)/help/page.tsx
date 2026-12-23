@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
@@ -19,6 +20,7 @@ export default function HelpPage() {
 
   return (
     <Container size="md" className="flex flex-col gap-12 py-16 sm:py-24">
+      <PageTrail back={{ href: routes.home, label: "Home" }} crumbs={[{ label: "Home", href: routes.home }, { label: "Help center" }]} />
       <header className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">Help center</h1>
         <p className="max-w-xl text-muted-foreground">
