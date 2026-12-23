@@ -53,6 +53,25 @@ describe("isRelevantToNiche", () => {
     expect(isRelevantToNiche(listing({ name: "Bright Smile Dental", category: null, raw: {} }), "Dentists")).toBe(true);
   });
 
+  it("drops a listing whose name matches but whose category is another trade", () => {
+    expect(
+      isRelevantToNiche(listing({ name: "Plumbing Supplies Direct", category: "Hardware store", raw: { categories: ["Hardware store"] } }), "Plumbers"),
+    ).toBe(false);
+    expect(isRelevantToNiche(listing({ name: "Smile Dental Lab", category: "Bank", raw: {} }), "Dentists")).toBe(false);
+  });
+
+  it("lets the name decide when the category is generic", () => {
+    expect(
+      isRelevantToNiche(listing({ name: "JDS Electrical & Plumbing", category: "Contractor", raw: { categories: ["Contractor"] } }), "Plumbers"),
+    ).toBe(true);
+    expect(isRelevantToNiche(listing({ name: "Acme Holdings", category: "Contractor", raw: {} }), "Plumbers")).toBe(false);
+  });
+
+  it("matches a category in any listed form", () => {
+    expect(isRelevantToNiche(listing({ name: "Tasala HQ", category: "Beauty salon", raw: {} }), "Hair salons")).toBe(true);
+    expect(isRelevantToNiche(listing({ name: "Kunik", category: "Orthodontist", raw: {} }), "Dentists")).toBe(true);
+  });
+
   it("trusts OpenStreetMap tags", () => {
     expect(isRelevantToNiche(listing({ via: "osm" }), "Plumbers")).toBe(true);
   });

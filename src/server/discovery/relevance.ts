@@ -23,19 +23,42 @@ const textMatches = (text: string, word: string) =>
   word.length <= 3 ? new RegExp(`\\b${word}s?\\b`).test(text) : text.includes(word);
 
 /**
- * True when a map or web listing belongs to the niche: its categories or
- * its name use one of the niche's words. Map searches drift to whatever is
- * nearby (a search for plumbers can return a bank), so these are checked.
- * OpenStreetMap results are found by their tags and always belong.
+ * Categories that say nothing about the trade, where the name has to decide:
+ * a "Contractor" called "JDS Electrical & Plumbing" is a plumber.
+ */
+const GENERIC_CATEGORIES = new Set([
+  "contractor",
+  "general contractor",
+  "establishment",
+  "point of interest",
+  "service",
+  "business",
+  "local business",
+  "corporate office",
+  "home services",
+]);
+
+const asText = (values: unknown[]) =>
+  values
+    .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
+    .map((value) => value.trim().toLowerCase());
+
+/**
+ * True when a map or web listing belongs to the niche. Its category decides:
+ * a listing whose categories name another trade is dropped even if its name
+ * matches (a "Hardware store" called "Plumbing Supplies" is not a plumber).
+ * The name decides only when the categories are missing or generic. Map
+ * searches drift to whatever is nearby, so these are checked. OpenStreetMap
+ * results are found by the niche's own tags and always belong.
  */
 export function isRelevantToNiche(business: DiscoveredBusiness, niche: string): boolean {
   if (business.via === "osm") return true;
   const words = nicheWords(niche);
   if (words.length === 0) return true;
-  const categories = Array.isArray(business.raw.categories) ? (business.raw.categories as unknown[]) : [];
-  const text = [business.name, business.category, ...categories]
-    .filter((value): value is string => typeof value === "string")
-    .join(" | ")
-    .toLowerCase();
-  return words.some((word) => textMatches(text, word));
+  const fits = (text: string) => words.some((word) => textMatches(text, word));
+  const categories = asText([business.category, ...(Array.isArray(business.raw.categories) ? business.raw.categories : [])]);
+  if (categories.some(fits)) return true;
+  const specific = categories.filter((c) => !GENERIC_CATEGORIES.has(c));
+  if (specific.length > 0) return false;
+  return fits(business.name.toLowerCase());
 }
