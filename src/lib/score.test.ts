@@ -39,7 +39,14 @@ describe("opportunityTone", () => {
   });
 
   it("shows the middle band as fair", () => {
-    expect(opportunityTone(35)).toBe("fair");
+    expect(opportunityTone(55)).toBe("fair");
+  });
+
+  it("changes color exactly where the label changes", () => {
+    expect([opportunityTone(70), opportunityLabel(70)]).toEqual(["poor", "Hot lead"]);
+    expect([opportunityTone(69), opportunityLabel(69)]).toEqual(["fair", "Warm lead"]);
+    expect([opportunityTone(40), opportunityLabel(40)]).toEqual(["fair", "Warm lead"]);
+    expect([opportunityTone(39), opportunityLabel(39)]).toEqual(["good", "Low priority"]);
   });
 });
 
