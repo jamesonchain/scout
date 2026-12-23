@@ -13,6 +13,16 @@ import type { DiscoveryResult } from "./pipeline";
 /** `coalesce(excluded.col, businesses.col)`: fresh data wins, gaps keep old data. */
 const fresh = (column: string) => sql.raw(`coalesce(excluded.${column}, "businesses"."${column}")`);
 
+/** Adds one page's per-source counts to the totals so far. */
+export function addCounts(
+  before: Record<string, number> | null,
+  page: Record<string, number>,
+): Record<string, number> {
+  const sum = { ...(before ?? {}) };
+  for (const [key, value] of Object.entries(page)) sum[key] = (sum[key] ?? 0) + value;
+  return sum;
+}
+
 /**
  * Saves a finished discovery run in one transaction:
  * 1. upserts every business into the global cache, by domain or, without a
@@ -26,8 +36,11 @@ export async function saveDiscoveryResults(input: {
   workspaceId: string;
   actorId: string | null;
   result: DiscoveryResult;
+  /** Results already saved by earlier pages; this page's ranks follow on. */
+  rankOffset?: number;
 }): Promise<{ resultCount: number; newLeadCount: number }> {
   const { searchId, workspaceId, actorId, result } = input;
+  const rankOffset = input.rankOffset ?? 0;
   const found = result.businesses;
 
   return db.transaction(async (tx) => {
@@ -154,11 +167,21 @@ export async function saveDiscoveryResults(input: {
         b.latitude !== null && b.longitude !== null
           ? Math.round(distanceKm(result.location, { lat: b.latitude, lng: b.longitude }) * 10) / 10
           : null;
-      return [{ searchId, leadId, rank, distanceKm: distance, via: b.via }];
+      return [{ searchId, leadId, rank: rankOffset + rank, distanceKm: distance, via: b.via }];
     });
     if (links.length > 0) {
       await tx.insert(searchResults).values(links).onConflictDoNothing();
     }
+
+    const [previous] = await tx
+      .select({ sourceCounts: searches.sourceCounts })
+      .from(searches)
+      .where(eq(searches.id, searchId))
+      .limit(1);
+    const [{ total }] = await tx
+      .select({ total: sql<number>`count(*)::int` })
+      .from(searchResults)
+      .where(eq(searchResults.searchId, searchId));
 
     await tx
       .update(searches)
@@ -166,15 +189,21 @@ export async function saveDiscoveryResults(input: {
         status: "completed",
         progress: 100,
         progressMessage: null,
-        resultCount: links.length,
-        sourceCounts: result.sourceCounts,
+        resultCount: total,
+        // Counts add up across pages.
+        sourceCounts: addCounts(previous?.sourceCounts ?? null, result.sourceCounts),
         latitude: result.location.lat,
         longitude: result.location.lng,
+        countryCode: result.location.countryCode,
+        area: result.area,
+        tileKm: result.tileKm,
+        tilesTotal: result.tilesTotal,
+        tilesDone: result.tilesDone,
         error: null,
         completedAt: new Date(),
       })
       .where(eq(searches.id, searchId));
 
-    return { resultCount: links.length, newLeadCount: created.length };
+    return { resultCount: total, newLeadCount: created.length };
   });
 }

@@ -1,53 +1,148 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ContextDevClient } from "@/server/providers/context-dev";
 import mapsFixture from "./__fixtures__/context-dev-google-maps.json";
+import placesFixture from "./__fixtures__/google-places-text-search.json";
+import manchesterFixture from "./__fixtures__/nominatim-manchester.json";
 import nominatimFixture from "./__fixtures__/nominatim-search.json";
 import overpassFixture from "./__fixtures__/overpass.json";
 import searchFixture from "./__fixtures__/context-dev-search.json";
-import { DiscoveryError, type DiscoveryDeps, discoverBusinesses } from "./pipeline";
+import {
+  DiscoveryError,
+  type DiscoveryDeps,
+  MAX_BATCHES_PER_PAGE,
+  TILES_PER_BATCH,
+  discoverBusinesses,
+} from "./pipeline";
 import { parseNominatim } from "./providers/nominatim";
 
+const austin = parseNominatim(nominatimFixture)!;
 const query = { niche: "Plumbers", location: "Austin, TX", radiusKm: 25 };
 
+/** An Overpass answer with `count` named plumbers, each with a phone, packed around central Austin. */
+function osmPlumbers(count: number) {
+  return {
+    elements: Array.from({ length: count }, (_, i) => ({
+      type: "node",
+      id: 1_000 + i,
+      lat: 30.2649 + (i % 10) * 0.001,
+      lon: -97.7474 + Math.floor(i / 10) * 0.001,
+      tags: { name: `OSM Plumber ${i}`, craft: "plumber", phone: `+1 512 555 ${String(1000 + i)}` },
+    })),
+  };
+}
+
 function deps(overrides: Partial<DiscoveryDeps> = {}) {
-  const scrape = vi.fn().mockResolvedValue(mapsFixture);
-  const search = vi.fn().mockResolvedValue(searchFixture);
   const steps: string[] = [];
   const base: DiscoveryDeps = {
     step: async (id, fn) => {
       steps.push(id);
       return fn();
     },
-    geocode: vi.fn().mockResolvedValue(parseNominatim(nominatimFixture)),
-    contextDev: { web: { scrape }, search } as unknown as ContextDevClient,
+    geocode: vi.fn().mockResolvedValue(austin),
     overpass: vi.fn().mockResolvedValue(overpassFixture),
+    mapsListing: vi.fn().mockResolvedValue({ data: mapsFixture.parsed.data, units: 1 }),
+    webSearch: vi.fn().mockResolvedValue({ data: searchFixture, units: 2 }),
+    places: null,
     onProgress: vi.fn().mockResolvedValue(undefined),
     onCost: vi.fn().mockResolvedValue(undefined),
   };
-  return { deps: { ...base, ...overrides }, steps, scrape, search };
+  return { deps: { ...base, ...overrides }, steps };
 }
 
 describe("discoverBusinesses", () => {
-  it("combines Maps and web search, deduped and within the radius", async () => {
+  it("searches the nearest tiles first, a few batches per page", async () => {
     const { deps: d, steps } = deps();
     const result = await discoverBusinesses(query, d);
-
-    const domains = result.businesses.flatMap((b) => (b.domain ? [b.domain] : []));
-    expect(new Set(domains).size).toBe(domains.length);
-    expect(result.businesses.map((b) => b.name)).not.toContain("Peanut Plumbing, LLC");
-    expect(result.location.city).toBe("Austin");
-    expect(result.warnings).toEqual([]);
-    // With places that have no website counted, the Maps sample has 10 in range, so OSM is skipped.
-    expect(steps).toEqual(["geocode", "maps-listings", "web-search"]);
-    expect(result.sourceCounts.maps).toBeGreaterThan(0);
-    expect(result.sourceCounts.search).toBeGreaterThan(0);
+    const perPage = TILES_PER_BATCH * MAX_BATCHES_PER_PAGE;
+    expect(steps.slice(0, 4)).toEqual(["geocode", "tiles-0", "tiles-4", "tiles-8"]);
+    expect(result.tilesDone).toBe(perPage);
+    expect(result.tilesTotal).toBeGreaterThan(perPage);
+    expect(d.overpass).toHaveBeenCalledTimes(MAX_BATCHES_PER_PAGE);
   });
 
-  it("records the credits each paid call used", async () => {
+  it("keeps businesses with and without websites, once each, inside the radius", async () => {
     const { deps: d } = deps();
-    await discoverBusinesses(query, d);
-    expect(d.onCost).toHaveBeenCalledWith("google_maps_listing", 1);
-    expect(d.onCost).toHaveBeenCalledWith("web_search", 2);
+    const result = await discoverBusinesses(query, d);
+    const domains = result.businesses.flatMap((b) => (b.domain ? [b.domain] : []));
+    expect(new Set(domains).size).toBe(domains.length);
+    expect(result.businesses.some((b) => b.website === null)).toBe(true);
+    expect(result.businesses.map((b) => b.name)).not.toContain("Peanut Plumbing, LLC");
+  });
+
+  it("drops map listings that are not in the niche", async () => {
+    const { deps: d } = deps();
+    const result = await discoverBusinesses(query, d);
+    expect(result.businesses.map((b) => b.name)).not.toContain("ABC Home & Commercial Services - Pest Control Department");
+  });
+
+  it("asks for map listings only where OpenStreetMap is thin", async () => {
+    const dense = deps({ overpass: vi.fn().mockResolvedValue(osmPlumbers(200)) });
+    await discoverBusinesses({ ...query, radiusKm: 2 }, dense.deps);
+    expect(dense.deps.mapsListing).not.toHaveBeenCalled();
+
+    const thin = deps({ overpass: vi.fn().mockResolvedValue({ elements: [] }) });
+    await discoverBusinesses({ ...query, radiusKm: 2 }, thin.deps);
+    expect(thin.deps.mapsListing).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops early once a page is full", async () => {
+    const { deps: d, steps } = deps({ overpass: vi.fn().mockResolvedValue(osmPlumbers(80)) });
+    const result = await discoverBusinesses(query, d);
+    expect(steps.filter((s) => s.startsWith("tiles-"))).toEqual(["tiles-0"]);
+    expect(result.tilesDone).toBe(TILES_PER_BATCH);
+  });
+
+  it("carries on from where the last page stopped, on the same grid", async () => {
+    const first = await discoverBusinesses(query, deps().deps);
+    const { deps: d, steps } = deps();
+    const second = await discoverBusinesses(query, d, { tilesDone: first.tilesDone, tileKm: first.tileKm });
+    expect(steps).toContain(`tiles-${first.tilesDone}`);
+    expect(steps).not.toContain("web-search");
+    expect(second.tileKm).toBe(first.tileKm);
+    expect(second.tilesDone).toBeGreaterThan(first.tilesDone);
+  });
+
+  it("records only the calls that were paid for", async () => {
+    const { deps: d } = deps({ overpass: vi.fn().mockResolvedValue({ elements: [] }) });
+    await discoverBusinesses({ ...query, radiusKm: 2 }, d);
+    expect(d.onCost).toHaveBeenCalledWith({ provider: "context_dev", operation: "google_maps_listing", units: 1 });
+
+    const cached = deps({
+      overpass: vi.fn().mockResolvedValue({ elements: [] }),
+      mapsListing: vi.fn().mockResolvedValue({ data: mapsFixture.parsed.data, units: 0 }),
+      webSearch: vi.fn().mockResolvedValue({ data: searchFixture, units: 0 }),
+    });
+    await discoverBusinesses({ ...query, radiusKm: 2 }, cached.deps);
+    expect(cached.deps.onCost).not.toHaveBeenCalled();
+  });
+
+  it("uses Google Places where it is turned on and OpenStreetMap is thin", async () => {
+    const places = vi.fn().mockResolvedValue({ data: placesFixture, units: 1 });
+    const { deps: d } = deps({
+      geocode: vi.fn().mockResolvedValue(parseNominatim(manchesterFixture)),
+      overpass: vi.fn().mockResolvedValue({ elements: [] }),
+      mapsListing: null,
+      webSearch: null,
+      places,
+    });
+    const result = await discoverBusinesses({ niche: "Plumbers", location: "Manchester, UK", radiusKm: 6 }, d);
+    expect(places).toHaveBeenCalled();
+    expect(d.onCost).toHaveBeenCalledWith({ provider: "google_places", operation: "text_search", units: 1 });
+    expect(result.businesses.map((b) => b.name)).toContain("Dave's Drains");
+  });
+
+  it("searches the whole place when the radius is 0", async () => {
+    const { deps: d } = deps();
+    const result = await discoverBusinesses({ ...query, radiusKm: 0 }, d);
+    expect(result.area).toEqual(austin.bbox);
+    for (const b of result.businesses.filter((x) => x.latitude !== null)) {
+      expect(b.latitude!).toBeGreaterThanOrEqual(austin.bbox!.south);
+      expect(b.latitude!).toBeLessThanOrEqual(austin.bbox!.north);
+    }
+  });
+
+  it("caps results for development", async () => {
+    const { deps: d } = deps({ maxResults: 5 });
+    expect((await discoverBusinesses(query, d)).businesses).toHaveLength(5);
   });
 
   it("reports progress in increasing order", async () => {
@@ -57,127 +152,24 @@ describe("discoverBusinesses", () => {
     expect(values).toEqual([...values].sort((a, b) => a - b));
   });
 
-  it("falls back to OpenStreetMap when Maps finds too few businesses", async () => {
-    const { deps: d, steps } = deps();
-    vi.mocked(d.contextDev!.web.scrape).mockResolvedValue({
-      parsed: { requested: true, success: true, data: { results: [] } },
-    } as never);
-    const result = await discoverBusinesses(query, d);
-    expect(steps).toContain("openstreetmap");
-    expect(result.businesses.some((b) => b.via === "osm")).toBe(true);
-  });
-
-  it("skips OpenStreetMap when Maps finds enough businesses", async () => {
-    const plenty = Array.from({ length: 12 }, (_, i) => ({
-      place_id: `p${i}`,
-      name: `Biz ${i}`,
-      website: `https://biz${i}.com`,
-      latitude: 30.27,
-      longitude: -97.74,
-    }));
-    const { deps: d, steps } = deps();
-    vi.mocked(d.contextDev!.web.scrape).mockResolvedValue({
-      parsed: { requested: true, success: true, data: { results: plenty } },
-    } as never);
-    await discoverBusinesses(query, d);
-    expect(steps).not.toContain("openstreetmap");
-    expect(d.overpass).not.toHaveBeenCalled();
-  });
-
-  it("uses only OpenStreetMap when Context.dev is not configured", async () => {
-    const { deps: d, steps } = deps({ contextDev: null });
-    const result = await discoverBusinesses(query, d);
-    expect(steps).toEqual(["geocode", "openstreetmap"]);
-    expect(result.businesses.every((b) => b.source === "osm")).toBe(true);
-    expect(d.onCost).not.toHaveBeenCalled();
-  });
-
-  it("keeps going when one source fails and reports a warning", async () => {
-    const { deps: d } = deps();
-    vi.mocked(d.contextDev!.search).mockRejectedValue(new Error("timeout"));
-    const result = await discoverBusinesses(query, d);
-    expect(result.warnings).toEqual(["Web search: timeout"]);
+  it("keeps going when one source fails", async () => {
+    const { deps: d } = deps({ overpass: vi.fn().mockRejectedValue(new Error("busy")) });
+    const result = await discoverBusinesses({ ...query, radiusKm: 2 }, d);
+    expect(result.warnings).toContain("OpenStreetMap: busy");
     expect(result.businesses.length).toBeGreaterThan(0);
   });
 
-  it("fails with a friendly message when the location is unknown", async () => {
+  it("fails clearly when every source fails", async () => {
+    const { deps: d } = deps({
+      overpass: vi.fn().mockRejectedValue(new Error("busy")),
+      mapsListing: vi.fn().mockRejectedValue(new Error("down")),
+      webSearch: vi.fn().mockRejectedValue(new Error("down")),
+    });
+    await expect(discoverBusinesses({ ...query, radiusKm: 2 }, d)).rejects.toThrow(DiscoveryError);
+  });
+
+  it("fails clearly when the place cannot be found", async () => {
     const { deps: d } = deps({ geocode: vi.fn().mockResolvedValue(null) });
-    await expect(discoverBusinesses(query, d)).rejects.toThrow(DiscoveryError);
     await expect(discoverBusinesses(query, d)).rejects.toThrow(/couldn't find "Austin, TX"/);
-  });
-
-  it("fails when every source fails", async () => {
-    const { deps: d } = deps({ overpass: vi.fn().mockRejectedValue(new Error("down")) });
-    vi.mocked(d.contextDev!.web.scrape).mockRejectedValue(new Error("down"));
-    vi.mocked(d.contextDev!.search).mockRejectedValue(new Error("down"));
-    await expect(discoverBusinesses(query, d)).rejects.toThrow(/not responding/);
-  });
-
-  it("caps results at the maximum", async () => {
-    const many = Array.from({ length: 150 }, (_, i) => ({
-      place_id: `p${i}`,
-      name: `Biz ${i}`,
-      website: `https://biz${i}.com`,
-      latitude: 30.27,
-      longitude: -97.74,
-    }));
-    const { deps: d } = deps();
-    vi.mocked(d.contextDev!.web.scrape).mockResolvedValue({
-      parsed: { requested: true, success: true, data: { results: many } },
-    } as never);
-    const result = await discoverBusinesses(query, d);
-    expect(result.businesses).toHaveLength(100);
-  });
-
-  it("skips the web search when Maps fills every slot", async () => {
-    const many = Array.from({ length: 120 }, (_, i) => ({
-      place_id: `p${i}`,
-      name: `Biz ${i}`,
-      website: `https://biz${i}.com`,
-      latitude: 30.27,
-      longitude: -97.74,
-    }));
-    const { deps: d, steps, search } = deps();
-    vi.mocked(d.contextDev!.web.scrape).mockResolvedValue({
-      parsed: { requested: true, success: true, data: { results: many } },
-    } as never);
-    await discoverBusinesses(query, d);
-    expect(steps).toEqual(["geocode", "maps-listings"]);
-    expect(search).not.toHaveBeenCalled();
-    expect(d.onCost).not.toHaveBeenCalledWith("web_search", expect.anything());
-  });
-
-  it("keeps only maxResults businesses and skips paid lookups it no longer needs", async () => {
-    const many = Array.from({ length: 12 }, (_, i) => ({
-      place_id: `p${i}`,
-      name: `Biz ${i}`,
-      website: `https://biz${i}.com`,
-      latitude: 30.27,
-      longitude: -97.74,
-    }));
-    const { deps: d, steps, search } = deps({ maxResults: 5 });
-    vi.mocked(d.contextDev!.web.scrape).mockResolvedValue({
-      parsed: { requested: true, success: true, data: { results: many } },
-    } as never);
-    const result = await discoverBusinesses(query, d);
-    expect(result.businesses).toHaveLength(5);
-    expect(steps).toEqual(["geocode", "maps-listings"]);
-    expect(search).not.toHaveBeenCalled();
-  });
-
-  it("never keeps more than MAX_RESULTS, whatever maxResults says", async () => {
-    const many = Array.from({ length: 150 }, (_, i) => ({
-      place_id: `p${i}`,
-      name: `Biz ${i}`,
-      website: `https://biz${i}.com`,
-      latitude: 30.27,
-      longitude: -97.74,
-    }));
-    const { deps: d } = deps({ maxResults: 500 });
-    vi.mocked(d.contextDev!.web.scrape).mockResolvedValue({
-      parsed: { requested: true, success: true, data: { results: many } },
-    } as never);
-    const result = await discoverBusinesses(query, d);
-    expect(result.businesses).toHaveLength(100);
   });
 });

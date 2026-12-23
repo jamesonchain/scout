@@ -53,12 +53,17 @@ function contextDev(f: Fixtures): ContextDevClient {
   } as unknown as ContextDevClient;
 }
 
-export async function fixtureDiscoveryServices(): Promise<Pick<DiscoveryDeps, "geocode" | "contextDev" | "overpass">> {
+export async function fixtureDiscoveryServices(): Promise<
+  Pick<DiscoveryDeps, "geocode" | "overpass" | "mapsListing" | "webSearch" | "places">
+> {
   const f = await load();
   return {
     geocode: async () => parseNominatim(f.nominatim),
-    contextDev: contextDev(f),
     overpass: async () => f.overpass,
+    // Every tile gets the same recorded listing; the pipeline keeps each place only in its own tile.
+    mapsListing: async () => ({ data: f.maps.parsed.data, units: 1 }),
+    webSearch: async () => ({ data: f.search, units: 2 }),
+    places: null,
   };
 }
 

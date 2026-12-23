@@ -6,11 +6,9 @@ import { searches } from "@/db/schema/searches";
 import { capForDev } from "@/config/dev-cap";
 import { isOfflineE2e } from "@/lib/offline-e2e";
 import { fixtureDiscoveryServices } from "@/server/e2e/fixture-services";
-import { getContextDev, recordContextDevCost } from "@/server/providers/context-dev";
 import { failSearch, markSearchRunning, updateSearchProgress } from "@/server/searches/progress";
 import { DiscoveryError, MAX_RESULTS, type StepRunner, discoverBusinesses } from "./pipeline";
-import { geocodeLocation } from "./providers/nominatim";
-import { queryOverpass } from "./providers/overpass";
+import { liveDiscoveryServices, recordDiscoveryCost } from "./services";
 import { saveDiscoveryResults } from "./store";
 
 /** Shown when a search fails for a reason that is not the user's input. */
@@ -20,7 +18,8 @@ export const GENERIC_SEARCH_ERROR = "Something went wrong while searching. Pleas
 export const inlineSteps: StepRunner = (_id, fn) => fn();
 
 /**
- * Runs a queued search end to end: discovery, then saving leads. Safe to
+ * Runs a queued search, or its next page after "Load more", end to end:
+ * discovery, then saving leads. Safe to
  * call more than once: only the runner that claims the search does the work. A DiscoveryError
  * fails the search with its message; other errors are rethrown so the job
  * runner can retry them.
@@ -40,6 +39,9 @@ export async function runSearch(
         location: searches.location,
         radiusKm: searches.radiusKm,
         status: searches.status,
+        tilesDone: searches.tilesDone,
+        tileKm: searches.tileKm,
+        resultCount: searches.resultCount,
       })
       .from(searches)
       .where(eq(searches.id, searchId))
@@ -55,13 +57,7 @@ export async function runSearch(
   if (!started) return;
 
   try {
-    const services = isOfflineE2e()
-      ? await fixtureDiscoveryServices()
-      : {
-          geocode: (location: string) => geocodeLocation(location),
-          contextDev: getContextDev(),
-          overpass: (query: string) => queryOverpass(query),
-        };
+    const services = isOfflineE2e() ? await fixtureDiscoveryServices() : liveDiscoveryServices();
     const result = await discoverBusinesses(
       { niche: search.niche, location: search.location, radiusKm: search.radiusKm },
       {
@@ -69,15 +65,10 @@ export async function runSearch(
         ...services,
         maxResults: capForDev(MAX_RESULTS),
         onProgress: (progress, message) => updateSearchProgress(searchId, progress, message),
-        onCost: (operation, credits) =>
-          recordContextDevCost({
-            operation,
-            credits,
-            workspaceId: search.workspaceId,
-            referenceType: "search",
-            referenceId: searchId,
-          }),
+        onCost: (cost) => recordDiscoveryCost(cost, { workspaceId: search.workspaceId, searchId }),
       },
+      // "Load more" carries on from the tiles the last page reached, on the same grid.
+      { tilesDone: search.tilesDone, tileKm: search.tileKm },
     );
     for (const warning of result.warnings) {
       Sentry.captureMessage(`Discovery source failed: ${warning}`, { level: "warning", tags: { searchId } });
@@ -85,7 +76,13 @@ export async function runSearch(
 
     await step("save-results", async () => {
       await updateSearchProgress(searchId, 90, `Saving ${result.businesses.length} businesses`);
-      return saveDiscoveryResults({ searchId, workspaceId: search.workspaceId, actorId: search.createdById, result });
+      return saveDiscoveryResults({
+        searchId,
+        workspaceId: search.workspaceId,
+        actorId: search.createdById,
+        result,
+        rankOffset: search.resultCount,
+      });
     });
   } catch (error) {
     if (error instanceof DiscoveryError) {
