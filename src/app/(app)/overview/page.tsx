@@ -71,7 +71,7 @@ export default async function OverviewPage() {
         <EmptyState
           icon={Radar}
           title="Find your first leads"
-          description="Pick a niche and a city. Scout finds local businesses with websites, then audits them so you know who to pitch."
+          description="Pick a niche and a place anywhere in the world. Scout finds local businesses, with or without a website, then audits them so you know who to pitch."
           action={
             <Button asChild>
               <Link href={routes.newSearch}>Start a search</Link>
