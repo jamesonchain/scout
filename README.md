@@ -173,6 +173,29 @@ gets its 400 leads each month from an hourly job.
 logo and color replace Scout on reports and proposals. Branding always
 follows the current plan.
 
+## Marketing site
+
+The public site lives in `src/app/(site)`: home, pricing, features, sample
+reports, pages for each audience, the blog, changelog, help center and the
+legal pages. Its content is in `src/content`, and every price comes from
+`src/config/plans.ts`, the same config the app and Polar use.
+
+- **Blog posts** are MDX files in `src/content/blog`, listed in
+  `src/content/blog/posts.ts`.
+- **Sample reports** are real Scout output kept in the repo. To add one, run
+  `pnpm samples:capture` (a real search, scan and report in the samples
+  workspace), then `pnpm samples:drafts` for its outreach drafts.
+- **Product screenshots** in `public/product` come from
+  `pnpm product:screenshots <url>`, which signs in to the samples workspace
+  and captures the real app in light and dark. Point it at a server whose
+  `NEXT_PUBLIC_APP_URL` is its own address, and run it again after moving to
+  the real domain.
+- **Absolute URLs** (canonical tags, share images, sitemap, robots, schema
+  markup) all come from `NEXT_PUBLIC_APP_URL`, so the domain switch is one
+  variable.
+- **Lighthouse:** build, start, then `pnpm lighthouse http://localhost:3000`
+  audits every marketing page on mobile and desktop and fails under 95.
+
 ## Background jobs
 
 Discovery searches and website scans run as [Inngest](https://www.inngest.com) functions served
@@ -230,6 +253,10 @@ terminal running `pnpm dev`.
 | `pnpm db:migrate` | Apply migrations |
 | `pnpm db:seed` | Upsert reference data (plans) |
 | `pnpm polar:products` | Create the Polar products and write their ids to `.env.local` |
+| `pnpm samples:capture` | Make a new sample report from a real search |
+| `pnpm samples:drafts` | Add real outreach drafts to the sample reports |
+| `pnpm product:screenshots [url]` | Capture the product screenshots used on the marketing site |
+| `pnpm lighthouse [url]` | Lighthouse on every marketing page, mobile and desktop |
 | `pnpm db:studio` | Browse the database |
 
 Run `pnpm exec playwright install chromium` once before the first e2e run.
