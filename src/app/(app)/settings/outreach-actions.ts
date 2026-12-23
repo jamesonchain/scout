@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { routes } from "@/config/routes";
 import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
 import { fieldErrors, outreachSettingsSchema } from "@/lib/validation/settings";
-import { SettingsPermissionError, updateOutreachSettings } from "@/server/workspaces/settings";
+import { parseDoNotContact } from "@/lib/outreach/do-not-contact";
+import { addDoNotContact, removeDoNotContact } from "@/server/outreach/do-not-contact";
+import { canManageWorkspace, SettingsPermissionError, updateOutreachSettings } from "@/server/workspaces/settings";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 export async function updateOutreachSettingsAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -23,4 +25,26 @@ export async function updateOutreachSettingsAction(_: ActionResult | null, formD
   }
   revalidatePath(routes.settingsOutreach);
   return ok("Outreach settings saved.");
+}
+
+/** Adds an email, domain or phone number to the do not contact list. Anyone in the workspace can. */
+export async function addDoNotContactAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const entry = parseDoNotContact(String(formData.get("value") ?? ""));
+  if (!entry) return invalid({ value: "Enter an email address, a website or email domain, or a phone number." });
+  const reason = String(formData.get("reason") ?? "").trim().slice(0, 200) || null;
+
+  const { user, workspace } = await requireWorkspace();
+  await addDoNotContact({ workspaceId: workspace.id, actorId: user.id, entry, reason });
+  revalidatePath(routes.settingsOutreach);
+  return ok(`${entry.value} won't be offered for outreach again.`);
+}
+
+/** Takes an entry off the list. Owners and admins only, so a request to stop is not undone by mistake. */
+export async function removeDoNotContactAction(id: string): Promise<ActionResult> {
+  const { user, workspace, role } = await requireWorkspace();
+  if (!canManageWorkspace(role)) return fail("Only owners and admins can remove someone from the list.");
+  const removed = await removeDoNotContact({ workspaceId: workspace.id, actorId: user.id, id });
+  if (!removed) return fail("That entry is no longer on the list.");
+  revalidatePath(routes.settingsOutreach);
+  return ok("Removed from the list.");
 }
