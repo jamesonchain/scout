@@ -1,8 +1,8 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
 import { after } from "next/server";
-import { inngest } from "@/inngest/client";
 import { scanRequested } from "@/inngest/events";
+import { sendJobs } from "@/inngest/send";
 import { failScan } from "./progress";
 import { runScanInline } from "./run";
 
@@ -15,7 +15,7 @@ import { runScanInline } from "./run";
 export async function enqueueScans(scanIds: string[], workspaceId: string): Promise<"queued" | "inline" | "failed"> {
   if (scanIds.length === 0) return "queued";
   try {
-    await inngest.send(scanIds.map((scanId) => scanRequested.create({ scanId, workspaceId })));
+    await sendJobs(scanIds.map((scanId) => scanRequested.create({ scanId, workspaceId })));
     return "queued";
   } catch (error) {
     Sentry.captureException(error, { level: "warning", tags: { area: "scan", fallback: "inline" } });
