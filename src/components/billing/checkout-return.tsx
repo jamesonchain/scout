@@ -4,6 +4,7 @@ import { CheckCircle2, Clock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { checkoutRecordedAction } from "@/app/(app)/settings/billing-actions";
+import { HomeActions } from "@/components/navigation/home-actions";
 import { Spinner } from "@/components/ui/spinner";
 
 const POLL_MS = 2_000;
@@ -55,9 +56,12 @@ export function CheckoutReturn({ checkoutId, recorded }: { checkoutId: string; r
   }[phase];
 
   return (
-    <div role="status" className="flex items-center gap-3 rounded-[10px] border bg-card px-4 py-3 text-sm">
-      {content.icon}
-      <p>{content.text}</p>
+    <div className="flex flex-wrap items-center gap-3 rounded-[10px] border bg-card px-4 py-3 text-sm">
+      <div role="status" className="flex items-center gap-3">
+        {content.icon}
+        <p>{content.text}</p>
+      </div>
+      <HomeActions signedIn className="justify-start sm:ml-auto" />
     </div>
   );
 }
