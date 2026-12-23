@@ -65,6 +65,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     business,
     site: signals?.html ?? null,
     brand: brandKit ? { socials: brandKit.socials } : null,
+    saved: lead.contacts,
   });
   const recipient = contacts.find((c) => c.type === "email")?.value ?? null;
 
