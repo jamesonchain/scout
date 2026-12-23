@@ -26,8 +26,8 @@ function fakeDeps(saved: Record<string, Partial<ChannelSettings>> = {}) {
       }
       return recorded;
     }),
-    push: vi.fn(async (..._args: Parameters<NotifyDeps["push"]>) => 1),
-    email: vi.fn(async (..._args: Parameters<NotifyDeps["email"]>) => ({ id: "em_1" })),
+    push: vi.fn<NotifyDeps["push"]>(async () => 1),
+    email: vi.fn<NotifyDeps["email"]>(async () => ({ id: "em_1" })),
     onError: vi.fn(),
   } satisfies NotifyDeps;
   return { deps, rows };
