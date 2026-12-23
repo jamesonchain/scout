@@ -57,7 +57,7 @@ export const FEATURES: readonly Feature[] = [
     title: "An Opportunity Score for every site, with fixes in plain English",
     description: `Scout loads each site like a visitor would, runs Google PageSpeed on phone and desktop, and checks ${categoryNames.length} areas: ${categoryNames.slice(0, -1).join(", ")} and ${categoryNames.at(-1)}.`,
     points: [
-      "One score from 0 to 100: the higher it is, the more the site needs you",
+      "One score from 0 to 100 that weighs the site's problems, the business's reviews and how you can reach it",
       "Every issue has a severity and a fix a business owner understands",
       "Desktop and phone screenshots, brand colors, logo and social links",
       `Scans are reused for ${SCAN_CACHE_DAYS} days, so a second look is free`,
