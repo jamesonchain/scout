@@ -7,7 +7,7 @@ import { toDemoLead } from "@/lib/samples";
 export function DemoSection() {
   return (
     <section id="demo" aria-label="Interactive demo" className="scroll-mt-20">
-      <Container size="xl" className="pb-16 sm:pb-24">
+      <Container className="pb-16 sm:pb-24">
         <DemoLead leads={SAMPLES.map(toDemoLead)} />
         <p className="mt-3 text-center text-xs text-muted-foreground">
           Real businesses, scanned by Scout. Click a lead, then step through what you would see in the app.
