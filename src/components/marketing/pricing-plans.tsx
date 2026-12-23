@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
@@ -75,9 +76,21 @@ function PlanCard({
         {toggle}
       </div>
       <div className="flex flex-col gap-1">
-        <p className="flex items-baseline gap-1">
-          <span className="num text-4xl font-semibold tracking-tight">{price.amount}</span>
-          <span className="text-sm text-muted-foreground">{plan.priceCents === 0 ? "free" : price.suffix}</span>
+        {/* Switching the Pro billing period slides the old price up and out, the new one in. */}
+        <p className="relative flex items-baseline">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <m.span
+              key={plan.id}
+              className="flex items-baseline gap-1"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              <span className="num text-4xl font-semibold tracking-tight">{price.amount}</span>
+              <span className="text-sm text-muted-foreground">{plan.priceCents === 0 ? "free" : price.suffix}</span>
+            </m.span>
+          </AnimatePresence>
         </p>
         <p className="text-sm text-muted-foreground">{note}</p>
       </div>
