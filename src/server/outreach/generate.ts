@@ -9,8 +9,10 @@ import { businesses, emailDrafts, issues, leadEvents, leads, reports, scans, use
 import { env } from "@/env";
 import { finalizeDraftBody } from "@/lib/outreach/finalize";
 import { pickPitchIssues } from "@/lib/outreach/pick-issues";
+import { outreachTemplate } from "@/lib/outreach/templates";
 import { siteHealthScore } from "@/lib/reports/health";
 import { AiError, getAi } from "@/server/ai";
+import { classifyAiFailure } from "@/server/ai/failure";
 import { writeAudit } from "@/server/audit/log";
 import { unlockLeads } from "@/server/credits/ledger";
 import { createReport } from "@/server/reports/create";
@@ -29,6 +31,8 @@ export type GenerateOutreachResult =
         | "rate_limited"
         | "ai_unavailable"
         | "ai_failed"
+        | "ai_billing"
+        | "ai_rate_limited"
         | "no_credits"
         | "do_not_contact";
     };
@@ -95,6 +99,8 @@ export async function generateOutreach(input: {
   workspaceId: string;
   leadId: string;
   actorId: string;
+  /** Fill the ready-made template instead of asking the AI, for when the AI is down. */
+  useTemplate?: boolean;
 }): Promise<GenerateOutreachResult> {
   const [recent] = await db
     .select({ n: count() })
@@ -123,23 +129,25 @@ export async function generateOutreach(input: {
   const senderName = row.workspace.ctaName?.trim() || actor?.name?.trim() || row.workspace.name;
   const reportUrl = row.report ? new URL(routes.report(row.report.slug), env.NEXT_PUBLIC_APP_URL).toString() : null;
 
+  const prompt = {
+    sender: { name: senderName, service, businessName: row.workspace.name, priceRange: row.workspace.priceRange },
+    business: {
+      name: row.business.name,
+      category: row.business.category,
+      city: row.business.city,
+      rating: row.business.rating,
+      reviewCount: row.business.reviewCount,
+      hasWebsite,
+    },
+    healthScore: row.scan?.categoryScores ? siteHealthScore(row.scan.categoryScores) : null,
+    issues: pickPitchIssues(scanIssues, service),
+  };
+
   let copy;
   try {
-    copy = await writeOutreachCopy({
-      workspaceId: input.workspaceId,
-      leadId: input.leadId,
-      sender: { name: senderName, service, businessName: row.workspace.name, priceRange: row.workspace.priceRange },
-      business: {
-        name: row.business.name,
-        category: row.business.category,
-        city: row.business.city,
-        rating: row.business.rating,
-        reviewCount: row.business.reviewCount,
-        hasWebsite,
-      },
-      healthScore: row.scan?.categoryScores ? siteHealthScore(row.scan.categoryScores) : null,
-      issues: pickPitchIssues(scanIssues, service),
-    });
+    copy = input.useTemplate
+      ? outreachTemplate(prompt)
+      : await writeOutreachCopy({ workspaceId: input.workspaceId, leadId: input.leadId, ...prompt });
   } catch (error) {
     if (error instanceof AiError) {
       // A refusal (bad key, no billing, blocked model) will not fix itself: tell whoever runs Scout.
@@ -147,7 +155,8 @@ export async function generateOutreach(input: {
         console.error("Outreach AI call refused:", error.cause ?? error);
         Sentry.captureException(error, { tags: { feature: "outreach" } });
       }
-      return { ok: false, reason: error.retryable ? "ai_failed" : "ai_unavailable" };
+      const failure = classifyAiFailure(error);
+      return { ok: false, reason: failure === "billing" ? "ai_billing" : failure === "rate_limit" ? "ai_rate_limited" : failure === "unavailable" ? "ai_unavailable" : "ai_failed" };
     }
     throw error;
   }
@@ -165,7 +174,7 @@ export async function generateOutreach(input: {
     leadId: input.leadId,
     reportId: row.report?.id ?? null,
     createdById: input.actorId,
-    model: getAi()?.model ?? null,
+    model: input.useTemplate ? "template" : (getAi()?.model ?? null),
   };
 
   await db.transaction(async (tx) => {

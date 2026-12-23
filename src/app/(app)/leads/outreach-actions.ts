@@ -25,23 +25,40 @@ const GENERATE_ERRORS: Record<Exclude<GenerateOutreachResult, { ok: true }>["rea
   locked: "Scan this lead before writing emails.",
   not_scanned: "Wait for the website scan to finish, then write the emails.",
   rate_limited: `These emails have been written ${OUTREACH_DAILY_LIMIT_PER_LEAD} times today. Edit them, or try again tomorrow.`,
-  ai_unavailable: "Email writing isn't available right now. Please try again later.",
-  ai_failed: "The writer didn't respond. Try again in a moment.",
+  ai_unavailable: "The AI writer isn't available right now.",
+  ai_failed: "The AI writer didn't respond. Try again in a moment.",
+  ai_billing: "AI billing not enabled: the AI provider behind Scout needs billing turned on before it can write.",
+  ai_rate_limited: "Rate limit reached: the AI writer is busy right now. Try again in a minute.",
   no_credits: "You're out of credits. Add credits to write emails for this lead.",
   do_not_contact: "This business is on your do not contact list, so Scout won't write to it.",
 };
 
-/** Writes (or rewrites) a lead's outreach drafts. */
-export async function generateOutreachAction(leadId: string): Promise<ActionResult> {
+/** AI failures where the ready-made template still works. */
+const TEMPLATE_FALLBACK = new Set(["ai_unavailable", "ai_failed", "ai_billing", "ai_rate_limited"]);
+
+export type GenerateActionResult = { ok: true } | { ok: false; error: string; templateAvailable?: boolean };
+
+/**
+ * Writes (or rewrites) a lead's outreach drafts with the AI, or with the
+ * ready-made template when asked. When the AI fails, says why and whether
+ * the template can stand in.
+ */
+export async function generateOutreachAction(leadId: string, options: { useTemplate?: boolean } = {}): Promise<GenerateActionResult> {
   const parsed = idSchema.safeParse(leadId);
   if (!parsed.success) return { ok: false, error: GENERATE_ERRORS.not_found };
 
   const { user, workspace } = await requireWorkspace();
   // Each lead already has a daily cap; this one caps AI calls across the whole workspace.
-  const slow = await rateLimitError("outreach", workspace.id);
+  const slow = options.useTemplate ? null : await rateLimitError("outreach", workspace.id);
   if (slow) return { ok: false, error: slow };
-  const result = await generateOutreach({ workspaceId: workspace.id, leadId: parsed.data, actorId: user.id });
-  return result.ok ? { ok: true } : { ok: false, error: GENERATE_ERRORS[result.reason] };
+  const result = await generateOutreach({
+    workspaceId: workspace.id,
+    leadId: parsed.data,
+    actorId: user.id,
+    useTemplate: options.useTemplate === true,
+  });
+  if (result.ok) return { ok: true };
+  return { ok: false, error: GENERATE_ERRORS[result.reason], templateAvailable: TEMPLATE_FALLBACK.has(result.reason) };
 }
 
 /** Saves edits to one draft's body. */
