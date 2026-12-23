@@ -10,6 +10,7 @@ const ITEMS = [
   { title: "Profile", href: routes.settingsProfile },
   { title: "Team", href: routes.settingsTeam },
   { title: "Branding", href: routes.settingsBranding },
+  { title: "Notifications", href: routes.settingsNotifications },
   { title: "Billing", href: routes.settingsBilling },
 ];
 
