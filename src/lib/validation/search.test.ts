@@ -12,6 +12,11 @@ describe("searchSchema", () => {
 
   it("defaults the radius", () => {
     expect(searchSchema.parse({ niche: "Dentists", location: "Austin" }).radiusKm).toBe(10);
+    expect(searchSchema.parse({ niche: "Dentists", location: "Austin", radiusKm: "" }).radiusKm).toBe(10);
+  });
+
+  it("accepts the whole area", () => {
+    expect(searchSchema.parse({ niche: "Salons", location: "Lagos, Nigeria", radiusKm: "0" }).radiusKm).toBe(0);
   });
 
   it("rejects radii that are not offered", () => {

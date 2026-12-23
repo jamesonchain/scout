@@ -12,11 +12,15 @@ const text = (label: string, min: number, max: number) =>
 export const searchSchema = z.object({
   niche: text("Niche", 2, 60),
   location: text("Location", 2, 100),
-  radiusKm: z.coerce
-    .number()
-    .int()
-    .refine((v) => (RADIUS_OPTIONS_KM as readonly number[]).includes(v), "Choose a radius from the list.")
-    .default(DEFAULT_RADIUS_KM),
+  // An empty field means "not chosen", not 0 (the whole area), so it is read as missing.
+  radiusKm: z.preprocess(
+    (v) => (v === "" || v === null ? undefined : v),
+    z.coerce
+      .number()
+      .int()
+      .refine((v) => (RADIUS_OPTIONS_KM as readonly number[]).includes(v), "Choose a radius from the list.")
+      .default(DEFAULT_RADIUS_KM),
+  ),
 });
 
 export type SearchInput = z.input<typeof searchSchema>;
