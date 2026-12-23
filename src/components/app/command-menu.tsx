@@ -176,12 +176,12 @@ export function CommandMenuButton() {
       variant="outline"
       onClick={() => setOpen(true)}
       className="h-8 w-full max-w-64 justify-start gap-2 px-2.5 text-muted-foreground sm:w-64"
-      aria-label="Open command menu"
       aria-keyshortcuts="Meta+K Control+K"
     >
       <Search aria-hidden="true" />
+      {/* The visible text is the name, as WCAG 2.5.3 asks; aria-keyshortcuts announces ⌘K. */}
       <span className="flex-1 truncate text-left font-normal">Search or jump to…</span>
-      <span className="hidden items-center gap-0.5 sm:flex">
+      <span className="hidden items-center gap-0.5 sm:flex" aria-hidden="true">
         <Kbd>⌘</Kbd>
         <Kbd>K</Kbd>
       </span>
