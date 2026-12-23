@@ -23,6 +23,17 @@ export const OUTREACH_LIMITS = {
   followUpBody: 1_200,
 } as const;
 
+/**
+ * Limits for WhatsApp and SMS outreach. A finished message (with the link,
+ * the sender's name and the opt out) stays under `message`; the model writes
+ * the body to the tighter `body` so there is room for those.
+ */
+export const MESSAGE_LIMITS = {
+  message: 300,
+  body: 180,
+  callScriptPart: 400,
+} as const;
+
 /** Times a lead's drafts can be written in 24 hours, so one lead cannot run up AI costs. */
 export const OUTREACH_DAILY_LIMIT_PER_LEAD = 5;
 
