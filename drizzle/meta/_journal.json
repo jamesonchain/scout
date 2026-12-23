@@ -155,6 +155,13 @@
       "when": 1798049495970,
       "tag": "0021_do_not_contact",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798066904152,
+      "tag": "0022_message_drafts",
+      "breakpoints": true
     }
   ]
 }
