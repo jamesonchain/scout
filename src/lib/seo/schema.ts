@@ -113,7 +113,6 @@ export function articleSchema(post: {
     description: post.description,
     url: absoluteUrl(post.path),
     mainEntityOfPage: absoluteUrl(post.path),
-    image: absoluteUrl(`${post.path}/opengraph-image`),
     datePublished: post.publishedAt,
     dateModified: post.updatedAt ?? post.publishedAt,
     author: { "@type": "Organization", name: post.author, url: absoluteUrl("/") },
