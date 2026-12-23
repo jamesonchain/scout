@@ -20,6 +20,8 @@ const GENERATE_ERRORS: Record<Exclude<GenerateOutreachResult, { ok: true }>["rea
   rate_limited: `These emails have been written ${OUTREACH_DAILY_LIMIT_PER_LEAD} times today. Edit them, or try again tomorrow.`,
   ai_unavailable: "Email writing isn't available right now. Please try again later.",
   ai_failed: "The writer didn't respond. Try again in a moment.",
+  no_credits: "You're out of credits. Add credits to write emails for this lead.",
+  do_not_contact: "This business is on your do not contact list, so Scout won't write to it.",
 };
 
 /** Writes (or rewrites) a lead's outreach drafts. */

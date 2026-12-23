@@ -12,13 +12,70 @@ import { pickPitchIssues } from "@/lib/outreach/pick-issues";
 import { siteHealthScore } from "@/lib/reports/health";
 import { AiError, getAi } from "@/server/ai";
 import { writeAudit } from "@/server/audit/log";
+import { unlockLeads } from "@/server/credits/ledger";
 import { createReport } from "@/server/reports/create";
 import { enqueueReportPreview } from "@/server/reports/enqueue";
+import { findDoNotContactBlock } from "./do-not-contact";
 import { writeOutreachCopy } from "./write";
 
 export type GenerateOutreachResult =
   | { ok: true; reportCreated: boolean }
-  | { ok: false; reason: "not_found" | "locked" | "not_scanned" | "rate_limited" | "ai_unavailable" | "ai_failed" };
+  | {
+      ok: false;
+      reason:
+        | "not_found"
+        | "locked"
+        | "not_scanned"
+        | "rate_limited"
+        | "ai_unavailable"
+        | "ai_failed"
+        | "no_credits"
+        | "do_not_contact";
+    };
+
+type Context = {
+  lead: typeof leads.$inferSelect;
+  business: typeof businesses.$inferSelect;
+  workspace: typeof workspaces.$inferSelect;
+  scan: typeof scans.$inferSelect | null;
+  report: { id: string; slug: string; created: boolean } | null;
+};
+
+/**
+ * The lead, business and workspace to write for. A business with a website
+ * needs its report (created first when there is none for the latest scan);
+ * one without a website has nothing to audit, so it is unlocked with one
+ * credit like a scan would, and pitched a first site instead.
+ */
+async function loadContext(input: { workspaceId: string; leadId: string; actorId: string }): Promise<Context | GenerateOutreachResult> {
+  const [base] = await db
+    .select({ lead: leads, business: businesses, workspace: workspaces })
+    .from(leads)
+    .innerJoin(businesses, eq(businesses.id, leads.businessId))
+    .innerJoin(workspaces, eq(workspaces.id, leads.workspaceId))
+    .where(and(eq(leads.id, input.leadId), eq(leads.workspaceId, input.workspaceId)))
+    .limit(1);
+  if (!base) return { ok: false, reason: "not_found" };
+  if (await findDoNotContactBlock(input.workspaceId, base.business.id)) return { ok: false, reason: "do_not_contact" };
+
+  if (!base.business.website) {
+    const unlocked = await unlockLeads({ workspaceId: input.workspaceId, leadIds: [input.leadId], actorId: input.actorId });
+    if (!unlocked.ok) return { ok: false, reason: "no_credits" };
+    return { ...base, scan: null, report: null };
+  }
+
+  const report = await createReport(input);
+  if (!report.ok) return { ok: false, reason: report.reason };
+  if (report.created) await enqueueReportPreview(report.reportId, input.workspaceId);
+  const [withScan] = await db
+    .select({ scan: scans })
+    .from(reports)
+    .innerJoin(scans, eq(scans.id, reports.scanId))
+    .where(eq(reports.id, report.reportId))
+    .limit(1);
+  if (!withScan) return { ok: false, reason: "not_found" };
+  return { ...base, scan: withScan.scan, report: { id: report.reportId, slug: report.slug, created: report.created } };
+}
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -28,9 +85,11 @@ function asService(value: string | null): ServiceId | null {
 
 /**
  * Writes a lead's outreach drafts: five subject lines, a first email in
- * each tone and two follow ups, all naming real audit findings and linking
- * the lead's report (created first when there is none for the latest
- * scan). Replaces the lead's earlier drafts.
+ * each tone and two follow ups. For a business with a website they name
+ * real audit findings and link the lead's report; for one without, they
+ * pitch a first site. Every draft ends with the sender's business details
+ * and an opt out. Refuses anyone on the do not contact list. Replaces the
+ * lead's earlier drafts.
  */
 export async function generateOutreach(input: {
   workspaceId: string;
@@ -50,44 +109,35 @@ export async function generateOutreach(input: {
     );
   if ((recent?.n ?? 0) >= OUTREACH_DAILY_LIMIT_PER_LEAD) return { ok: false, reason: "rate_limited" };
 
-  const report = await createReport(input);
-  if (!report.ok) return { ok: false, reason: report.reason };
-  if (report.created) await enqueueReportPreview(report.reportId, input.workspaceId);
-
-  const [row] = await db
-    .select({ lead: leads, business: businesses, workspace: workspaces, scan: scans })
-    .from(leads)
-    .innerJoin(businesses, eq(businesses.id, leads.businessId))
-    .innerJoin(workspaces, eq(workspaces.id, leads.workspaceId))
-    .innerJoin(reports, eq(reports.id, report.reportId))
-    .innerJoin(scans, eq(scans.id, reports.scanId))
-    .where(and(eq(leads.id, input.leadId), eq(leads.workspaceId, input.workspaceId)))
-    .limit(1);
-  if (!row) return { ok: false, reason: "not_found" };
+  const context = await loadContext(input);
+  if ("ok" in context) return context;
+  const row = context;
+  const hasWebsite = row.report !== null;
 
   const [scanIssues, actor] = await Promise.all([
-    db.select().from(issues).where(eq(issues.scanId, row.scan.id)).orderBy(asc(issues.sortOrder)),
+    row.scan ? db.select().from(issues).where(eq(issues.scanId, row.scan.id)).orderBy(asc(issues.sortOrder)) : [],
     db.query.users.findFirst({ where: eq(users.id, input.actorId), columns: { name: true } }),
   ]);
 
   const service = asService(row.workspace.serviceType);
   const senderName = row.workspace.ctaName?.trim() || actor?.name?.trim() || row.workspace.name;
-  const reportUrl = new URL(routes.report(report.slug), env.NEXT_PUBLIC_APP_URL).toString();
+  const reportUrl = row.report ? new URL(routes.report(row.report.slug), env.NEXT_PUBLIC_APP_URL).toString() : null;
 
   let copy;
   try {
     copy = await writeOutreachCopy({
       workspaceId: input.workspaceId,
       leadId: input.leadId,
-      sender: { name: senderName, service, businessName: row.workspace.name },
+      sender: { name: senderName, service, businessName: row.workspace.name, priceRange: row.workspace.priceRange },
       business: {
         name: row.business.name,
         category: row.business.category,
         city: row.business.city,
         rating: row.business.rating,
         reviewCount: row.business.reviewCount,
+        hasWebsite,
       },
-      healthScore: row.scan.categoryScores ? siteHealthScore(row.scan.categoryScores) : null,
+      healthScore: row.scan?.categoryScores ? siteHealthScore(row.scan.categoryScores) : null,
       issues: pickPitchIssues(scanIssues, service),
     });
   } catch (error) {
@@ -102,12 +152,18 @@ export async function generateOutreach(input: {
     throw error;
   }
 
-  const fill = (body: string) => finalizeDraftBody(body, { reportUrl, senderName });
+  const fill = (body: string) =>
+    finalizeDraftBody(body, {
+      reportUrl,
+      senderName,
+      businessName: row.workspace.name,
+      address: row.workspace.senderAddress,
+    });
   const [firstSubject] = copy.subjects;
   const shared = {
     workspaceId: input.workspaceId,
     leadId: input.leadId,
-    reportId: report.reportId,
+    reportId: row.report?.id ?? null,
     createdById: input.actorId,
     model: getAi()?.model ?? null,
   };
@@ -137,7 +193,7 @@ export async function generateOutreach(input: {
       leadId: input.leadId,
       actorId: input.actorId,
       type: "email_drafted",
-      data: { reportId: report.reportId },
+      data: { reportId: row.report?.id ?? null },
     });
     await writeAudit(
       {
@@ -151,5 +207,5 @@ export async function generateOutreach(input: {
     );
   });
 
-  return { ok: true, reportCreated: report.created };
+  return { ok: true, reportCreated: row.report?.created ?? false };
 }
