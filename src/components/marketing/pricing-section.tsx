@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { PricingPlans } from "@/components/marketing/pricing-plans";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { Reveal } from "@/components/motion/reveal";
 import { routes } from "@/config/routes";
 
 /** The plans, the same component and config as the pricing page. */
@@ -10,12 +11,14 @@ export function PricingSection() {
   return (
     <section id="pricing" aria-labelledby="home-pricing-heading" className="scroll-mt-20 border-t">
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
-        <SectionHeading
-          id="home-pricing-heading"
-          eyebrow="Pricing"
-          title="Pay for the leads you scan"
-          description="Searching is free and credits never expire. Pay once, or go Pro for leads every month."
-        />
+        <Reveal>
+          <SectionHeading
+            id="home-pricing-heading"
+            eyebrow="Pricing"
+            title="Pay for the leads you scan"
+            description="Searching is free and credits never expire. Pay once, or go Pro for leads every month."
+          />
+        </Reveal>
         <PricingPlans />
         <Link
           href={routes.pricing}
