@@ -97,6 +97,12 @@ export type BrandData = {
 };
 
 /** The input to the scoring engine: every check for one site. */
+/** What a public listing (Google Maps, OpenStreetMap) says about the business, when Scout has it. */
+export type ListingSignals = {
+  rating: number | null;
+  reviewCount: number | null;
+};
+
 export type ScanInput = {
   url: string;
   html: HtmlSignals | null;
@@ -106,6 +112,8 @@ export type ScanInput = {
   links: LinkCheckResult | null;
   /** The scan date, so the copyright check is deterministic in tests. */
   now: Date;
+  /** Reviews on the business's public listing; missing when no listing had them. */
+  listing?: ListingSignals | null;
 };
 
 export type IssueDraft = {

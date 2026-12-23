@@ -31,4 +31,18 @@ describe("scoreTrust", () => {
   it("flags missing social links", () => {
     expect(withHtml({ socials: [] }).issues).toMatchObject([{ code: "no_social_links", severity: "low" }]);
   });
+
+  it("flags a listing with no or few reviews", () => {
+    const none = scoreTrust(healthyInput({ listing: { rating: null, reviewCount: 0 } }));
+    expect(none.issues.map((i) => [i.code, i.severity])).toEqual([["few_listing_reviews", "medium"]]);
+    const few = scoreTrust(healthyInput({ listing: { rating: 4.8, reviewCount: 3 } }));
+    expect(few.issues[0]?.description).toContain("only 3 reviews");
+    expect(few.issues[0]?.severity).toBe("low");
+  });
+
+  it("leaves well reviewed and unknown listings alone", () => {
+    expect(scoreTrust(healthyInput({ listing: { rating: 4.6, reviewCount: 120 } })).score).toBe(100);
+    expect(scoreTrust(healthyInput({ listing: { rating: null, reviewCount: null } })).score).toBe(100);
+    expect(scoreTrust(healthyInput()).score).toBe(100);
+  });
 });

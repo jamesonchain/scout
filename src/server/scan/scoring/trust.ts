@@ -1,8 +1,11 @@
 import type { CategoryResult, IssueDraft, ScanInput } from "../types";
 import { penaltyScore } from "./weights";
 
+/** Fewer reviews than this on a public listing is worth raising. */
+export const FEW_REVIEWS = 10;
+
 /** Social proof a first-time visitor looks for: reviews, testimonials, real profiles. */
-export function scoreTrust({ html }: ScanInput): CategoryResult {
+export function scoreTrust({ html, listing }: ScanInput): CategoryResult {
   if (!html) return { score: null, issues: [] };
   const issues: IssueDraft[] = [];
   const hasReviews = html.reviews.widgets.length > 0 || html.reviews.hasTestimonials || html.hasAggregateRating;
@@ -34,6 +37,21 @@ export function scoreTrust({ html }: ScanInput): CategoryResult {
       title: "No social profiles linked",
       description: "The site does not link to any social profiles, which visitors use to check that a business is active.",
       fix: "Link to active profiles such as Facebook, Instagram or Google Business in the footer.",
+    });
+  }
+  const reviews = listing?.reviewCount;
+  if (typeof reviews === "number" && reviews < FEW_REVIEWS) {
+    issues.push({
+      code: "few_listing_reviews",
+      category: "trust",
+      severity: reviews === 0 ? "medium" : "low",
+      title: reviews === 0 ? "No reviews on the business listing" : "Few reviews on the business listing",
+      description:
+        reviews === 0
+          ? "The business's map listing has no reviews yet, so people comparing local options have nothing to go on."
+          : `The business's map listing has only ${reviews} ${reviews === 1 ? "review" : "reviews"}, fewer than most competitors people compare it with.`,
+      fix: "Ask happy customers for a review with a short link after each job, and link the listing from the website.",
+      evidence: { reviewCount: reviews },
     });
   }
   return { score: penaltyScore(issues), issues };
