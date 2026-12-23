@@ -8,7 +8,7 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SUGGESTED_NICHES } from "@/config/onboarding";
-import { DEFAULT_RADIUS_KM, RADIUS_OPTIONS_KM } from "@/config/search";
+import { DEFAULT_RADIUS_KM, RADIUS_OPTIONS_KM, WHOLE_AREA_KM } from "@/config/search";
 import { cn } from "@/lib/utils";
 
 /**
@@ -58,7 +58,7 @@ export function SearchForm({ defaults }: { defaults: { niche?: string | null; lo
       </div>
 
       <div className="grid gap-6 sm:grid-cols-[1fr_10rem]">
-        <FormField id="location" label="Location" hint="A city and region, like Austin, TX." error={errors.location}>
+        <FormField id="location" label="Location" hint="Anywhere in the world: a city, region or country, like Manchester, UK or Lagos, Nigeria." error={errors.location}>
           <div className="relative">
             <MapPin
               className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -85,7 +85,13 @@ export function SearchForm({ defaults }: { defaults: { niche?: string | null; lo
             <SelectContent>
               {RADIUS_OPTIONS_KM.map((km) => (
                 <SelectItem key={km} value={String(km)}>
-                  <span className="num">{km}</span> km
+                  {km === WHOLE_AREA_KM ? (
+                    "Whole area"
+                  ) : (
+                    <>
+                      <span className="num">{km}</span> km
+                    </>
+                  )}
                 </SelectItem>
               ))}
             </SelectContent>
