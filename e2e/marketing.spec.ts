@@ -1,0 +1,126 @@
+import { expect, test } from "@playwright/test";
+import { getPlan } from "../src/config/plans";
+import { planPriceParts } from "../src/lib/pricing";
+
+const PAGES = [
+  "/",
+  "/features",
+  "/pricing",
+  "/examples",
+  "/examples/paul-calder-dental-leeds",
+  "/for/web-designers",
+  "/for/seo-freelancers",
+  "/for/agencies",
+  "/blog",
+  "/blog/how-the-opportunity-score-works",
+  "/changelog",
+  "/help",
+  "/help/credits",
+  "/privacy",
+  "/terms",
+  "/refund-policy",
+];
+
+test.describe("marketing pages", () => {
+  for (const path of PAGES) {
+    test(`${path} renders with one h1, an absolute canonical and a share image`, async ({ page }) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(200);
+      await expect(page.locator("h1")).toHaveCount(1);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /^https?:\/\/[^/]+/);
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https?:\/\/.+opengraph-image/);
+      // Nothing may push the page wider than the screen.
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+
+  test("an unknown blog post is a 404", async ({ page }) => {
+    const response = await page.goto("/blog/not-a-real-post");
+    expect(response?.status()).toBe(404);
+  });
+});
+
+test.describe("pricing", () => {
+  test("shows the prices from the shared plan config", async ({ page }) => {
+    await page.goto("/pricing");
+    for (const [id, title] of [
+      ["starter", "Starter"],
+      ["pro_monthly", "Pro"],
+      ["agency", "Agency"],
+    ] as const) {
+      await expect(page.getByLabel(`${title} plan`)).toContainText(planPriceParts(getPlan(id)).amount);
+    }
+    await expect(page.getByText(`${planPriceParts(getPlan("topup")).amount}, on any plan`).first()).toBeVisible();
+  });
+
+  test("switches Pro to yearly billing", async ({ page }) => {
+    await page.goto("/pricing");
+    const pro = page.getByLabel("Pro plan");
+    await pro.getByRole("radio", { name: "Yearly" }).click();
+    await expect(pro).toContainText(planPriceParts(getPlan("pro_yearly")).amount);
+    await expect(pro).toContainText("/year");
+  });
+});
+
+test.describe("home demo", () => {
+  test("steps through a real lead without signing up", async ({ page }) => {
+    await page.goto("/");
+    const demo = page.locator("#demo");
+    await expect(demo.getByRole("tab", { name: /Score/ })).toHaveAttribute("aria-selected", "true");
+
+    await demo.getByRole("button", { name: /Next: Issues/ }).click();
+    await expect(demo.getByRole("tab", { name: /Issues/ })).toHaveAttribute("aria-selected", "true");
+
+    await demo.getByRole("tab", { name: /Pitch/ }).click();
+    await demo.getByRole("radio", { name: /direct/i }).click();
+    await expect(demo.getByRole("radio", { name: /direct/i })).toHaveAttribute("aria-checked", "true");
+
+    await demo.getByRole("button", { name: /Paul Calder Dental/ }).click();
+    await expect(demo.getByRole("heading", { name: "Paul Calder Dental" })).toBeVisible();
+    // The last step links to the full sample report.
+    await demo.getByRole("tab", { name: /Pitch/ }).click();
+    await expect(demo.getByRole("link", { name: /Open the full report/ })).toHaveAttribute(
+      "href",
+      "/examples/paul-calder-dental-leeds",
+    );
+  });
+
+  test("tabs move with the arrow keys", async ({ page }) => {
+    await page.goto("/");
+    const demo = page.locator("#demo");
+    await demo.getByRole("tab", { name: /Score/ }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(demo.getByRole("tab", { name: /Issues/ })).toBeFocused();
+    await expect(demo.getByRole("tab", { name: /Issues/ })).toHaveAttribute("aria-selected", "true");
+  });
+});
+
+test.describe("seo files", () => {
+  test("the sitemap lists public pages with absolute urls", async ({ request }) => {
+    const response = await request.get("/sitemap.xml");
+    expect(response.ok()).toBe(true);
+    const xml = await response.text();
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!);
+    expect(locs.length).toBeGreaterThan(15);
+    for (const loc of locs) expect(loc).toMatch(/^https?:\/\//);
+    expect(locs.some((loc) => loc.endsWith("/pricing"))).toBe(true);
+    expect(locs.some((loc) => loc.includes("/r/"))).toBe(false);
+  });
+
+  test("robots allows the site, blocks the app and points at the sitemap", async ({ request }) => {
+    const text = await (await request.get("/robots.txt")).text();
+    expect(text).toContain("Allow: /");
+    expect(text).toContain("Disallow: /api/");
+    expect(text).toContain("Disallow: /r/");
+    expect(text).toMatch(/Sitemap: https?:\/\/\S+\/sitemap\.xml/);
+  });
+
+  test("share images render as png", async ({ page, request }) => {
+    await page.goto("/pricing");
+    const url = await page.locator('meta[property="og:image"]').getAttribute("content");
+    const response = await request.get(new URL(url!).pathname);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toContain("image/png");
+  });
+});
