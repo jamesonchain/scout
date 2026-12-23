@@ -11,6 +11,7 @@ const VIA_LABEL: Record<string, string> = {
   maps: "Google Maps",
   search: "Web",
   osm: "OpenStreetMap",
+  places: "Google Places",
 };
 
 /** The businesses a search found, nearest first. */
