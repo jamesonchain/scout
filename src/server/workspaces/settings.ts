@@ -53,6 +53,25 @@ export async function updateBranding(input: {
   });
 }
 
+/** Saves what the sender charges and the business address outreach emails carry. Owners and admins only. */
+export async function updateOutreachSettings(input: {
+  workspaceId: string;
+  actor: { id: string; role: MemberRole };
+  priceRange: string | null;
+  senderAddress: string | null;
+}) {
+  if (!canManageWorkspace(input.actor.role)) throw new SettingsPermissionError();
+  await db
+    .update(workspaces)
+    .set({ priceRange: input.priceRange, senderAddress: input.senderAddress })
+    .where(eq(workspaces.id, input.workspaceId));
+  await writeAudit({
+    action: "workspace.outreach_updated",
+    workspaceId: input.workspaceId,
+    actorId: input.actor.id,
+  });
+}
+
 /** White label needs a plan that includes it. */
 export class WhiteLabelPlanError extends Error {
   constructor() {
