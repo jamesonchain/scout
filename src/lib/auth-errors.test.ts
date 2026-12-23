@@ -25,6 +25,10 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage("email_not_verified")).toMatch(/verified email/);
   });
 
+  it("explains a provider account that belongs to someone else", () => {
+    expect(authErrorMessage("account_already_linked_to_different_user")).toMatch(/different Scout account/);
+  });
+
   it("falls back to a generic message", () => {
     expect(authErrorMessage("SOMETHING_NEW")).toBe("We couldn't sign you in. Please try again.");
   });

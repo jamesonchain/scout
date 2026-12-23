@@ -13,6 +13,8 @@ export function authErrorMessage(code: string | null | undefined): string | null
     case "EMAIL_NOT_FOUND":
     case "EMAIL_NOT_VERIFIED":
       return "We need a verified email to sign you in. Verify your primary email with the provider, or use your email instead.";
+    case "ACCOUNT_ALREADY_LINKED_TO_DIFFERENT_USER":
+      return "That account is already connected to a different Scout account.";
     default:
       return "We couldn't sign you in. Please try again.";
   }
