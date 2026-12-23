@@ -1,4 +1,4 @@
-import { osmTagsForNiche } from "@/config/osm-niches";
+import { osmTagsForNiche } from "@/config/niches";
 import type { LatLng } from "@/lib/geo";
 import { DISCOVERY_USER_AGENT, type FetchLike, ProviderError } from "./http";
 
