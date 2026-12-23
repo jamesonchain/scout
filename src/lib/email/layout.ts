@@ -50,6 +50,12 @@ Need help? Write to <a href="mailto:${escapeHtml(siteConfig.supportEmail)}" styl
 </html>`;
 }
 
+/** Adds the support line to a plain text email, once. */
+export function withSupportLine(text: string): string {
+  const line = `Need help? Write to ${siteConfig.supportEmail}.`;
+  return text.includes(line) ? text : `${text.trimEnd()}\n\n${line}\n`;
+}
+
 /** Primary call-to-action button for emails. */
 export function emailButton(href: string, label: string): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;"><tr>

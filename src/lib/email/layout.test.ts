@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { siteConfig } from "@/config/site";
-import { EMAIL_LOGO_PATH, emailLayout } from "./layout";
+import { EMAIL_LOGO_PATH, emailLayout, withSupportLine } from "./layout";
 
 describe("emailLayout", () => {
   const html = emailLayout({ preheader: "Preview", body: "<p>Hello</p>" });
@@ -18,3 +18,12 @@ describe("emailLayout", () => {
     expect(html).not.toMatch(/support@localhost/);
   });
 });
+
+describe("withSupportLine", () => {
+  it("adds the support address to plain text once", () => {
+    const once = withSupportLine("Hello\n");
+    expect(once).toBe(`Hello\n\nNeed help? Write to ${siteConfig.supportEmail}.\n`);
+    expect(withSupportLine(once)).toBe(once);
+  });
+});
+
