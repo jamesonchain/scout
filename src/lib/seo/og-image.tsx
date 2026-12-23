@@ -1,6 +1,7 @@
 import "server-only";
 import { ImageResponse } from "next/og";
-import { siteConfig } from "@/config/site";
+import { BRAND_ORANGE, S_PATH, S_VIEWBOX } from "@/components/brand/logo";
+import { siteDomain } from "@/config/site";
 import { opportunityTone } from "@/lib/score";
 import { loadGeistFonts } from "@/server/images/fonts";
 
@@ -8,16 +9,20 @@ export const OG_SIZE = { width: 1200, height: 630 } as const;
 export const OG_CONTENT_TYPE = "image/png";
 
 const ZINC_950 = "#09090b";
+const ZINC_50 = "#fafafa";
+const ZINC_200 = "#e4e4e7";
 const ZINC_400 = "#a1a1aa";
 const ZINC_800 = "#27272a";
 
 export type OgImageInput = {
-  /** Small label above the title, such as the page section. */
-  eyebrow: string;
+  /** The page title or tagline, under the logo. */
   title: string;
-  description?: string;
-  /** Optional score shown at the right, in Geist Mono. */
+  /** Optional score shown under the title, in Geist Mono. */
   score?: { value: number; label: string };
+  /** @deprecated The share card no longer shows it. */
+  eyebrow?: string;
+  /** @deprecated The share card no longer shows it. */
+  description?: string;
 };
 
 const TONE_COLORS = { good: "#22c55e", fair: "#f59e0b", poor: "#ef4444" } as const;
@@ -27,10 +32,36 @@ function scoreColor(value: number) {
   return TONE_COLORS[opportunityTone(value)];
 }
 
-/** Scout's Open Graph card: dark zinc, the viewfinder mark, one headline. */
-export async function ogImage({ eyebrow, title, description, score }: OgImageInput) {
+/**
+ * The full logo for Satori, which cannot align an image to a text baseline.
+ * At line height 1, Geist's baseline sits 0.145em above the bottom of the
+ * line, so the S is lifted by that less its 0.012em overshoot. Sizes match
+ * the <Logo> component.
+ */
+function OgLogo({ fontSize }: { fontSize: number }) {
+  const height = fontSize * 0.674;
+  return (
+    <div style={{ display: "flex", alignItems: "flex-end", color: ZINC_50 }}>
+      <svg
+        viewBox={S_VIEWBOX}
+        width={(height * 51) / 78}
+        height={height}
+        style={{ marginBottom: fontSize * 0.133, marginRight: fontSize * 0.002 }}
+      >
+        <path d={S_PATH} fill="none" stroke={BRAND_ORANGE} strokeWidth="14" strokeLinecap="round" />
+        <circle cx="31" cy="70" r="10" fill={ZINC_50} />
+      </svg>
+      <span style={{ fontSize, fontWeight: 700, letterSpacing: "-0.05em", lineHeight: 1 }}>cout</span>
+    </div>
+  );
+}
+
+/**
+ * Scout's share card, after brand/og-image-1200x630.png: near-black, the
+ * full logo, the page title and the domain in orange, all centered.
+ */
+export async function ogImage({ title, score }: OgImageInput) {
   const fonts = await loadGeistFonts();
-  const host = new URL(siteConfig.url).host;
 
   return new ImageResponse(
     (
@@ -40,61 +71,44 @@ export async function ogImage({ eyebrow, title, description, score }: OgImageInp
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
-          padding: 72,
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 44,
+          padding: "0 96px",
           backgroundColor: ZINC_950,
-          backgroundImage: `radial-gradient(circle at 100% 0%, rgba(249,115,22,0.22), transparent 45%)`,
-          color: "#fafafa",
           fontFamily: "Geist",
+          textAlign: "center",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
-            <rect width="24" height="24" rx="6" fill={siteConfig.accentColor} />
-            <path
-              d="M6.5 9.5v-3h3M14.5 6.5h3v3M17.5 14.5v3h-3M9.5 17.5h-3v-3"
-              stroke={ZINC_950}
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="12" cy="12" r="2" fill={ZINC_950} />
-          </svg>
-          <span style={{ fontSize: 32, fontWeight: 600, letterSpacing: -0.5 }}>{siteConfig.name}</span>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 48 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: score ? 780 : 1000 }}>
-            <span style={{ fontSize: 24, fontWeight: 500, color: siteConfig.accentColor }}>{eyebrow}</span>
-            <span style={{ fontSize: 64, fontWeight: 600, letterSpacing: -2, lineHeight: 1.05 }}>{title}</span>
-            {description ? (
-              <span style={{ fontSize: 28, color: ZINC_400, lineHeight: 1.35 }}>{description}</span>
-            ) : null}
+        <OgLogo fontSize={score ? 104 : 128} />
+        <span
+          style={{
+            fontSize: title.length > 60 ? 40 : 46,
+            fontWeight: 500,
+            letterSpacing: "-0.02em",
+            lineHeight: 1.2,
+            color: ZINC_200,
+            maxWidth: 960,
+          }}
+        >
+          {title}
+        </span>
+        {score ? (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 16,
+              padding: "12px 24px",
+              border: `1px solid ${ZINC_800}`,
+              borderRadius: 999,
+            }}
+          >
+            <span style={{ fontFamily: "Geist Mono", fontSize: 40, color: scoreColor(score.value) }}>{score.value}</span>
+            <span style={{ fontSize: 24, color: ZINC_400 }}>{score.label}</span>
           </div>
-          {score ? (
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-                gap: 8,
-                padding: "28px 36px",
-                border: `1px solid ${ZINC_800}`,
-                borderRadius: 20,
-              }}
-            >
-              <span style={{ fontFamily: "Geist Mono", fontSize: 96, color: scoreColor(score.value) }}>
-                {score.value}
-              </span>
-              <span style={{ fontSize: 22, color: ZINC_400 }}>{score.label}</span>
-            </div>
-          ) : null}
-        </div>
-
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: ZINC_400 }}>
-          <span>{siteConfig.tagline}</span>
-          <span>{host}</span>
-        </div>
+        ) : null}
+        <span style={{ fontSize: 30, fontWeight: 600, color: BRAND_ORANGE }}>{siteDomain()}</span>
       </div>
     ),
     { ...OG_SIZE, fonts: fonts.map(({ name, data, weight, style }) => ({ name, data, weight, style })) },
