@@ -19,10 +19,6 @@ export type OgImageInput = {
   title: string;
   /** Optional score shown under the title, in Geist Mono. */
   score?: { value: number; label: string };
-  /** @deprecated The share card no longer shows it. */
-  eyebrow?: string;
-  /** @deprecated The share card no longer shows it. */
-  description?: string;
 };
 
 const TONE_COLORS = { good: "#22c55e", fair: "#f59e0b", poor: "#ef4444" } as const;
