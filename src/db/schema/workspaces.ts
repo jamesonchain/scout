@@ -38,6 +38,12 @@ export const workspaces = pgTable("workspaces", {
   brandColor: text(),
   whiteLabel: boolean().notNull().default(false),
 
+  // Outreach: what the sender charges, and the business details every email must carry
+  /** Free text such as "$800 to $2,000"; the pitch quotes it as written. */
+  priceRange: text(),
+  /** The sender's business postal address for the email footer (CAN-SPAM asks for one). */
+  senderAddress: text(),
+
   ...timestamps,
 });
 
