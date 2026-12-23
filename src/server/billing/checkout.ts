@@ -50,7 +50,8 @@ export async function startCheckout(input: { workspaceId: string; actor: Actor; 
     customerName: input.actor.name,
     // Polar fills in {CHECKOUT_ID}, so the billing page can wait for that payment.
     successUrl: billingUrl("?checkout_id={CHECKOUT_ID}"),
-    returnUrl: billingUrl(),
+    // The back link in checkout: says nothing was charged and offers a way home.
+    returnUrl: billingUrl("?checkout=cancelled"),
   });
 
   await writeAudit({
