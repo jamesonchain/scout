@@ -2,7 +2,8 @@
 
 import { type RowSelectionState, type SortingState, useTable } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ChevronsUpDown, Download, SearchX } from "lucide-react";
-import { useMemo, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,8 @@ import {
   type LeadColumnId,
   type LeadsViewState,
   type SavedLeadsView,
+  viewFromSearchParams,
+  viewToSearchParams,
 } from "@/lib/leads/view-state";
 import { cn } from "@/lib/utils";
 import { leadColumns, leadFeatures } from "./lead-columns";
@@ -28,8 +31,18 @@ import { SavedViewsMenu } from "./saved-views-menu";
  * loaded rows so it is instant.
  */
 export function LeadsTable({ rows, views }: { rows: LeadRow[]; views: SavedLeadsView[] }) {
-  const [state, setState] = useState<LeadsViewState>(DEFAULT_VIEW);
-  const [activeViewId, setActiveViewId] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+  // The view lives in the URL, so Back and links to this page bring it back.
+  const [initial] = useState(() => viewFromSearchParams(new URLSearchParams(searchParams.toString())));
+  const [state, setState] = useState<LeadsViewState>(initial.state);
+  const [activeViewId, setActiveViewId] = useState<string | null>(initial.viewId);
+
+  useEffect(() => {
+    const query = viewToSearchParams(state, activeViewId).toString();
+    if (query === window.location.search.replace(/^\?/, "")) return;
+    window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
+  }, [state, activeViewId, pathname]);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const data = useMemo(() => filterLeads(rows, state), [rows, state]);
