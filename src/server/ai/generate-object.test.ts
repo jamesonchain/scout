@@ -34,6 +34,19 @@ describe("generateObject", () => {
     expect(onCost).toHaveBeenCalledWith({ model: "gemini-3.5-flash-lite", usage, costMicroUsd: 550, attempt: 1 });
   });
 
+  it("bills the model that answered when a fallback did", async () => {
+    const onCost = vi.fn<CostSink>().mockResolvedValue();
+    const answer = { text: '{"headline":"Hi"}', usage, model: "gemma-4-31b-it", fallbackFrom: "gemini-3.5-flash-lite" };
+    await generateObject({ ...base, provider: provider(answer), onCost });
+    expect(onCost).toHaveBeenCalledWith({
+      model: "gemma-4-31b-it",
+      usage,
+      costMicroUsd: 550,
+      attempt: 1,
+      fallbackFrom: "gemini-3.5-flash-lite",
+    });
+  });
+
   it("retries once when the answer fails validation, billing both calls", async () => {
     const onCost = vi.fn<CostSink>().mockResolvedValue();
     const p = provider({ text: '{"headline":""}', usage }, { text: '{"headline":"Fixed"}', usage });

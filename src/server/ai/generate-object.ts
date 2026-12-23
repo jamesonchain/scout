@@ -3,7 +3,15 @@ import { aiCostMicroUsd } from "@/config/ai";
 import { parseModelJson, toModelSchema } from "./schema";
 import { AiError, type AiProvider, type AiUsage } from "./types";
 
-export type CostSink = (call: { model: string; usage: AiUsage; costMicroUsd: number; attempt: number }) => Promise<void>;
+export type CostSink = (call: {
+  /** The model that answered and was billed. */
+  model: string;
+  usage: AiUsage;
+  costMicroUsd: number;
+  attempt: number;
+  /** The model asked first, when a fallback answered instead. */
+  fallbackFrom?: string;
+}) => Promise<void>;
 
 export type GenerateObjectInput<T> = {
   provider: AiProvider;
@@ -46,11 +54,13 @@ export async function generateObject<T>(input: GenerateObjectInput<T>): Promise<
       continue;
     }
 
+    const model = response.model ?? input.provider.model;
     await input.onCost({
-      model: input.provider.model,
+      model,
       usage: response.usage,
-      costMicroUsd: aiCostMicroUsd(input.provider.model, response.usage),
+      costMicroUsd: aiCostMicroUsd(model, response.usage),
       attempt,
+      ...(response.fallbackFrom ? { fallbackFrom: response.fallbackFrom } : {}),
     });
 
     try {
