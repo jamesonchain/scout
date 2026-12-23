@@ -16,12 +16,18 @@ import {
 test.skip(({ isMobile }) => isMobile, "Runs once, without a browser.");
 
 const github = new FakeGitHub();
-const { auth, pool } = createLinkingAuth(github, { emailLink: true });
-const strict = createLinkingAuth(github, { emailLink: false });
 const realFetch = globalThis.fetch;
-const created: string[] = [];
+type Linking = ReturnType<typeof createLinkingAuth>;
+// Made per group of tests: Playwright may run a file's hooks more than once in one worker.
+let auth: Linking["auth"];
+let pool: Linking["pool"];
+let strict: Linking;
+let created: string[] = [];
 
 test.beforeAll(() => {
+  ({ auth, pool } = createLinkingAuth(github, { emailLink: true }));
+  strict = createLinkingAuth(github, { emailLink: false });
+  created = [];
   // Better Auth swaps the code for a token with the global fetch.
   globalThis.fetch = (input, init) => {
     const url = input instanceof Request ? input.url : String(input);
@@ -220,7 +226,7 @@ test.describe("connecting GitHub from settings", () => {
 });
 
 test.describe("disconnecting a sign in method", () => {
-  async function signedInWith(instance: typeof auth, providerIds: string[]) {
+  async function signedInWith(instance: Linking["auth"], providerIds: string[]) {
     const email = linkingEmail("unlink");
     const user = await seedUser(email);
     const ctx = await instance.$context;
