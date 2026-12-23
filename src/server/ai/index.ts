@@ -1,9 +1,10 @@
 import "server-only";
-import { DEFAULT_AI_MODEL } from "@/config/ai";
+import { DEFAULT_AI_FALLBACK_MODEL, DEFAULT_AI_MODEL } from "@/config/ai";
 import { env } from "@/env";
 import { isOfflineE2e } from "@/lib/offline-e2e";
 import { offlineAi } from "@/server/e2e/offline-ai";
 import { recordCost } from "@/server/usage/record-cost";
+import { createFallbackProvider } from "./fallback";
 import type { CostSink } from "./generate-object";
 import { createGeminiProvider, geminiClient } from "./gemini";
 import type { AiProvider } from "./types";
@@ -13,14 +14,21 @@ export { AiError, type AiProvider } from "./types";
 
 let provider: AiProvider | null = null;
 
-/** The configured AI provider, or null when AI_API_KEY is not set. Offline e2e runs get offlineAi. */
+/**
+ * The configured AI provider, or null when AI_API_KEY is not set. AI_MODEL
+ * answers first; on a rate limit or quota error the same request goes to
+ * AI_FALLBACK_MODEL. Offline e2e runs get offlineAi.
+ */
 export function getAi(): AiProvider | null {
   if (isOfflineE2e()) return offlineAi;
   if (!env.AI_API_KEY) return null;
-  provider ??= createGeminiProvider({
-    client: geminiClient(env.AI_API_KEY),
-    model: env.AI_MODEL ?? DEFAULT_AI_MODEL,
-  });
+  if (!provider) {
+    const client = geminiClient(env.AI_API_KEY);
+    const model = env.AI_MODEL ?? DEFAULT_AI_MODEL;
+    const fallbackModel = env.AI_FALLBACK_MODEL ?? DEFAULT_AI_FALLBACK_MODEL;
+    const primary = createGeminiProvider({ client, model });
+    provider = fallbackModel === model ? primary : createFallbackProvider(primary, createGeminiProvider({ client, model: fallbackModel }));
+  }
   return provider;
 }
 
