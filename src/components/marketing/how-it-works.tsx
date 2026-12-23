@@ -1,0 +1,38 @@
+import { Container } from "@/components/layout/container";
+import { SectionHeading } from "@/components/marketing/section-heading";
+import { CATEGORY_ORDER } from "@/config/score-categories";
+
+const STEPS = [
+  {
+    title: "Search a niche and a city",
+    body: "Type “dentists” and “Leeds”. Scout pulls the local businesses that list a website and drops duplicates.",
+  },
+  {
+    title: "Scan and score each site",
+    body: `Scout checks ${CATEGORY_ORDER.length} areas, from speed and mobile to booking and trust, and gives each lead an Opportunity Score from 0 to 100.`,
+  },
+  {
+    title: "Send the report, track the deal",
+    body: "Share a report in the business's own colors, send a drafted email from your own inbox, and move the deal to won.",
+  },
+] as const;
+
+/** Three steps from an empty search box to a signed client. */
+export function HowItWorks() {
+  return (
+    <section aria-labelledby="how-heading" className="border-t">
+      <Container className="flex flex-col gap-12 py-16 sm:py-24">
+        <SectionHeading id="how-heading" eyebrow="How it works" title="From a city to a client in three steps" />
+        <ol className="grid gap-px overflow-hidden rounded-[10px] border bg-border md:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="flex flex-col gap-3 bg-card p-6 sm:p-8">
+              <span className="num text-sm text-brand-text">{String(index + 1).padStart(2, "0")}</span>
+              <h3 className="text-lg font-medium">{step.title}</h3>
+              <p className="text-sm text-muted-foreground text-pretty">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </Container>
+    </section>
+  );
+}
