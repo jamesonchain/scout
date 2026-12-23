@@ -29,6 +29,8 @@ export type HtmlSignals = {
   hasAggregateRating: boolean;
   hasAddress: boolean;
   forms: { total: number; contactForms: number };
+  /** The page links to a contact page, where a form may be even if this page has none. */
+  contactPageLink: boolean;
   phoneLinks: string[];
   emailLinks: string[];
   booking: { providers: string[]; hasBookingLink: boolean };

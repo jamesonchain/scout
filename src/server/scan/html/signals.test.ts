@@ -76,6 +76,7 @@ describe("extractHtmlSignals on an old site", () => {
     expect(s.forms).toEqual({ total: 0, contactForms: 0 });
     expect(s.phoneLinks).toEqual([]);
     expect(s.booking.hasBookingLink).toBe(false);
+    expect(s.contactPageLink).toBe(false);
     expect(s.reviews).toEqual({ widgets: [], hasTestimonials: false });
   });
 
@@ -196,6 +197,27 @@ describe("booking links", () => {
     "does not count a link to %s",
     (href) => {
       expect(booking(href)).toBe(false);
+    },
+  );
+});
+
+describe("contact page links", () => {
+  const contact = (anchor: string) =>
+    extractHtmlSignals(`<!DOCTYPE html><html><body>${anchor}</body></html>`, "https://example.com/", now).contactPageLink;
+
+  it.each([
+    '<a href="/contact/">Get in touch</a>',
+    '<a href="https://example.com/contact-us">Reach us</a>',
+    '<a href="/contact.html">Here</a>',
+    '<a href="/get-in-touch">Contact us</a>',
+  ])("finds %s", (anchor) => {
+    expect(contact(anchor)).toBe(true);
+  });
+
+  it.each(['<a href="mailto:hi@example.com">Contact</a>', '<a href="/contact-lenses">Lenses</a>', '<a href="/about">About</a>'])(
+    "ignores %s",
+    (anchor) => {
+      expect(contact(anchor)).toBe(false);
     },
   );
 });

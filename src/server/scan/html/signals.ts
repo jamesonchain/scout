@@ -11,6 +11,9 @@ import {
 } from "@/config/site-signals";
 import type { HtmlSignals } from "../types";
 import { findCopyrightYear } from "./copyright";
+
+/** A link to a contact page: /contact, /contact-us, /contact.html and so on. */
+const CONTACT_PAGE_PATH = /\/contact(-us)?(\/|\.html?|\?|#|$)/i;
 import { detectJquery } from "./jquery";
 
 const LEGACY_TAGS = ["font", "center", "marquee", "blink", "frameset", "frame", "applet", "big", "tt", "strike"];
@@ -143,12 +146,16 @@ export function extractHtmlSignals(html: string, pageUrl: string, now: Date): Ht
   const socials = new Map<string, string>();
   let hasBookingLink = false;
   let quoteRequest = false;
+  let contactPageLink = false;
 
   for (const a of anchors) {
     const href = (a.getAttribute("href") ?? "").trim();
     const label = `${a.text} ${a.getAttribute("title") ?? ""} ${a.getAttribute("aria-label") ?? ""}`.replace(/\s+/g, " ");
     if (BOOKING_WORDS.test(label) || BOOKING_URL.test(href)) hasBookingLink = true;
     if (QUOTE_WORDS.test(label)) quoteRequest = true;
+    if (!/^(mailto|tel):/i.test(href) && (CONTACT_PAGE_PATH.test(href) || /^\s*contact( us)?\s*$/i.test(label))) {
+      contactPageLink = true;
+    }
     if (/^tel:/i.test(href)) {
       const number = decodeURIComponent(href.slice(4)).replace(/[^\d+]/g, "");
       if (number.length >= 7) phoneLinks.add(number);
@@ -223,6 +230,7 @@ export function extractHtmlSignals(html: string, pageUrl: string, now: Date): Ht
     hasAggregateRating: data.aggregateRating,
     hasAddress: data.address || root.querySelector("address") !== null,
     forms: { total: forms.length, contactForms: forms.filter(isContactForm).length },
+    contactPageLink,
     phoneLinks: [...phoneLinks],
     emailLinks: [...emailLinks],
     booking: { providers: bookingProviders, hasBookingLink: hasBookingLink || bookingProviders.length > 0 },

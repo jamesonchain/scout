@@ -23,6 +23,7 @@ export function healthySignals(overrides: Partial<HtmlSignals> = {}): HtmlSignal
     hasAggregateRating: true,
     hasAddress: true,
     forms: { total: 1, contactForms: 1 },
+    contactPageLink: true,
     phoneLinks: ["+15125550100"],
     emailLinks: ["hello@brightsmile.com"],
     booking: { providers: ["Calendly"], hasBookingLink: true },
