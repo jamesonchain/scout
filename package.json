@@ -23,7 +23,7 @@
     "samples:capture": "node --env-file=.env.local --conditions react-server --import tsx scripts/capture-samples.ts",
     "samples:drafts": "node --env-file=.env.local --conditions react-server --import tsx scripts/capture-sample-drafts.ts",
     "product:screenshots": "tsx scripts/capture-screenshots.ts",
-    "lighthouse": "tsx scripts/lighthouse.ts"
+    "lighthouse": "node scripts/lighthouse.mts"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
