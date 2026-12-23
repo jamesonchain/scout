@@ -47,11 +47,11 @@ export function OpportunityCell({
   const value = !scanning && score !== null && (status === "completed" || !hasWebsite) ? clampScore(score) : null;
 
   return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
+    <span className="flex items-center gap-2 whitespace-nowrap">
       <Bar score={value} />
       {value !== null ? (
         <>
-          <span className="num w-6 text-right text-sm font-medium">{value}</span>
+          <span className="num w-5 text-right text-sm font-medium">{value}</span>
           <span className="text-xs text-muted-foreground">{opportunityLabel(value)}</span>
         </>
       ) : scanning ? (
@@ -61,7 +61,7 @@ export function OpportunityCell({
         </span>
       ) : (
         <>
-          <span className="num w-6 text-right text-sm text-muted-foreground" aria-hidden="true">
+          <span className="num w-5 text-right text-sm text-muted-foreground" aria-hidden="true">
             –
           </span>
           <span className="text-xs text-muted-foreground">
