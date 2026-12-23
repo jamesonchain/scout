@@ -6,6 +6,7 @@
 import { spawn } from "node:child_process";
 import { loadEnvConfig } from "@next/env";
 import { isLocalDatabaseUrl } from "../src/lib/db-url";
+import { E2E_ADMIN_ENV } from "../e2e/support/admin-env";
 import { E2E_BILLING_ENV } from "../e2e/support/billing-env";
 
 loadEnvConfig(process.cwd());
@@ -21,8 +22,9 @@ const port = process.env.E2E_PORT ?? "3100";
 const child = spawn("pnpm", ["exec", "next", "start", "--port", port], {
   stdio: "inherit",
   // Billing uses a fake token and test products and secret, so tests can send
-  // signed webhooks and can never reach the real Polar sandbox.
-  env: { ...process.env, DATABASE_URL: url, ...E2E_BILLING_ENV },
+  // signed webhooks and can never reach the real Polar sandbox. Only the
+  // test admin is on the admin list.
+  env: { ...process.env, DATABASE_URL: url, ...E2E_BILLING_ENV, ...E2E_ADMIN_ENV },
 });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
