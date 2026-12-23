@@ -32,6 +32,11 @@ export const RATE_LIMITS = {
   proposalAccept: { limit: 10, windowSeconds: HOUR },
   /** Report PDF downloads from one IP address. */
   reportPdf: { limit: 30, windowSeconds: 10 * MINUTE },
+  /**
+   * Calls to OpenStreetMap's Nominatim geocoder, across all of Scout. Its
+   * usage policy allows one request per second.
+   */
+  nominatim: { limit: 1, windowSeconds: 1 },
   /** Report and proposal view pings from one IP address. */
   publicView: { limit: 120, windowSeconds: 10 * MINUTE },
 } as const satisfies Record<string, RateLimitRule>;
