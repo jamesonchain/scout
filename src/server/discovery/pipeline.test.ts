@@ -8,6 +8,7 @@ import lagosSalons from "./__fixtures__/overpass-lagos-salons.json";
 import manchesterPlumbers from "./__fixtures__/overpass-manchester-plumbers.json";
 import overpassFixture from "./__fixtures__/overpass.json";
 import searchFixture from "./__fixtures__/context-dev-search.json";
+import { isRelevantToNiche } from "./relevance";
 import {
   DiscoveryError,
   type DiscoveryDeps,
@@ -71,10 +72,14 @@ describe("discoverBusinesses", () => {
     expect(result.businesses.map((b) => b.name)).not.toContain("Peanut Plumbing, LLC");
   });
 
-  it("drops map listings that are not in the niche", async () => {
+  it("keeps map listings outside the niche after the ones in it", async () => {
     const { deps: d } = deps();
     const result = await discoverBusinesses(query, d);
-    expect(result.businesses.map((b) => b.name)).not.toContain("ABC Home & Commercial Services - Pest Control Department");
+    const names = result.businesses.map((b) => b.name);
+    const drainage = names.indexOf("The Austin Energetic Plumbers & Drain Cleaners");
+    expect(drainage).toBeGreaterThan(-1);
+    const relevant = result.businesses.filter((b) => isRelevantToNiche(b, query.niche));
+    expect(names.slice(0, relevant.length)).toEqual(relevant.map((b) => b.name));
   });
 
   it("asks for map listings only where OpenStreetMap is thin", async () => {
@@ -163,7 +168,9 @@ describe("discoverBusinesses", () => {
 
   it("caps results for development", async () => {
     const { deps: d } = deps({ maxResults: 5 });
-    expect((await discoverBusinesses(query, d)).businesses).toHaveLength(5);
+    const { businesses } = await discoverBusinesses(query, d);
+    expect(businesses.filter((b) => isRelevantToNiche(b, query.niche))).toHaveLength(5);
+    expect(businesses.length).toBeLessThanOrEqual(10);
   });
 
   it("reports progress in increasing order", async () => {

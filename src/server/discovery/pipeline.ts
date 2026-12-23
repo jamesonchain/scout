@@ -15,6 +15,9 @@ export const MAX_RESULTS = 100;
 /** A page stops once it has this many businesses, so the first results come back quickly. */
 export const PAGE_TARGET = 60;
 
+/** Most listings outside the niche kept per page, after the ones in it, for "show anyway". */
+export const OFF_NICHE_LIMIT = 20;
+
 /** Tiles searched together in one OpenStreetMap query (and one job step). */
 export const TILES_PER_BATCH = 4;
 
@@ -100,7 +103,10 @@ type BatchResult = { businesses: DiscoveredBusiness[]; warnings: string[]; attem
  * first. Each batch of tiles asks OpenStreetMap, which is free; where OSM
  * is thin, Google Maps listings through Context.dev fill in, and Google
  * Places when it is turned on. Businesses with and without websites are
- * kept, filtered to the niche and the area, and deduplicated.
+ * kept, filtered to the area and deduplicated. Listings outside the niche
+ * are kept too, after the ones in it and capped, so the leads table can
+ * hide them and still show them on request; only businesses in the niche
+ * count toward a page and the result cap.
  */
 export async function discoverBusinesses(
   query: DiscoveryQuery,
@@ -123,6 +129,7 @@ export async function discoverBusinesses(
   const tileKm = cursor.tileKm ?? chooseTileKm(area);
   const tiles = planTiles(area, location, tileKm);
   const firstPage = cursor.tilesDone === 0;
+  const inNiche = (businesses: DiscoveredBusiness[]) => businesses.filter((b) => isRelevantToNiche(b, query.niche));
 
   const found: DiscoveredBusiness[] = [];
   const warnings: string[] = [];
@@ -143,10 +150,10 @@ export async function discoverBusinesses(
     attempted += result.attempted;
     failed += result.failed;
     next += group.length;
-    if (dedupeBusinesses(found, location).length >= pageTarget) break;
+    if (inNiche(dedupeBusinesses(found, location)).length >= pageTarget) break;
   }
 
-  if (firstPage && deps.webSearch && dedupeBusinesses(found, location).length < WEB_SEARCH_BELOW) {
+  if (firstPage && deps.webSearch && inNiche(dedupeBusinesses(found, location)).length < WEB_SEARCH_BELOW) {
     const web = await step("web-search", async () => {
       await deps.onProgress(88, "Searching the web for business sites");
       try {
@@ -162,7 +169,7 @@ export async function discoverBusinesses(
       warnings.push(web.error);
       failed += 1;
     }
-    found.push(...web.businesses.filter((b) => isRelevantToNiche(b, query.niche)));
+    found.push(...web.businesses);
   }
 
   if (attempted > 0 && failed === attempted) {
@@ -170,7 +177,10 @@ export async function discoverBusinesses(
   }
 
   await deps.onProgress(90, "Removing duplicates");
-  const businesses = dedupeBusinesses(found, location).slice(0, maxResults);
+  const unique = dedupeBusinesses(found, location);
+  const onNiche = inNiche(unique);
+  const offNiche = unique.filter((b) => !onNiche.includes(b));
+  const businesses = [...onNiche.slice(0, maxResults), ...offNiche.slice(0, Math.min(OFF_NICHE_LIMIT, maxResults))];
   const sourceCounts: Record<string, number> = {};
   for (const b of businesses) sourceCounts[b.via] = (sourceCounts[b.via] ?? 0) + 1;
 
@@ -192,7 +202,8 @@ async function searchBatch(
     out.failed += 1;
   }
 
-  const sparse = (tile: Tile) => out.businesses.filter(inTile(tile)).length < SPARSE_PER_TILE;
+  const sparse = (tile: Tile) =>
+    out.businesses.filter((b) => inTile(tile)(b) && isRelevantToNiche(b, query.niche)).length < SPARSE_PER_TILE;
 
   if (deps.mapsListing) {
     for (const tile of tiles.filter(sparse)) {
@@ -203,7 +214,7 @@ async function searchBatch(
           await deps.onCost({ provider: "context_dev", operation: "google_maps_listing", units: paid.units });
         }
         out.businesses.push(
-          ...normalizeGooglePlaces(paid.data).filter((b) => isRelevantToNiche(b, query.niche) && inTile(tile)(b)),
+          ...normalizeGooglePlaces(paid.data).filter(inTile(tile)),
         );
       } catch (error) {
         out.warnings.push(`Google Maps: ${describe(error)}`);
@@ -218,7 +229,7 @@ async function searchBatch(
       try {
         const paid = await deps.places({ niche: query.niche, tile });
         if (paid.units > 0) await deps.onCost({ provider: "google_places", operation: "text_search", units: paid.units });
-        out.businesses.push(...normalizePlacesText(paid.data).businesses.filter((b) => isRelevantToNiche(b, query.niche)));
+        out.businesses.push(...normalizePlacesText(paid.data).businesses);
       } catch (error) {
         out.warnings.push(`Google Places: ${describe(error)}`);
         out.failed += 1;
