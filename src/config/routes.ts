@@ -2,6 +2,8 @@
 export const routes = {
   home: "/",
   login: "/login",
+  /** Same sign in steps, worded for someone new. */
+  signup: "/signup",
   onboarding: "/onboarding",
   overview: "/overview",
   searches: "/searches",

@@ -7,7 +7,7 @@ describe("isProtectedPath", () => {
     (path) => expect(isProtectedPath(path)).toBe(true),
   );
 
-  it.each(["/", "/login", "/r/abc123", "/p/abc123", "/pricing", "/overviewer", "/invite/tok"])(
+  it.each(["/", "/login", "/signup", "/r/abc123", "/p/abc123", "/pricing", "/overviewer", "/invite/tok"])(
     "leaves %s public",
     (path) => expect(isProtectedPath(path)).toBe(false),
   );
