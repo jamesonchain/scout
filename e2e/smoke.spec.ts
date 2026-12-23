@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("smoke", () => {
-  test("home page renders the brand and how it works", async ({ page }) => {
+  test("home page renders the headline and how it works", async ({ page }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/Scout/);
-    await expect(page.getByRole("heading", { level: 1, name: "Scout" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "How it works" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /Find local businesses with weak websites/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "From a city to a client in three steps" })).toBeVisible();
   });
 
   test("theme can be switched to dark", async ({ page }) => {
