@@ -17,7 +17,7 @@ export function AppTopbar({
       <SidebarTrigger aria-label="Toggle sidebar" />
       <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-center" />
       <CommandMenuButton />
-      <div className="ml-auto flex items-center gap-1.5">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <CreditsMeter balance={credits.balance} granted={credits.granted} />
         <ThemeToggle />
         <UserMenu user={user} />
