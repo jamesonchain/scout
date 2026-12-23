@@ -2,7 +2,7 @@ import { CalendarClock, CheckCircle2, Mail } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LogoMark } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { AcceptForm } from "@/components/proposals/accept-form";
 import { ViewBeacon } from "@/components/tracking/view-beacon";
 import { siteConfig } from "@/config/site";
@@ -222,8 +222,7 @@ export default async function PublicProposalPage({ params }: PageProps<"/p/[slug
       {data.whiteLabel ? null : (
         <footer className="border-t py-6 text-center text-xs text-muted-foreground">
           <Link href="/" target="_blank" className="inline-flex items-center gap-1.5 hover:text-foreground">
-            <LogoMark className="size-3.5" />
-            {data.watermark ? `Made with ${siteConfig.name}` : `Sent with ${siteConfig.name}`}
+            {data.watermark ? "Made with" : "Sent with"} <Logo size={13} />
           </Link>
         </footer>
       )}
