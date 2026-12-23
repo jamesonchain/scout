@@ -6,7 +6,7 @@ websites, audit them in seconds, send a branded report and close the deal.
 **Stack:** Next.js (App Router, server actions) · TypeScript strict ·
 Tailwind CSS v4 · shadcn/ui on Radix · Drizzle ORM on Postgres (Neon) ·
 Better Auth · Inngest · Cloudflare R2 · Resend · Polar · Google Gemini ·
-PostHog · Sentry · Vitest · Playwright. Deploys to Vercel.
+PostHog · Sentry · Vitest · Playwright. Deploys to Netlify.
 
 Product and engineering decisions are logged in [DECISIONS.md](DECISIONS.md).
 
