@@ -62,4 +62,26 @@ describe("finalizeDraftBody", () => {
   it("always ends with the opt-out line", () => {
     expect(finalizeDraftBody("{{report_link}} {{sender_name}}", values).endsWith(OPT_OUT_LINE)).toBe(true);
   });
+
+  it("adds the sender's business and postal address under the name", () => {
+    const out = finalizeDraftBody("Hi there,\n{{report_link}}\n\nBest,\n{{sender_name}}", {
+      ...values,
+      businessName: "Pixel Studio",
+      address: "12 Mill Lane\nLeeds LS1 4AB\n",
+    });
+    expect(out).toBe(`Hi there,\n${values.reportUrl}\n\nBest,\nErin Lee\nPixel Studio\n12 Mill Lane\nLeeds LS1 4AB\n\n${OPT_OUT_LINE}`);
+  });
+
+  it("leaves the business name out when it is the sender's own name", () => {
+    const out = finalizeDraftBody("{{report_link}}\n{{sender_name}}", { ...values, businessName: "Erin Lee", address: null });
+    expect(out.endsWith(`Erin Lee\n\n${OPT_OUT_LINE}`)).toBe(true);
+  });
+
+  it("drops the report link line when there is no report", () => {
+    const out = finalizeDraftBody("Hi there,\n\nSee it here:\n{{report_link}}\n\nBest,\n{{sender_name}}", { ...values, reportUrl: null });
+    expect(out).not.toMatch(/report|\{\{/i);
+    expect(out).not.toContain("Here's the full audit");
+    expect(out.endsWith(`Erin Lee\n\n${OPT_OUT_LINE}`)).toBe(true);
+  });
 });
+
