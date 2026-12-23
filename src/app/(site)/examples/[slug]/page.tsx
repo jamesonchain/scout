@@ -2,7 +2,7 @@ import { ArrowLeft, Info } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LogoMark } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { SampleCta } from "@/components/marketing/sample-cta";
 import { ReportView } from "@/components/reports/report-view";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -61,7 +61,7 @@ export default async function ExamplePage({ params }: PageProps<"/examples/[slug
         footer={
           <footer className="flex flex-col items-center gap-3 border-t px-4 py-8 text-center text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
-              <LogoMark className="size-4" />
+              <Logo variant="mark" size={18} />
               Audit by {siteConfig.name}, {sampleAuditDate(sample)}. Websites change; this is a snapshot.
             </span>
             <span className="max-w-md text-pretty">
