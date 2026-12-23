@@ -12,6 +12,8 @@ import {
 } from "@tanstack/react-table";
 import { Star } from "lucide-react";
 import Link from "next/link";
+import { ContactFoundBadge } from "@/components/leads/contact-found-badge";
+import { NoWebsiteBadge } from "@/components/leads/no-website-badge";
 import { ScanStatusCell } from "@/components/scans/scan-status-cell";
 import { Checkbox } from "@/components/ui/checkbox";
 import { routes } from "@/config/routes";
@@ -64,6 +66,12 @@ export const leadColumns = helper.columns([
           {row.original.name}
         </Link>
         {row.original.domain ? <span className="truncate text-xs text-muted-foreground">{row.original.domain}</span> : null}
+        {!row.original.website || row.original.contactFound ? (
+          <span className="mt-1 flex flex-wrap gap-1">
+            {!row.original.website ? <NoWebsiteBadge /> : null}
+            {row.original.contactFound ? <ContactFoundBadge /> : null}
+          </span>
+        ) : null}
       </div>
     ),
   }),
