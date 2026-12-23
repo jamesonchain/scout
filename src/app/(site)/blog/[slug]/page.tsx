@@ -1,8 +1,8 @@
-import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Prose } from "@/components/help/prose";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { Container } from "@/components/layout/container";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -41,13 +41,10 @@ export default async function BlogPostPage({ params }: PageProps<"/blog/[slug]">
   return (
     <>
       <Container size="sm" className="flex flex-col gap-8 py-16 sm:py-24">
-        <Link
-          href={routes.blog}
-          className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          All posts
-        </Link>
+        <PageTrail
+          back={{ href: routes.blog, label: "Blog" }}
+          crumbs={[{ label: "Blog", href: routes.blog }, { label: post.title }]}
+        />
         <article className="flex flex-col gap-6">
           <header className="flex flex-col gap-3">
             <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{post.title}</h1>
