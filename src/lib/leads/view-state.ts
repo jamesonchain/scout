@@ -65,6 +65,8 @@ export const leadsViewSchema = z.object({
   maxDistanceKm: z.number().positive().max(1000).nullable().default(null),
   category: z.string().max(100).nullable().default(null),
   searchId: z.string().max(60).nullable().default(null),
+  /** Show leads whose category doesn't fit their search's niche; hidden by default. */
+  showOffNiche: z.boolean().default(false),
   sorting: z
     .array(z.object({ id: z.enum(LEAD_COLUMNS), desc: z.boolean() }))
     .max(3)
@@ -115,6 +117,7 @@ export function clearFilters(state: LeadsViewState): LeadsViewState {
     maxDistanceKm: null,
     category: null,
     searchId: null,
+    showOffNiche: false,
   };
 }
 
@@ -145,8 +148,15 @@ export function filterLeads(rows: LeadRow[], state: LeadsViewState): LeadRow[] {
     if (state.maxDistanceKm !== null && (row.distanceKm === null || row.distanceKm > state.maxDistanceKm)) return false;
     if (state.category !== null && row.category !== state.category) return false;
     if (state.searchId !== null && row.searchId !== state.searchId) return false;
+    if (row.offNiche && !state.showOffNiche) return false;
     return true;
   });
+}
+
+/** How many leads the current filters would show but are hidden for being off niche. */
+export function hiddenOffNicheCount(rows: LeadRow[], state: LeadsViewState): number {
+  if (state.showOffNiche) return 0;
+  return filterLeads(rows, { ...state, showOffNiche: true }).filter((row) => row.offNiche).length;
 }
 
 /** A named view saved for the workspace. */
@@ -171,6 +181,7 @@ export function viewToSearchParams(state: LeadsViewState, viewId: string | null 
   if (state.maxDistanceKm !== null) params.set("within", String(state.maxDistanceKm));
   if (state.category !== null) params.set("category", state.category);
   if (state.searchId !== null) params.set("search", state.searchId);
+  if (state.showOffNiche) params.set("offniche", "1");
   const sort = state.sorting.map((s) => `${s.id}.${s.desc ? "desc" : "asc"}`).join(",");
   if (sort !== DEFAULT_VIEW.sorting.map((s) => `${s.id}.${s.desc ? "desc" : "asc"}`).join(",")) params.set("sort", sort);
   const hidden = [...state.hidden].sort().join(",");
@@ -197,6 +208,7 @@ export function viewFromSearchParams(params: URLSearchParams): { state: LeadsVie
     maxDistanceKm: within !== null && /^\d+(\.\d+)?$/.test(within) ? Number(within) : undefined,
     category: params.get("category") ?? undefined,
     searchId: params.get("search") ?? undefined,
+    showOffNiche: params.get("offniche") === "1" ? true : undefined,
     sorting: sort
       ? sort
           .split(",")

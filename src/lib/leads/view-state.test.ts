@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LeadRow } from "./types";
 import {
+  hiddenOffNicheCount,
   activeFilterCount,
   clearFilters,
   DEFAULT_VIEW,
@@ -106,6 +107,16 @@ describe("filterLeads", () => {
     expect(ids({ category: "Bakery" })).toEqual(["b"]);
     expect(ids({ searchId: "srch_1" })).toEqual(["a", "c", "d", "e"]);
   });
+
+  it("hides leads outside their search's niche until asked, and counts them", () => {
+    const withOff = [...rows, row({ id: "f", name: "Wanderlust Tours", category: "Travel agency", offNiche: true })];
+    expect(filterLeads(withOff, DEFAULT_VIEW).map((r) => r.id)).toEqual(["a", "b", "c", "d", "e"]);
+    expect(hiddenOffNicheCount(withOff, DEFAULT_VIEW)).toBe(1);
+    expect(hiddenOffNicheCount(withOff, { ...DEFAULT_VIEW, category: "Bakery" })).toBe(0);
+    const shown = { ...DEFAULT_VIEW, showOffNiche: true };
+    expect(filterLeads(withOff, shown).map((r) => r.id)).toContain("f");
+    expect(hiddenOffNicheCount(withOff, shown)).toBe(0);
+  });
 });
 
 describe("parseViewState", () => {
@@ -160,6 +171,7 @@ describe("view search params", () => {
       maxDistanceKm: 5,
       category: "Dentist",
       searchId: "srch_1",
+      showOffNiche: true,
       sorting: [
         { id: "rating", desc: false },
         { id: "name", desc: true },
