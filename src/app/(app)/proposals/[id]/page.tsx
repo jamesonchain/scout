@@ -1,9 +1,9 @@
-import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { ProposalEditor } from "@/components/proposals/proposal-editor";
 import { routes } from "@/config/routes";
 import { env } from "@/env";
@@ -27,13 +27,14 @@ export default async function ProposalPage({ params }: PageProps<"/proposals/[id
   return (
     <Container size="lg" className="flex flex-col gap-8 py-8">
       <div className="flex flex-col gap-4">
-        <Link
-          href={routes.pipeline}
-          className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Pipeline
-        </Link>
+        <PageTrail
+          back={{ href: routes.pipeline, label: "Pipeline" }}
+          crumbs={[
+            { label: "Pipeline", href: routes.pipeline },
+            { label: business.name, href: routes.lead(proposal.leadId) },
+            { label: "Proposal" },
+          ]}
+        />
         <PageHeader
           title={`Proposal for ${business.name}`}
           description={
