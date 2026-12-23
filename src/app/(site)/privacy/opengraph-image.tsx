@@ -5,9 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return ogImage({
-    eyebrow: "Privacy policy",
-    title: "What Scout collects, why, and who it shares it with",
-    description: "Plain English, with the details that matter.",
-  });
+  return ogImage({ title: "What Scout collects, why, and who it shares it with" });
 }
