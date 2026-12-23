@@ -11,9 +11,5 @@ export function generateStaticParams() {
 
 export default async function Image({ params }: { params: Promise<{ audience: string }> }) {
   const audience = getAudience((await params).audience) ?? AUDIENCES[0]!;
-  return ogImage({
-    eyebrow: `Scout for ${audience.inSentence}`,
-    title: audience.title,
-    description: audience.metaDescription,
-  });
+  return ogImage({ title: audience.title });
 }
