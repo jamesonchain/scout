@@ -3,12 +3,14 @@
 import { type RowSelectionState, type SortingState, useTable } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ChevronsUpDown, SearchX } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
+import { useElementWidth } from "@/hooks/use-element-width";
 import { MAX_BULK_SCAN } from "@/config/scan";
 import { scanCreditCost } from "@/lib/credits/scan-cost";
+import { layoutColumns } from "@/lib/leads/column-widths";
 import type { LeadRow } from "@/lib/leads/types";
 import {
   clearFilters,
@@ -74,6 +76,8 @@ export function LeadsTable({
     for (const r of rows) if (r.searchId && r.searchLabel) seen.set(r.searchId, r.searchLabel);
     return [...seen].map(([id, label]) => ({ id, label }));
   }, [rows]);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const available = useElementWidth(frameRef);
   const columnVisibility = useMemo(
     () => Object.fromEntries(state.hidden.map((id) => [id, false])),
     [state.hidden],
@@ -105,6 +109,10 @@ export function LeadsTable({
     setActiveViewId(view?.id || null);
     setRowSelection({});
   };
+
+  const visibleIds = table.getHeaderGroups()[0]?.headers.map((h) => h.column.id) ?? [];
+  // Measured inside the frame's border, so this is exactly the room the columns have.
+  const layout = layoutColumns(visibleIds, available);
 
   const selected = data.filter((r) => rowSelection[r.id]);
   const scannable = selected.filter((r) => r.website && r.scanStatus !== "queued" && r.scanStatus !== "running");
@@ -141,13 +149,19 @@ export function LeadsTable({
           }
         />
       ) : (
-        // From 1280px the table fits, so nothing scrolls sideways and the header can stick under the top bar.
-        <div className="overflow-hidden rounded-lg border xl:overflow-clip">
-          <div className="relative overflow-x-auto xl:overflow-visible">
-            <table className="w-full min-w-[56rem] text-sm">
+        // When the columns fit, nothing scrolls sideways and the header sticks under the top bar;
+        // when they don't, the table scrolls inside its frame and the header stays put.
+        <div ref={frameRef} className="overflow-clip rounded-lg border">
+          <div className={cn("relative", !layout.fits && "overflow-x-auto")}>
+            <table className="table-fixed text-sm" style={{ width: layout.total }}>
               <caption className="sr-only">
                 Leads, {data.length} shown. Column headers with buttons can be sorted.
               </caption>
+              <colgroup>
+                {visibleIds.map((id) => (
+                  <col key={id} style={{ width: layout.widths[id] }} />
+                ))}
+              </colgroup>
               <thead className="text-left text-xs text-muted-foreground">
                 {table.getHeaderGroups().map((group) => (
                   <tr key={group.id}>
@@ -159,8 +173,9 @@ export function LeadsTable({
                           scope="col"
                           aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
                           className={cn(
-                            "h-10 border-b bg-muted px-4 font-medium whitespace-nowrap xl:sticky xl:top-12 xl:z-10",
-                            header.column.id === "select" && "w-12 pr-0",
+                            "h-10 truncate border-b bg-muted px-3 font-medium whitespace-nowrap",
+                            layout.fits && "sticky top-12 z-10",
+                            header.column.id === "select" && "pr-0",
                           )}
                         >
                           {header.column.getCanSort() ? (
@@ -197,11 +212,7 @@ export function LeadsTable({
                     {row.getVisibleCells().map((cell) => (
                       <td
                         key={cell.id}
-                        className={cn(
-                          "h-14 px-4 py-2",
-                          cell.column.id === "select" && "pr-0",
-                          cell.column.id === "name" && "max-w-72",
-                        )}
+                        className={cn("h-14 overflow-hidden px-3 py-2", cell.column.id === "select" && "pr-0")}
                       >
                         <table.FlexRender cell={cell} />
                       </td>
