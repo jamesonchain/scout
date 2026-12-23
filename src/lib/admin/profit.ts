@@ -106,7 +106,8 @@ export function summarizeProfit(input: {
   const chargebacksCents = sum(input.orders, (o) => o.chargebackCents);
   const feesCents = sum(input.orders, (o) => o.feeCents);
   const netRevenueCents = grossCents - refundsCents - chargebacksCents - feesCents;
-  const apiCostsCents = microToCents(sum(input.apiCosts, (c) => c.costMicroUsd));
+  // Rounded per provider, so the report's cost rows add up to this total exactly.
+  const apiCostsCents = sum(input.apiCosts, (c) => microToCents(c.costMicroUsd));
   const manualCostsCents = sum(input.manualCosts, (c) => c.amountCents);
   const totalCostsCents = apiCostsCents + manualCostsCents;
   const currencies = [
