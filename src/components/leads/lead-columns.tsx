@@ -42,7 +42,7 @@ const dash = <span className="text-muted-foreground">—</span>;
 /** Never wraps: a long value is cut with an ellipsis and shown in full on hover. */
 const OneLine = ({ value }: { value: string | null }) =>
   value ? (
-    <span className="block max-w-48 truncate whitespace-nowrap" title={value}>
+    <span className="block truncate whitespace-nowrap" title={value}>
       {value}
     </span>
   ) : (
