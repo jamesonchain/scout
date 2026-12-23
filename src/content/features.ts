@@ -37,6 +37,21 @@ export const FEATURES: readonly Feature[] = [
     visualAlt: "The Scout leads table with real businesses, their Opportunity Scores, ratings and phone numbers",
   },
   {
+    id: "contacts",
+    eyebrow: "Contacts",
+    title: "The contact details each business publishes",
+    description:
+      "When you scan a lead, Scout reads its homepage and its contact, about and team pages, and adds what its map listing shows. Each contact is labelled with where it came from and how sure Scout is.",
+    points: [
+      "Emails, phones, WhatsApp, contact forms and social pages",
+      "Owner or manager names when the site states them",
+      "Emails checked for a working mail domain; shared inboxes marked apart from named ones",
+      "Public business details only: nothing behind a login, no personal addresses",
+    ],
+    visual: "lead",
+    visualAlt: "A Scout lead page for a real business with its score and details",
+  },
+  {
     id: "audit",
     eyebrow: "Audit",
     title: "An Opportunity Score for every site, with fixes in plain English",
