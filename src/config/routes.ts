@@ -16,6 +16,12 @@ export const routes = {
   settingsTeam: "/settings/team",
   settingsBranding: "/settings/branding",
   settingsBilling: "/settings/billing",
+  /** Admin area, limited to ADMIN_EMAILS. */
+  admin: "/admin",
+  adminCosts: "/admin/costs",
+  adminFunnel: "/admin/funnel",
+  /** Profit report CSV for a date range. */
+  adminProfitCsv: "/admin/profit.csv",
   /** Redirects to an order's invoice or receipt at the payment provider. */
   invoice: (orderId: string) => `/api/billing/invoices/${orderId}`,
   invite: (token: string) => `/invite/${token}`,

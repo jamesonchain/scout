@@ -62,3 +62,11 @@ describe("marketing routes", () => {
     expect(routes.blogPost("hello")).toBe("/blog/hello");
   });
 });
+
+describe("admin routes", () => {
+  it("need a signed in user", () => {
+    expect(isProtectedPath(routes.admin)).toBe(true);
+    expect(isProtectedPath(routes.adminCosts)).toBe(true);
+    expect(isProtectedPath(routes.adminProfitCsv)).toBe(true);
+  });
+});
