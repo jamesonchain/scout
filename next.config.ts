@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   // Sentry DSNs are public; expose it to the browser without renaming the variable.
   env: {
     SENTRY_DSN: process.env.SENTRY_DSN ?? "",
+    // Netlify sets CONTEXT (production, deploy-preview, branch-deploy) only
+    // during the build, so it is baked in for Sentry's environment tag.
+    DEPLOY_CONTEXT: process.env.CONTEXT ?? "",
   },
   cacheComponents: true,
   // Native binary: load it from node_modules at runtime instead of bundling it.
