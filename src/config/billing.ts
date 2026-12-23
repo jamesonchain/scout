@@ -36,6 +36,7 @@ export const PLAN_HIGHLIGHTS: Record<Exclude<PaidPlanId, "pro_yearly">, readonly
 /** What the free trial card lists on the marketing site. */
 export const TRIAL_HIGHLIGHTS: readonly string[] = [
   "5 leads, no card needed",
+  "Search businesses anywhere, free",
   "Audit reports and outreach drafts",
   "Reports carry a Scout watermark",
 ];
