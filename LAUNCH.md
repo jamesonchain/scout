@@ -1,8 +1,8 @@
 # Launching Scout
 
-The exact steps to take Scout from the sandbox to production on your own
-domain. Work through them in order. `scout.example.com` stands for your
-domain everywhere below: replace it with the real one.
+The exact steps to take Scout from the sandbox to production on
+`tryscout.website`. Work through them in order. To launch on another domain,
+replace `tryscout.website` everywhere below.
 
 Before you start you need: the domain, with access to its DNS; a Netlify
 account and the Netlify CLI (`npm i -g netlify-cli`, then `netlify login`);
@@ -47,8 +47,8 @@ runtime; no plugin is needed.
    the Netlify dashboard, **Project configuration → Build & deploy →
    Continuous deployment → Link repository → GitHub →
    `jamesonchain/scout`**, branch `main`.
-3. **Domain management → Add a domain**: `scout.example.com`, then add
-   `www.scout.example.com` too; Netlify redirects `www` to the apex. At your
+3. **Domain management → Add a domain**: `tryscout.website`, then add
+   `www.tryscout.website` too; Netlify redirects `www` to the apex. At your
    DNS host, point both at `scout-app.netlify.app` with CNAME records (an
    apex CNAME works on Cloudflare, which flattens it). On Cloudflare keep
    both records **DNS only** (grey cloud), so Netlify can issue the HTTPS
@@ -61,8 +61,8 @@ runtime; no plugin is needed.
 
    | Variable | Production value |
    | --- | --- |
-   | `NEXT_PUBLIC_APP_URL` | `https://scout.example.com` (no trailing slash) |
-   | `BETTER_AUTH_URL` | `https://scout.example.com` |
+   | `NEXT_PUBLIC_APP_URL` | `https://tryscout.website` (no trailing slash) |
+   | `BETTER_AUTH_URL` | `https://tryscout.website` |
    | `BETTER_AUTH_SECRET` | a new secret: `openssl rand -base64 32` |
    | `DATABASE_URL` | the production pooled URL from step 1 |
    | `ADMIN_EMAILS` | your own address(es), comma separated |
@@ -105,7 +105,7 @@ organization, products, token and webhook. Nothing carries over.
    `POLAR_PRODUCT_*` values it wrote into Netlify, then
    `mv .env.sandbox.local .env.local` to go back to the sandbox locally.
 4. **Webhook.** In **Settings → Webhooks**, add an endpoint:
-   - URL: `https://scout.example.com/api/webhooks/polar`
+   - URL: `https://tryscout.website/api/webhooks/polar`
    - Format: **Raw**
    - Events: `order.paid`, `order.refunded`, `subscription.created`,
      `subscription.updated`, `subscription.active`, `subscription.canceled`,
@@ -123,12 +123,12 @@ Magic links, report-opened alerts, deal reminders and invites are sent by
 Resend from `EMAIL_FROM`. Until its domain is verified, Resend only
 delivers to your own address.
 
-1. In Resend, **Domains → Add domain**: `scout.example.com` (or a
-   subdomain such as `mail.scout.example.com`), region EU.
+1. In Resend, **Domains → Add domain**: `tryscout.website` (or a
+   subdomain such as `mail.tryscout.website`), region EU.
 2. Add the DKIM, SPF (MX and TXT) and DMARC records Resend shows to your
    DNS, then press **Verify**. It usually takes a few minutes.
 3. Set `EMAIL_FROM` to an address on that domain, such as
-   `Scout <hello@scout.example.com>`, and `RESEND_API_KEY` to a key with
+   `Scout <hello@tryscout.website>`, and `RESEND_API_KEY` to a key with
    sending access.
 
 ## 5. Update Google sign in
@@ -136,12 +136,12 @@ delivers to your own address.
 In Google Cloud, **APIs & Services → Credentials**, open Scout's OAuth
 client:
 
-1. **Authorized JavaScript origins:** add `https://scout.example.com`.
+1. **Authorized JavaScript origins:** add `https://tryscout.website`.
 2. **Authorized redirect URIs:** add
-   `https://scout.example.com/api/auth/callback/google`.
-3. On the **OAuth consent screen**, add `scout.example.com` to the
+   `https://tryscout.website/api/auth/callback/google`.
+3. On the **OAuth consent screen**, add `tryscout.website` to the
    authorized domains, set the privacy and terms links to
-   `https://scout.example.com/privacy` and `https://scout.example.com/terms`,
+   `https://tryscout.website/privacy` and `https://tryscout.website/terms`,
    and publish the app (switch it from Testing to In production) so anyone
    can sign in.
 
@@ -149,14 +149,14 @@ Keep the localhost entries for development.
 
 **GitHub sign in.** OAuth apps take one callback URL, so make a production
 one: GitHub **Settings → Developer settings → OAuth Apps → New OAuth App**,
-homepage `https://scout.example.com`, callback
-`https://scout.example.com/api/auth/callback/github`. On Netlify, set
+homepage `https://tryscout.website`, callback
+`https://tryscout.website/api/auth/callback/github`. On Netlify, set
 `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (Production) to its id and a new
 secret. Leave both empty to hide the button.
 
 **Sign in with Apple (when you are ready).** In Apple Developer, make a
-Services ID with Sign in with Apple, domain `scout.example.com` and return URL
-`https://scout.example.com/api/auth/callback/apple`. Make a key for Sign in
+Services ID with Sign in with Apple, domain `tryscout.website` and return URL
+`https://tryscout.website/api/auth/callback/apple`. Make a key for Sign in
 with Apple and use it to sign a client secret JWT. On Netlify set
 `APPLE_CLIENT_ID` (the Services ID), `APPLE_CLIENT_SECRET` (the JWT) and
 `AUTH_APPLE_ENABLED=true`, then redeploy. The JWT lasts six months at most.
@@ -164,7 +164,7 @@ with Apple and use it to sign a client secret JWT. On Netlify set
 ## 6. Turnstile
 
 In Cloudflare, **Turnstile**, open the Scout widget and add
-`scout.example.com` to its hostnames. Production uses the real site key
+`tryscout.website` to its hostnames. Production uses the real site key
 and secret (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`), never
 the always-pass test keys. Scout checks that each token was issued for your
 domain and for the sign in action.
@@ -181,9 +181,9 @@ without a sync the schedules never run.
    dashboard (Production environment, **Manage → Keys**) into Netlify, then
    redeploy.
 2. In Inngest **Apps → Sync new app**, enter
-   `https://scout.example.com/api/inngest`. After a deploy that adds or
+   `https://tryscout.website/api/inngest`. After a deploy that adds or
    changes a function, resync from the app's page (**Resync**), or run
-   `curl -X PUT https://scout.example.com/api/inngest`.
+   `curl -X PUT https://tryscout.website/api/inngest`.
 3. In Inngest, check the app shows five functions: `run-search`,
    `run-scan`, `generate-report-preview`, `grant-yearly-credits` and
    `send-deal-reminders`.
@@ -192,24 +192,24 @@ without a sync the schedules never run.
 
 The marketing pages show real screenshots of the samples workspace
 (`public/product`), and links in them show the domain. Retake them so they
-show `scout.example.com` instead of localhost. This runs against your
+show `tryscout.website` instead of localhost. This runs against your
 development database, where the samples workspace lives; nothing touches
 production.
 
 1. Rewrite the samples' outreach drafts so their report links use the real
    domain (a few Gemini calls):
    ```bash
-   NEXT_PUBLIC_APP_URL=https://scout.example.com pnpm samples:drafts
+   NEXT_PUBLIC_APP_URL=https://tryscout.website pnpm samples:drafts
    ```
 2. Build and start a local server that presents the real domain:
    ```bash
-   NEXT_PUBLIC_APP_URL=https://scout.example.com pnpm build
-   NEXT_PUBLIC_APP_URL=https://scout.example.com pnpm start --port 3300
+   NEXT_PUBLIC_APP_URL=https://tryscout.website pnpm build
+   NEXT_PUBLIC_APP_URL=https://tryscout.website pnpm start --port 3300
    ```
 3. In a second terminal, take the screenshots. The second argument tells
    the script to load stored images from the local server:
    ```bash
-   pnpm product:screenshots http://localhost:3300 https://scout.example.com
+   pnpm product:screenshots http://localhost:3300 https://tryscout.website
    ```
 4. Look through `public/product/*.webp` (light and dark), commit them with
    the updated `src/content/samples`, push, and let Netlify deploy. Rebuild
@@ -219,10 +219,10 @@ production.
 
 - **R2 (files).** Production should keep screenshots and previews in R2,
   not Postgres. Create a bucket (for example `scout-files`), connect a
-  custom domain such as `files.scout.example.com` under **Settings →
+  custom domain such as `files.tryscout.website` under **Settings →
   Public access**, and create an API token with Object Read & Write on that
   bucket. Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
-  `R2_BUCKET` and `R2_PUBLIC_URL` (`https://files.scout.example.com`).
+  `R2_BUCKET` and `R2_PUBLIC_URL` (`https://files.tryscout.website`).
 - **Sentry.** Set `SENTRY_DSN` from the `scout` project and
   `SENTRY_AUTH_TOKEN` (an organization token) so builds upload source maps.
 - **PostHog.** Set `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST`
@@ -235,15 +235,15 @@ production.
 
 ## 10. Final smoke test
 
-Do this on `https://scout.example.com` in a private window, with a real
+Do this on `https://tryscout.website` in a private window, with a real
 inbox you have not used on Scout before. Tick every line.
 
 **Site**
 - [ ] Home, `/pricing`, `/examples` and `/help` load; the theme toggle works.
 - [ ] Prices on `/pricing` match the products in Polar.
-- [ ] `/sitemap.xml` and `/robots.txt` list `https://scout.example.com`
+- [ ] `/sitemap.xml` and `/robots.txt` list `https://tryscout.website`
       URLs, and a shared link to the home page shows its preview image.
-- [ ] `pnpm lighthouse https://scout.example.com` scores 95 or more on every
+- [ ] `pnpm lighthouse https://tryscout.website` scores 95 or more on every
       page.
 
 **Sign up and the free trial**
