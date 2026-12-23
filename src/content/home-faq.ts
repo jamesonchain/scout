@@ -9,7 +9,7 @@ export const HOME_FAQ: readonly FaqItem[] = [
   {
     question: "Where do the businesses come from?",
     answer:
-      "Public business listings. Scout searches listings for your niche and city, and fills gaps from OpenStreetMap. It keeps the businesses that list a website and removes duplicates by domain.",
+      "Public data. Scout searches OpenStreetMap for your niche anywhere in the world, and adds map listings where OpenStreetMap is thin. It keeps businesses with or without a website and removes duplicates by name, address and phone.",
   },
   {
     question: "What does a scan check?",
