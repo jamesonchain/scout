@@ -16,8 +16,8 @@ export const runSearchFunction = inngest.createFunction(
     name: "Run discovery search",
     triggers: [searchRequested],
     retries: 2,
-    // One search per event; shares the Context.dev limit with scans, 2 per workspace.
-    idempotency: "event.data.searchId",
+    // One run per search page, so "Load more" is not dropped as a repeat; shares the Context.dev limit with scans, 2 per workspace.
+    idempotency: 'event.data.searchId + "-" + event.data.page',
     concurrency: [CONTEXT_DEV_CONCURRENCY, { key: "event.data.workspaceId", limit: 2 }],
     onFailure: async ({ event, error }) => {
       const searchId = event.data.event.data.searchId;
