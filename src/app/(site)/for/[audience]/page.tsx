@@ -48,7 +48,7 @@ export default async function AudiencePage({ params }: PageProps<"/for/[audience
         <SectionHeading
           as="h1"
           id="audience-heading"
-          eyebrow={`For ${audience.label.toLowerCase()}`}
+          eyebrow={`For ${audience.inSentence}`}
           title={audience.title}
           description={audience.description}
         />
