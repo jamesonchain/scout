@@ -114,6 +114,18 @@ export const FEATURES: readonly Feature[] = [
 /** Smaller capabilities listed under the main features. */
 export const MORE_FEATURES: readonly { title: string; description: string }[] = [
   {
+    title: "CRM export",
+    description: "On Starter and above, export leads with their contacts, score, issues and report link, ready for HubSpot, Pipedrive or Google Sheets.",
+  },
+  {
+    title: "Outreach log",
+    description: "Log each email, call or message and its outcome. Pick a follow up date and Scout reminds you on the day.",
+  },
+  {
+    title: "Do not contact list",
+    description: "Add emails, domains or phone numbers your workspace must never contact, and Scout will not draft a pitch for them.",
+  },
+  {
     title: "White label",
     description: `On Pro and Agency, reports and proposals carry your logo and color, and the Scout link disappears.`,
   },
