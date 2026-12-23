@@ -15,11 +15,23 @@ describe("scoreConversion", () => {
   });
 
   it("flags a missing contact form, softer when there is an email link", () => {
-    expect(withHtml({ forms: { total: 0, contactForms: 0 }, emailLinks: [] }).issues[0]).toMatchObject({
+    const nowhereElse = { contactPageLink: false, booking: { providers: [], hasBookingLink: false }, quoteRequest: true };
+    expect(withHtml({ ...nowhereElse, forms: { total: 0, contactForms: 0 }, emailLinks: [] }).issues[0]).toMatchObject({
       code: "no_contact_form",
       severity: "high",
     });
-    expect(withHtml({ forms: { total: 1, contactForms: 0 } }).issues[0]).toMatchObject({ severity: "medium" });
+    expect(withHtml({ ...nowhereElse, forms: { total: 1, contactForms: 0 } }).issues[0]).toMatchObject({
+      severity: "medium",
+    });
+  });
+
+  it("only notes a missing home page form when a contact page or booking is linked", () => {
+    const contactPage = withHtml({ forms: { total: 0, contactForms: 0 }, emailLinks: [], contactPageLink: true });
+    expect(contactPage.issues).toMatchObject([
+      { code: "no_contact_form", severity: "low", title: "No enquiry form on the home page" },
+    ]);
+    const bookingOnly = withHtml({ forms: { total: 0, contactForms: 0 }, emailLinks: [], contactPageLink: false });
+    expect(bookingOnly.issues).toMatchObject([{ code: "no_contact_form", severity: "low" }]);
   });
 
   it("flags a phone number that cannot be tapped", () => {
@@ -36,6 +48,7 @@ describe("scoreConversion", () => {
   it("scores a site with no conversion paths 25", () => {
     const result = withHtml({
       forms: { total: 0, contactForms: 0 },
+      contactPageLink: false,
       emailLinks: [],
       phoneLinks: [],
       booking: { providers: [], hasBookingLink: false },
