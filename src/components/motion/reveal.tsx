@@ -22,8 +22,9 @@ type Props = {
   children: React.ReactNode;
   className?: string;
   as?: Tag;
-  /** Names a section from its heading. */
+  /** Names the element, e.g. a section from its heading or a plan card. */
   "aria-labelledby"?: string;
+  "aria-label"?: string;
 };
 
 const tags = { div: m.div, li: m.li, ul: m.ul, ol: m.ol, section: m.section };
@@ -32,12 +33,12 @@ const tags = { div: m.div, li: m.li, ul: m.ul, ol: m.ol, section: m.section };
  * Fades its children in and lifts them about 16px the first time they enter
  * the viewport. Only opacity and transform change, so nothing shifts layout.
  */
-export function Reveal({ children, className, as = "div" }: Props) {
+export function Reveal({ children, as = "div", ...rest }: Props) {
   const Component = tags[as];
   return (
     <Component
+      {...rest}
       data-reveal=""
-      className={className}
       initial="hidden"
       whileInView="visible"
       viewport={VIEWPORT}
@@ -49,12 +50,11 @@ export function Reveal({ children, className, as = "div" }: Props) {
 }
 
 /** Reveals its RevealItem children one after another, about 60ms apart. */
-export function RevealGroup({ children, className, as = "div", "aria-labelledby": labelledBy }: Props) {
+export function RevealGroup({ children, as = "div", ...rest }: Props) {
   const Component = tags[as];
   return (
     <Component
-      aria-labelledby={labelledBy}
-      className={className}
+      {...rest}
       initial="hidden"
       whileInView="visible"
       viewport={VIEWPORT}
@@ -66,10 +66,10 @@ export function RevealGroup({ children, className, as = "div", "aria-labelledby"
 }
 
 /** One staggered item inside a RevealGroup. */
-export function RevealItem({ children, className, as = "div" }: Props) {
+export function RevealItem({ children, as = "div", ...rest }: Props) {
   const Component = tags[as];
   return (
-    <Component data-reveal="" className={className} variants={item}>
+    <Component {...rest} data-reveal="" variants={item}>
       {children}
     </Component>
   );
