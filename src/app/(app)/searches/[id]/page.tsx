@@ -27,8 +27,9 @@ import { requireWorkspace } from "@/server/workspaces/current";
 
 export const metadata: Metadata = { title: "Search" };
 
-export default async function SearchPage({ params }: PageProps<"/searches/[id]">) {
+export default async function SearchPage({ params, searchParams }: PageProps<"/searches/[id]">) {
   const { id } = await params;
+  const showOffNiche = (await searchParams).offniche === "1";
   const { workspace } = await requireWorkspace();
   const found = await getSearch(workspace.id, id);
   if (!found) notFound();
@@ -37,7 +38,10 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
 
   const finished = isTerminal(search.status);
   const stalled = isStalled(search);
-  const results = search.status === "completed" ? await listSearchResults(workspace.id, search.id) : [];
+  const allResults = search.status === "completed" ? await listSearchResults(workspace.id, search.id) : [];
+  // Listings under another trade are kept but hidden until asked for.
+  const results = showOffNiche ? allResults : allResults.filter((r) => !r.offNiche);
+  const offNiche = allResults.length - allResults.filter((r) => !r.offNiche).length;
   const scanning = results.filter((r) => r.scanStatus === "queued" || r.scanStatus === "running");
   // Run a scan the job runner never picked up; the claim checks its age. One
   // per render keeps Context.dev calls serial.
@@ -109,11 +113,24 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
         <EmptyState
           icon={Radar}
           title="No businesses found"
-          description="Nothing in this niche turned up here. Try the whole area, a nearby city or a broader niche."
+          description={
+            offNiche > 0
+              ? `Nothing in this niche turned up here, only ${offNiche} ${offNiche === 1 ? "business" : "businesses"} listed under another trade.`
+              : "Nothing in this niche turned up here. Try the whole area, a nearby city or a broader niche."
+          }
           action={
-            <Button asChild variant="outline">
-              <Link href={routes.newSearch}>New search</Link>
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2">
+              {offNiche > 0 ? (
+                <Button asChild variant="outline">
+                  <Link href={`${routes.search(search.id)}?offniche=1`} scroll={false}>
+                    Show them anyway
+                  </Link>
+                </Button>
+              ) : null}
+              <Button asChild variant="outline">
+                <Link href={routes.newSearch}>New search</Link>
+              </Button>
+            </div>
           }
         />
       ) : null}
@@ -137,6 +154,27 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
             ) : null}
           </div>
           <SearchResults results={results} />
+          {offNiche > 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {showOffNiche ? (
+                <>
+                  Showing <span className="tabular-nums">{offNiche}</span> off niche {offNiche === 1 ? "result" : "results"}.{" "}
+                </>
+              ) : (
+                <>
+                  Hidden <span className="tabular-nums">{offNiche}</span> off niche {offNiche === 1 ? "result" : "results"},
+                  listed under another trade.{" "}
+                </>
+              )}
+              <Link
+                href={showOffNiche ? routes.search(search.id) : `${routes.search(search.id)}?offniche=1`}
+                scroll={false}
+                className="font-medium text-foreground underline underline-offset-2 hover:text-brand"
+              >
+                {showOffNiche ? "Hide them" : "Show anyway"}
+              </Link>
+            </p>
+          ) : null}
           {search.status === "completed" && search.tilesTotal !== null && search.tilesDone < search.tilesTotal ? (
             <LoadMoreButton searchId={search.id} tilesLeft={search.tilesTotal - search.tilesDone} />
           ) : null}
