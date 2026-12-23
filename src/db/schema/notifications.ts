@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   jsonb,
   pgTable,
@@ -30,6 +31,8 @@ export const notifications = pgTable(
     data: jsonb().$type<Record<string, unknown>>(),
     /** Stops the same event notifying the same user twice. */
     dedupeKey: text(),
+    /** False when the user turned in-app off for this event: the row only records the delivery. */
+    showInApp: boolean().notNull().default(true),
     readAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
   },
