@@ -31,6 +31,12 @@ database with it (and update the privacy policy, which names the region).
    ```
    Both are safe to run again. Run `db:migrate` the same way after any
    future release that adds a migration in `drizzle/`.
+3. If the database already has leads (for example it was copied from
+   development), bring their Opportunity Scores up to the current formula:
+   ```bash
+   DATABASE_URL="postgresql://…direct…" pnpm leads:rescore
+   ```
+   Safe to run again; it only writes scores that changed.
 
 ## 2. Deploy to Netlify on your domain
 
