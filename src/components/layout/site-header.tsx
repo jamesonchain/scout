@@ -37,7 +37,7 @@ export function SiteHeader() {
             <Link href={routes.login}>Sign in</Link>
           </Button>
           <Button asChild size="sm" variant="brand" className="hidden md:inline-flex">
-            <Link href={routes.login}>Start free</Link>
+            <Link href={routes.signup}>Start free</Link>
           </Button>
           <MobileNav links={MAIN_NAV} />
         </div>
