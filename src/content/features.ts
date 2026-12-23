@@ -83,14 +83,14 @@ export const FEATURES: readonly Feature[] = [
   {
     id: "pitch",
     eyebrow: "Pitch",
-    title: "Cold emails that name the real problems",
+    title: "A ready pitch that names the real problems",
     description:
-      "Scout drafts the first email in three tones, two follow ups and subject lines, each citing the issues it found and linking the report. You edit and send from your own inbox.",
+      "Scout drafts the first email in three tones, two follow ups and subject lines, each citing the issues it found, your service and price range, and the report link. Businesses with no website get a pitch for their first one. You edit and send it yourself.",
     points: [
       "Friendly, direct and expert versions of the first email",
       `${SUBJECT_COUNT} subject lines and two follow ups`,
-      "Copy, or open straight in your email app",
-      "Scout never sends email for you: no shared sending domains, no bulk blasts",
+      "Open in Gmail, Outlook or your email app, or start a WhatsApp chat",
+      "Scout never sends for you: no shared sending domains, no bulk blasts",
     ],
     visual: "outreach",
     visualAlt: "Scout's outreach drafts for a real lead, with subject lines and a friendly first email",
