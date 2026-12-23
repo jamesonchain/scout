@@ -1,8 +1,8 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { doNotContact } from "@/db/schema";
-import type { DoNotContactValue } from "@/lib/outreach/do-not-contact";
+import { businessContacts, businesses, doNotContact } from "@/db/schema";
+import { type DoNotContactValue, findBlock } from "@/lib/outreach/do-not-contact";
 import { writeAudit } from "@/server/audit/log";
 
 /** The workspace's do not contact list, newest first. */
@@ -43,4 +43,34 @@ export async function removeDoNotContact(input: { workspaceId: string; actorId: 
     await writeAudit({ action: "outreach.do_not_contact_removed", workspaceId: input.workspaceId, actorId: input.actorId });
   }
   return rows.length > 0;
+}
+
+/**
+ * The do not contact entry that covers a business, if any, checked against
+ * its listing email and phone, its website's domain and every contact
+ * enrichment saved for it.
+ */
+export async function findDoNotContactBlock(workspaceId: string, businessId: string): Promise<DoNotContactValue | null> {
+  const entries = await db
+    .select({ kind: doNotContact.kind, value: doNotContact.value })
+    .from(doNotContact)
+    .where(eq(doNotContact.workspaceId, workspaceId));
+  if (entries.length === 0) return null;
+
+  const [business] = await db
+    .select({ email: businesses.email, phone: businesses.phone, domain: businesses.domain })
+    .from(businesses)
+    .where(eq(businesses.id, businessId))
+    .limit(1);
+  if (!business) return null;
+  const saved = await db
+    .select({ kind: businessContacts.kind, value: businessContacts.value })
+    .from(businessContacts)
+    .where(and(eq(businessContacts.businessId, businessId), inArray(businessContacts.kind, ["email", "phone", "whatsapp"])));
+
+  return findBlock(entries, {
+    emails: [business.email, ...saved.filter((c) => c.kind === "email").map((c) => c.value)].filter((v): v is string => Boolean(v)),
+    phones: [business.phone, ...saved.filter((c) => c.kind !== "email").map((c) => c.value)].filter((v): v is string => Boolean(v)),
+    domain: business.domain,
+  });
 }
