@@ -24,11 +24,13 @@ export function rateLimitMessage(retryAfterSeconds: number): string {
 }
 
 /**
- * The visitor's IP address from proxy headers: the first x-forwarded-for
- * entry (set by Vercel), then x-real-ip. "unknown" when neither is present,
- * so such requests share one bucket rather than skipping the limit.
+ * The visitor's IP address from proxy headers: Netlify's own
+ * x-nf-client-connection-ip, then the first x-forwarded-for entry, then
+ * x-real-ip. "unknown" when none is present, so such requests share one
+ * bucket rather than skipping the limit.
  */
 export function clientIp(headers: Headers): string {
+  const netlify = headers.get("x-nf-client-connection-ip")?.trim();
   const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || headers.get("x-real-ip")?.trim() || "unknown";
+  return netlify || forwarded || headers.get("x-real-ip")?.trim() || "unknown";
 }

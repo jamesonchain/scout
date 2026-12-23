@@ -31,6 +31,11 @@ describe("rateLimitMessage", () => {
 });
 
 describe("clientIp", () => {
+  it("prefers the address Netlify saw the connection from", () => {
+    const headers = new Headers({ "x-nf-client-connection-ip": "192.0.2.4", "x-forwarded-for": "203.0.113.9" });
+    expect(clientIp(headers)).toBe("192.0.2.4");
+  });
+
   it("takes the first forwarded address", () => {
     expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.9, 10.0.0.1" }))).toBe("203.0.113.9");
   });
