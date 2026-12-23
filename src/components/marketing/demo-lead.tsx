@@ -221,7 +221,7 @@ export function DemoLead({ leads }: { leads: DemoLeadData[] }) {
         <div className="flex min-w-0 flex-col">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
             <div className="min-w-0">
-              <p className="truncate font-medium">{lead.name}</p>
+              <h3 className="truncate font-medium">{lead.name}</h3>
               <p className="truncate text-xs text-muted-foreground">{lead.host}</p>
             </div>
             <div role="tablist" aria-label="Lead steps" className="flex gap-1" onKeyDown={tabs.onKeyDown}>
