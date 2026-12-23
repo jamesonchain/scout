@@ -3,6 +3,7 @@ import {
   brandingSettingsSchema,
   fieldErrors,
   inviteSchema,
+  outreachSettingsSchema,
   whiteLabelSettingsSchema,
   profileSettingsSchema,
   workspaceSettingsSchema,
@@ -87,5 +88,19 @@ describe("whiteLabelSettingsSchema", () => {
   it("needs an https logo link", () => {
     const result = whiteLabelSettingsSchema.safeParse({ logoUrl: "ftp://x", brandColor: "", whiteLabel: false });
     expect(fieldErrors(result.error!)).toEqual({ logoUrl: "Logo link must be a full link starting with https://" });
+  });
+});
+
+describe("outreachSettingsSchema", () => {
+  it("keeps what was typed, tidied, and treats blanks as unset", () => {
+    expect(
+      outreachSettingsSchema.parse({ priceRange: "  $800  to $2,000 ", senderAddress: "Unit 4, 12 Mill Lane\nLeeds LS1 4AB" }),
+    ).toEqual({ priceRange: "$800 to $2,000", senderAddress: "Unit 4, 12 Mill Lane\nLeeds LS1 4AB" });
+    expect(outreachSettingsSchema.parse({ priceRange: "", senderAddress: " " })).toEqual({ priceRange: null, senderAddress: null });
+  });
+
+  it("limits the length", () => {
+    const result = outreachSettingsSchema.safeParse({ priceRange: "x".repeat(61), senderAddress: "" });
+    expect(result.error?.issues[0]?.message).toBe("Price range must be at most 60 characters.");
   });
 });

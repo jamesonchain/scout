@@ -44,6 +44,19 @@ export const brandingSettingsSchema = z.object({
   bookingUrl: optionalUrl("Booking link"),
 });
 
+const optionalText = (label: string, max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label} must be at most ${max} characters.`)
+    .transform((v) => (v === "" ? null : v.replace(/[ \t]+/g, " ")));
+
+/** What the sender charges and the business details every outreach email carries. */
+export const outreachSettingsSchema = z.object({
+  priceRange: optionalText("Price range", 60),
+  senderAddress: optionalText("Business address", 200),
+});
+
 /** Agency logo, color and the white label switch for reports and proposals. */
 export const whiteLabelSettingsSchema = z.object({
   logoUrl: optionalUrl("Logo link"),
