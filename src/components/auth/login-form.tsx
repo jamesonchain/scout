@@ -11,10 +11,11 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { routes } from "@/config/routes";
 import { signIn } from "@/lib/auth-client";
+import { PROVIDER_LABELS, type SocialProvider } from "@/lib/sign-in/providers";
 
 const emailSchema = z.email("Enter a valid email address.");
 
-type Status = "idle" | "sending" | "sent" | "google";
+type Status = "idle" | "sending" | "sent" | SocialProvider;
 
 const HUMAN_CHECK_FAILED = "We couldn't confirm you're a person. Try again, or refresh the page.";
 
@@ -89,28 +90,28 @@ export function LoginForm({
     setStatus("sent");
   }
 
-  async function continueWithGoogle() {
+  async function continueWith(provider: SocialProvider) {
     setError(null);
-    setStatus("google");
+    setStatus(provider);
     const fetchOptions = await verified();
     if (!fetchOptions) {
       setStatus("idle");
       setError(HUMAN_CHECK_FAILED);
       return;
     }
-    const { error: googleError } = await signIn.social({
-      provider: "google",
+    const { error: socialError } = await signIn.social({
+      provider,
       callbackURL: next,
       newUserCallbackURL: routes.onboarding,
       errorCallbackURL,
       fetchOptions,
     });
-    if (googleError) {
+    if (socialError) {
       setStatus("idle");
       setError(
-        isCaptchaError(googleError)
+        isCaptchaError(socialError)
           ? HUMAN_CHECK_FAILED
-          : "Google sign in is unavailable right now. Use your email instead.",
+          : `${PROVIDER_LABELS[provider]} sign in is unavailable right now. Use your email instead.`,
       );
     }
   }
@@ -147,7 +148,7 @@ export function LoginForm({
     );
   }
 
-  const busy = status === "sending" || status === "google";
+  const busy = status !== "idle";
 
   return (
     <div className="flex flex-col gap-6">
@@ -158,7 +159,7 @@ export function LoginForm({
         </p>
       </div>
 
-      <Button variant="outline" size="lg" onClick={continueWithGoogle} disabled={busy}>
+      <Button variant="outline" size="lg" onClick={() => void continueWith("google")} disabled={busy}>
         {status === "google" ? <Spinner /> : <GoogleIcon className="size-4" />}
         Continue with Google
       </Button>
