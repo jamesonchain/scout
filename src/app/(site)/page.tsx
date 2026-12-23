@@ -8,6 +8,7 @@ import { HowItWorks } from "@/components/marketing/how-it-works";
 import { PricingSection } from "@/components/marketing/pricing-section";
 import { SamplesSection } from "@/components/marketing/samples-section";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { Reveal } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
 import { HOME_FAQ } from "@/content/home-faq";
@@ -33,8 +34,12 @@ export default function Home() {
       <PricingSection />
       <section id="faq" aria-labelledby="home-faq-heading" className="border-t">
         <Container size="md" className="flex flex-col gap-8 py-16 sm:py-24">
-          <SectionHeading id="home-faq-heading" eyebrow="FAQ" title="Questions people ask" />
-          <FaqList items={HOME_FAQ} />
+          <Reveal>
+            <SectionHeading id="home-faq-heading" eyebrow="FAQ" title="Questions people ask" />
+          </Reveal>
+          <Reveal>
+            <FaqList items={HOME_FAQ} />
+          </Reveal>
         </Container>
       </section>
       <CtaBand />
