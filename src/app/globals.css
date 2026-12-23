@@ -208,6 +208,26 @@
   }
 }
 
+/*
+ * FAQ answers open and close with a short height animation: the answer's
+ * grid row grows from 0fr to 1fr. Browsers without ::details-content open
+ * them instantly.
+ */
+.faq-item::details-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition:
+    grid-template-rows 200ms ease-out,
+    content-visibility 200ms allow-discrete;
+}
+.faq-item[open]::details-content {
+  grid-template-rows: 1fr;
+}
+.faq-answer {
+  min-height: 0;
+  overflow: hidden;
+}
+
 /* Respect users who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
