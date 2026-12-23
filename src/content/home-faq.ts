@@ -23,7 +23,7 @@ export const HOME_FAQ: readonly FaqItem[] = [
   {
     question: "What is the Opportunity Score?",
     answer:
-      "A number from 0 to 100 for how much a business would gain from a better website. Higher means more room to help. A strong, fast, modern site scores low, so you can skip it.",
+      "A number from 0 to 100 for how worth pitching a business is. Most of it is how much the website needs work (or that there is no website at all), then how established the business is from its reviews and rating, and how well you can reach it: a person's email beats a phone number alone. A strong, fast, modern site scores low, so you can skip it.",
   },
   {
     question: "Does Scout send emails for me?",
