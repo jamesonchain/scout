@@ -82,7 +82,11 @@ test.describe("leads table", () => {
     await page.getByRole("button", { name: "Save view" }).click();
     await expect(page.getByRole("button", { name: "Rolls only" })).toBeVisible();
 
+    // Filters live in the URL, so a reload keeps them.
     await page.reload();
+    await expect(page.getByText("1 of 3 leads")).toBeVisible();
+
+    await page.goto("/leads");
     await expect(page.getByText("3 of 3 leads")).toBeVisible();
     await page.getByRole("button", { name: "Views" }).click();
     await page.getByRole("menuitem", { name: "Rolls only" }).click();
