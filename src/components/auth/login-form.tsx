@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Mail } from "lucide-react";
+import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { AppleIcon } from "@/components/auth/apple-icon";
@@ -19,6 +20,8 @@ const emailSchema = z.email("Enter a valid email address.");
 
 type Status = "idle" | "sending" | "sent" | SocialProvider;
 
+const LINK = "font-medium text-foreground underline underline-offset-4 hover:text-primary";
+
 const HUMAN_CHECK_FAILED = "We couldn't confirm you're a person. Try again, or refresh the page.";
 
 /** True when the server turned the request away for a missing or failed Turnstile check. */
@@ -31,6 +34,7 @@ export function LoginForm({
   initialError,
   turnstileSiteKey,
   providers = {},
+  mode = "sign-in",
 }: {
   next: string;
   initialError: string | null;
@@ -38,13 +42,16 @@ export function LoginForm({
   turnstileSiteKey?: string | null;
   /** Optional providers that are switched on; Google is always shown. */
   providers?: { github?: boolean; apple?: boolean };
+  /** Wording only: both modes sign in existing users and create new ones. */
+  mode?: "sign-in" | "sign-up";
 }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(initialError);
   const turnstile = useRef<TurnstileHandle>(null);
 
-  const errorCallbackURL = `${routes.login}?next=${encodeURIComponent(next)}`;
+  // Failed provider sign ins come back to the page they started on.
+  const errorCallbackURL = `${mode === "sign-up" ? routes.signup : routes.login}?next=${encodeURIComponent(next)}`;
 
   /** Request options carrying a fresh Turnstile token, or null when the check could not run. */
   async function verified(): Promise<{ headers: Record<string, string> } | null> {
@@ -158,9 +165,26 @@ export function LoginForm({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-xl font-semibold tracking-tight">Sign in to Scout</h1>
+        <h1 className="text-xl font-semibold tracking-tight">
+          {mode === "sign-up" ? "Create your Scout account" : "Sign in to Scout"}
+        </h1>
         <p className="text-sm text-muted-foreground">
-          New here? The same steps create your account, with 5 free leads.
+          {mode === "sign-up" ? (
+            <>
+              Start with 5 free leads, no card needed. Already have an account?{" "}
+              <Link href={{ pathname: routes.login, query: { next } }} className={LINK}>
+                Sign in
+              </Link>
+            </>
+          ) : (
+            <>
+              New here?{" "}
+              <Link href={{ pathname: routes.signup, query: { next } }} className={LINK}>
+                Create an account
+              </Link>{" "}
+              with 5 free leads.
+            </>
+          )}
         </p>
       </div>
 
