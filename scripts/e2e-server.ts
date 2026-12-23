@@ -30,6 +30,10 @@ const child = spawn("pnpm", ["exec", "next", "start", "--port", port], {
   env: {
     ...process.env,
     DATABASE_URL: url,
+    // Sign in only trusts requests from the app's own origin, which here is
+    // the e2e server, not the dev server in .env.local.
+    BETTER_AUTH_URL: `http://localhost:${port}`,
+    NEXT_PUBLIC_APP_URL: `http://localhost:${port}`,
     ...E2E_BILLING_ENV,
     ...E2E_ADMIN_ENV,
     SCOUT_E2E_OFFLINE: "1",

@@ -1,20 +1,18 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-// Also loads .env.local, for the app URL.
 import { E2E_EMAIL_DOMAIN } from "./support/test-auth";
 
 /**
  * The sign-in guard runs inside Better Auth. Each test uses its own client IP
  * so the per-IP limit of one test never blocks another, and `.test` inboxes,
  * which never receive real email. Better Auth only accepts requests whose
- * Origin is the configured app URL, which a real browser on the site sends.
+ * Origin is the app's own, as a real browser on the site sends.
  */
-const appOrigin = process.env.BETTER_AUTH_URL!;
 
 function signIn(email: string, ip: string, baseURL: string) {
   return fetch(`${baseURL}/api/auth/sign-in/magic-link`, {
     method: "POST",
-    headers: { "content-type": "application/json", origin: appOrigin, "x-forwarded-for": ip },
+    headers: { "content-type": "application/json", origin: baseURL, "x-forwarded-for": ip },
     body: JSON.stringify({ email, callbackURL: "/overview" }),
   });
 }
