@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { Button } from "@/components/ui/button";
+import { HomeActions } from "@/components/navigation/home-actions";
 
 export default function NotFound() {
   return (
@@ -13,9 +12,7 @@ export default function NotFound() {
           The page you&rsquo;re looking for doesn&rsquo;t exist or has moved.
         </p>
       </div>
-      <Button asChild variant="outline">
-        <Link href="/">Back to Scout</Link>
-      </Button>
+      <HomeActions />
     </main>
   );
 }
