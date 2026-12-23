@@ -51,7 +51,8 @@ Required from the start:
 
 Everything else is optional until the stage that uses it. Sentry and PostHog
 switch on automatically when `SENTRY_DSN` and `NEXT_PUBLIC_POSTHOG_KEY` are
-set. `.env.local` is git-ignored; never commit it.
+set; "Sign in with GitHub" shows once `GITHUB_CLIENT_ID` and
+`GITHUB_CLIENT_SECRET` are set. `.env.local` is git-ignored; never commit it.
 
 ## Discovery
 
