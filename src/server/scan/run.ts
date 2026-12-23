@@ -16,7 +16,9 @@ import { fetchHtml } from "./checks/fetch-html";
 import { checkLinks } from "./checks/links";
 import { isPublicHost } from "./checks/public-host";
 import { checkSecurity } from "./checks/security";
+import { enrichBusiness } from "@/server/enrichment/run";
 import { runPageSpeed } from "./pagespeed/client";
+import { scrapeHtmlOnly } from "./providers/context-dev";
 import { runScanPipeline, ScanError, type ScanDeps } from "./pipeline";
 import { failScan, markScanRunning } from "./progress";
 import { saveScanResults } from "./store";
@@ -115,6 +117,28 @@ export async function runScan(
       Sentry.captureMessage(`Scan check failed: ${warning}`, { level: "warning", tags: { scanId } });
     }
     const saved = await step("save-scan", () => saveScanResults({ scanId, businessId: scan.businessId, output }));
+    try {
+      await enrichBusiness(
+        { businessId: scan.businessId, homepage: { url: output.finalUrl, key: output.keys.html } },
+        {
+          step,
+          fetchHtml: services.fetchHtml,
+          scrapeHtml: services.contextDev ? (url) => scrapeHtmlOnly(services.contextDev!, url) : null,
+          isPublicHost: services.isPublicHost,
+          onCost: (operation, credits) =>
+            recordContextDevCost({
+              operation,
+              credits,
+              workspaceId: options.workspaceId,
+              referenceType: "scan",
+              referenceId: scanId,
+            }),
+        },
+      );
+    } catch (error) {
+      // Contacts are extra: a scan that found its scores still finishes.
+      Sentry.captureException(error, { level: "warning", tags: { area: "enrichment", scanId } });
+    }
     await step("notify-scan-finished", () =>
       notifyScanFinished({
         scanId,
