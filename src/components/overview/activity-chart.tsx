@@ -15,7 +15,9 @@ import { routes } from "@/config/routes";
 import {
   ACTIVITY_SERIES,
   type ActivityPoint,
+  axisWidth,
   isActivityEmpty,
+  peakDay,
   sumSeries,
 } from "@/lib/activity";
 import { formatNumber } from "@/lib/format";
@@ -63,7 +65,7 @@ export function ActivityChart({ points }: { points: ActivityPoint[] }) {
         ))}
       </dl>
       <ChartContainer config={chartConfig} className="aspect-auto h-56 w-full">
-        <BarChart data={points} margin={{ left: -16, right: 0, top: 4, bottom: 0 }}>
+        <BarChart data={points} margin={{ left: 0, right: 0, top: 4, bottom: 0 }}>
           <CartesianGrid vertical={false} strokeDasharray="3 3" />
           <XAxis
             dataKey="day"
@@ -74,7 +76,14 @@ export function ActivityChart({ points }: { points: ActivityPoint[] }) {
             tickFormatter={formatDay}
             className="num"
           />
-          <YAxis tickLine={false} axisLine={false} allowDecimals={false} width={40} className="num" />
+          <YAxis
+            tickLine={false}
+            axisLine={false}
+            allowDecimals={false}
+            width={axisWidth(peakDay(points))}
+            tickFormatter={(value: number) => formatNumber(value)}
+            className="num"
+          />
           <ChartTooltip
             cursor={{ fill: "var(--muted)", opacity: 0.5 }}
             content={<ChartTooltipContent labelFormatter={(value) => formatDay(String(value))} />}
