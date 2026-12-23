@@ -65,14 +65,39 @@ describe("queryOverpass", () => {
     expect(fetchStub).toHaveBeenCalledTimes(1);
   });
 
-  it("falls through busy or broken endpoints", async () => {
+  it("falls through broken endpoints", async () => {
     const fetchStub = vi
       .fn()
-      .mockResolvedValueOnce(new Response("at capacity", { status: 504 }))
       .mockResolvedValueOnce(new Response("<html>runtime error</html>", { headers: { "content-type": "text/html" } }))
+      .mockResolvedValueOnce(new Response("not found", { status: 404 }))
       .mockResolvedValueOnce(Response.json(fixture));
-    await expect(queryOverpass("q", fetchStub)).resolves.toEqual(fixture);
-    expect(fetchStub.mock.calls.map(([url]) => url)).toEqual([...OVERPASS_ENDPOINTS]);
+    await expect(queryOverpass("q", { fetchImpl: fetchStub })).resolves.toEqual(fixture);
+    expect(fetchStub.mock.calls.map(([url]) => url)).toEqual(OVERPASS_ENDPOINTS.slice(0, 3));
+  });
+
+  it("backs off and retries a busy endpoint before moving on", async () => {
+    const sleep = vi.fn().mockResolvedValue(undefined);
+    const fetchStub = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("at capacity", { status: 502 }))
+      .mockResolvedValueOnce(new Response("at capacity", { status: 429 }))
+      .mockResolvedValueOnce(Response.json(fixture));
+    await expect(queryOverpass("q", { fetchImpl: fetchStub, sleep })).resolves.toEqual(fixture);
+    expect(sleep.mock.calls.map(([ms]) => ms)).toEqual([1000, 2000]);
+    expect(new Set(fetchStub.mock.calls.map(([url]) => url))).toEqual(new Set([OVERPASS_ENDPOINTS[0]]));
+  });
+
+  it("stops retrying when the time budget runs out", async () => {
+    let clock = 0;
+    const sleep = vi.fn(async (ms: number) => {
+      clock += ms;
+    });
+    const fetchStub = vi.fn(async () => {
+      clock += 4_000;
+      return new Response("busy", { status: 504 });
+    });
+    await expect(queryOverpass("q", { fetchImpl: fetchStub, sleep, budgetMs: 10_000, now: () => clock })).rejects.toBeInstanceOf(ProviderError);
+    expect(clock).toBeLessThanOrEqual(10_000 + 4_000);
   });
 
   it("throws a provider error when every endpoint fails", async () => {
