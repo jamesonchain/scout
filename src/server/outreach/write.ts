@@ -1,5 +1,5 @@
 import "server-only";
-import { buildOutreachPrompt, OUTREACH_SYSTEM_PROMPT, type OutreachPromptInput } from "@/lib/outreach/prompt";
+import { buildOutreachPrompt, type OutreachPromptInput, outreachSystemPrompt } from "@/lib/outreach/prompt";
 import { modelOutreachCopySchema, outreachCopySchema, type OutreachCopy } from "@/lib/outreach/schema";
 import { AiError, aiCostRecorder, generateObject, getAi } from "@/server/ai";
 
@@ -19,7 +19,7 @@ export async function writeOutreachCopy(
     provider: ai,
     schema: modelOutreachCopySchema,
     modelSchema: outreachCopySchema,
-    system: OUTREACH_SYSTEM_PROMPT,
+    system: outreachSystemPrompt(input),
     prompt: buildOutreachPrompt(input),
     maxOutputTokens: 2_400,
     temperature: 0.7,
