@@ -28,6 +28,7 @@ export * from "./saved-views";
 export * from "./notifications";
 export * from "./notification-preferences";
 export * from "./push-subscriptions";
+export * from "./dashboard-layouts";
 export * from "./relations";
 export * from "./sessions";
 export * from "./accounts";
