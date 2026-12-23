@@ -16,6 +16,7 @@ import { SearchStatusBadge } from "@/components/searches/search-status-badge";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
+import { creditCostLabel, scanCreditCost } from "@/lib/credits/scan-cost";
 import { WHOLE_AREA_KM } from "@/config/search";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { isStalled, isTerminal } from "@/lib/search-progress";
@@ -125,9 +126,14 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
               {results.length === 1 ? "business" : "businesses"}, nearest first
             </h2>
             {unscanned.length > 0 ? (
-              <ScanLeadButton leadIds={unscanned.slice(0, MAX_BULK_SCAN).map((r) => r.leadId)}>
-                Scan {unscanned.length > MAX_BULK_SCAN ? `next ${MAX_BULK_SCAN}` : unscanned.length === 1 ? "1 site" : `all ${unscanned.length}`}
-              </ScanLeadButton>
+              <div className="flex items-center gap-3">
+                <span id="scan-all-cost" className="text-xs text-muted-foreground">
+                  {creditCostLabel(scanCreditCost(unscanned.slice(0, MAX_BULK_SCAN)))}
+                </span>
+                <ScanLeadButton leadIds={unscanned.slice(0, MAX_BULK_SCAN).map((r) => r.leadId)} aria-describedby="scan-all-cost">
+                  Scan {unscanned.length > MAX_BULK_SCAN ? `next ${MAX_BULK_SCAN}` : unscanned.length === 1 ? "1 site" : `all ${unscanned.length}`}
+                </ScanLeadButton>
+              </div>
             ) : null}
           </div>
           <SearchResults results={results} />
