@@ -1,9 +1,11 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
+import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
 import { HELP_ARTICLES } from "@/content/help/articles";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { breadcrumbSchema } from "@/lib/seo/schema";
 
 export const metadata = pageMetadata({
   title: "Help center",
@@ -49,6 +51,12 @@ export default function HelpPage() {
           </ul>
         </section>
       ))}
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: routes.home },
+          { name: "Help center", path: routes.help },
+        ])}
+      />
     </Container>
   );
 }
