@@ -145,7 +145,7 @@ export const leadColumns = helper.columns([
     cell: ({ getValue }) => {
       const phone = getValue();
       return phone ? (
-        <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="num whitespace-nowrap hover:underline">
+        <a href={`tel:${phone.replace(/[^\d+]/g, "")}`} className="whitespace-nowrap tabular-nums hover:underline">
           {phone}
         </a>
       ) : (
