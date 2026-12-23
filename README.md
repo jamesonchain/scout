@@ -258,6 +258,32 @@ https://YOUR_DOMAIN/api/auth/callback/google
 `redirect_uri_mismatch`. In development, magic links are also printed to the
 terminal running `pnpm dev`.
 
+## GitHub sign in
+
+On GitHub, **Settings → Developer settings → OAuth Apps → New OAuth App**.
+An OAuth app allows one callback URL, so make one for development and one
+for production:
+
+```
+http://localhost:3000/api/auth/callback/github
+https://YOUR_DOMAIN/api/auth/callback/github
+```
+
+Put its client id and a new client secret in `GITHUB_CLIENT_ID` and
+`GITHUB_CLIENT_SECRET`. Scout asks for the `user:email` scope only and signs
+in with the account's primary verified email. If that email already has a
+Scout account, GitHub is added to it. People connect or disconnect GitHub in
+**Settings → Profile → Sign in methods**; Scout never lets them remove the
+last way in.
+
+## Sign in with Apple
+
+Off until `AUTH_APPLE_ENABLED=true` and `APPLE_CLIENT_ID` (the Services ID)
+and `APPLE_CLIENT_SECRET` (a client secret JWT signed with your Apple key) are
+set. Add `https://YOUR_DOMAIN/api/auth/callback/apple` as the return URL on
+the Services ID. The client secret expires after at most six months, so set
+a reminder to make a new one.
+
 ## Keyboard shortcuts
 
 | Keys | Action |
