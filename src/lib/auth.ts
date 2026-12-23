@@ -3,7 +3,7 @@ import * as Sentry from "@sentry/nextjs";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { magicLink } from "better-auth/plugins";
+import { captcha, magicLink } from "better-auth/plugins";
 import { db } from "@/db";
 import { accounts } from "@/db/schema/accounts";
 import { sessions } from "@/db/schema/sessions";
@@ -12,9 +12,14 @@ import { verifications } from "@/db/schema/verifications";
 import { env } from "@/env";
 import { sendEmail } from "@/lib/email/send";
 import { magicLinkEmail } from "@/lib/email/templates/magic-link";
+import { turnstileOptions } from "@/lib/turnstile";
 import { provisionWorkspaceForUser } from "@/server/workspaces/provision";
 
 const MAGIC_LINK_MINUTES = 15;
+
+// Every new account starts at magic link or Google sign in; both need a
+// Turnstile token when the keys are set.
+const turnstile = turnstileOptions(env.TURNSTILE_SECRET_KEY, env.NEXT_PUBLIC_APP_URL);
 
 export const auth = betterAuth({
   appName: "Scout",
@@ -83,6 +88,7 @@ export const auth = betterAuth({
         });
       },
     }),
+    ...(turnstile ? [captcha(turnstile)] : []),
     // Must stay last: lets server actions set auth cookies.
     nextCookies(),
   ],
