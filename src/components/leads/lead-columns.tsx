@@ -126,14 +126,21 @@ export const leadColumns = helper.columns([
     sortFn: "basic",
     sortUndefined: "last",
     sortDescFirst: true,
-    cell: ({ getValue }) => {
+    cell: ({ getValue, row }) => {
       const rating = getValue();
+      const reviews = row.original.reviewCount;
       return rating === null ? (
         dash
       ) : (
-        <span className="inline-flex items-center gap-1">
+        <span className="inline-flex items-center gap-1 whitespace-nowrap tabular-nums">
           <Star className="size-3.5 fill-warning text-warning" aria-hidden="true" />
-          <span className="num">{rating.toFixed(1)}</span>
+          {rating.toFixed(1)}
+          {reviews !== null ? (
+            <span className="text-xs text-muted-foreground">
+              ({formatNumber(reviews)}
+              <span className="sr-only"> reviews</span>)
+            </span>
+          ) : null}
         </span>
       );
     },
