@@ -185,3 +185,51 @@ production.
   (`CONTEXT_DEV_API_KEY`, `PAGESPEED_API_KEY`, `AI_API_KEY`, `AI_MODEL`).
   Check each account's spending limit; every call is recorded in
   `usage_costs` and shows on `/admin`.
+
+## 10. Final smoke test
+
+Do this on `https://scout.example.com` in a private window, with a real
+inbox you have not used on Scout before. Tick every line.
+
+**Site**
+- [ ] Home, `/pricing`, `/examples` and `/help` load; the theme toggle works.
+- [ ] Prices on `/pricing` match the products in Polar.
+- [ ] `/sitemap.xml` and `/robots.txt` list `https://scout.example.com`
+      URLs, and a shared link to the home page shows its preview image.
+- [ ] `pnpm lighthouse https://scout.example.com` scores 95 or more on every
+      page.
+
+**Sign up and the free trial**
+- [ ] Sign in with email: the magic link arrives from `EMAIL_FROM`, not
+      spam, and opens onboarding.
+- [ ] Sign in with Google works with a second account.
+- [ ] A `mailinator.com` address is refused.
+- [ ] Onboarding lands on a first search, and the top bar shows 5 credits.
+
+**The product**
+- [ ] The search finishes and lists businesses. In Inngest, the run shows
+      under `run-search`.
+- [ ] Scanning a lead fills in its score, issues and screenshots (images
+      load from `R2_PUBLIC_URL`).
+- [ ] **Create report**, then open the link in another browser: the report
+      shows the prospect's colors and the redesign preview. Within a minute
+      the owner gets the "report opened" email.
+- [ ] **Write emails** produces three tones, two follow ups and five
+      subjects, with the real report link.
+- [ ] Add the lead to the pipeline and drag it to Contacted.
+
+**Money**
+- [ ] Buy Starter with a real card. The billing page shows "Payment
+      complete" and 105 credits; the order and its invoice appear in
+      payment history.
+- [ ] In Polar, refund that order in full. Within a minute the credits drop
+      back and the plan returns to the free trial.
+- [ ] `/admin` shows the order with its refund, API costs and net profit;
+      **Export CSV** downloads it without names or emails. Someone not in
+      `ADMIN_EMAILS` gets a 404 at `/admin`.
+
+**Monitoring**
+- [ ] Sentry receives a test error (visit a page, then trigger one from the
+      Sentry project's verify step) with readable stack traces.
+- [ ] PostHog shows the visit and the sign up.
+- [ ] Vercel's function logs show no errors for the steps above.
