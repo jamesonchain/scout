@@ -114,7 +114,7 @@ organization, products, token and webhook. Nothing carries over.
      `dispute.updated`
 
    Its secret is the production `POLAR_WEBHOOK_SECRET`.
-5. In Vercel set `POLAR_SERVER=production`, the token, the secret and the
+5. On Netlify set `POLAR_SERVER=production`, the token, the secret and the
    five product ids, then redeploy.
 
 ## 4. Verify the Resend domain
