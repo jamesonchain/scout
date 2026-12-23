@@ -1,6 +1,9 @@
 /** Model used when AI_MODEL is not set. Cheap and fast enough for copywriting. */
 export const DEFAULT_AI_MODEL = "gemini-3.5-flash-lite";
 
+/** Answers when the primary model hits a rate limit or quota, unless AI_FALLBACK_MODEL says otherwise. */
+export const DEFAULT_AI_FALLBACK_MODEL = "gemma-4-31b-it";
+
 export type TokenPrice = {
   /** Micro-dollars per 1M input tokens. */
   input: number;
@@ -14,6 +17,9 @@ export type TokenPrice = {
  */
 export const AI_TOKEN_PRICES: Record<string, TokenPrice> = {
   "gemini-3.5-flash-lite": { input: 300_000, output: 2_500_000 },
+  // Listed as free of charge, with no paid tier price. Recorded at the primary's
+  // price until a bill confirms it, so a fallback never makes costs look lower.
+  "gemma-4-31b-it": { input: 300_000, output: 2_500_000 },
 };
 
 /** Deliberately high so an unpriced model overstates rather than hides cost. */
