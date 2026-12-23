@@ -18,6 +18,7 @@ export const routes = {
   settingsTeam: "/settings/team",
   settingsBranding: "/settings/branding",
   settingsBilling: "/settings/billing",
+  settingsNotifications: "/settings/notifications",
   /** Admin area, limited to ADMIN_EMAILS. */
   admin: "/admin",
   adminCosts: "/admin/costs",
