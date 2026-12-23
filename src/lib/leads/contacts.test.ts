@@ -47,4 +47,30 @@ describe("collectContacts", () => {
       ["linkedin", "brand"],
     ]);
   });
+
+  it("lists enrichment's contacts first, with confidence and where they were found", () => {
+    const contacts = collectContacts({
+      business: { ...business, phone: "+1 512 555 0100" },
+      saved: [
+        { kind: "email", value: "mail@a.com", label: null, source: "website", sourceUrl: "https://a.com/contact", confidence: "high", emailKind: "role" },
+        { kind: "phone", value: "5125550100", label: null, source: "website", sourceUrl: "https://a.com/", confidence: "high", emailKind: null },
+        { kind: "whatsapp", value: "15125550100", label: null, source: "website", sourceUrl: "https://a.com/", confidence: "high", emailKind: null },
+        { kind: "person", value: "Jane Doe", label: "Owner", source: "website", sourceUrl: "https://a.com/team", confidence: "medium", emailKind: null },
+      ],
+    });
+    expect(contacts.map((c) => [c.type, c.confidence ?? null])).toEqual([
+      ["email", "high"],
+      ["phone", "high"],
+      ["whatsapp", "high"],
+      ["person", "medium"],
+      ["address", null],
+    ]);
+    expect(contacts[0]).toMatchObject({ emailKind: "role", sourceDetail: "https://a.com/contact" });
+    expect(contacts[2]?.href).toBe("https://wa.me/15125550100");
+  });
+
+  it("includes social profiles from the listing", () => {
+    const contacts = collectContacts({ business: { ...business, socials: [{ type: "instagram", url: "https://instagram.com/b" }] } });
+    expect(contacts.find((c) => c.type === "social")).toMatchObject({ label: "instagram", source: "listing" });
+  });
 });

@@ -1,11 +1,40 @@
-import { AtSign, Globe, MapPin, Phone } from "lucide-react";
+import { AtSign, FileText, Globe, MapPin, MessageCircle, Phone, UserRound } from "lucide-react";
+import { CONFIDENCE_LABELS } from "@/lib/contacts/confidence";
 import type { FoundContact } from "@/lib/leads/contacts";
+import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
 
-const icons = { phone: Phone, email: AtSign, address: MapPin, social: Globe, website: Globe };
+const icons = {
+  phone: Phone,
+  email: AtSign,
+  whatsapp: MessageCircle,
+  form: FileText,
+  person: UserRound,
+  address: MapPin,
+  social: Globe,
+  website: Globe,
+};
 const sources = { listing: "Listing", website: "Website", brand: "Brand profile" };
+const confidenceDot = { high: "bg-success", medium: "bg-warning", low: "bg-danger" };
 
-/** Every way to reach the business, with where Scout found it. */
+/** "https://acme.com/contact" → "acme.com/contact"; a listing name stays as it is. */
+function shortSource(detail: string): string {
+  try {
+    const url = new URL(detail);
+    return `${url.hostname.replace(/^www\./, "")}${url.pathname === "/" ? "" : url.pathname.replace(/\/$/, "")}`;
+  } catch {
+    return detail;
+  }
+}
+
+function text(contact: FoundContact): string {
+  if (contact.type === "social") return contact.label ?? "Profile";
+  if (contact.type === "form") return "Contact form";
+  if (contact.type === "whatsapp") return `WhatsApp +${contact.value.replace(/\D/g, "")}`;
+  return contact.value;
+}
+
+/** Every way to reach the business, with where Scout found it and how sure it is. */
 export function ContactsPanel({ contacts }: { contacts: FoundContact[] }) {
   if (contacts.length === 0) {
     return <p className="text-sm text-muted-foreground">No contact details found yet. Scan the website to look for more.</p>;
@@ -14,7 +43,12 @@ export function ContactsPanel({ contacts }: { contacts: FoundContact[] }) {
     <ul className="flex flex-col gap-3">
       {contacts.map((contact) => {
         const Icon = icons[contact.type];
-        const text = contact.type === "social" ? (contact.label ?? "Profile") : contact.value;
+        const external = contact.type === "social" || contact.type === "form" || contact.type === "whatsapp";
+        const meta = [
+          contact.type === "person" ? contact.label : null,
+          contact.emailKind === "role" ? "Shared inbox" : contact.emailKind === "named" ? "Named address" : null,
+          contact.sourceDetail ? `${sources[contact.source]}: ${shortSource(contact.sourceDetail)}` : sources[contact.source],
+        ].filter(Boolean);
         return (
           <li key={`${contact.type}:${contact.value}`} className="flex items-start gap-3 text-sm">
             <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -23,18 +57,29 @@ export function ContactsPanel({ contacts }: { contacts: FoundContact[] }) {
                 <a
                   href={contact.href}
                   className="truncate hover:underline"
-                  {...(contact.type === "social" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 >
-                  <span className={contact.type === "social" ? "capitalize" : contact.type === "phone" ? "num" : undefined}>
-                    {text}
+                  <span className={cn(contact.type === "social" && "capitalize", contact.type === "phone" && "num")}>
+                    {text(contact)}
                   </span>
+                  {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
                 </a>
               ) : (
-                <span className="truncate">{text}</span>
+                <span className="truncate">{text(contact)}</span>
               )}
-              <span className="text-xs text-muted-foreground">{sources[contact.source]}</span>
+              <span className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                {contact.confidence ? (
+                  <span className="inline-flex items-center gap-1">
+                    <span className={cn("size-1.5 rounded-full", confidenceDot[contact.confidence])} aria-hidden="true" />
+                    {CONFIDENCE_LABELS[contact.confidence]}
+                  </span>
+                ) : null}
+                <span className="truncate">{meta.join(" · ")}</span>
+              </span>
             </div>
-            {contact.type !== "social" ? <CopyButton value={contact.value} label={contact.type} /> : null}
+            {contact.type === "email" || contact.type === "phone" || contact.type === "address" ? (
+              <CopyButton value={contact.value} label={contact.type} />
+            ) : null}
           </li>
         );
       })}
