@@ -175,6 +175,8 @@
   html {
     @apply font-sans;
     text-rendering: optimizeLegibility;
+    /* Anchor jumps, find in page and hash links from other pages clear the sticky header. */
+    scroll-padding-top: calc(3.5rem + 16px);
   }
   body {
     @apply bg-background text-foreground;
