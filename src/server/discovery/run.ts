@@ -3,6 +3,8 @@ import * as Sentry from "@sentry/nextjs";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { searches } from "@/db/schema/searches";
+import { isOfflineE2e } from "@/lib/offline-e2e";
+import { fixtureDiscoveryServices } from "@/server/e2e/fixture-services";
 import { getContextDev, recordContextDevCost } from "@/server/providers/context-dev";
 import { failSearch, markSearchRunning, updateSearchProgress } from "@/server/searches/progress";
 import { DiscoveryError, type StepRunner, discoverBusinesses } from "./pipeline";
@@ -52,13 +54,18 @@ export async function runSearch(
   if (!started) return;
 
   try {
+    const services = isOfflineE2e()
+      ? await fixtureDiscoveryServices()
+      : {
+          geocode: (location: string) => geocodeLocation(location),
+          contextDev: getContextDev(),
+          overpass: (query: string) => queryOverpass(query),
+        };
     const result = await discoverBusinesses(
       { niche: search.niche, location: search.location, radiusKm: search.radiusKm },
       {
         step,
-        geocode: (location) => geocodeLocation(location),
-        contextDev: getContextDev(),
-        overpass: (query) => queryOverpass(query),
+        ...services,
         onProgress: (progress, message) => updateSearchProgress(searchId, progress, message),
         onCost: (operation, credits) =>
           recordContextDevCost({
