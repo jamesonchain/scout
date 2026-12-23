@@ -14,6 +14,7 @@ import { NoWebsiteSummary } from "@/components/leads/no-website-summary";
 import { IssuesList } from "@/components/leads/issues-list";
 import { LeadNotes } from "@/components/leads/lead-notes";
 import { OutreachLog } from "@/components/outreach/outreach-log";
+import { MessagesPanel } from "@/components/outreach/messages-panel";
 import { OutreachPanel } from "@/components/outreach/outreach-panel";
 import { LeadPipelinePanel } from "@/components/pipeline/lead-pipeline-panel";
 import { ReportPanel } from "@/components/reports/report-panel";
@@ -26,13 +27,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { routes } from "@/config/routes";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
-import { collectContacts } from "@/lib/leads/contacts";
+import { collectContacts, type FoundContact } from "@/lib/leads/contacts";
+import { toInternational } from "@/lib/outreach/phone";
 import { env } from "@/env";
 import { getAi } from "@/server/ai";
 import { getLeadDetail } from "@/server/leads/queries";
 import { findDoNotContactBlock } from "@/server/outreach/do-not-contact";
 import { listOutreachLog } from "@/server/outreach/log";
-import { getLeadOutreach } from "@/server/outreach/queries";
+import { getLeadMessages, getLeadOutreach } from "@/server/outreach/queries";
 import { getLeadDeal } from "@/server/pipeline/queries";
 import { getLatestLeadReport } from "@/server/reports/queries";
 import { rescuePendingPreview } from "@/server/reports/rescue";
@@ -55,9 +57,10 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     getLeadDeal(workspace.id, id),
   ]);
   if (!lead) notFound();
-  const [blocked, outreachLog] = await Promise.all([
+  const [blocked, outreachLog, messages] = await Promise.all([
     findDoNotContactBlock(workspace.id, lead.business.id),
     listOutreachLog(workspace.id, id),
+    getLeadMessages(workspace.id, id),
   ]);
 
   const { business, scan, brandKit } = lead;
@@ -75,8 +78,15 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     saved: lead.contacts,
   });
   const recipient = contacts.find((c) => c.type === "email")?.value ?? null;
+  // wa.me numbers are always international; other phones may be written the local way.
+  const international = (c: FoundContact) =>
+    c.type === "whatsapp" ? toInternational(`+${c.value.replace(/\D/g, "")}`, null) : toInternational(c.value, business.countryCode);
+  const whatsappNumbers = contacts.filter((c) => c.type === "whatsapp").flatMap((c) => international(c) ?? []);
+  const phoneContact = contacts.find((c) => c.type === "whatsapp") ?? contacts.find((c) => c.type === "phone") ?? null;
+  // A phone but no email: chat messages and a call script instead of emails.
+  const phoneOnly = !recipient && phoneContact !== null && !blocked;
   const channels = {
-    whatsapp: contacts.filter((c) => c.type === "whatsapp").map((c) => c.value),
+    whatsapp: whatsappNumbers,
     socials: contacts.flatMap((c) =>
       c.type === "social" && (c.label === "instagram" || c.label === "facebook")
         ? [{ network: c.label as "instagram" | "facebook", url: c.value }]
@@ -88,25 +98,46 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
       <h2 id="outreach-heading" className="text-sm font-medium">
         Outreach
       </h2>
-      <OutreachPanel
-        key={outreach?.createdAt.toISOString() ?? "none"}
-        leadId={lead.lead.id}
-        recipient={recipient}
-        aiConfigured={getAi() !== null}
-        channels={channels}
-        senderName={workspace.ctaName?.trim() || user.name?.trim() || workspace.name}
-        hasWebsite={Boolean(business.website)}
-        blocked={blocked?.value ?? null}
-        outreach={
-          outreach
-            ? {
-                initial: outreach.initial,
-                followUps: outreach.followUps,
-                written: formatRelativeTime(outreach.createdAt, now),
-              }
-            : null
-        }
-      />
+      {phoneOnly ? (
+        <MessagesPanel
+          key={messages?.createdAt.toISOString() ?? "none"}
+          leadId={lead.lead.id}
+          phone={international(phoneContact)}
+          phoneLabel={phoneContact.value}
+          aiConfigured={getAi() !== null}
+          hasWebsite={Boolean(business.website)}
+          messages={
+            messages
+              ? {
+                  opener: messages.opener,
+                  followUps: messages.followUps,
+                  callScript: messages.callScript,
+                  written: formatRelativeTime(messages.createdAt, now),
+                }
+              : null
+          }
+        />
+      ) : (
+        <OutreachPanel
+          key={outreach?.createdAt.toISOString() ?? "none"}
+          leadId={lead.lead.id}
+          recipient={recipient}
+          aiConfigured={getAi() !== null}
+          channels={channels}
+          senderName={workspace.ctaName?.trim() || user.name?.trim() || workspace.name}
+          hasWebsite={Boolean(business.website)}
+          blocked={blocked?.value ?? null}
+          outreach={
+            outreach
+              ? {
+                  initial: outreach.initial,
+                  followUps: outreach.followUps,
+                  written: formatRelativeTime(outreach.createdAt, now),
+                }
+              : null
+          }
+        />
+      )}
       <h3 className="pt-2 text-sm font-medium">Outreach log</h3>
       <OutreachLog
         leadId={lead.lead.id}
