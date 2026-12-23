@@ -173,15 +173,17 @@ domain and for the sign in action.
 
 Searches, scans and report previews run as Inngest functions, and two
 schedules run there too: Pro yearly credits (hourly, at :20) and deal
-reminders (hourly, at :05). Without a sync, searches and scans still finish
-inside the app, more slowly, but the schedules never run.
+reminders (hourly, at :05). On Netlify, Inngest is required: the in-app
+fallback cannot finish a full scan inside the 60 second request limit, and
+without a sync the schedules never run.
 
-1. Install the Inngest integration from the Vercel marketplace on the
-   Scout project. It sets `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` for
-   Production and syncs on every deploy.
-2. Or by hand: copy both keys from the Inngest dashboard (Production
-   environment) into Vercel, redeploy, then in Inngest **Apps → Sync new
-   app** enter `https://scout.example.com/api/inngest`.
+1. Copy `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY` from the Inngest
+   dashboard (Production environment, **Manage → Keys**) into Netlify, then
+   redeploy.
+2. In Inngest **Apps → Sync new app**, enter
+   `https://scout.example.com/api/inngest`. After a deploy that adds or
+   changes a function, resync from the app's page (**Resync**), or run
+   `curl -X PUT https://scout.example.com/api/inngest`.
 3. In Inngest, check the app shows five functions: `run-search`,
    `run-scan`, `generate-report-preview`, `grant-yearly-credits` and
    `send-deal-reminders`.
