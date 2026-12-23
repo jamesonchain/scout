@@ -5,7 +5,9 @@
  *   pnpm build && pnpm start --port 3200
  *   pnpm lighthouse http://localhost:3200
  *
- * Uses Playwright's Chromium, so no separate Chrome install is needed.
+ * Uses Playwright's Chromium, so no separate Chrome install is needed. Runs
+ * on Node's own TypeScript support rather than tsx: tsx adds helpers to
+ * functions that Lighthouse sends into the page, which then fail there.
  */
 import { chromium } from "@playwright/test";
 import lighthouse from "lighthouse";
@@ -18,11 +20,18 @@ const PAGES = [
   "/examples",
   "/examples/paul-calder-dental-leeds",
   "/for/web-designers",
+  "/for/seo-freelancers",
+  "/for/agencies",
   "/blog",
   "/blog/how-the-opportunity-score-works",
+  "/blog/cold-email-to-local-businesses",
   "/changelog",
   "/help",
+  "/help/credits",
+  "/help/cold-email",
   "/privacy",
+  "/terms",
+  "/refund-policy",
 ];
 
 const CATEGORIES = ["performance", "accessibility", "best-practices", "seo"] as const;
