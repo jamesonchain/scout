@@ -1,10 +1,14 @@
+import { EXTERNAL_CALL_TIMEOUT_MS } from "@/config/runtime";
 import type { FetchLike } from "@/server/discovery/providers/http";
 import type { PageSpeedResult } from "../types";
 import { PageSpeedError, parsePageSpeed } from "./parse";
 
 const ENDPOINT = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed";
-/** Lighthouse runs take 10–60 seconds; slow sites can take longer. */
-const TIMEOUT_MS = 100_000;
+/**
+ * Lighthouse runs usually take 10 to 40 seconds. A slower run is stopped
+ * inside the function limit; the step is then retried.
+ */
+const TIMEOUT_MS = EXTERNAL_CALL_TIMEOUT_MS;
 
 export type PageSpeedCategory = "performance" | "accessibility" | "best-practices" | "seo";
 
