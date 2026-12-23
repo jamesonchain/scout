@@ -47,6 +47,8 @@ const envSchema = z.object({
   DISCOVERY_GOOGLE_PLACES: optional(z.enum(["true", "false"])),
   AI_API_KEY: optional(str()),
   AI_MODEL: optional(str()),
+  // Answers when AI_MODEL is rate limited or out of quota; defaults to gemma-4-31b-it.
+  AI_FALLBACK_MODEL: optional(str()),
   INNGEST_EVENT_KEY: optional(str()),
   INNGEST_SIGNING_KEY: optional(str()),
   R2_ACCOUNT_ID: optional(str()),
