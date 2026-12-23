@@ -53,4 +53,11 @@ test.describe("auth", () => {
     await page.getByRole("link", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/\/login$/);
   });
+
+  test("start free opens signup", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("main").getByRole("link", { name: "Start free" }).first().click();
+    await expect(page).toHaveURL(/\/signup$/);
+    await expect(page.getByRole("heading", { name: "Create your Scout account" })).toBeVisible();
+  });
 });
