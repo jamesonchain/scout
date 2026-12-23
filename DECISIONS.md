@@ -516,3 +516,4 @@ pushed immediately.
 ## Launch on Netlify
 
 - **Netlify hosts Scout, not Vercel.** The site builds from `netlify.toml` with Netlify's Next.js runtime (OpenNext), which needs no plugin entry. pnpm installs are hoisted (`PNPM_FLAGS=--shamefully-hoist`) because the runtime expects a flat `node_modules`. `vercel.json` is gone.
+- **Every request fits in 60 seconds.** Netlify's synchronous functions stop at 60 seconds and the limit cannot be raised. Each slow call (Context.dev, PageSpeed, Gemini) already runs as its own Inngest step, so each step now times out at 45 seconds (Context.dev's own time limit at 40), Inngest checkpoints after 8 seconds, and the search progress stream closes at 50 seconds and the browser reconnects. The numbers live in `src/config/runtime.ts`, and a test checks they add up. The in-app fallback for a search or scan Inngest never picks up runs inside the same limit, so on Netlify it is a safety net and production depends on Inngest.
