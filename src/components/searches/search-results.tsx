@@ -1,5 +1,6 @@
 import { ExternalLink, Star } from "lucide-react";
 import Link from "next/link";
+import { NoWebsiteBadge } from "@/components/leads/no-website-badge";
 import { ScanStatusCell } from "@/components/scans/scan-status-cell";
 import { Badge } from "@/components/ui/badge";
 import { routes } from "@/config/routes";
@@ -60,7 +61,9 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
                       <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
                       <span className="sr-only">(opens in a new tab)</span>
                     </a>
-                  ) : null}
+                  ) : (
+                    <NoWebsiteBadge className="mt-0.5" />
+                  )}
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   <ScanStatusCell
