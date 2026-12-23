@@ -524,3 +524,4 @@ pushed immediately.
 
 - **`DEV_CREDIT_CAP` limits a live test's spend.** Set to a number in development, it caps the businesses one search keeps and the leads one scan request includes, and the web search is skipped once Maps fills the cap. It is ignored whenever `NODE_ENV` is production, so it cannot shrink results on the live site even if it is set there by mistake. A 5 business test (one search, five scans) costs 61 Context.dev credits, about $0.12: 1 for the Maps listing, then per site 1 for the page, 1 for the phone screenshot and 10 for the brand kit.
 
+- **Every app page has its own loading boundary.** Next.js checks in development that a navigation into each page can show something at once, and a `loading.tsx` in the app group does not count for the pages below it. Each page folder now has a `loading.tsx` with the same skeleton, which clears the warning on every app screen without changing what anyone sees.
