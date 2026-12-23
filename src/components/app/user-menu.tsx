@@ -38,11 +38,13 @@ export function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Account menu" className="rounded-full">
+        <Button variant="ghost" size="icon" className="rounded-full">
           <Avatar className="size-7">
             {user.image ? <AvatarImage src={user.image} alt="" /> : null}
             <AvatarFallback className="text-[11px]">{initials(user.name, user.email)}</AvatarFallback>
           </Avatar>
+          {/* Visible initials lead the name, as WCAG 2.5.3 asks. */}
+          <span className="sr-only">Account menu</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
