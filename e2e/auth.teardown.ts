@@ -17,6 +17,8 @@ teardown("delete test users", async () => {
       [pattern],
     );
     await pool.query(`delete from users where email like $1`, [pattern]);
+    // Trial claims outlive accounts by design; test ones go so every run starts fresh.
+    await pool.query(`delete from trial_claims where normalized_email like $1`, [pattern]);
     // Leads went with their workspaces, so the seeded businesses are free to go.
     await deleteSeededBusinesses(pool);
   } finally {
