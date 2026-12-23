@@ -1,4 +1,4 @@
-import { Kanban, LayoutDashboard, LifeBuoy, Radar, Settings, Users, type LucideIcon } from "lucide-react";
+import { Kanban, LayoutDashboard, LifeBuoy, Radar, Settings, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import { routes } from "@/config/routes";
 
 export type NavItem = {
@@ -21,6 +21,9 @@ export const SECONDARY_NAV: NavItem[] = [
   { title: "Settings", href: routes.settings, icon: Settings, shortcut: ["g", ","] },
   { title: "Help", href: routes.help, icon: LifeBuoy, shortcut: ["g", "h"] },
 ];
+
+/** Shown only to people on ADMIN_EMAILS. No shortcut: it is not part of the everyday app. */
+export const ADMIN_NAV_ITEM: Omit<NavItem, "shortcut"> = { title: "Admin", href: routes.admin, icon: ShieldCheck };
 
 /** True when `pathname` is the item's page or one of its sub-pages. */
 export function isActive(pathname: string, href: string): boolean {
