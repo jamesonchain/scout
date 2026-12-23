@@ -512,3 +512,7 @@ pushed immediately.
 - **Icons are generated from the brand SVGs.** `pnpm brand:icons` writes the favicon (SVG, and an .ico at 16, 32 and 48), the 180 px Apple icon, the 192 and 512 px manifest icons and the email logo. The app icon is drawn full bleed because iOS and Android apply their own corner mask. Served copies leave out the C2PA content credentials, which were 95% of each SVG; the originals in `brand/` keep them.
 - **Share images follow the brand share card.** Near-black, the full logo, the page title and the domain in orange, centered. Page titles stay per page; the home card uses the brand tagline "Find clients who need you.". Sample reports keep their score. The domain comes from `NEXT_PUBLIC_APP_URL`. Satori and React PDF cannot align a drawing to a text baseline, so each lifts the S by its measured baseline offset.
 - **Emails show a PNG logo.** Email clients do not reliably show SVG, so the layout links a 3x PNG of the wordmark at `/brand/scout-logo-email.png` on the app's own domain, with alt text "Scout" for clients that block images. Free plan reports, PDFs and proposals credit Scout with the logo; white label is unchanged.
+
+## Launch on Netlify
+
+- **Netlify hosts Scout, not Vercel.** The site builds from `netlify.toml` with Netlify's Next.js runtime (OpenNext), which needs no plugin entry. pnpm installs are hoisted (`PNPM_FLAGS=--shamefully-hoist`) because the runtime expects a flat `node_modules`. `vercel.json` is gone.
