@@ -2,7 +2,7 @@ import "server-only";
 import * as Sentry from "@sentry/nextjs";
 import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
-import { brandKits, businesses, scans } from "@/db/schema";
+import { brandKits, businesses, leads, scans } from "@/db/schema";
 import { BRAND_KIT_MAX_AGE_DAYS, DAY_MS } from "@/config/scan";
 import { env } from "@/env";
 import { isOfflineE2e } from "@/lib/offline-e2e";
@@ -139,14 +139,19 @@ export async function runScan(
       // Contacts are extra: a scan that found its scores still finishes.
       Sentry.captureException(error, { level: "warning", tags: { area: "enrichment", scanId } });
     }
-    await step("notify-scan-finished", () =>
-      notifyScanFinished({
+    await step("notify-scan-finished", async () => {
+      // Contacts found just now may have moved the lead's score, so say the score it has now.
+      const first = saved.waiting[0];
+      const [lead] = first
+        ? await db.select({ score: leads.opportunityScore }).from(leads).where(eq(leads.id, first.id)).limit(1)
+        : [];
+      return notifyScanFinished({
         scanId,
-        opportunityScore: output.score.opportunityScore,
+        opportunityScore: lead?.score ?? saved.score,
         issues: output.score.issues.length,
         leads: saved.waiting,
-      }),
-    );
+      });
+    });
   } catch (error) {
     if (error instanceof ScanError) {
       await step("fail-scan", () => failScan(scanId, error.message));
