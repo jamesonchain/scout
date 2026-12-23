@@ -17,9 +17,14 @@ export const businessSourceEnum = pgEnum("business_source", [
   "manual",
 ]);
 
+/** A social profile a listing gave for the business, e.g. { type: "instagram", url }. */
+export type BusinessSocial = { type: string; url: string };
+
 /**
- * Global businesses cache shared by all workspaces. Deduplicated by
- * normalized domain; workspaces reference businesses through leads.
+ * Global businesses cache shared by all workspaces. Businesses with a
+ * website are deduplicated by normalized domain, those without by a
+ * fingerprint of name plus phone, address or spot. Workspaces reference
+ * businesses through leads.
  */
 export const businesses = pgTable(
   "businesses",
@@ -28,6 +33,8 @@ export const businesses = pgTable(
     name: text().notNull(),
     /** Normalized registrable host, e.g. "smithplumbing.com". */
     domain: text(),
+    /** For businesses without a website only: name plus phone, address or spot. See businessFingerprint. */
+    fingerprint: text(),
     website: text(),
     phone: text(),
     email: text(),
@@ -48,6 +55,7 @@ export const businesses = pgTable(
   },
   (t) => [
     uniqueIndex("businesses_domain_idx").on(t.domain),
+    uniqueIndex("businesses_fingerprint_idx").on(t.fingerprint),
     index("businesses_source_idx").on(t.source, t.sourceId),
     index("businesses_city_category_idx").on(t.city, t.category),
   ],
