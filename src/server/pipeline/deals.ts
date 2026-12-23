@@ -5,6 +5,7 @@ import { db, type Database, type Transaction } from "@/db";
 import { businesses, deals, leadEvents, leads, pipelineStages, type LeadEventType } from "@/db/schema";
 import { positionBetween } from "@/lib/pipeline/board";
 import { writeAudit } from "@/server/audit/log";
+import { notifyReplyLogged } from "@/server/notifications/triggers/reply-logged";
 
 type Stage = typeof pipelineStages.$inferSelect;
 
@@ -101,7 +102,7 @@ export async function moveDeal(input: {
   now?: Date;
 }): Promise<MoveDealResult> {
   const now = input.now ?? new Date();
-  return db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const [row] = await tx
       .select({ deal: deals, stage: pipelineStages })
       .from(deals)
@@ -141,8 +142,19 @@ export async function moveDeal(input: {
         tx,
       );
     }
-    return { ok: true } as const;
+    const replied = row.stage.id !== to.id && to.key === "replied";
+    return { ok: true, replied: replied ? { leadId: row.deal.leadId } : null } as const;
   });
+  if (!result.ok) return result;
+  if (result.replied) {
+    await notifyReplyLogged({
+      workspaceId: input.workspaceId,
+      dealId: input.dealId,
+      leadId: result.replied.leadId,
+      actorId: input.actorId,
+    });
+  }
+  return { ok: true };
 }
 
 /**
