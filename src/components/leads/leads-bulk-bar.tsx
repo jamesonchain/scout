@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
 import { Button } from "@/components/ui/button";
 import { MAX_BULK_SCAN } from "@/config/scan";
+import { creditCostLabel } from "@/lib/credits/scan-cost";
 import { ExportMenu } from "./export-menu";
 
 /** Actions for the selected leads: bulk scan and CSV export. */
@@ -11,12 +12,16 @@ export function LeadsBulkBar({
   count,
   selectedIds,
   scannableIds,
+  scanCost,
   canExport,
   onClear,
 }: {
   count: number;
   selectedIds: string[];
+  /** Selected leads with a website and no scan running, in selection order. */
   scannableIds: string[];
+  /** Credits the scan of the first MAX_BULK_SCAN of those will take. */
+  scanCost: number;
   canExport: boolean;
   onClear: () => void;
 }) {
@@ -32,7 +37,12 @@ export function LeadsBulkBar({
       </span>
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {scanIds.length > 0 ? (
-          <ScanLeadButton leadIds={scanIds} size="default">
+          <span id="bulk-scan-cost" className="text-xs text-muted-foreground">
+            {creditCostLabel(scanCost)}
+          </span>
+        ) : null}
+        {scanIds.length > 0 ? (
+          <ScanLeadButton leadIds={scanIds} size="default" aria-describedby="bulk-scan-cost">
             Scan {scanIds.length}
             {scannableIds.length > MAX_BULK_SCAN ? ` of ${scannableIds.length}` : ""}
           </ScanLeadButton>

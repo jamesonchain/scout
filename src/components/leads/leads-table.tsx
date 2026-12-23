@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
+import { MAX_BULK_SCAN } from "@/config/scan";
+import { scanCreditCost } from "@/lib/credits/scan-cost";
 import type { LeadRow } from "@/lib/leads/types";
 import {
   clearFilters,
@@ -101,6 +103,7 @@ export function LeadsTable({
   };
 
   const selected = data.filter((r) => rowSelection[r.id]);
+  const scannable = selected.filter((r) => r.website && r.scanStatus !== "queued" && r.scanStatus !== "running");
   const scanning = rows.some((r) => r.scanStatus === "queued" || r.scanStatus === "running");
 
   return (
@@ -113,7 +116,8 @@ export function LeadsTable({
       {selected.length > 0 ? (
         <LeadsBulkBar
           count={selected.length}
-          scannableIds={selected.filter((r) => r.website && r.scanStatus !== "queued" && r.scanStatus !== "running").map((r) => r.id)}
+          scannableIds={scannable.map((r) => r.id)}
+          scanCost={scanCreditCost(scannable.slice(0, MAX_BULK_SCAN))}
           selectedIds={selected.map((r) => r.id)}
           canExport={canExport}
           onClear={() => setRowSelection({})}
