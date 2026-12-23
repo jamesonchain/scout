@@ -7,9 +7,12 @@ import { workspaces } from "@/db/schema/workspaces";
 import { getPlan } from "@/config/plans";
 import { creditReasonForOrder } from "@/lib/billing/credit-reason";
 import { estimateProviderFeeCents } from "@/lib/billing/fees";
+import { formatMoney } from "@/lib/format";
+import { paymentReceivedMessage } from "@/lib/notifications/messages";
 import { writeAudit } from "@/server/audit/log";
 import { syncWorkspacePlan } from "@/server/billing/sync-plan";
 import { grantCredits, lockWorkspaceCredits } from "@/server/credits/ledger";
+import { notify } from "@/server/notifications/notify";
 import type { PaidOrder } from "@/server/payments/types";
 
 export type HandlerResult = { status: "processed" } | { status: "ignored"; reason: string };
@@ -24,8 +27,11 @@ export async function handleOrderPaid(provider: string, order: PaidOrder): Promi
   const workspaceId = order.workspaceId;
   const plan = getPlan(order.planId);
 
-  return db.transaction(async (tx) => {
-    const [workspace] = await tx.select({ id: workspaces.id }).from(workspaces).where(eq(workspaces.id, workspaceId));
+  const result = await db.transaction(async (tx) => {
+    const [workspace] = await tx
+      .select({ id: workspaces.id, ownerId: workspaces.ownerId })
+      .from(workspaces)
+      .where(eq(workspaces.id, workspaceId));
     if (!workspace) return { status: "ignored" as const, reason: `Workspace ${workspaceId} does not exist.` };
     await lockWorkspaceCredits(tx, workspaceId);
 
@@ -106,6 +112,22 @@ export async function handleOrderPaid(provider: string, order: PaidOrder): Promi
       },
       tx,
     );
-    return { status: "processed" as const };
+    return { status: "processed" as const, orderId: saved.id, notify: [workspace.ownerId, buyer?.id] };
   });
+  if (result.status !== "processed") return result;
+
+  // After the commit: the payment stands even if the notification fails. The key sends it once per order.
+  await notify({
+    type: "payment_received",
+    workspaceId,
+    userIds: result.notify.filter((id): id is string => Boolean(id)),
+    ...paymentReceivedMessage({
+      orderId: result.orderId,
+      productName: plan.name,
+      amount: formatMoney(order.amountCents + order.taxCents, order.currency),
+      credits: plan.credits,
+    }),
+    data: { orderId: result.orderId },
+  });
+  return { status: "processed" };
 }
