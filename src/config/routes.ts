@@ -46,6 +46,8 @@ export const routes = {
   privacy: "/privacy",
   terms: "/terms",
   refundPolicy: "/refund-policy",
+  /** Served by the service worker when a page can't load offline. */
+  offline: "/offline",
 } as const;
 
 /** Path prefixes that need a signed in user. The proxy redirects early; pages re-check. */
