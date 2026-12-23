@@ -11,6 +11,7 @@ import { ContactFoundBadge } from "@/components/leads/contact-found-badge";
 import { ContactsPanel } from "@/components/leads/contacts-panel";
 import { NoWebsiteBadge } from "@/components/leads/no-website-badge";
 import { NoWebsiteSummary } from "@/components/leads/no-website-summary";
+import { OpportunityBreakdown } from "@/components/leads/opportunity-breakdown";
 import { IssuesList } from "@/components/leads/issues-list";
 import { LeadNotes } from "@/components/leads/lead-notes";
 import { OutreachLog } from "@/components/outreach/outreach-log";
@@ -28,6 +29,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { routes } from "@/config/routes";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { collectContacts, type FoundContact } from "@/lib/leads/contacts";
+import { bestReach, NO_WEBSITE_NEED, opportunityParts } from "@/lib/leads/opportunity";
 import { toInternational } from "@/lib/outreach/phone";
 import { env } from "@/env";
 import { getAi } from "@/server/ai";
@@ -78,6 +80,16 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     saved: lead.contacts,
   });
   const recipient = contacts.find((c) => c.type === "email")?.value ?? null;
+  // The same inputs the stored score uses, so the breakdown adds up to the table's number.
+  const reach = bestReach({
+    email: business.email,
+    phone: business.phone,
+    contacts: lead.contacts,
+    hasSocial: (business.socials?.length ?? 0) > 0,
+  });
+  const siteNeed = !business.website ? NO_WEBSITE_NEED : completed ? scan.opportunityScore : null;
+  const scoreParts =
+    siteNeed === null ? null : opportunityParts({ siteNeed, rating: business.rating, reviewCount: business.reviewCount, reach });
   // wa.me numbers are always international; other phones may be written the local way.
   const international = (c: FoundContact) =>
     c.type === "whatsapp" ? toInternational(`+${c.value.replace(/\D/g, "")}`, null) : toInternational(c.value, business.countryCode);
@@ -293,6 +305,22 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         </div>
 
         <aside className="flex flex-col gap-6" aria-label="Lead details">
+          {scoreParts ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Opportunity Score</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <OpportunityBreakdown
+                  parts={scoreParts}
+                  reach={reach}
+                  hasWebsite={Boolean(business.website)}
+                  rating={business.rating}
+                  reviewCount={business.reviewCount}
+                />
+              </CardContent>
+            </Card>
+          ) : null}
           {completed ? (
             <Card>
               <CardHeader>
