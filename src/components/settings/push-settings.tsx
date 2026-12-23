@@ -20,6 +20,15 @@ type State =
   | { kind: "off" }
   | { kind: "on"; endpoint: string };
 
+/** Some browsers never answer when their push service is unreachable: give up instead of spinning. */
+const PUSH_TIMEOUT_MS = 20_000;
+function withTimeout<T>(promise: Promise<T>): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error("timeout")), PUSH_TIMEOUT_MS)),
+  ]);
+}
+
 async function serviceWorker(): Promise<ServiceWorkerRegistration> {
   const existing = await navigator.serviceWorker.getRegistration("/");
   if (!existing) await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
@@ -64,13 +73,15 @@ export function PushSettings({ vapidPublicKey, devices }: { vapidPublicKey: stri
           setState({ kind: permission === "denied" ? "denied" : "off" });
           return;
         }
-        const registration = await serviceWorker();
+        const registration = await withTimeout(serviceWorker());
         const subscription =
           (await registration.pushManager.getSubscription()) ??
-          (await registration.pushManager.subscribe({
-            userVisibleOnly: true,
-            applicationServerKey: vapidKeyToBytes(vapidPublicKey),
-          }));
+          (await withTimeout(
+            registration.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: vapidKeyToBytes(vapidPublicKey),
+            }),
+          ));
         const result = await subscribePushAction(subscription.toJSON());
         if (!result.ok) {
           await subscription.unsubscribe();
@@ -80,7 +91,7 @@ export function PushSettings({ vapidPublicKey, devices }: { vapidPublicKey: stri
         setState({ kind: "on", endpoint: subscription.endpoint });
         toast.success(result.message ?? "Push notifications are on.");
       } catch {
-        toast.error("This browser could not turn on push. Please try again.");
+        toast.error("This browser could not turn on push. Check that it allows notifications and isn't a private window, then try again.");
       }
     });
 
