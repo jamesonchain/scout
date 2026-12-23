@@ -3,10 +3,12 @@ import * as Sentry from "@sentry/nextjs";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { routes } from "@/config/routes";
 import { db } from "@/db";
-import { businesses, leadEvents, leads, members, reports, users } from "@/db/schema";
+import { businesses, leadEvents, leads, members, reports } from "@/db/schema";
 import { env } from "@/env";
 import { reportOpenedEmail } from "@/lib/email/templates/report-opened";
-import { sendEmail } from "@/lib/email/send";
+import { reportOpenedMessage } from "@/lib/notifications/messages";
+import { notify } from "@/server/notifications/notify";
+import { workspaceOwnerId } from "@/server/notifications/recipients";
 
 /** Is this user a member of the workspace that owns the report? Their views do not count. */
 export async function isWorkspaceMember(workspaceId: string, userId: string): Promise<boolean> {
@@ -45,9 +47,10 @@ export async function recordReportView(reportId: string): Promise<{ first: boole
 }
 
 /**
- * Emails the person who created the report (or the workspace owner) the
- * first time a prospect opens it. The claim on ownerNotifiedAt makes sure
- * only one email goes out, however many views arrive at once. Never throws.
+ * Tells the person who created the report (or the workspace owner) the
+ * first time a prospect opens it, on the channels they chose. The claim on
+ * ownerNotifiedAt makes sure this happens once, however many views arrive
+ * at once. Never throws.
  */
 export async function notifyReportOpened(reportId: string): Promise<void> {
   try {
@@ -63,17 +66,8 @@ export async function notifyReportOpened(reportId: string): Promise<void> {
       });
     if (!claimed) return;
 
-    const [creator, owner, business] = await Promise.all([
-      claimed.createdById
-        ? db.query.users.findFirst({ where: eq(users.id, claimed.createdById), columns: { email: true } })
-        : null,
-      db
-        .select({ email: users.email })
-        .from(members)
-        .innerJoin(users, eq(users.id, members.userId))
-        .where(and(eq(members.workspaceId, claimed.workspaceId), eq(members.role, "owner")))
-        .limit(1)
-        .then((rows) => rows[0] ?? null),
+    const [recipient, business] = await Promise.all([
+      claimed.createdById ?? workspaceOwnerId(claimed.workspaceId),
       db
         .select({ name: businesses.name })
         .from(leads)
@@ -82,19 +76,20 @@ export async function notifyReportOpened(reportId: string): Promise<void> {
         .limit(1)
         .then((rows) => rows[0] ?? null),
     ]);
-    const to = creator?.email ?? owner?.email;
-    if (!to || !business) return;
+    if (!recipient || !business) return;
 
-    await sendEmail({
-      to,
-      tag: "report_opened",
+    const leadUrl = new URL(routes.lead(claimed.leadId), env.NEXT_PUBLIC_APP_URL).toString();
+    const reportUrl = new URL(routes.report(claimed.slug), env.NEXT_PUBLIC_APP_URL).toString();
+    await notify({
+      type: "report_opened",
       workspaceId: claimed.workspaceId,
-      idempotencyKey: `report-opened:${reportId}`,
-      content: reportOpenedEmail({
-        businessName: business.name,
-        leadUrl: new URL(routes.lead(claimed.leadId), env.NEXT_PUBLIC_APP_URL).toString(),
-        reportUrl: new URL(routes.report(claimed.slug), env.NEXT_PUBLIC_APP_URL).toString(),
-      }),
+      userIds: [recipient],
+      ...reportOpenedMessage({ reportId, leadId: claimed.leadId, businessName: business.name }),
+      data: { reportId, leadId: claimed.leadId },
+      email: {
+        build: () => reportOpenedEmail({ businessName: business.name, leadUrl, reportUrl }),
+        idempotencyKey: `report-opened:${reportId}`,
+      },
     });
   } catch (error) {
     Sentry.captureException(error, { tags: { area: "report_view", reportId } });
