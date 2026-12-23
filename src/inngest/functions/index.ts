@@ -1,3 +1,4 @@
+import { enrichContactsFunction } from "./enrich-contacts";
 import { generateReportPreviewFunction } from "./generate-report-preview";
 import { grantYearlyCreditsFunction } from "./grant-yearly-credits";
 import { runScanFunction } from "./run-scan";
@@ -8,6 +9,7 @@ import { sendDealRemindersFunction } from "./send-deal-reminders";
 export const functions = [
   runSearchFunction,
   runScanFunction,
+  enrichContactsFunction,
   generateReportPreviewFunction,
   sendDealRemindersFunction,
   grantYearlyCreditsFunction,
