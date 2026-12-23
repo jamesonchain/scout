@@ -106,8 +106,8 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
       {search.status === "completed" && results.length === 0 ? (
         <EmptyState
           icon={Radar}
-          title="No businesses with websites found"
-          description="Scout only keeps businesses that list their own website. Try a wider radius, a nearby city or a broader niche."
+          title="No businesses found"
+          description="Nothing in this niche turned up here. Try the whole area, a nearby city or a broader niche."
           action={
             <Button asChild variant="outline">
               <Link href={routes.newSearch}>New search</Link>
