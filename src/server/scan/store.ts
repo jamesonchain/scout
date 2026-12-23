@@ -114,6 +114,6 @@ export async function saveScanResults(input: { scanId: string; businessId: strin
         })),
       );
     }
-    return { leads: waiting.length };
+    return { leads: waiting.length, waiting };
   });
 }
