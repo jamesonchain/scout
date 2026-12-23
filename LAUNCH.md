@@ -102,7 +102,7 @@ organization, products, token and webhook. Nothing carries over.
    It creates Starter ($29 once), Pro ($49 a month), Pro yearly ($390 a
    year), Agency ($149 once) and Top up ($19 once) from
    `src/config/plans.ts`, and is safe to run again. Copy the five
-   `POLAR_PRODUCT_*` values it wrote into Vercel, then
+   `POLAR_PRODUCT_*` values it wrote into Netlify, then
    `mv .env.sandbox.local .env.local` to go back to the sandbox locally.
 4. **Webhook.** In **Settings → Webhooks**, add an endpoint:
    - URL: `https://scout.example.com/api/webhooks/polar`
