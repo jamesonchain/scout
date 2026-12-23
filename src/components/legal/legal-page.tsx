@@ -1,5 +1,6 @@
 import { Prose } from "@/components/help/prose";
 import { Container } from "@/components/layout/container";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
@@ -22,6 +23,7 @@ const formatDate = (iso: string) =>
 export function LegalPage({ title, updated, summary, path, children }: Props) {
   return (
     <Container size="sm" className="flex flex-col gap-8 py-16 sm:py-24">
+      <PageTrail back={{ href: routes.home, label: "Home" }} crumbs={[{ label: "Home", href: routes.home }, { label: title }]} />
       <header className="flex flex-col gap-3">
         <p className="text-sm font-medium text-brand-text">Legal</p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
