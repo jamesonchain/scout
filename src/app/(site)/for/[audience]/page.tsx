@@ -57,7 +57,7 @@ export default async function AudiencePage({ params }: PageProps<"/for/[audience
         />
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Button asChild size="lg" variant="brand" className="h-11 w-fit px-5 text-base">
-            <Link href={routes.login}>
+            <Link href={routes.signup}>
               Start free <ArrowRight data-icon="inline-end" aria-hidden="true" />
             </Link>
           </Button>
