@@ -14,7 +14,14 @@ export type JsonRequest = {
   temperature?: number;
 };
 
-export type JsonResponse = { text: string; usage: AiUsage };
+export type JsonResponse = {
+  text: string;
+  usage: AiUsage;
+  /** The model that answered, when it differs from the provider's (a fallback did). */
+  model?: string;
+  /** The model that was asked first, when a fallback answered instead. */
+  fallbackFrom?: string;
+};
 
 /**
  * The only surface the app uses to talk to a language model. Swapping
@@ -29,12 +36,21 @@ export interface AiProvider {
 
 /** A model call failed or returned something unusable. */
 export class AiError extends Error {
+  /** The provider's HTTP status, when it sent one. */
+  readonly status?: number;
+
   constructor(
     message: string,
     readonly retryable: boolean,
-    options?: { cause?: unknown },
+    options?: { cause?: unknown; status?: number },
   ) {
     super(message, options);
     this.name = "AiError";
+    this.status = options?.status;
   }
+}
+
+/** A rate limit or used up quota (HTTP 429, RESOURCE_EXHAUSTED): another model may still answer. */
+export function isQuotaError(error: unknown): boolean {
+  return error instanceof AiError && error.status === 429;
 }
