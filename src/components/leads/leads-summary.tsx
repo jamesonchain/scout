@@ -74,7 +74,7 @@ export function LeadsSummary({
           className={cn(
             "flex min-h-11 items-center justify-between gap-3 rounded-lg border bg-card px-3.5 py-2.5 text-left transition-colors",
             "hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-            pressed[key] && "border-brand/50 bg-brand-subtle/50 hover:bg-brand-subtle/70",
+            pressed[key] && "border-brand bg-brand-subtle/50 hover:bg-brand-subtle/70",
           )}
         >
           <span className="flex min-w-0 items-center gap-2">
