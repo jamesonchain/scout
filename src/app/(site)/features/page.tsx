@@ -13,7 +13,7 @@ import { breadcrumbSchema } from "@/lib/seo/schema";
 export const metadata = pageMetadata({
   title: "Features",
   description:
-    "Find local businesses, audit their websites, share branded reports with redesign previews, draft cold emails and track deals to won. Everything Scout does, with real screenshots.",
+    "Find businesses anywhere in the world that need a website, with their public contact details. Audit their sites, share branded reports, send a ready pitch and track deals to won.",
   path: routes.features,
 });
 
