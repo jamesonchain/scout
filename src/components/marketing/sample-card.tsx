@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ScoreBadge } from "@/components/scores/score-badge";
 import { routes } from "@/config/routes";
+import { ExampleBadge } from "@/components/marketing/example-badge";
 import type { SampleReport } from "@/content/samples";
 import { sampleHost } from "@/lib/samples";
 
@@ -30,8 +31,11 @@ export function SampleCard({ sample, priority = false }: { sample: SampleReport;
                 {name}
               </Link>
             </h3>
-            <p className="truncate text-sm text-muted-foreground">
-              {sample.search.niche} · {sample.business.city ?? sample.search.location}
+            <p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+              <ExampleBadge />
+              <span className="truncate">
+                {sample.search.niche} · {sample.business.city ?? sample.search.location}
+              </span>
             </p>
           </div>
           <ScoreBadge score={sample.opportunityScore} kind="opportunity" />
