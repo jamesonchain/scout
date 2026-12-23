@@ -38,10 +38,9 @@ database with it (and update the privacy policy, which names the region).
 pnpm installs). Netlify detects Next.js and runs it with its OpenNext
 runtime; no plugin is needed.
 
-1. Create the project and link this folder to it:
+1. Create the project; the CLI links this folder to it:
    ```bash
    netlify sites:create --name scout-app
-   netlify link --name scout-app
    ```
 2. Connect the repository so every push to `main` builds on Netlify's Linux
    machines (a deploy from your Mac would ship macOS image binaries): in
