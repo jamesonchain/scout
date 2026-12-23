@@ -11,15 +11,22 @@ accounts you already use in development.
 
 ## 1. Production database
 
-Scout uses Neon in Frankfurt; Vercel functions are pinned to `fra1`
-(`vercel.json`) so every query stays in the same region.
+Production has its own Neon project, separate from development, in
+`aws-us-east-2` (Ohio). Netlify runs functions in US East (`cmh`) unless the
+team is on Pro, so the database sits next to them and each query stays in
+one region. If you move to Pro and pick another functions region, move the
+database with it (and update the privacy policy, which names the region).
 
-1. In Neon, create a `production` branch (or a new project in
-   `aws-eu-central-1`) and copy its **pooled** connection string.
+1. In Neon, create a project in `aws-us-east-2` and copy both its
+   **pooled** connection string (for the app) and its direct one (for
+   migrations):
+   ```bash
+   neonctl projects create --name "Scout Production" --region-id aws-us-east-2
+   ```
 2. From your machine, apply every migration and the plans to it:
    ```bash
-   DATABASE_URL="postgresql://…pooled…" pnpm db:migrate
-   DATABASE_URL="postgresql://…pooled…" pnpm db:seed
+   DATABASE_URL="postgresql://…direct…" pnpm db:migrate
+   DATABASE_URL="postgresql://…direct…" pnpm db:seed
    ```
    Both are safe to run again. Run `db:migrate` the same way after any
    future release that adds a migration in `drizzle/`.
