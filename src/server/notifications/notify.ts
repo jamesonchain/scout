@@ -9,7 +9,8 @@ import { sendEmail } from "@/lib/email/send";
 import { deliverNotification, type NotifyDeps, type NotifyInput } from "./deliver";
 import { sendPushToUser } from "./push";
 
-const deps: NotifyDeps = {
+/** The real database, push and email senders, for callers that need deliverNotification itself. */
+export const notifyDeps: NotifyDeps = {
   appUrl: env.NEXT_PUBLIC_APP_URL,
   loadRecipients: async (userIds) =>
     db.select({ userId: users.id, email: users.email }).from(users).where(inArray(users.id, userIds)),
@@ -41,7 +42,7 @@ const deps: NotifyDeps = {
  */
 export async function notify(input: NotifyInput): Promise<void> {
   try {
-    await deliverNotification(input, deps);
+    await deliverNotification(input, notifyDeps);
   } catch (error) {
     Sentry.captureException(error, { tags: { area: "notify", type: input.type } });
     console.error("Notification failed", input.type, error);
