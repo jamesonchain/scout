@@ -25,13 +25,27 @@ const child = spawn("pnpm", ["exec", "next", "start", "--port", port], {
   // signed webhooks and can never reach the real Polar sandbox. Only the
   // test admin is on the admin list. Turnstile is off: its widget and
   // verdicts come from Cloudflare, and tests must not depend on the network.
+  // Offline mode (see isOfflineE2e) runs jobs inline on recorded responses;
+  // the keys below are blanked as well, so nothing can reach a real service.
   env: {
     ...process.env,
     DATABASE_URL: url,
     ...E2E_BILLING_ENV,
     ...E2E_ADMIN_ENV,
+    SCOUT_E2E_OFFLINE: "1",
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: "",
     TURNSTILE_SECRET_KEY: "",
+    CONTEXT_DEV_API_KEY: "",
+    PAGESPEED_API_KEY: "",
+    AI_API_KEY: "",
+    INNGEST_EVENT_KEY: "",
+    INNGEST_SIGNING_KEY: "",
+    R2_ACCOUNT_ID: "",
+    R2_ACCESS_KEY_ID: "",
+    R2_SECRET_ACCESS_KEY: "",
+    R2_BUCKET: "",
+    R2_PUBLIC_URL: "",
+    SENTRY_DSN: "",
   },
 });
 
