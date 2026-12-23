@@ -59,6 +59,12 @@ export const auth = betterAuth({
   },
 
   // Rate limits and throwaway inbox checks on sign in, shared by every server instance.
+  // Sign in is limited by signInGuard in Postgres, shared by every server
+  // instance. Better Auth's own limiter counts in memory per instance, so it
+  // is turned off for those paths to keep one source of truth.
+  rateLimit: {
+    customRules: { "/sign-in/magic-link": false, "/sign-in/social": false },
+  },
   hooks: { before: signInGuard },
 
   databaseHooks: {
