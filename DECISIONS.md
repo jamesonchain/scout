@@ -413,3 +413,61 @@ pushed immediately.
 - **Checkout retries without the email if Polar refuses it.** Polar checks
   that a prefilled email can receive mail; when it rejects one, checkout
   opens with an empty email field instead of failing.
+
+## Stage 11: Marketing site
+
+- **One pricing config.** Every price, lead count and seat count on the site,
+  in the app and in the Polar product copy comes from `src/config/plans.ts`
+  through `src/lib/pricing.ts`. `pnpm polar:products` now also syncs product
+  names and descriptions and flags any price that differs from the config.
+- **"Two months free" was wrong.** Pro yearly ($390) against twelve months of
+  Pro monthly ($588) saves $198, which is about four months, not two. The
+  claim is now worked out from the config ("Save $198 a year") everywhere.
+- **Samples are snapshots kept in the repo.** `pnpm samples:capture` runs a
+  real search, scan, report and preview in a dedicated samples workspace and
+  writes the JSON and images under `src/content/samples` and
+  `public/samples`; `pnpm samples:drafts` adds the real outreach drafts.
+  Each sample shows the date it was scanned and a takedown contact. Nothing
+  in them is edited by hand.
+- **A sample behind a bot wall was dropped.** One site answered automated
+  visitors with a 403 challenge page, so PageSpeed, the link checker and the
+  security check measured the challenge instead of the site. The sample was
+  removed, its cached scan deleted, and scans now detect this
+  (`src/server/scan/blocked.ts`) and leave those measurements out rather
+  than scoring them.
+- **Product screenshots are real and reproducible.** `pnpm
+  product:screenshots <url>` signs in to the samples workspace with a test
+  session and captures light and dark screenshots of the real app. Run it
+  against a server whose `NEXT_PUBLIC_APP_URL` matches its own address, and
+  again after the switch to the real domain, because report links in the
+  screenshots show that URL.
+- **No social proof.** There are no testimonials, customer counts, logos or
+  ratings anywhere, and the schema markup carries no reviews.
+- **Every absolute URL comes from `NEXT_PUBLIC_APP_URL`**: canonical tags,
+  Open Graph URLs, the sitemap, robots and schema markup, through
+  `absoluteUrl()`. The support email is `support@` the app's domain, so it
+  moves with the domain too; that mailbox has to exist before launch.
+- **Share images are generated per page** with the file convention. Inside
+  the `(site)` route group Next.js adds a hash to their URLs, so the article
+  schema leaves the image out rather than point at a guessed path.
+- **Pages that depend entirely on their slug block on it** (`instant =
+  false` on sample reports, audience pages and blog posts). They are fully
+  static, so this only opts them out of the shared navigation shell.
+- **Blog in MDX through `@next/mdx`**, with post metadata in a typed
+  registry and a test that every post has its file. `remark-gfm` adds
+  tables, configured by name so Turbopack can load it.
+- **Legal pages describe the code as it is:** Polar as merchant of record,
+  refunds within 14 days that take back the credits from that purchase
+  (never below zero), Pro cancelling at the end of the period, chargebacks,
+  the processors used, no IP addresses stored for report views, and account
+  deletion within 30 days. Governing law is left out until the business
+  entity is decided; the pages need a lawyer's review before launch.
+- **Contrast fixes in the light theme.** Red text on the pale red badge
+  measured 4.36:1 and grey text on muted surfaces 4.39:1, both under AA.
+  `--danger` moved from red-600 to red-700 and `--muted-foreground` darkened
+  slightly; a `brand-text` token (orange-700) is used for orange text,
+  since the brand orange is about 2.8:1 on white.
+- **Lighthouse is a script, not a CI gate yet.** `pnpm lighthouse <url>`
+  audits 18 marketing pages on mobile and desktop and fails under 95. It
+  runs on Node's own TypeScript support, because tsx injects helpers into
+  functions that Lighthouse evaluates inside the page.
