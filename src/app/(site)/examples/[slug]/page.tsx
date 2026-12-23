@@ -1,8 +1,9 @@
-import { ArrowLeft, Info } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
+import { ExampleBadge } from "@/components/marketing/example-badge";
 import { SampleCta } from "@/components/marketing/sample-cta";
 import { ReportView } from "@/components/reports/report-view";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -47,7 +48,7 @@ export default async function ExamplePage({ params }: PageProps<"/examples/[slug
             All sample reports
           </Link>
           <p className="flex items-start gap-2 text-muted-foreground sm:items-center">
-            <Info className="mt-0.5 size-4 shrink-0 sm:mt-0" aria-hidden="true" />
+            <ExampleBadge className="mt-0.5 sm:mt-0" />
             <span>
               A real report Scout made on {sampleAuditDate(sample)}. This is what your prospect sees.
             </span>
