@@ -55,7 +55,11 @@ export function RevealGroup({ children, className, as = "div", "aria-labelledby"
     <Component
       aria-labelledby={labelledBy}
       className={className}
-      initial="hidden" whileInView="visible" viewport={VIEWPORT} variants={group}>
+      initial="hidden"
+      whileInView="visible"
+      viewport={VIEWPORT}
+      variants={group}
+    >
       {children}
     </Component>
   );
