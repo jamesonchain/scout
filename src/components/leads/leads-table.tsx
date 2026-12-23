@@ -26,6 +26,7 @@ import {
 import { cn } from "@/lib/utils";
 import { leadColumns, leadFeatures } from "./lead-columns";
 import { ExportMenu } from "./export-menu";
+import { LeadCardList } from "./lead-card-list";
 import { LeadsBulkBar } from "./leads-bulk-bar";
 import { LeadsSummary } from "./leads-summary";
 import { LeadsToolbar } from "./leads-toolbar";
@@ -149,9 +150,24 @@ export function LeadsTable({
           }
         />
       ) : (
-        // When the columns fit, nothing scrolls sideways and the header sticks under the top bar;
-        // when they don't, the table scrolls inside its frame and the header stays put.
-        <div ref={frameRef} className="overflow-clip rounded-lg border">
+        <>
+        <div className="md:hidden">
+          <LeadCardList
+            rows={table.getRowModel().rows.map((row) => row.original)}
+            selected={rowSelection}
+            onToggle={(id, value) =>
+                setRowSelection((current) => {
+                  const next = { ...current };
+                  if (value) next[id] = true;
+                  else delete next[id];
+                  return next;
+                })
+              }
+            />
+        </div>
+        {/* When the columns fit, nothing scrolls sideways and the header sticks under the top bar;
+            when they don't, the table scrolls inside its frame and the header stays put. */}
+        <div ref={frameRef} className="hidden overflow-clip rounded-lg border md:block">
           <div className={cn("relative", !layout.fits && "overflow-x-auto")}>
             <table className="table-fixed text-sm" style={{ width: layout.total }}>
               <caption className="sr-only">
@@ -223,6 +239,7 @@ export function LeadsTable({
             </table>
           </div>
         </div>
+        </>
       )}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-live="polite">
         <p>
