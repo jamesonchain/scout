@@ -115,7 +115,7 @@ export function PlanPicker({ currentPlanId, hasActiveSubscription, canManage, bi
   );
 
   return (
-    <section aria-labelledby="plans-heading" id="plans" className="flex flex-col gap-4 scroll-mt-8">
+    <section aria-labelledby="plans-heading" id="plans" className="@container flex flex-col gap-4 scroll-mt-8">
       <div className="flex flex-col gap-1">
         <h2 id="plans-heading" className="text-base font-medium">
           Plans
@@ -128,7 +128,8 @@ export function PlanPicker({ currentPlanId, hasActiveSubscription, canManage, bi
               : "Only workspace owners and admins can buy plans."}
         </p>
       </div>
-      <ul className="grid gap-4 md:grid-cols-3">
+      {/* Three across only when the section itself is wide; next to the sidebar on tablets they stack. */}
+      <ul className="grid gap-4 @2xl:grid-cols-3">
         <PlanCard
           planId="starter"
           highlights={PLAN_HIGHLIGHTS.starter}
