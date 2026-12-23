@@ -143,7 +143,7 @@ export function LeadsTable({
       ) : (
         // From 1280px the table fits, so nothing scrolls sideways and the header can stick under the top bar.
         <div className="overflow-hidden rounded-lg border xl:overflow-clip">
-          <div className="overflow-x-auto xl:overflow-visible">
+          <div className="relative overflow-x-auto xl:overflow-visible">
             <table className="w-full min-w-[56rem] text-sm">
               <caption className="sr-only">
                 Leads, {data.length} shown. Column headers with buttons can be sorted.
