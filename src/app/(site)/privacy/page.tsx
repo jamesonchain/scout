@@ -6,13 +6,13 @@ import { pageMetadata } from "@/lib/seo/metadata";
 export const metadata = pageMetadata({
   title: "Privacy policy",
   description:
-    "What Scout collects, why, who processes it (Polar for payments, Neon in Frankfurt for data, Google Gemini for drafts), how long we keep it and how to delete it.",
+    "What Scout collects, why, who processes it (Polar for payments, Neon in the US for data, Google Gemini for drafts), how long we keep it and how to delete it.",
   path: routes.privacy,
 });
 
 const PROCESSORS: { name: string; purpose: string }[] = [
-  { name: "Netlify", purpose: "Hosts the app. Our servers run in Frankfurt, Germany." },
-  { name: "Neon", purpose: "Our Postgres database, in Frankfurt, Germany." },
+  { name: "Netlify", purpose: "Hosts the app. Our servers run in Ohio, United States." },
+  { name: "Neon", purpose: "Our Postgres database, in Ohio, United States." },
   { name: "Cloudflare", purpose: "Stores screenshots and generated images." },
   { name: "Polar", purpose: "Merchant of record: checkout, payments, tax, receipts and invoices." },
   { name: "Resend", purpose: "Sends sign in links, report and proposal notifications and reminders." },
@@ -105,7 +105,7 @@ export default function PrivacyPage() {
         ))}
       </ul>
       <p>
-        Some of these companies are based in the United States. Where data leaves the UK or EU, it is protected by the
+        Scout&rsquo;s servers and database are in the United States, and some of these companies are based there too. Where data leaves the UK or EU, it is protected by the
         safeguards the law requires, such as standard contractual clauses. We do not sell personal data, and we do not
         share it for advertising.
       </p>
