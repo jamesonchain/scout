@@ -27,7 +27,7 @@ export default function ColdEmailArticle() {
         Help center
       </Link>
       <header className="flex flex-col gap-3">
-        <p className="text-sm font-medium text-brand">{article.category}</p>
+        <p className="text-sm font-medium text-brand-text">{article.category}</p>
         <h1 className="text-3xl font-semibold tracking-tight">{article.title}</h1>
         <p className="text-muted-foreground">{article.description}</p>
         <p className="text-xs text-muted-foreground">Updated {updated}</p>
