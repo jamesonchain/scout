@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { FeatureRow } from "@/components/marketing/feature-row";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { Reveal } from "@/components/motion/reveal";
 import { routes } from "@/config/routes";
 import { FEATURES } from "@/content/features";
 
@@ -11,12 +12,14 @@ export function FeaturesSection() {
   return (
     <section id="features" aria-labelledby="features-heading" className="border-t">
       <Container className="flex flex-col gap-16 py-16 sm:gap-24 sm:py-24">
-        <SectionHeading
-          id="features-heading"
-          eyebrow="The product"
-          title="Everything between “who should I pitch?” and “they said yes”"
-          description="One workspace for finding leads, proving what is wrong with their site, and following up until the deal closes."
-        />
+        <Reveal>
+          <SectionHeading
+            id="features-heading"
+            eyebrow="The product"
+            title="Everything between “who should I pitch?” and “they said yes”"
+            description="One workspace for finding leads, proving what is wrong with their site, and following up until the deal closes."
+          />
+        </Reveal>
         {FEATURES.map((feature, index) => (
           <FeatureRow key={feature.id} feature={feature} flip={index % 2 === 1} as="h3" />
         ))}
