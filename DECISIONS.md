@@ -471,3 +471,15 @@ pushed immediately.
   audits 18 marketing pages on mobile and desktop and fails under 95. It
   runs on Node's own TypeScript support, because tsx injects helpers into
   functions that Lighthouse evaluates inside the page.
+
+## Stage 12: Admin, profit records and hardening
+
+- **Workspace slugs resolve clashes in the insert.** Two people with the same name signing up at the same moment both took the "is this slug free?" check, then one failed on the unique index. The insert now uses `on conflict do nothing` and moves on to a suffixed slug. This was the flaky e2e settings test: every test user is "Erin Tester", and parallel first visits raced.
+- **Marketing nav jumps to sections on the home page.** Features, Examples and Pricing carry a section id; on `/` they become `#features`, `#examples` and `#pricing`, everywhere else they open their pages. One nav, the same labels on every page. Sample reports now come after features so the indicator moves left to right as you scroll.
+- **Smooth scrolling is ours, not CSS.** A capture-phase click handler scrolls same-page hash links below the measured sticky header, pushes the hash, and moves focus to the section. Back and forward between those entries glide from where you were to the restored position. CSS `scroll-padding-top` covers native anchor jumps, find in page and hashes arriving from other pages. Global `scroll-behavior: smooth` was not used because it also smooths router scroll on page changes.
+- **Motion loads lazily.** `LazyMotion` with `domMax` loaded by dynamic import, `m` components only (`strict`). The nav indicator is a shared layout animation (`layoutId`).
+- **Reveals animate opacity and transform only.** Below-the-fold content renders at opacity 0 until Motion loads; a `<noscript>` style and a reduced-motion rule show it as is. Hero sections never reveal, so the largest paint is never delayed. Hairline grids fade the content inside each cell, not the cell, so the border color never shows through.
+- **The page fade skips the first page.** `template.tsx` remounts per page; the fade only plays on client navigations, so first loads paint immediately.
+- **FAQ height uses CSS, not JavaScript.** Native `<details>` stays (no JS, find in page, answers in the HTML for search engines); `::details-content` animates a grid row from 0fr to 1fr. Browsers without it open instantly. This is the one animation that changes size; it only runs on a click, so it cannot cause layout shift scoring.
+- **Reduced motion means instant.** `MotionConfig` gets a zero duration, reveals are forced visible, jumps use `behavior: "instant"`, the score does not count up.
+- **The demo score counts with requestAnimationFrame**, not Motion's `animate`, to keep the animation engine out of the demo bundle. The ring's color and spoken score stay on the real score while the number counts.
