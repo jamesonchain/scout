@@ -24,7 +24,7 @@ const TONES = ["friendly", "direct", "expert"] as const;
 type Tone = (typeof TONES)[number];
 
 const severityClasses = {
-  critical: "bg-danger text-white",
+  critical: "bg-danger text-danger-foreground",
   high: "bg-danger-subtle text-danger",
   medium: "bg-warning-subtle text-warning",
   low: "bg-muted text-muted-foreground",
