@@ -5,16 +5,18 @@ import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-/** Shown when a view fails to load. Always offers a retry. */
+/** Shown when a view fails to load. Always offers a retry; `actions` adds ways out, such as going home. */
 export function ErrorState({
   title = "Couldn't load this",
   description = "Something went wrong on our side. Your data is safe. Try again in a moment.",
   onRetry,
+  actions,
   className,
 }: {
   title?: string;
   description?: string;
   onRetry: () => void;
+  actions?: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -35,6 +37,7 @@ export function ErrorState({
       <Button variant="outline" onClick={onRetry}>
         <RotateCw /> Try again
       </Button>
+      {actions}
       <p className="text-xs text-muted-foreground">
         Still stuck? Email{" "}
         <a href={`mailto:${siteConfig.supportEmail}`} className="underline underline-offset-4 hover:text-foreground">
