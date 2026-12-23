@@ -14,6 +14,7 @@ import {
   users,
 } from "@/db/schema";
 import type { LeadRow } from "@/lib/leads/types";
+import { listBusinessContacts } from "@/server/enrichment/store";
 
 /** Whether the lead's business has a saved contact of one of these kinds. */
 const hasContact = (kinds: ContactKind[]) =>
@@ -83,7 +84,7 @@ export async function getLeadDetail(workspaceId: string, leadId: string) {
     .limit(1);
   if (!row) return null;
 
-  const [scan, brandKit, events] = await Promise.all([
+  const [scan, brandKit, events, contacts] = await Promise.all([
     row.lead.latestScanId
       ? db.query.scans.findFirst({
           where: eq(scans.id, row.lead.latestScanId),
@@ -104,6 +105,7 @@ export async function getLeadDetail(workspaceId: string, leadId: string) {
       .where(eq(leadEvents.leadId, leadId))
       .orderBy(desc(leadEvents.createdAt))
       .limit(50),
+    listBusinessContacts(row.business.id),
   ]);
 
   return {
@@ -112,6 +114,7 @@ export async function getLeadDetail(workspaceId: string, leadId: string) {
     scan: scan ?? null,
     brandKit: brandKit ?? null,
     events,
+    contacts,
   };
 }
 
