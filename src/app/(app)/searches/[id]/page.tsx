@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { MAX_BULK_SCAN } from "@/config/scan";
 import { PageHeader } from "@/components/layout/page-header";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { RerunSearchButton } from "@/components/searches/rerun-search-button";
 import { SearchProgress } from "@/components/searches/search-progress";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
@@ -43,6 +44,11 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
 
   return (
     <Container className="flex flex-col gap-8 py-8">
+      <PageTrail
+        className="-mb-4"
+        back={{ href: routes.searches, label: "Searches" }}
+        crumbs={[{ label: "Searches", href: routes.searches }, { label: `${search.niche} in ${search.location}` }]}
+      />
       <PageHeader
         title={`${search.niche} in ${search.location}`}
         description={
