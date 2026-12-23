@@ -3,6 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { brandKits, businesses, issues, leadEvents, leads, scans } from "@/db/schema";
 import { DAY_MS, SCAN_CACHE_DAYS } from "@/config/scan";
+import { rescoreBusinessLeads } from "@/server/leads/rescore";
 import type { ScanOutput } from "./pipeline";
 
 /** What scans.signals holds: everything except PageSpeed, which has its own column. */
@@ -11,8 +12,9 @@ export type StoredPageSpeed = Pick<ScanOutput, "mobile" | "desktop">;
 
 /**
  * Saves a finished scan in one transaction: the scan and its issues, the
- * brand kit, contact details the business was missing, and the score on
- * every lead waiting for this scan, each with a "scanned" timeline event.
+ * brand kit, contact details the business was missing, and fresh scores on
+ * the business's leads, with a "scanned" timeline event on each lead that
+ * was waiting for this scan.
  */
 export async function saveScanResults(input: { scanId: string; businessId: string; output: ScanOutput }) {
   const { scanId, businessId, output } = input;
@@ -100,20 +102,22 @@ export async function saveScanResults(input: { scanId: string; businessId: strin
     }
 
     const waiting = await tx
-      .update(leads)
-      .set({ opportunityScore: output.score.opportunityScore })
-      .where(eq(leads.latestScanId, scanId))
-      .returning({ id: leads.id, workspaceId: leads.workspaceId });
+      .select({ id: leads.id, workspaceId: leads.workspaceId })
+      .from(leads)
+      .where(eq(leads.latestScanId, scanId));
+    // The lead's score adds the listing's reviews and the best contact to the website's own score.
+    const scores = await rescoreBusinessLeads([businessId], tx);
+    const score = waiting.length > 0 ? (scores.get(waiting[0]!.id) ?? null) : null;
     if (waiting.length > 0) {
       await tx.insert(leadEvents).values(
         waiting.map((lead) => ({
           workspaceId: lead.workspaceId,
           leadId: lead.id,
           type: "scanned" as const,
-          data: { scanId, opportunityScore: output.score.opportunityScore, issues: output.score.issues.length },
+          data: { scanId, opportunityScore: scores.get(lead.id) ?? null, issues: output.score.issues.length },
         })),
       );
     }
-    return { leads: waiting.length, waiting };
+    return { leads: waiting.length, waiting, score };
   });
 }
