@@ -157,3 +157,21 @@ describe("extractHtmlSignals on a recorded site", () => {
     expect(extractHtmlSignals('<meta name="robots" content="noindex, nofollow">', "https://x.com/", now).robotsNoindex).toBe(true);
   });
 });
+
+describe("booking wording", () => {
+  const booking = (label: string) =>
+    extractHtmlSignals(`<!DOCTYPE html><html><body><a href="/go">${label}</a></body></html>`, "https://example.com/", now)
+      .booking.hasBookingLink;
+
+  it.each(["Book Appointment", "Book an appointment", "Book your visit", "Schedule Appointment", "Schedule your cleaning", "Request appointment", "Book now", "Online booking"])(
+    "counts %s as booking",
+    (label) => {
+      expect(booking(label)).toBe(true);
+    },
+  );
+
+  it.each(["Our book club", "Facebook", "Read the booklet", "Appointment policy"])("does not count %s", (label) => {
+    expect(booking(label)).toBe(false);
+  });
+});
+

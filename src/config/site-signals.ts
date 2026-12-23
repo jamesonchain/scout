@@ -60,7 +60,7 @@ export const FORM_BUILDERS =
 
 /** Wording on links and buttons that starts a booking. */
 export const BOOKING_WORDS =
-  /\b(book (now|online|an? (appointment|table|consultation|visit|service))|schedule (now|online|an? (appointment|service|visit|consultation))|request an? appointment|make an? (appointment|reservation)|reserve (now|a table))\b/i;
+  /\b(book (now|online|today)|book (an? |your |my )?(appointment|table|consultation|visit|service|exam|cleaning|session)s?|schedule (now|online|today)|schedule (an? |your |my )?(appointment|service|visit|consultation|exam|cleaning)s?|request (an? |your )?appointment|make an? (appointment|reservation)|reserve (now|a table)|online booking)\b/i;
 
 /** Wording that asks for a quote or estimate. */
 export const QUOTE_WORDS =
