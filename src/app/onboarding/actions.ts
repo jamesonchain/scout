@@ -11,6 +11,7 @@ import { type OnboardingInput, onboardingSchema } from "@/lib/validation/onboard
 import { writeAudit } from "@/server/audit/log";
 import { createSearch } from "@/server/searches/create";
 import { enqueueSearch } from "@/server/searches/enqueue";
+import { searchLimitReason } from "@/server/searches/limits";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 export type OnboardingState = {
@@ -49,6 +50,9 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
     .update(users)
     .set({ onboardingCompletedAt: new Date() })
     .where(eq(users.id, user.id));
+
+  // The first search obeys the same limits as every other one.
+  if (await searchLimitReason(workspace.id)) redirect(routes.searches);
 
   const search = await createSearch({
     workspaceId: workspace.id,
