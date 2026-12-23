@@ -11,7 +11,7 @@ export type NavItem = {
 
 /** Main app navigation. Items are added as each area ships. */
 export const MAIN_NAV: NavItem[] = [
-  { title: "Overview", href: routes.overview, icon: LayoutDashboard, shortcut: ["g", "o"] },
+  { title: "Dashboard", href: routes.overview, icon: LayoutDashboard, shortcut: ["g", "d"] },
   { title: "Searches", href: routes.searches, icon: Radar, shortcut: ["g", "s"] },
   { title: "Leads", href: routes.leads, icon: Users, shortcut: ["g", "l"] },
   { title: "Pipeline", href: routes.pipeline, icon: Kanban, shortcut: ["g", "p"] },
