@@ -23,7 +23,7 @@ export type Niche = {
  * matches its own niche.
  */
 export const NICHES: readonly Niche[] = [
-  { id: "dentists", label: "Dentists", keywords: ["dentist", "dental", "orthodont"], osm: [["amenity", "dentist"], ["healthcare", "dentist"]] },
+  { id: "dentists", label: "Dentists", keywords: ["dentist", "dental", "orthodont", "endodont", "periodont"], osm: [["amenity", "dentist"], ["healthcare", "dentist"]] },
   { id: "plumbers", label: "Plumbers", keywords: ["plumb"], osm: [["craft", "plumber"]] },
   { id: "electricians", label: "Electricians", keywords: ["electric"], osm: [["craft", "electrician"]] },
   { id: "roofers", label: "Roofers", keywords: ["roof"], osm: [["craft", "roofer"]] },
@@ -46,7 +46,7 @@ export const NICHES: readonly Niche[] = [
   { id: "chiropractors", label: "Chiropractors", keywords: ["chiropract"], osm: [["healthcare", "chiropractor"]] },
   { id: "physiotherapists", label: "Physiotherapists", keywords: ["physio", "physical therap"], osm: [["healthcare", "physiotherapist"]] },
   { id: "opticians", label: "Opticians", keywords: ["optician", "optometr", "eye"], osm: [["shop", "optician"], ["healthcare", "optometrist"]] },
-  { id: "pharmacies", label: "Pharmacies", keywords: ["pharmac", "chemist"], osm: [["amenity", "pharmacy"]] },
+  { id: "pharmacies", label: "Pharmacies", keywords: ["pharmac", "chemist", "drug store", "drugstore"], osm: [["amenity", "pharmacy"]] },
   { id: "barbers", label: "Barbers", keywords: ["barber"], osm: [["shop", "hairdresser"]] },
   { id: "beauty", label: "Beauty and nail salons", keywords: ["nail", "beauty", "spa", "esthetic", "lash", "brow", "cosmetic"], osm: [["shop", "beauty"], ["leisure", "spa"]] },
   { id: "salons", label: "Hair salons", keywords: ["hair", "salon", "hairdress"], osm: [["shop", "hairdresser"], ["shop", "beauty"]] },
@@ -67,7 +67,7 @@ export const NICHES: readonly Niche[] = [
   { id: "furniture", label: "Furniture stores", keywords: ["furniture"], osm: [["shop", "furniture"]] },
   { id: "clothing", label: "Clothing stores", keywords: ["clothing", "clothes", "boutique", "fashion"], osm: [["shop", "clothes"], ["shop", "boutique"]] },
   { id: "bike-shops", label: "Bike shops", keywords: ["bike", "bicycle"], osm: [["shop", "bicycle"]] },
-  { id: "childcare", label: "Childcare", keywords: ["daycare", "childcare", "nursery", "preschool"], osm: [["amenity", "childcare"], ["amenity", "kindergarten"]] },
+  { id: "childcare", label: "Childcare", keywords: ["daycare", "day care", "childcare", "nursery", "preschool"], osm: [["amenity", "childcare"], ["amenity", "kindergarten"]] },
   { id: "driving-schools", label: "Driving schools", keywords: ["driving school"], osm: [["amenity", "driving_school"]] },
   { id: "tutors", label: "Tutors and language schools", keywords: ["tutor", "language school", "lesson"], osm: [["amenity", "language_school"], ["office", "tutoring"]] },
   { id: "printers", label: "Print shops", keywords: ["print", "copy shop"], osm: [["shop", "copyshop"], ["craft", "printer"]] },
