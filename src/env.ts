@@ -65,6 +65,10 @@ const envSchema = z.object({
   SENTRY_DSN: optional(z.url()),
   SENTRY_AUTH_TOKEN: optional(str()),
   ADMIN_EMAILS: optional(str()),
+  // Web push (VAPID). Push stays off until all three are set.
+  VAPID_PUBLIC_KEY: optional(str()),
+  VAPID_PRIVATE_KEY: optional(str()),
+  VAPID_SUBJECT: optional(z.string().regex(/^(mailto:|https:\/\/)/, "must start with mailto: or https://")),
   // Development only: caps businesses per search and scans per request so a
   // live test spends few credits. Ignored when NODE_ENV is production.
   DEV_CREDIT_CAP: optional(z.coerce.number().int().positive()),
