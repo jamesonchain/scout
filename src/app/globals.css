@@ -201,6 +201,13 @@
   letter-spacing: -0.01em;
 }
 
+/* Marketing buttons lift a pixel on hover, and press back down when clicked. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is([data-site-header], [data-site]) [data-slot="button"]:not(:disabled):not(:active):hover {
+    translate: 0 -1px;
+  }
+}
+
 /* Respect users who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
