@@ -7,5 +7,5 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   const article = getHelpArticle("reports")!;
-  return ogImage({ eyebrow: `Help · ${article.category}`, title: article.title, description: article.description });
+  return ogImage({ title: article.title });
 }
