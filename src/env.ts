@@ -41,6 +41,8 @@ const envSchema = z.object({
   APPLE_CLIENT_SECRET: optional(str()),
   CONTEXT_DEV_API_KEY: optional(str()),
   PAGESPEED_API_KEY: optional(str()),
+  // Optional paid discovery source; used only when DISCOVERY_GOOGLE_PLACES is "true".
+  GOOGLE_PLACES_API_KEY: optional(str()),
   AI_API_KEY: optional(str()),
   AI_MODEL: optional(str()),
   INNGEST_EVENT_KEY: optional(str()),
