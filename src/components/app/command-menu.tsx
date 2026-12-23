@@ -87,7 +87,7 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
                 Buy credits
               </CommandItem>
               <CommandItem
-                value="notification settings push alerts email"
+                value="notifications push alerts email preferences"
                 onSelect={() => run(() => router.push(routes.settingsNotifications))}
               >
                 <Bell aria-hidden="true" />
