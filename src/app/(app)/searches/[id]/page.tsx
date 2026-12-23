@@ -6,6 +6,7 @@ import { Container } from "@/components/layout/container";
 import { MAX_BULK_SCAN } from "@/config/scan";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageTrail } from "@/components/navigation/page-trail";
+import { LoadMoreButton } from "@/components/searches/load-more-button";
 import { RerunSearchButton } from "@/components/searches/rerun-search-button";
 import { SearchProgress } from "@/components/searches/search-progress";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
@@ -130,6 +131,9 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
             ) : null}
           </div>
           <SearchResults results={results} />
+          {search.status === "completed" && search.tilesTotal !== null && search.tilesDone < search.tilesTotal ? (
+            <LoadMoreButton searchId={search.id} tilesLeft={search.tilesTotal - search.tilesDone} />
+          ) : null}
           <ScanWatcher active={scanning.length > 0} />
         </section>
       ) : null}
