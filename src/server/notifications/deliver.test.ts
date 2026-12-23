@@ -26,8 +26,8 @@ function fakeDeps(saved: Record<string, Partial<ChannelSettings>> = {}) {
       }
       return recorded;
     }),
-    push: vi.fn(async () => 1),
-    email: vi.fn(async () => ({ id: "em_1" })),
+    push: vi.fn(async (..._args: Parameters<NotifyDeps["push"]>) => 1),
+    email: vi.fn(async (..._args: Parameters<NotifyDeps["email"]>) => ({ id: "em_1" })),
     onError: vi.fn(),
   } satisfies NotifyDeps;
   return { deps, rows };
@@ -61,7 +61,7 @@ describe("deliverNotification", () => {
   it("uses the generic email with an absolute link when no email is given", async () => {
     const { deps } = fakeDeps();
     await deliverNotification(base, deps);
-    const { content } = deps.email.mock.calls[0]![0] as { content: { subject: string; text: string } };
+    const { content } = deps.email.mock.calls[0]![0];
     expect(content.subject).toBe("Toothbar opened your report");
     expect(content.text).toContain("https://scout.test/leads/lead_1");
     expect(content.text).toContain("https://scout.test/settings/notifications");
@@ -118,7 +118,7 @@ describe("deliverNotification", () => {
     await deliverNotification({ ...base, userIds: ["u_ana", "u_ben", "u_cy", "u_ana"] }, deps);
     expect(rows.map((row) => row.userId)).toEqual(["u_ana", "u_ben", "u_cy"]);
     expect(deps.push).toHaveBeenCalledTimes(3);
-    expect(deps.email.mock.calls.map((call) => (call[0] as { to: string }).to)).toEqual([
+    expect(deps.email.mock.calls.map((call) => call[0].to)).toEqual([
       "ana@example.com",
       "ben@example.com",
     ]);
