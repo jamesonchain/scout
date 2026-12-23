@@ -44,6 +44,7 @@
   --color-warning-subtle: var(--warning-subtle);
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
+  --color-danger-foreground: var(--danger-foreground);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -104,6 +105,7 @@
   --warning-subtle: oklch(0.987 0.022 95.277);
   --danger: oklch(0.505 0.213 27.518);
   --danger-subtle: oklch(0.971 0.013 17.38);
+  --danger-foreground: oklch(0.985 0 0);
 
   --chart-1: oklch(0.705 0.213 47.604);
   --chart-2: oklch(0.552 0.016 285.938);
@@ -152,6 +154,8 @@
   /* Light enough for AA (4.5:1) as text on its own subtle tint over muted. */
   --danger: oklch(0.74 0.165 22.216);
   --danger-subtle: oklch(0.74 0.165 22.216 / 12%);
+  /* Dark text: white on the light dark-theme red is under 3:1. */
+  --danger-foreground: oklch(0.141 0.005 285.823);
 
   --chart-1: oklch(0.75 0.183 55.934);
   --chart-2: oklch(0.705 0.015 286.067);
