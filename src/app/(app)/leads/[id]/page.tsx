@@ -73,7 +73,9 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const channels = {
     whatsapp: contacts.filter((c) => c.type === "whatsapp").map((c) => c.value),
     socials: contacts.flatMap((c) =>
-      c.type === "social" && (c.label === "instagram" || c.label === "facebook") ? [{ network: c.label, url: c.value }] : [],
+      c.type === "social" && (c.label === "instagram" || c.label === "facebook")
+        ? [{ network: c.label as "instagram" | "facebook", url: c.value }]
+        : [],
     ),
   };
   const outreachSection = (
