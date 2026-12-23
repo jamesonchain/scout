@@ -13,6 +13,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </main>
       <SiteFooter />
       <SmoothScroll />
+      {/* Without JavaScript nothing animates, so sections that fade in are shown as is. */}
+      <noscript>
+        <style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style>
+      </noscript>
     </MotionProvider>
   );
 }
