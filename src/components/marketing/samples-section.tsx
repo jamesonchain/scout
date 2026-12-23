@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { SampleCard } from "@/components/marketing/sample-card";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { routes } from "@/config/routes";
 import { SAMPLES } from "@/content/samples";
 
@@ -11,7 +12,7 @@ export function SamplesSection() {
   return (
     <section id="examples" aria-labelledby="samples-heading" className="border-t">
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeading
             id="samples-heading"
             eyebrow="Sample reports"
@@ -24,14 +25,14 @@ export function SamplesSection() {
           >
             All sample reports <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
-        </div>
-        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        </Reveal>
+        <RevealGroup as="ul" className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {SAMPLES.slice(0, 3).map((sample) => (
-            <li key={sample.slug} className="flex">
+            <RevealItem as="li" key={sample.slug} className="flex">
               <SampleCard sample={sample} />
-            </li>
+            </RevealItem>
           ))}
-        </ul>
+        </RevealGroup>
       </Container>
     </section>
   );
