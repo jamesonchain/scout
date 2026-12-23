@@ -217,6 +217,9 @@ inbox you have not used on Scout before. Tick every line.
 - [ ] Sign in with email: the magic link arrives from `EMAIL_FROM`, not
       spam, and opens onboarding.
 - [ ] Sign in with Google works with a second account.
+- [ ] Sign in with GitHub works with a third account. Then, signed in with
+      email, **Settings → Profile → Connect GitHub** adds it, and
+      **Disconnect** removes it.
 - [ ] A `mailinator.com` address is refused.
 - [ ] Onboarding lands on a first search, and the top bar shows 5 credits.
 
