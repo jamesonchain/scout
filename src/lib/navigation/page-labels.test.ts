@@ -4,7 +4,7 @@ import { pageLabelFor } from "./page-labels";
 describe("pageLabelFor", () => {
   it("names fixed pages, ignoring the query and trailing slash", () => {
     expect(pageLabelFor("/leads?q=dental")).toBe("Leads");
-    expect(pageLabelFor("/overview/")).toBe("Overview");
+    expect(pageLabelFor("/overview/")).toBe("Dashboard");
     expect(pageLabelFor("/")).toBe("Home");
     expect(pageLabelFor("/searches/new")).toBe("New search");
   });

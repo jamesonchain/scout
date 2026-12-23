@@ -1,7 +1,7 @@
 /** Fixed pages, by path. */
 const FIXED: Record<string, string> = {
   "/": "Home",
-  "/overview": "Overview",
+  "/overview": "Dashboard",
   "/searches": "Searches",
   "/searches/new": "New search",
   "/leads": "Leads",
