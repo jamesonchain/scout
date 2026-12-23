@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aiCostMicroUsd, AI_TOKEN_PRICES, DEFAULT_AI_FALLBACK_MODEL, DEFAULT_AI_MODEL, FALLBACK_PRICE } from "./ai";
+import { aiCostMicroUsd, AI_TOKEN_PRICES, DEFAULT_AI_FALLBACK_MODEL, DEFAULT_AI_MODEL, FALLBACK_PRICE, supportsStructuredOutput } from "./ai";
 
 describe("aiCostMicroUsd", () => {
   it("prices the default model", () => {
@@ -25,5 +25,13 @@ describe("aiCostMicroUsd", () => {
   it("uses the fallback price for unknown models", () => {
     const usage = { inputTokens: 1_000_000, outputTokens: 1_000_000 };
     expect(aiCostMicroUsd("some-future-model", usage)).toBe(FALLBACK_PRICE.input + FALLBACK_PRICE.output);
+  });
+});
+
+describe("supportsStructuredOutput", () => {
+  it("is on for Gemini and off for Gemma", () => {
+    expect(supportsStructuredOutput("gemini-3.5-flash-lite")).toBe(true);
+    expect(supportsStructuredOutput("gemma-4-31b-it")).toBe(false);
+    expect(supportsStructuredOutput("Gemma-4-26b-a4b-it")).toBe(false);
   });
 });

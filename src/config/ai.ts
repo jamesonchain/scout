@@ -33,3 +33,12 @@ export function aiCostMicroUsd(model: string, usage: AiUsage): number {
   const cost = (usage.inputTokens * price.input + usage.outputTokens * price.output) / 1_000_000;
   return Math.ceil(cost);
 }
+
+/**
+ * Whether a model takes a JSON Schema as a request parameter. Gemini models
+ * do; Google documents no structured output for Gemma, so Gemma gets the
+ * schema in its instructions and its answer is validated like any other.
+ */
+export function supportsStructuredOutput(model: string): boolean {
+  return !model.toLowerCase().startsWith("gemma-");
+}
