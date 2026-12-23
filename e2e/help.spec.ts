@@ -4,7 +4,7 @@ test.describe("help center", () => {
   test("lists the cold email rules", async ({ page }) => {
     await page.goto("/help");
     await expect(page.getByRole("heading", { level: 1, name: "Help center" })).toBeVisible();
-    await page.getByRole("link", { name: /Cold email rules/ }).click();
+    await page.getByRole("main").getByRole("link", { name: /Cold email rules/ }).click();
     await expect(page).toHaveURL(/\/help\/cold-email$/);
   });
 
