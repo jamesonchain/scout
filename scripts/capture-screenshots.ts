@@ -6,8 +6,13 @@
  * and dark mode, and saves compressed WebP files to public/product/. The
  * session it creates is deleted at the end.
  *
- * Usage: pnpm product:screenshots [base url, default http://localhost:3000]
+ * Usage: pnpm product:screenshots [base url, default http://localhost:3000] [public url]
  * The app at that URL must use the same DATABASE_URL as this script.
+ *
+ * To show your real domain in the screenshots before the samples exist in
+ * production, run a local build whose NEXT_PUBLIC_APP_URL is the real
+ * domain and pass that domain as the public url: stored images are linked
+ * under it, so their requests are answered by the local server instead.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -57,6 +62,7 @@ const SHOTS: Shot[] = [
 
 async function main() {
   const base = process.argv[2] ?? "http://localhost:3000";
+  const publicUrl = process.argv[3]?.replace(/\/$/, "") ?? null;
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
   const db = drizzle({ client: pool, casing: "snake_case" });
   const auth = betterAuth({
@@ -91,6 +97,13 @@ async function main() {
       const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2, colorScheme: theme });
       await context.addCookies(cookies.map((c) => ({ ...c, domain: host, path: c.path ?? "/", secure: false, sameSite: "Lax" as const })));
       await context.addInitScript((value) => localStorage.setItem("theme", value), theme);
+      if (publicUrl && publicUrl !== base) {
+        // Stored files are linked under the public url; fetch them from the local server.
+        await context.route(`${publicUrl}/api/files/**`, async (route) => {
+          const path = route.request().url().slice(publicUrl.length);
+          await route.fulfill({ response: await route.fetch({ url: `${base}${path}` }) });
+        });
+      }
       const page = await context.newPage();
       for (const shot of SHOTS) {
         await page.goto(`${base}${shot.path({ leadId: lead.id })}`, { waitUntil: "networkidle", timeout: 120_000 });
