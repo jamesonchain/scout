@@ -5,6 +5,15 @@ export function siteDomain(appUrl: string = url): string {
   return new URL(appUrl).hostname.replace(/^www\./, "");
 }
 
+/** Scout's support inbox when SUPPORT_EMAIL is not set. */
+export const DEFAULT_SUPPORT_EMAIL = "support@tryscout.website";
+
+/** The support address: SUPPORT_EMAIL when it looks like an email, else the default inbox. */
+export function supportEmailFrom(value: string | undefined): string {
+  const email = value?.trim();
+  return email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : DEFAULT_SUPPORT_EMAIL;
+}
+
 export const siteConfig = {
   name: "Scout",
   tagline: "Find local businesses with weak websites. Audit, pitch and close them.",
@@ -12,6 +21,6 @@ export const siteConfig = {
     "Scout helps freelancers and small agencies find local businesses with weak websites, audit them in seconds, send a branded report and close the deal.",
   url,
   accentColor: "#F97316",
-  /** Where people reach a human: support and legal requests, on the app's own domain. */
-  supportEmail: `support@${siteDomain(url)}`,
+  /** Where people reach a human: support and legal requests. From SUPPORT_EMAIL, never from the app URL. */
+  supportEmail: supportEmailFrom(process.env.SUPPORT_EMAIL),
 } as const;
