@@ -1,7 +1,8 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
 import { eq, inArray } from "drizzle-orm";
-import webpush, { WebPushError } from "web-push";
+// web-push is CommonJS with no default export once bundled: import the namespace.
+import * as webpush from "web-push";
 import { db } from "@/db";
 import { pushSubscriptions } from "@/db/schema";
 import { env } from "@/env";
@@ -41,7 +42,7 @@ export async function sendPushToUser(userId: string, payload: PushPayload): Prom
         );
         delivered.push(device.id);
       } catch (error) {
-        if (error instanceof WebPushError && isGoneSubscription(error.statusCode)) {
+        if (error instanceof webpush.WebPushError && isGoneSubscription(error.statusCode)) {
           gone.push(device.id);
         } else {
           Sentry.captureException(error, { tags: { area: "web_push" } });
