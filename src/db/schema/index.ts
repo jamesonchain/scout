@@ -20,6 +20,7 @@ export * from "./credit-ledger";
 export * from "./webhook-events";
 export * from "./usage-costs";
 export * from "./manual-costs";
+export * from "./rate-limits";
 export * from "./audit-log";
 export * from "./stored-files";
 export * from "./saved-views";
