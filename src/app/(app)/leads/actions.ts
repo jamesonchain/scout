@@ -15,6 +15,7 @@ import {
   MAX_SAVED_VIEWS,
   type SavedLeadsView,
 } from "@/server/leads/views";
+import { rateLimitError } from "@/server/rate-limit";
 import { requestLeadScans } from "@/server/scan/request";
 import { requireWorkspace } from "@/server/workspaces/current";
 
@@ -24,6 +25,9 @@ export async function scanLeadsAction(leadIds: string[]): Promise<ActionResult> 
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Choose leads to scan.");
 
   const { user, workspace } = await requireWorkspace();
+  // Rescans of unlocked leads cost no credits but do cost API calls, so each lead counts here.
+  const slow = await rateLimitError("scan", workspace.id, parsed.data.length);
+  if (slow) return fail(slow);
   const result = await requestLeadScans({ workspaceId: workspace.id, leadIds: parsed.data, actorId: user.id });
   if (!result.ok) return fail(notEnoughCreditsMessage(result.needed, result.balance), "no_credits");
   const { outcomes } = result;
