@@ -6,6 +6,8 @@ const sizes = {
   md: "max-w-4xl",
   lg: "max-w-6xl",
   xl: "max-w-7xl",
+  /** Wide data screens like the leads table: up to 1400px. */
+  wide: "max-w-[87.5rem]",
 } as const;
 
 /** Centered content column with responsive horizontal padding. */
