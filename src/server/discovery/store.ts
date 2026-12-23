@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { businesses } from "@/db/schema/businesses";
 import { leadEvents } from "@/db/schema/lead-events";
 import { leads } from "@/db/schema/leads";
-import { noWebsiteOpportunity } from "@/server/scan/scoring/no-website";
+import { rescoreBusinessLeads } from "@/server/leads/rescore";
 import { searchResults } from "@/db/schema/search-results";
 import { searches } from "@/db/schema/searches";
 import { distanceKm } from "@/lib/geo";
@@ -136,13 +136,6 @@ export async function saveDiscoveryResults(input: {
     }
 
     const ids = [...new Set(businessIdAt.values())];
-    // There is nothing to scan without a website, so those leads are scored from the listing now.
-    const noWebsiteScore = new Map<string, number>();
-    values.forEach((v, i) => {
-      const businessId = businessIdAt.get(i);
-      if (v.domain || !businessId) return;
-      noWebsiteScore.set(businessId, noWebsiteOpportunity({ reviewCount: v.reviewCount, hasSocial: Boolean(v.socials) }));
-    });
     const created =
       ids.length > 0
         ? await tx
@@ -152,12 +145,15 @@ export async function saveDiscoveryResults(input: {
                 workspaceId,
                 businessId,
                 searchId,
-                opportunityScore: noWebsiteScore.get(businessId) ?? null,
               })),
             )
             .onConflictDoNothing({ target: [leads.workspaceId, leads.businessId] })
             .returning({ id: leads.id })
         : [];
+
+    // There is nothing to scan without a website, so those leads are scored from the listing now.
+    const noWebsite = values.flatMap((v, i) => (!v.domain && businessIdAt.has(i) ? [businessIdAt.get(i)!] : []));
+    await rescoreBusinessLeads(noWebsite, tx);
 
     if (created.length > 0) {
       await tx.insert(leadEvents).values(
