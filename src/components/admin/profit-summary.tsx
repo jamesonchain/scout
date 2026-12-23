@@ -1,8 +1,11 @@
 import { Banknote, CircleDollarSign, Cpu, Receipt, RotateCcw, ShieldAlert, Wallet, Megaphone } from "lucide-react";
 import { StatCard } from "@/components/overview/stat-card";
+import { PROVIDER_FEE } from "@/config/billing";
 import type { ProfitSummary as Summary } from "@/lib/admin/profit";
 import { formatMoneyExact, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
+
+const FEE_NOTE = `Estimated at ${PROVIDER_FEE.basisPoints / 100}% + ${PROVIDER_FEE.fixedCents}¢`;
 
 /**
  * The headline numbers for the window: money in, money back, fees, costs and
@@ -41,7 +44,7 @@ export function ProfitSummary({ summary }: { summary: Summary }) {
           value={money(summary.chargebacksCents)}
           hint={`${formatNumber(summary.chargebackCount)} lost disputes`}
         />
-        <StatCard label="Processing fees" icon={Receipt} value={money(summary.feesCents)} hint="Estimated at 4% + 40¢" />
+        <StatCard label="Processing fees" icon={Receipt} value={money(summary.feesCents)} hint={FEE_NOTE} />
         <StatCard label="Net revenue" icon={Banknote} value={money(summary.netRevenueCents)} hint="Gross less the three above" />
         <StatCard label="API costs" icon={Cpu} value={money(summary.apiCostsCents)} hint="Recorded on every paid call" />
         <StatCard label="Other costs" icon={Megaphone} value={money(summary.manualCostsCents)} hint="Entered in the Costs tab" />
