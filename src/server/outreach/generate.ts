@@ -1,4 +1,5 @@
 import "server-only";
+import * as Sentry from "@sentry/nextjs";
 import { and, asc, count, eq, gt } from "drizzle-orm";
 import { OUTREACH_DAILY_LIMIT_PER_LEAD } from "@/config/outreach";
 import { SERVICE_IDS, type ServiceId } from "@/config/onboarding";
@@ -90,7 +91,14 @@ export async function generateOutreach(input: {
       issues: pickPitchIssues(scanIssues, service),
     });
   } catch (error) {
-    if (error instanceof AiError) return { ok: false, reason: error.retryable ? "ai_failed" : "ai_unavailable" };
+    if (error instanceof AiError) {
+      // A refusal (bad key, no billing, blocked model) will not fix itself: tell whoever runs Scout.
+      if (!error.retryable) {
+        console.error("Outreach AI call refused:", error.cause ?? error);
+        Sentry.captureException(error, { tags: { feature: "outreach" } });
+      }
+      return { ok: false, reason: error.retryable ? "ai_failed" : "ai_unavailable" };
+    }
     throw error;
   }
 
