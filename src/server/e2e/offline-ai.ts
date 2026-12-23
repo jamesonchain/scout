@@ -1,0 +1,69 @@
+import "server-only";
+import { REPORT_LINK_TOKEN, SENDER_NAME_TOKEN } from "@/config/outreach";
+import { OUTREACH_SYSTEM_PROMPT } from "@/lib/outreach/prompt";
+import { REDESIGN_SYSTEM_PROMPT } from "@/lib/reports/redesign-copy";
+import { AiError, type AiProvider } from "@/server/ai/types";
+
+const field = (prompt: string, label: string) =>
+  new RegExp(`^${label}: (.+)$`, "m").exec(prompt)?.[1]?.trim() ?? null;
+
+function outreachAnswer(prompt: string) {
+  const name = field(prompt, "Business") ?? "your business";
+  const body = (opening: string) =>
+    `Hi there,\n\n${opening} The site for ${name} takes a long time to load on phones, and the contact form is hard to find, so some visitors leave before they call.\n\nI put the details in a short audit:\n${REPORT_LINK_TOKEN}\n\nWould it help if I walked you through it?\n\nThanks,\n${SENDER_NAME_TOKEN}`;
+  return {
+    subjects: [
+      `A few notes on ${name}'s website`,
+      "Your homepage on phones",
+      `Quick audit for ${name}`,
+      "Two fixes for more calls",
+      "Your contact form",
+    ],
+    emails: {
+      friendly: body("I was looking at local businesses and spotted a couple of easy wins on your website."),
+      direct: body("I audited your website and found two problems worth fixing."),
+      expert: body("I ran a technical audit of your website, and two issues stand out for how they affect enquiries."),
+    },
+    followUps: [
+      `Hi there,\n\nFollowing up on my note about ${name}'s website. The audit also shows the page title is missing, which hurts how you appear on Google.\n\n${REPORT_LINK_TOKEN}\n\n${SENDER_NAME_TOKEN}`,
+      `Hi there,\n\nI'll close the loop here. If improving the website is ever on your list, the audit is still there for you.\n\n${SENDER_NAME_TOKEN}`,
+    ],
+  };
+}
+
+function redesignAnswer(prompt: string) {
+  const name = field(prompt, "Business name") ?? "Local business";
+  const city = field(prompt, "City");
+  return {
+    headline: `${name}${city ? `, serving ${city}` : ""}`.slice(0, 70),
+    subheadline: "Clear prices, quick replies and work done right the first time. Tell us what you need and we will get back to you today.",
+    ctaLabel: "Get a free quote",
+    services: [
+      { title: "Repairs", description: "Fast, careful repairs with a clear quote before any work starts." },
+      { title: "Installations", description: "New installations planned around your home and your schedule." },
+      { title: "Inspections", description: "A thorough check with a plain written summary of what we found." },
+    ],
+    trustLine: "",
+  };
+}
+
+/**
+ * Stands in for the AI provider on the offline e2e server (see
+ * isOfflineE2e). It answers Scout's two prompts, outreach emails and
+ * redesign copy, with fixed copy that fills in the business's name, so
+ * flows that write with AI run end to end without calling a model.
+ */
+export const offlineAi: AiProvider = {
+  name: "offline",
+  model: "offline",
+  async generateJson(request) {
+    const answer =
+      request.system === OUTREACH_SYSTEM_PROMPT
+        ? outreachAnswer(request.prompt)
+        : request.system === REDESIGN_SYSTEM_PROMPT
+          ? redesignAnswer(request.prompt)
+          : null;
+    if (!answer) throw new AiError("The offline AI only knows Scout's own prompts", false);
+    return { text: JSON.stringify(answer), usage: { inputTokens: 0, outputTokens: 0 } };
+  },
+};
