@@ -80,7 +80,9 @@ export function LoginForm({
           ? "Too many attempts. Wait a minute, then try again."
           : isCaptchaError(sendError)
             ? HUMAN_CHECK_FAILED
-            : "We couldn't send the email. Check the address and try again.",
+            : sendError.code === "DISPOSABLE_EMAIL"
+              ? "Throwaway inboxes can't sign up. Use your work or personal email."
+              : "We couldn't send the email. Check the address and try again.",
       );
       return;
     }
