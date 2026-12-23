@@ -1,5 +1,7 @@
 import "server-only";
 import { env } from "@/env";
+import { isOfflineE2e } from "@/lib/offline-e2e";
+import { offlinePayments } from "@/server/e2e/offline-payments";
 import { createPolarProvider } from "@/server/payments/polar/provider";
 import type { PaymentProvider } from "@/server/payments/types";
 
@@ -11,7 +13,7 @@ let provider: PaymentProvider | null | undefined;
  */
 export function getPaymentProvider(): PaymentProvider | null {
   if (provider !== undefined) return provider;
-  provider = env.POLAR_ACCESS_TOKEN
+  const polar = env.POLAR_ACCESS_TOKEN
     ? createPolarProvider({
         accessToken: env.POLAR_ACCESS_TOKEN,
         webhookSecret: env.POLAR_WEBHOOK_SECRET,
@@ -19,5 +21,7 @@ export function getPaymentProvider(): PaymentProvider | null {
         products: env,
       })
     : null;
+  // The offline e2e server never calls Polar; see offlinePayments.
+  provider = polar && isOfflineE2e() ? offlinePayments(polar) : polar;
   return provider;
 }
