@@ -25,7 +25,7 @@ export function SamplesSection() {
             All sample reports <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {SAMPLES.slice(0, 3).map((sample) => (
             <li key={sample.slug} className="flex">
               <SampleCard sample={sample} />
