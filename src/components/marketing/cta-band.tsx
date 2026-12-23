@@ -29,7 +29,7 @@ export function CtaBand({
           </RevealItem>
           <RevealItem className="flex flex-col gap-2">
             <Button asChild size="lg" variant="brand" className="h-11 px-5 text-base">
-              <Link href={routes.login}>
+              <Link href={routes.signup}>
                 Start free <ArrowRight data-icon="inline-end" aria-hidden="true" />
               </Link>
             </Button>
