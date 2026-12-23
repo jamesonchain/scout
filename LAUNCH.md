@@ -150,7 +150,7 @@ Keep the localhost entries for development.
 **GitHub sign in.** OAuth apps take one callback URL, so make a production
 one: GitHub **Settings → Developer settings → OAuth Apps → New OAuth App**,
 homepage `https://scout.example.com`, callback
-`https://scout.example.com/api/auth/callback/github`. In Vercel, set
+`https://scout.example.com/api/auth/callback/github`. On Netlify, set
 `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` (Production) to its id and a new
 secret. Leave both empty to hide the button.
 
