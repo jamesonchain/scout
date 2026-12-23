@@ -54,6 +54,18 @@ switch on automatically when `SENTRY_DSN` and `NEXT_PUBLIC_POSTHOG_KEY` are
 set; "Sign in with GitHub" shows once `GITHUB_CLIENT_ID` and
 `GITHUB_CLIENT_SECRET` are set. `.env.local` is git-ignored; never commit it.
 
+## Notifications
+
+The bell in the top bar lists scan results, opened reports, replies,
+accepted proposals, payments, low credits and due next steps. Each person
+chooses in app, push and email per event in Settings → Notifications.
+
+Web push needs a VAPID key pair. Generate one with
+`pnpm dlx web-push generate-vapid-keys` and set `VAPID_PUBLIC_KEY`,
+`VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (`mailto:` plus the support
+address). Without them push stays off and the settings page says so. Push
+works on localhost; on an iPhone it needs Scout added to the Home Screen.
+
 ## Discovery
 
 A search takes a niche, a location and a radius, and keeps businesses that
