@@ -1,3 +1,5 @@
+import type { GithubProfile } from "better-auth/social-providers";
+
 /** The one scope Scout asks GitHub for: read the account's email addresses. */
 export const GITHUB_SCOPES = ["user:email"] as const;
 
@@ -56,8 +58,9 @@ export function githubProviderOptions(input: {
           image: profile.avatar_url,
           emailVerified: email !== null,
         },
-        // Better Auth keys the GitHub account on the profile's id.
-        data: { ...profile, id: String(profile.id), email },
+        // Better Auth keys the GitHub account on the profile's id. Only the
+        // fields read above are fetched; the rest of the profile is unused.
+        data: { ...profile, id: String(profile.id), email } as unknown as GithubProfile,
       };
     },
   };
