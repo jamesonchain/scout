@@ -5,7 +5,9 @@ import { db } from "@/db";
 import { reports } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { isLikelyBot } from "@/lib/bots";
+import { clientIp } from "@/lib/rate-limit";
 import { isReportSlug } from "@/lib/reports/slug";
+import { consumeRateLimit } from "@/server/rate-limit";
 import { isWorkspaceMember, notifyReportOpened, recordReportView } from "@/server/reports/views";
 
 const noContent = (headers?: HeadersInit) => new Response(null, { status: 204, headers });
@@ -19,6 +21,8 @@ const noContent = (headers?: HeadersInit) => new Response(null, { status: 204, h
 export async function POST(request: Request, ctx: RouteContext<"/api/r/[slug]/view">) {
   const { slug } = await ctx.params;
   if (!isReportSlug(slug) || isLikelyBot(request.headers.get("user-agent"))) return noContent();
+  // A script hitting this from one address cannot inflate view counts or spam the owner.
+  if (!(await consumeRateLimit("publicView", clientIp(request.headers))).allowed) return noContent();
 
   const report = await db.query.reports.findFirst({
     where: eq(reports.slug, slug),
