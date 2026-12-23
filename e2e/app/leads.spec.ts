@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { SEEDED_SCORE, seedCompletedSearchWithLeads, workspaceIdFor } from "../support/seed-searches";
 import { createSignedInState } from "../support/signed-in-state";
@@ -62,15 +63,37 @@ test.describe("leads table", () => {
     await expect(page.getByRole("columnheader", { name: "Reviews" })).toBeVisible();
   });
 
-  test("selects leads and exports them as CSV", async ({ page }) => {
+  test("selects leads, shows the scan cost and keeps exports for paid plans", async ({ page }) => {
     await page.goto("/leads");
     await page.getByRole("checkbox", { name: "Select Rose City Rolls" }).click();
     const bar = page.getByRole("region", { name: "Selected leads" });
     await expect(bar).toContainText("1 selected");
     await expect(bar.getByRole("button", { name: "Scan 1" })).toBeVisible();
+    await expect(bar.getByText(/Uses 1 credit|Free: already unlocked/)).toBeVisible();
+    await bar.getByRole("button", { name: "Export selected" }).click();
+    await expect(page.getByRole("menuitem", { name: /Google Sheets/ })).toBeDisabled();
+    await expect(page.getByRole("menuitem", { name: "Exports come with Starter and above" })).toBeVisible();
+    await page.keyboard.press("Escape");
+  });
+
+  test("exports selected leads for a CRM on a paid plan", async ({ page }) => {
+    const { pool } = createTestAuth();
+    try {
+      await pool.query(`update workspaces set plan_id = 'starter' where id = (select workspace_id from leads where id = $1)`, [scannedLeadId]);
+    } finally {
+      await pool.end();
+    }
+    await page.goto("/leads");
+    await page.getByRole("checkbox", { name: "Select Rose City Rolls" }).click();
+    const bar = page.getByRole("region", { name: "Selected leads" });
+    await bar.getByRole("button", { name: "Export selected" }).click();
     const download = page.waitForEvent("download");
-    await bar.getByRole("button", { name: "Export CSV" }).click();
-    expect((await download).suggestedFilename()).toMatch(/^scout-leads-\d{4}-\d{2}-\d{2}\.csv$/);
+    await page.getByRole("menuitem", { name: /HubSpot/ }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(/^scout-leads-hubspot-\d{4}-\d{2}-\d{2}\.csv$/);
+    const csv = await readFile((await file.path())!, "utf8");
+    expect(csv).toContain("Rose City Rolls");
+    expect(csv).not.toContain("Crust & Crumb Bakery");
   });
 
   test("saves a view and applies it", async ({ page }) => {
