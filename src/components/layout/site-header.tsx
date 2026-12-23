@@ -23,7 +23,7 @@ export function SiteHeader() {
           <Link
             href={routes.home}
             aria-label="Scout home"
-            className="rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="inline-flex min-h-11 min-w-11 items-center rounded-md md:min-h-0 md:min-w-0 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
             <Logo size={22} className="hidden sm:inline-block" />
             <Logo variant="mark" size={30} className="sm:hidden" />
