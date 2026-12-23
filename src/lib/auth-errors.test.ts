@@ -20,6 +20,11 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage("account_not_linked")).toMatch(/connect this one in Settings/);
   });
 
+  it("asks for a verified primary email when the provider has none", () => {
+    expect(authErrorMessage("email_not_found")).toMatch(/verified email/);
+    expect(authErrorMessage("email_not_verified")).toMatch(/verified email/);
+  });
+
   it("falls back to a generic message", () => {
     expect(authErrorMessage("SOMETHING_NEW")).toBe("We couldn't sign you in. Please try again.");
   });

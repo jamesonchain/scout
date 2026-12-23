@@ -10,6 +10,9 @@ export function authErrorMessage(code: string | null | undefined): string | null
       return "Sign in was cancelled. Try again, or use your email instead.";
     case "ACCOUNT_NOT_LINKED":
       return "This email already has a Scout account with another sign in method. Sign in that way, then connect this one in Settings.";
+    case "EMAIL_NOT_FOUND":
+    case "EMAIL_NOT_VERIFIED":
+      return "We need a verified email to sign you in. Verify your primary email with the provider, or use your email instead.";
     default:
       return "We couldn't sign you in. Please try again.";
   }
