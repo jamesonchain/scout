@@ -44,8 +44,9 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
           <tbody className="divide-y">
             {results.map((row) => (
               <tr key={row.leadId} className="transition-colors hover:bg-muted/30">
-                <td className="max-w-72 px-4 py-3">
-                  <Link href={routes.lead(row.leadId)} className="block truncate font-medium hover:underline">
+                {/* Both links are 24px tall, the minimum touch target in WCAG 2.5.8. */}
+                <td className="max-w-72 px-4 py-2">
+                  <Link href={routes.lead(row.leadId)} className="block truncate leading-6 font-medium hover:underline">
                     {row.name}
                   </Link>
                   {row.website ? (
@@ -53,7 +54,7 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
                       href={row.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex max-w-full items-center gap-1 truncate text-xs text-muted-foreground hover:text-foreground hover:underline"
+                      className="inline-flex min-h-6 max-w-full items-center gap-1 truncate text-xs text-muted-foreground hover:text-foreground hover:underline"
                     >
                       <span className="truncate">{row.domain}</span>
                       <ExternalLink className="size-3 shrink-0" aria-hidden="true" />
