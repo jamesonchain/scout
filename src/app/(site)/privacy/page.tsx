@@ -28,6 +28,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
+      path={routes.privacy}
       updated="2026-12-23"
       summary="We collect what we need to run Scout: your account, your workspace and your billing records. Polar handles your card, we never see it. We audit public business websites, never private data. We do not sell data, and you can ask us to delete yours at any time."
     >
