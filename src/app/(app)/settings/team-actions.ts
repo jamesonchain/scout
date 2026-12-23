@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
 import { fieldErrors, inviteSchema } from "@/lib/validation/settings";
+import { rateLimitError } from "@/server/rate-limit";
 import { removeMember } from "@/server/workspaces/members";
 import { InviteError, createInvite, revokeInvite } from "@/server/workspaces/invites";
 import { requireWorkspace } from "@/server/workspaces/current";
@@ -14,6 +15,9 @@ export async function inviteMemberAction(_: ActionResult | null, formData: FormD
   if (!parsed.success) return invalid(fieldErrors(parsed.error));
 
   const { user, workspace, role } = await requireWorkspace();
+  // Invites send email from Scout's domain, so they are capped per workspace.
+  const slow = await rateLimitError("invite", workspace.id);
+  if (slow) return fail(slow);
   try {
     await createInvite({
       workspaceId: workspace.id,
