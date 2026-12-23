@@ -24,6 +24,7 @@ import { routes } from "@/config/routes";
 import { DraftActions } from "./draft-actions";
 import { DraftBody } from "./draft-body";
 import { FollowUpCard } from "./follow-up-card";
+import { type OutreachChannels, OtherChannels } from "./other-channels";
 import { OutreachSkeleton } from "./outreach-skeleton";
 import { SubjectPicker } from "./subject-picker";
 import { ToneTabs } from "./tone-tabs";
@@ -43,10 +44,27 @@ type Props = {
   /** The prospect's email address when Scout found one. */
   recipient: string | null;
   aiConfigured: boolean;
+  /** WhatsApp and social pages to send the same pitch through. */
+  channels?: OutreachChannels;
+  /** Signs the drafts; used to trim them for chat apps. */
+  senderName?: string | null;
+  /** False for a business with no website: the drafts pitch a first site. */
+  hasWebsite?: boolean;
+  /** Set when the business is on the do not contact list. */
+  blocked?: string | null;
 };
 
 /** Write, edit, copy and open the lead's cold emails. Users send them from their own inbox. */
-export function OutreachPanel({ leadId, outreach, recipient, aiConfigured }: Props) {
+export function OutreachPanel({
+  leadId,
+  outreach,
+  recipient,
+  aiConfigured,
+  channels,
+  senderName = null,
+  hasWebsite = true,
+  blocked = null,
+}: Props) {
   const router = useRouter();
   const [generating, startGenerate] = useTransition();
   const [drafts, setDrafts] = useState(outreach);
@@ -78,6 +96,23 @@ export function OutreachPanel({ leadId, outreach, recipient, aiConfigured }: Pro
 
   if (generating) return <OutreachSkeleton />;
 
+  if (blocked) {
+    return (
+      <div role="note" className="flex items-start gap-3 rounded-lg border px-4 py-4 text-sm">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <p>
+          <span className="font-medium">On your do not contact list.</span>{" "}
+          <span className="text-muted-foreground">
+            {blocked} asked not to be contacted, so Scout won&apos;t write to this business.{" "}
+            <Link href={routes.settingsOutreach} className="underline underline-offset-2 hover:text-foreground">
+              Manage the list
+            </Link>
+          </span>
+        </p>
+      </div>
+    );
+  }
+
   if (!drafts) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed px-6 py-10 text-center">
@@ -87,8 +122,9 @@ export function OutreachPanel({ leadId, outreach, recipient, aiConfigured }: Pro
         <div className="flex max-w-md flex-col gap-1">
           <p className="font-medium">Write the first email</p>
           <p className="text-sm text-muted-foreground">
-            Three first emails in different tones, two follow ups and five subject lines, built on this site&apos;s
-            real issues and linking the audit report.
+            {hasWebsite
+              ? "Three first emails in different tones, two follow ups and five subject lines, built on this site's real issues and linking the audit report."
+              : "Three first emails in different tones, two follow ups and five subject lines that offer this business its first website. Uses 1 credit the first time."}
           </p>
         </div>
         <Button onClick={generate} disabled={!aiConfigured}>
@@ -156,7 +192,7 @@ export function OutreachPanel({ leadId, outreach, recipient, aiConfigured }: Pro
             <DialogHeader>
               <DialogTitle>Rewrite all emails?</DialogTitle>
               <DialogDescription>
-                Scout writes a new set from the latest audit. Your edits to the current emails will be replaced.
+                Scout writes a new set from the latest findings. Your edits to the current emails will be replaced.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -201,6 +237,9 @@ export function OutreachPanel({ leadId, outreach, recipient, aiConfigured }: Pro
           label="first email"
           onOpenEmail={markContacted}
         />
+        {channels ? (
+          <OtherChannels channels={channels} body={current.body} senderName={senderName} onOpen={markContacted} />
+        ) : null}
       </div>
 
       <section aria-labelledby={`${idPrefix}-follow-ups`} className="flex flex-col gap-3">
