@@ -1,8 +1,11 @@
 "use server";
 
+import { headers } from "next/headers";
 import { z } from "zod";
+import { clientIp } from "@/lib/rate-limit";
 import { isReportSlug } from "@/lib/reports/slug";
 import { acceptProposal } from "@/server/proposals/accept";
+import { rateLimitError } from "@/server/rate-limit";
 
 export type AcceptState = {
   status: "idle" | "error" | "accepted";
@@ -39,6 +42,10 @@ export async function acceptProposalAction(slug: string, _prev: AcceptState, for
     }
     return { status: "error", fieldErrors };
   }
+
+  // A public form: cap attempts per visitor.
+  const slow = await rateLimitError("proposalAccept", clientIp(await headers()));
+  if (slow) return { status: "error", error: slow };
 
   const result = await acceptProposal(slug, { name: parsed.data.name, email: parsed.data.email });
   return result.ok ? { status: "accepted" } : { status: "error", error: REASONS[result.reason] };
