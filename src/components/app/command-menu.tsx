@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Coins, LogOut, Monitor, Moon, Plus, Radar, Search, Sun } from "lucide-react";
+import { Bell, Building2, Coins, LogOut, Monitor, Moon, Plus, Radar, Search, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -85,6 +85,13 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
               >
                 <Coins aria-hidden="true" />
                 Buy credits
+              </CommandItem>
+              <CommandItem
+                value="notification settings push alerts email"
+                onSelect={() => run(() => router.push(routes.settingsNotifications))}
+              >
+                <Bell aria-hidden="true" />
+                Notification settings
               </CommandItem>
             </CommandGroup>
             <CommandGroup heading="Go to">
