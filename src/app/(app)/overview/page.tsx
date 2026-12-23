@@ -1,18 +1,34 @@
-import { CircleDollarSign, Eye, Radar, ScanSearch, Users } from "lucide-react";
+import { Radar } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { ActivityChart } from "@/components/overview/activity-chart";
-import { StatCard } from "@/components/overview/stat-card";
-import { SearchList } from "@/components/searches/search-list";
-import { Button } from "@/components/ui/button";
+import { DashboardGrid } from "@/components/overview/dashboard-grid";
+import { CreditsLeftWidget } from "@/components/overview/widgets/credits-left-widget";
+import { LeadsFoundWidget } from "@/components/overview/widgets/leads-found-widget";
+import { NextStepsDueWidget } from "@/components/overview/widgets/next-steps-due-widget";
+import { PipelineValueWidget } from "@/components/overview/widgets/pipeline-value-widget";
+import { RecentActivityWidget } from "@/components/overview/widgets/recent-activity-widget";
+import { ReportsViewedWidget } from "@/components/overview/widgets/reports-viewed-widget";
+import { RevenueWonWidget } from "@/components/overview/widgets/revenue-won-widget";
+import { TopOpportunitiesWidget } from "@/components/overview/widgets/top-opportunities-widget";
 import { EmptyState } from "@/components/states/empty-state";
+import { Button } from "@/components/ui/button";
+import { planDisplayName } from "@/config/plans";
 import { routes } from "@/config/routes";
+import type { WidgetId } from "@/config/widgets";
 import { buildActivitySeries } from "@/lib/activity";
-import { formatMoney, formatNumber } from "@/lib/format";
+import { getCreditSummary } from "@/server/credits/ledger";
+import { getDashboardLayout } from "@/server/overview/layout";
 import { getActivityCounts, getOverviewStats } from "@/server/overview/stats";
-import { listRecentSearches } from "@/server/searches/queries";
+import {
+  getNextStepsDue,
+  getPipelineSummary,
+  getRecentActivity,
+  getReportViewSummary,
+  getTopOpportunities,
+} from "@/server/overview/widgets";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -20,90 +36,51 @@ export const metadata: Metadata = { title: "Overview" };
 export default async function OverviewPage() {
   const { user, workspace } = await requireWorkspace();
   const now = new Date();
-  const [stats, activity, searches] = await Promise.all([
+  const [layout, stats, activity, credits, top, pipeline, due, reportViews, recent] = await Promise.all([
+    getDashboardLayout(user.id),
     getOverviewStats(workspace.id, now),
     getActivityCounts(workspace.id, now),
-    listRecentSearches(workspace.id, 5),
+    getCreditSummary(workspace.id),
+    getTopOpportunities(workspace.id),
+    getPipelineSummary(workspace.id),
+    getNextStepsDue(workspace.id, now),
+    getReportViewSummary(workspace.id, now),
+    getRecentActivity(workspace.id, now),
   ]);
-  const points = buildActivitySeries(activity, now, 30);
   const firstName = user.name?.trim().split(/\s+/)[0];
+
+  const widgets: Record<WidgetId, React.ReactNode> = {
+    leads_found: <LeadsFoundWidget leads={stats.leads} leadsLast30={stats.leadsLast30} />,
+    revenue_won: <RevenueWonWidget revenueWonCents={stats.revenueWonCents} dealsWon={stats.dealsWon} />,
+    pipeline_value: <PipelineValueWidget openDeals={pipeline.openDeals} openValueCents={pipeline.openValueCents} />,
+    credits_left: (
+      <CreditsLeftWidget balance={credits.balance} granted={credits.granted} planName={planDisplayName(workspace.planId)} />
+    ),
+    top_opportunities: <TopOpportunitiesWidget leads={top} />,
+    next_steps_due: <NextStepsDueWidget deals={due} now={now} />,
+    reports_viewed: <ReportsViewedWidget summary={reportViews} now={now} />,
+    recent_activity: <RecentActivityWidget items={recent} now={now} />,
+    activity_chart: <ActivityChart points={buildActivitySeries(activity, now, 30)} />,
+  };
 
   return (
     <Container className="flex flex-col gap-8 py-8">
-      <PageHeader
-        title={firstName ? `Welcome back, ${firstName}` : "Overview"}
-        description={workspace.name}
-      />
+      <PageHeader title={firstName ? `Welcome back, ${firstName}` : "Overview"} description={workspace.name} />
 
-      <section aria-label="Key numbers" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="Leads"
-          icon={Users}
-          value={formatNumber(stats.leads)}
-          hint={
-            <>
-              <span className="num">{formatNumber(stats.leadsLast30)}</span> added in the last 30 days
-            </>
+      {stats.leads === 0 ? (
+        <EmptyState
+          icon={Radar}
+          title="Find your first leads"
+          description="Pick a niche and a city. Scout finds local businesses with websites, then audits them so you know who to pitch."
+          action={
+            <Button asChild>
+              <Link href={routes.newSearch}>Start a search</Link>
+            </Button>
           }
         />
-        <StatCard
-          label="Sites audited"
-          icon={ScanSearch}
-          value={formatNumber(stats.audited)}
-          hint={stats.leads > 0 ? `${Math.round((stats.audited / stats.leads) * 100)}% of leads` : "Audits score each website"}
-        />
-        <StatCard
-          label="Report views"
-          icon={Eye}
-          value={formatNumber(stats.reportViews)}
-          hint="Prospects opening your audit reports"
-        />
-        <StatCard
-          label="Revenue won"
-          icon={CircleDollarSign}
-          value={formatMoney(stats.revenueWonCents)}
-          hint={
-            <>
-              <span className="num">{formatNumber(stats.dealsWon)}</span>{" "}
-              {stats.dealsWon === 1 ? "deal" : "deals"} won
-            </>
-          }
-        />
-      </section>
+      ) : null}
 
-      <section aria-labelledby="activity" className="flex flex-col gap-3">
-        <h2 id="activity" className="text-sm font-medium">
-          Activity, last 30 days
-        </h2>
-        <ActivityChart points={points} />
-      </section>
-
-      <section aria-labelledby="recent-searches" className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 id="recent-searches" className="text-sm font-medium">
-            Recent searches
-          </h2>
-          {searches.length > 0 ? (
-            <Link href={routes.searches} className="text-xs text-muted-foreground hover:text-foreground">
-              View all
-            </Link>
-          ) : null}
-        </div>
-        {searches.length === 0 ? (
-          <EmptyState
-            icon={Radar}
-            title="No searches yet"
-            description="Searches you run show up here with their progress and results."
-            action={
-              <Button asChild variant="outline">
-                <Link href={routes.newSearch}>Start a search</Link>
-              </Button>
-            }
-          />
-        ) : (
-          <SearchList searches={searches} />
-        )}
-      </section>
+      <DashboardGrid initialLayout={layout} widgets={widgets} />
     </Container>
   );
 }
