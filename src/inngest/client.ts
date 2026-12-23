@@ -1,4 +1,5 @@
 import { Inngest } from "inngest";
+import { INNGEST_CHECKPOINT_SECONDS } from "@/config/runtime";
 
 /**
  * Scout's Inngest client. Keys come from INNGEST_EVENT_KEY and
@@ -8,7 +9,7 @@ import { Inngest } from "inngest";
 export const inngest = new Inngest({
   id: "scout",
   isDev: process.env.INNGEST_DEV ? undefined : process.env.NODE_ENV === "development",
-  // Vercel functions run up to 300s (see the route's maxDuration); stop
-  // starting new steps 20% before that so a run can checkpoint and continue.
-  checkpointing: { maxRuntime: "240s" },
+  // Netlify stops a function at 60s. Quick steps share a request, but no new
+  // step starts after this, so the slowest call (45s) still ends in time.
+  checkpointing: { maxRuntime: `${INNGEST_CHECKPOINT_SECONDS}s` },
 });
