@@ -62,7 +62,7 @@ export function BackLink({
       href={target.previous ?? target.fallback}
       onClick={onClick}
       className={cn(
-        "inline-flex min-h-6 w-fit items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+        "inline-flex min-h-11 w-fit items-center md:min-h-6 gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
         className,
       )}
     >
