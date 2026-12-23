@@ -1,3 +1,4 @@
+import { PageTrail } from "@/components/navigation/page-trail";
 import { Container } from "@/components/layout/container";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { SectionHeading } from "@/components/marketing/section-heading";
@@ -18,6 +19,7 @@ export default function ChangelogPage() {
   return (
     <>
       <Container size="md" className="flex flex-col gap-12 py-16 sm:py-24">
+        <PageTrail back={{ href: routes.home, label: "Home" }} crumbs={[{ label: "Home", href: routes.home }, { label: "Changelog" }]} />
         <SectionHeading as="h1" id="changelog-heading" eyebrow="Changelog" title="What is new in Scout" />
         <ol className="flex flex-col">
           {CHANGELOG.map((entry) => (
