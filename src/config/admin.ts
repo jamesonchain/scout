@@ -27,4 +27,5 @@ export const API_COST_LABELS: Record<CostProvider, string> = {
   resend: "Resend",
   r2: "Cloudflare R2",
   overpass: "OpenStreetMap Overpass",
+  google_places: "Google Places",
 };

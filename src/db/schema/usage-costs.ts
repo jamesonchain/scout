@@ -8,7 +8,8 @@ export type CostProvider =
   | "ai"
   | "resend"
   | "r2"
-  | "overpass";
+  | "overpass"
+  | "google_places";
 
 /**
  * One row per paid external API call. Cost is stored in micro-dollars
