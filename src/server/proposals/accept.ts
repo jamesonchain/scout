@@ -3,13 +3,14 @@ import * as Sentry from "@sentry/nextjs";
 import { and, eq, gt, inArray, isNull, or } from "drizzle-orm";
 import { routes } from "@/config/routes";
 import { db } from "@/db";
-import { businesses, deals, leadEvents, leads, pipelineStages, proposals, users, workspaces } from "@/db/schema";
+import { businesses, deals, leadEvents, leads, pipelineStages, proposals, workspaces } from "@/db/schema";
 import { env } from "@/env";
 import { formatMoney } from "@/lib/format";
 import { proposalAcceptedEmail } from "@/lib/email/templates/proposal-accepted";
-import { sendEmail } from "@/lib/email/send";
+import { proposalAcceptedMessage } from "@/lib/notifications/messages";
 import { effectiveStatus } from "@/lib/proposals/status";
 import { writeAudit } from "@/server/audit/log";
+import { notify } from "@/server/notifications/notify";
 import { moveDeal, topPosition } from "@/server/pipeline/deals";
 
 export type AcceptResult =
@@ -96,27 +97,27 @@ async function notifyOwner(
     .where(eq(leads.id, proposal.leadId))
     .limit(1);
   if (!row) return;
-  // The person who wrote the proposal hears first; else the workspace owner.
-  const recipient = await db.query.users.findFirst({
-    where: eq(users.id, proposal.createdById ?? row.workspaceOwner),
-    columns: { email: true },
-  });
-  const to = recipient?.email;
-  if (!to) return;
+  const total = formatMoney(proposal.totalCents, proposal.currency);
 
-  await sendEmail({
-    to,
-    tag: "proposal_accepted",
+  // The person who wrote the proposal hears; else the workspace owner.
+  await notify({
+    type: "proposal_accepted",
     workspaceId: proposal.workspaceId,
-    idempotencyKey: `proposal-accepted:${proposal.id}`,
-    replyTo: signer.email,
-    content: proposalAcceptedEmail({
-      businessName: row.business,
-      proposalTitle: proposal.title,
-      total: formatMoney(proposal.totalCents, proposal.currency),
-      acceptedByName: signer.name,
-      acceptedByEmail: signer.email,
-      leadUrl: new URL(routes.lead(proposal.leadId), env.NEXT_PUBLIC_APP_URL).toString(),
-    }),
+    userIds: [proposal.createdById ?? row.workspaceOwner],
+    ...proposalAcceptedMessage({ proposalId: proposal.id, businessName: row.business, total, signerName: signer.name }),
+    data: { proposalId: proposal.id, leadId: proposal.leadId },
+    email: {
+      build: () =>
+        proposalAcceptedEmail({
+          businessName: row.business,
+          proposalTitle: proposal.title,
+          total,
+          acceptedByName: signer.name,
+          acceptedByEmail: signer.email,
+          leadUrl: new URL(routes.lead(proposal.leadId), env.NEXT_PUBLIC_APP_URL).toString(),
+        }),
+      idempotencyKey: `proposal-accepted:${proposal.id}`,
+      replyTo: signer.email,
+    },
   });
 }
