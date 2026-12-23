@@ -16,11 +16,13 @@ import { chromium, type Page } from "@playwright/test";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { testUtils } from "better-auth/plugins";
-import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import sharp from "sharp";
+import { DEMO_SAMPLE } from "../src/content/samples";
 import { accounts } from "../src/db/schema/accounts";
+import { businesses } from "../src/db/schema/businesses";
 import { leads } from "../src/db/schema/leads";
 import { sessions } from "../src/db/schema/sessions";
 import { users } from "../src/db/schema/users";
@@ -69,13 +71,14 @@ async function main() {
 
   const [workspace] = await db.select().from(workspaces).where(eq(workspaces.ownerId, SAMPLES_USER_ID)).limit(1);
   if (!workspace) throw new Error("No samples workspace. Run pnpm samples:capture first.");
+  // The lead page shows the same business the home page demo opens with.
   const [lead] = await db
     .select({ id: leads.id })
     .from(leads)
-    .where(and(eq(leads.workspaceId, workspace.id), isNotNull(leads.opportunityScore)))
-    .orderBy(desc(leads.opportunityScore))
+    .innerJoin(businesses, eq(businesses.id, leads.businessId))
+    .where(and(eq(leads.workspaceId, workspace.id), eq(businesses.website, DEMO_SAMPLE.business.website)))
     .limit(1);
-  if (!lead) throw new Error("The samples workspace has no scanned leads.");
+  if (!lead) throw new Error(`No lead for ${DEMO_SAMPLE.business.website} in the samples workspace.`);
 
   const ctx = await auth.$context;
   const host = new URL(base).hostname;
@@ -91,6 +94,8 @@ async function main() {
       const page = await context.newPage();
       for (const shot of SHOTS) {
         await page.goto(`${base}${shot.path({ leadId: lead.id })}`, { waitUntil: "networkidle", timeout: 120_000 });
+        // The dev server's floating indicator is not part of the product.
+        await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
         await page.waitForTimeout(800);
         await shot.prepare?.(page);
         const png = await page.screenshot({ fullPage: false });
