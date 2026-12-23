@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isActiveLink, navHref, trackedSections } from "./nav-links";
+import { isActiveLink, linkState, navHref, trackedSections } from "./nav-links";
 
 describe("isActiveLink", () => {
   it("matches the page and pages below it", () => {
@@ -41,5 +41,23 @@ describe("trackedSections", () => {
   it("follows section links on the home page only", () => {
     expect(trackedSections(links, "/")).toEqual(["features", "pricing"]);
     expect(trackedSections(links, "/blog")).toEqual([]);
+  });
+});
+
+describe("linkState", () => {
+  const home = { label: "Home", href: "/" };
+  const features = { label: "Features", href: "/features", section: "features" };
+  const blog = { label: "Blog", href: "/blog" };
+
+  it("marks Home on the home page until a section is being read", () => {
+    expect(linkState(home, "/", null)).toBe("page");
+    expect(linkState(home, "/", "features")).toBeUndefined();
+    expect(linkState(features, "/", "features")).toBe("location");
+  });
+
+  it("marks the page everywhere else, never Home", () => {
+    expect(linkState(home, "/blog", null)).toBeUndefined();
+    expect(linkState(blog, "/blog/first-post", null)).toBe("page");
+    expect(linkState(features, "/features", null)).toBe("page");
   });
 });

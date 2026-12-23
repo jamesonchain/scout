@@ -26,16 +26,23 @@ export function trackedSections(links: readonly NavLink[], pathname: string): st
 }
 
 /**
- * Which link is current: the section being read on the home page, otherwise
- * the page itself. Section links report "location", pages report "page".
+ * Whether `link` is current: on the home page, the section being read, or Home
+ * itself while no section is; elsewhere, the page. Sections report
+ * "location", pages report "page".
  */
+export function linkState(link: NavLink, pathname: string, section: string | null): "page" | "location" | undefined {
+  if (pathname === routes.home) {
+    if (link.section) return section === link.section ? "location" : undefined;
+    if (link.href === routes.home) return section ? undefined : "page";
+  }
+  return isActiveLink(pathname, link.href) ? "page" : undefined;
+}
+
+/** Which link is current, following the section being read on the home page. */
 export function useCurrentLink(links: readonly NavLink[]) {
   const pathname = usePathname();
   const section = useActiveSection(trackedSections(links, pathname));
-  return (link: NavLink): "page" | "location" | undefined => {
-    if (pathname === routes.home && link.section) return section === link.section ? "location" : undefined;
-    return isActiveLink(pathname, link.href) ? "page" : undefined;
-  };
+  return (link: NavLink) => linkState(link, pathname, section);
 }
 
 /**
