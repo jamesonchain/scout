@@ -5,9 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return ogImage({
-    eyebrow: "Help center",
-    title: "Guides for finding, auditing and pitching local businesses",
-    description: "How Scout works, and how to use it well.",
-  });
+  return ogImage({ title: "Guides for finding, auditing and pitching local businesses" });
 }
