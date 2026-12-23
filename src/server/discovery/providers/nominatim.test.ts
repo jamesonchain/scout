@@ -13,7 +13,21 @@ describe("parseNominatim", () => {
       region: "Texas",
       country: "United States",
       countryCode: "US",
+      bbox: { south: 30.0985133, north: 30.5166255, west: -97.9367663, east: -97.5605288 },
+      kind: "place",
     });
+  });
+
+  it("tells cities, regions and countries apart", () => {
+    const at = (addresstype: string, place_rank: number) =>
+      parseNominatim([{ lat: "1", lon: "2", display_name: "X", addresstype, place_rank }])?.kind;
+    expect(at("city", 16)).toBe("place");
+    expect(at("state", 8)).toBe("region");
+    expect(at("country", 4)).toBe("country");
+  });
+
+  it("leaves the box out when the geocoder gives none", () => {
+    expect(parseNominatim([{ lat: "1", lon: "2", display_name: "X" }])?.bbox).toBeNull();
   });
 
   it("returns null when nothing matched", () => {

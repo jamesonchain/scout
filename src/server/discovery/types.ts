@@ -1,7 +1,10 @@
-import type { LatLng } from "@/lib/geo";
+import type { BBox, LatLng } from "@/lib/geo";
 
 /** Where a discovered business came from. Matches `business_source`. */
 export type DiscoverySource = "context_dev" | "osm";
+
+/** How big a place is: a town or city, a state or region, or a whole country. */
+export type PlaceKind = "place" | "region" | "country";
 
 /** A geocoded search location. */
 export type GeocodedLocation = LatLng & {
@@ -12,6 +15,9 @@ export type GeocodedLocation = LatLng & {
   country: string | null;
   /** ISO 3166-1 alpha-2, upper case, e.g. "US". */
   countryCode: string | null;
+  /** The place's own outline as a box, when the geocoder gave one. */
+  bbox: BBox | null;
+  kind: PlaceKind;
 };
 
 /** A business normalized from any source, always with a website. */
