@@ -22,6 +22,8 @@ type Props = {
   children: React.ReactNode;
   className?: string;
   as?: Tag;
+  /** Names a section from its heading. */
+  "aria-labelledby"?: string;
 };
 
 const tags = { div: m.div, li: m.li, ul: m.ul, ol: m.ol, section: m.section };
@@ -47,10 +49,13 @@ export function Reveal({ children, className, as = "div" }: Props) {
 }
 
 /** Reveals its RevealItem children one after another, about 60ms apart. */
-export function RevealGroup({ children, className, as = "div" }: Props) {
+export function RevealGroup({ children, className, as = "div", "aria-labelledby": labelledBy }: Props) {
   const Component = tags[as];
   return (
-    <Component className={className} initial="hidden" whileInView="visible" viewport={VIEWPORT} variants={group}>
+    <Component
+      aria-labelledby={labelledBy}
+      className={className}
+      initial="hidden" whileInView="visible" viewport={VIEWPORT} variants={group}>
       {children}
     </Component>
   );
