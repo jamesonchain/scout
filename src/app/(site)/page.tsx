@@ -1,61 +1,44 @@
-import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/layout/container";
-import { ScoreBadge } from "@/components/scores/score-badge";
-import { siteConfig } from "@/config/site";
+import { CtaBand } from "@/components/marketing/cta-band";
+import { DemoSection } from "@/components/marketing/demo-section";
+import { FaqList } from "@/components/marketing/faq-list";
+import { FeaturesSection } from "@/components/marketing/features-section";
+import { HomeHero } from "@/components/marketing/home-hero";
+import { HowItWorks } from "@/components/marketing/how-it-works";
+import { PricingSection } from "@/components/marketing/pricing-section";
+import { SamplesSection } from "@/components/marketing/samples-section";
+import { SectionHeading } from "@/components/marketing/section-heading";
+import { JsonLd } from "@/components/seo/json-ld";
+import { routes } from "@/config/routes";
+import { HOME_FAQ } from "@/content/home-faq";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { organizationSchema, softwareApplicationSchema, websiteSchema } from "@/lib/seo/schema";
 
-const steps = [
-  { n: "01", title: "Find", body: "Search a niche and a city. Scout lists local businesses that have a website." },
-  { n: "02", title: "Audit", body: "Each site gets an Opportunity Score with plain English issues and fixes." },
-  { n: "03", title: "Close", body: "Send a branded report, draft the pitch, track the deal to won." },
-];
+export const metadata = pageMetadata({
+  title: "Scout: find local businesses with weak websites and win them as clients",
+  description:
+    "Scout finds local businesses with weak websites, audits each one, and gives you a branded report, a redesign preview and a drafted pitch. For freelancers and small agencies.",
+  path: routes.home,
+  absoluteTitle: true,
+});
 
 export default function Home() {
   return (
     <>
-        <Container className="flex flex-col gap-16 py-24 sm:py-32">
-          <section className="flex max-w-2xl flex-col gap-6">
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 text-xs text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-brand" aria-hidden="true" />
-              In private build
-            </span>
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-              Scout
-            </h1>
-            <p className="text-lg text-muted-foreground text-pretty">{siteConfig.description}</p>
-          </section>
-
-          <section aria-labelledby="how" className="flex flex-col gap-6">
-            <h2 id="how" className="text-sm font-medium text-muted-foreground">
-              How it works
-            </h2>
-            <ol className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-3">
-              {steps.map((step) => (
-                <li key={step.n} className="flex flex-col gap-3 bg-card p-6">
-                  <span className="num text-xs text-muted-foreground">{step.n}</span>
-                  <h3 className="font-medium">{step.title}</h3>
-                  <p className="text-sm text-muted-foreground">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section aria-labelledby="scores" className="flex flex-col gap-4">
-            <h2 id="scores" className="text-sm font-medium text-muted-foreground">
-              Opportunity Score
-            </h2>
-            <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              <ScoreBadge score={86} kind="opportunity" /> hot lead
-              <ScoreBadge score={55} kind="opportunity" /> warm lead
-              <ScoreBadge score={18} kind="opportunity" /> strong site
-              <a
-                href="https://github.com/jamesonchain/scout"
-                className="ml-auto inline-flex items-center gap-1 text-foreground underline-offset-4 hover:underline"
-              >
-                Follow the build <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </a>
-            </div>
-          </section>
+      <HomeHero />
+      <DemoSection />
+      <HowItWorks />
+      <SamplesSection />
+      <FeaturesSection />
+      <PricingSection />
+      <section aria-labelledby="home-faq-heading" className="border-t">
+        <Container size="md" className="flex flex-col gap-8 py-16 sm:py-24">
+          <SectionHeading id="home-faq-heading" eyebrow="FAQ" title="Questions people ask" />
+          <FaqList items={HOME_FAQ} />
         </Container>
+      </section>
+      <CtaBand />
+      <JsonLd data={[organizationSchema(), websiteSchema(), softwareApplicationSchema()]} />
     </>
   );
 }
