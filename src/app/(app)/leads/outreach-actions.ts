@@ -2,7 +2,14 @@
 
 import { z } from "zod";
 import { OUTREACH_DAILY_LIMIT_PER_LEAD } from "@/config/outreach";
+import { revalidatePath } from "next/cache";
+import { routes } from "@/config/routes";
+import { fieldErrors } from "@/lib/validation/settings";
+import { outreachLogSchema } from "@/lib/validation/outreach-log";
+import { addDoNotContact } from "@/server/outreach/do-not-contact";
 import { generateOutreach, type GenerateOutreachResult } from "@/server/outreach/generate";
+import { logOutreach } from "@/server/outreach/log";
+import { parseDoNotContact } from "@/lib/outreach/do-not-contact";
 import { chooseSubject, updateDraftBody } from "@/server/outreach/update";
 import { rateLimitError } from "@/server/rate-limit";
 import { requireWorkspace } from "@/server/workspaces/current";
@@ -59,4 +66,36 @@ export async function chooseSubjectAction(leadId: string, subject: string): Prom
   const { workspace } = await requireWorkspace();
   const saved = await chooseSubject(workspace.id, id.data, text.data);
   return saved ? { ok: true } : { ok: false, error: "Write the emails first." };
+}
+
+type FormResult = { ok: true; message: string } | { ok: false; error?: string; fieldErrors?: Record<string, string> };
+
+/**
+ * Logs how the user reached a lead and what happened. "Not interested" can
+ * also put the business's address on the do not contact list in one go.
+ */
+export async function logOutreachAction(leadId: string, _: FormResult | null, formData: FormData): Promise<FormResult> {
+  const id = idSchema.safeParse(leadId);
+  if (!id.success) return { ok: false, error: "This lead no longer exists." };
+  const parsed = outreachLogSchema.safeParse({
+    channel: formData.get("channel"),
+    status: formData.get("status"),
+    note: formData.get("note") ?? "",
+    followUpOn: formData.get("followUpOn") ?? "",
+  });
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrors(parsed.error) };
+
+  const { user, workspace } = await requireWorkspace();
+  const logged = await logOutreach({ workspaceId: workspace.id, leadId: id.data, actorId: user.id, entry: parsed.data });
+  if (!logged) return { ok: false, error: "This lead no longer exists." };
+
+  const block = parseDoNotContact(String(formData.get("doNotContact") ?? ""));
+  if (parsed.data.status === "not_interested" && block) {
+    await addDoNotContact({ workspaceId: workspace.id, actorId: user.id, entry: block, reason: "Not interested" });
+  }
+  revalidatePath(routes.lead(id.data));
+  return {
+    ok: true,
+    message: parsed.data.followUpOn ? "Logged. Scout will remind you to follow up." : "Logged.",
+  };
 }
