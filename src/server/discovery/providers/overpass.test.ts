@@ -1,9 +1,36 @@
 import { describe, expect, it, vi } from "vitest";
 import fixture from "../__fixtures__/overpass.json";
 import { ProviderError } from "./http";
-import { OVERPASS_ENDPOINTS, buildOverpassQuery, queryOverpass } from "./overpass";
+import { OVERPASS_ENDPOINTS, buildOverpassQuery, buildTileQuery, queryOverpass } from "./overpass";
 
 const austin = { lat: 30.2711286, lng: -97.7436995 };
+
+describe("buildTileQuery", () => {
+  const tiles = [
+    { south: 53.47, west: -2.25, north: 53.5, east: -2.2 },
+    { south: 53.5, west: -2.25, north: 53.53, east: -2.2 },
+  ];
+
+  it("asks for named businesses in every tile, website or not", () => {
+    const query = buildTileQuery("Plumbers", tiles);
+    expect(query).toContain('nwr["craft"="plumber"]["name"](53.470000,-2.250000,53.500000,-2.200000);');
+    expect(query).toContain('nwr["craft"="plumber"]["name"](53.500000,-2.250000,53.530000,-2.200000);');
+    expect(query).not.toContain("website");
+    expect(query).toMatch(/^\[out:json\]\[timeout:40\];/);
+    expect(query).toMatch(/out center tags 500;$/);
+  });
+
+  it("repeats each tag of a multi tag niche per tile", () => {
+    const query = buildTileQuery("Salons", tiles);
+    expect(query.match(/\["shop"="hairdresser"\]/g)).toHaveLength(2);
+    expect(query.match(/\["shop"="beauty"\]/g)).toHaveLength(2);
+  });
+
+  it("falls back to a name match and escapes user text", () => {
+    expect(buildTileQuery("Escape rooms", tiles.slice(0, 1))).toContain('nwr["name"~"escape room",i](');
+    expect(buildTileQuery('Bad"]; out; ("x', tiles.slice(0, 1))).toContain(String.raw`["name"~"bad\"\\]; out; \\(\"x",i]`);
+  });
+});
 
 describe("buildOverpassQuery", () => {
   it("queries mapped tags with a website within the radius", () => {

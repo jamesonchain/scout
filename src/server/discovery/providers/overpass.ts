@@ -1,5 +1,5 @@
 import { osmTagsForNiche } from "@/config/niches";
-import type { LatLng } from "@/lib/geo";
+import type { BBox, LatLng } from "@/lib/geo";
 import { DISCOVERY_USER_AGENT, type FetchLike, ProviderError } from "./http";
 
 /**
@@ -40,6 +40,25 @@ export function buildOverpassQuery(niche: string, center: LatLng, radiusKm: numb
     ["website", "contact:website"].map((site) => `  nwr${filter}["${site}"]${around};`),
   );
   return `[out:json][timeout:25];\n(\n${lines.join("\n")}\n);\nout center tags ${MAX_ELEMENTS};`;
+}
+
+/** Most elements one tile query returns; a full answer means the tile is dense. */
+export const MAX_TILE_ELEMENTS = 500;
+
+const box = (b: BBox) => `(${[b.south, b.west, b.north, b.east].map((n) => n.toFixed(6)).join(",")})`;
+
+/**
+ * Builds an Overpass QL query for named businesses in a niche inside a batch
+ * of tiles, with or without a website: businesses without one are leads too.
+ * Mapped niches use OSM tags; others match on name.
+ */
+export function buildTileQuery(niche: string, tiles: BBox[], limit = MAX_TILE_ELEMENTS): string {
+  const tags = osmTagsForNiche(niche);
+  const filters = tags.length
+    ? tags.map(([key, value]) => `["${quote(key)}"="${quote(value)}"]["name"]`)
+    : [`["name"~"${quote(literal(nameStem(niche)))}",i]`];
+  const lines = tiles.flatMap((tile) => filters.map((filter) => `  nwr${filter}${box(tile)};`));
+  return `[out:json][timeout:40];\n(\n${lines.join("\n")}\n);\nout center tags ${limit};`;
 }
 
 /**
