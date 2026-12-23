@@ -156,7 +156,7 @@ test("the accepted deal is won and counts as revenue", async ({ page }) => {
   expect(deal?.wonAt).not.toBeNull();
 
   await page.goto("/overview");
-  const revenue = page.getByRole("region", { name: "Key numbers" });
+  const revenue = page.getByRole("region", { name: "Revenue won" });
   await expect(revenue.getByText("$3,000")).toBeVisible();
   await expect(revenue.getByText("1 deal won")).toBeVisible();
 
