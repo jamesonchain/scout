@@ -10,12 +10,12 @@ test.describe("app shell", () => {
     await expect(page.getByRole("meter", { name: "Lead credits" })).toHaveAttribute("aria-valuenow", "5");
   });
 
-  test("overview shows stat cards and the empty activity state", async ({ page }) => {
+  test("overview shows the default widgets and the empty activity state", async ({ page }) => {
     await page.goto("/overview");
     await expect(page.getByRole("heading", { name: "Welcome back, Erin" })).toBeVisible();
-    const stats = page.getByRole("region", { name: "Key numbers" });
-    for (const label of ["Leads", "Sites audited", "Report views", "Revenue won"]) {
-      await expect(stats.getByText(label, { exact: true })).toBeVisible();
+    const dashboard = page.getByRole("region", { name: "Dashboard" });
+    for (const title of ["Leads found", "Revenue won", "Pipeline value", "Credits left", "Activity, last 30 days"]) {
+      await expect(dashboard.getByRole("region", { name: title })).toBeVisible();
     }
     await expect(page.getByText("No activity in the last 30 days")).toBeVisible();
   });
