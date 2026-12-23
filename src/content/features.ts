@@ -107,8 +107,8 @@ export const MORE_FEATURES: readonly { title: string; description: string }[] = 
     description: `Agency includes ${getPlan("agency").seats} seats. Invite teammates by email to share leads and the pipeline.`,
   },
   {
-    title: "Overview",
-    description: "Leads, audits, report views and revenue won, with 30 days of activity at a glance.",
+    title: "Dashboard",
+    description: "Widgets you arrange yourself: leads found, top opportunities, report views, pipeline value, revenue won, next steps and credits.",
   },
   {
     title: "Command menu",
