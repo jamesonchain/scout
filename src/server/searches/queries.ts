@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, isNotNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { businesses } from "@/db/schema/businesses";
 import { leads } from "@/db/schema/leads";
@@ -8,6 +8,7 @@ import { searchResults } from "@/db/schema/search-results";
 import { scans } from "@/db/schema/scans";
 import { searches } from "@/db/schema/searches";
 import type { SearchSnapshot } from "@/lib/search-progress";
+import { isRelevantToNiche } from "@/server/discovery/relevance";
 
 /** One search, scoped to the workspace so ids from other workspaces 404. */
 export async function getSearch(workspaceId: string, searchId: string) {
@@ -52,10 +53,15 @@ export async function getSearchSnapshotForUser(userId: string, searchId: string)
   return row ?? null;
 }
 
-/** Businesses a search found, nearest first, scoped to the workspace. */
+/**
+ * Businesses a search found, nearest first, scoped to the workspace. Each is
+ * marked off niche when its main category doesn't fit the search's niche.
+ */
 export async function listSearchResults(workspaceId: string, searchId: string) {
-  return db
+  const rows = await db
     .select({
+      niche: searches.niche,
+      categories: sql<unknown>`${businesses.raw} -> 'categories'`,
       leadId: leads.id,
       name: businesses.name,
       domain: businesses.domain,
@@ -75,9 +81,14 @@ export async function listSearchResults(workspaceId: string, searchId: string) {
     .from(searchResults)
     .innerJoin(leads, eq(leads.id, searchResults.leadId))
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
+    .innerJoin(searches, eq(searches.id, searchResults.searchId))
     .leftJoin(scans, eq(scans.id, leads.latestScanId))
     .where(and(eq(searchResults.searchId, searchId), eq(leads.workspaceId, workspaceId)))
     .orderBy(asc(searchResults.rank));
+  return rows.map(({ niche, categories, ...row }) => ({
+    ...row,
+    offNiche: !isRelevantToNiche({ name: row.name, category: row.category, via: row.via, raw: { categories } }, niche),
+  }));
 }
 
 export type SearchResultRow = Awaited<ReturnType<typeof listSearchResults>>[number];
