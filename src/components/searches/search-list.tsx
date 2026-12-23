@@ -4,6 +4,7 @@ import { SearchStatusBadge } from "@/components/searches/search-status-badge";
 import { routes } from "@/config/routes";
 import type { Search } from "@/db/schema/searches";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
+import { radiusLabel } from "@/config/search";
 
 /** Bordered list of searches linking to each search. */
 export function SearchList({ searches }: { searches: Search[] }) {
@@ -20,7 +21,7 @@ export function SearchList({ searches }: { searches: Search[] }) {
                 {search.niche} in {search.location}
               </span>
               <span className="text-xs text-muted-foreground">
-                {formatRelativeTime(search.createdAt)} · <span className="num">{search.radiusKm}</span> km ·{" "}
+                {formatRelativeTime(search.createdAt)} · {radiusLabel(search.radiusKm)} ·{" "}
                 <span className="num">{formatNumber(search.resultCount)}</span> found
               </span>
             </div>
