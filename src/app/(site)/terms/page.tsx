@@ -16,6 +16,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of service"
+      path={routes.terms}
       updated="2026-12-23"
       summary="Use Scout to find, audit and pitch businesses honestly. You send your own emails and follow the law where you and they are. Credits are paid for up front and never expire; Pro renews until you cancel. Polar processes payments. Scout's scores are automated estimates, not guarantees."
     >
