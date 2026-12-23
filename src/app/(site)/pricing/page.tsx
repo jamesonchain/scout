@@ -29,6 +29,7 @@ export default function PricingPage() {
           title="Pay for the leads you scan. Nothing else."
           description={`Searching is free. A lead costs one credit the first time you scan it, and credits never expire. Your first ${getPlan("trial").credits} are on us.`}
         />
+        <h2 className="sr-only">Plans</h2>
         <PricingPlans />
       </Container>
 
