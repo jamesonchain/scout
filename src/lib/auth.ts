@@ -13,6 +13,7 @@ import { env } from "@/env";
 import { sendEmail } from "@/lib/email/send";
 import { magicLinkEmail } from "@/lib/email/templates/magic-link";
 import { turnstileOptions } from "@/lib/turnstile";
+import { signInGuard } from "@/server/auth/sign-in-guard";
 import { provisionWorkspaceForUser } from "@/server/workspaces/provision";
 
 const MAGIC_LINK_MINUTES = 15;
@@ -56,6 +57,9 @@ export const auth = betterAuth({
       prompt: "select_account",
     },
   },
+
+  // Rate limits and throwaway inbox checks on sign in, shared by every server instance.
+  hooks: { before: signInGuard },
 
   databaseHooks: {
     user: {
