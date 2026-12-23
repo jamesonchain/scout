@@ -3,11 +3,12 @@ import * as Sentry from "@sentry/nextjs";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { searches } from "@/db/schema/searches";
+import { capForDev } from "@/config/dev-cap";
 import { isOfflineE2e } from "@/lib/offline-e2e";
 import { fixtureDiscoveryServices } from "@/server/e2e/fixture-services";
 import { getContextDev, recordContextDevCost } from "@/server/providers/context-dev";
 import { failSearch, markSearchRunning, updateSearchProgress } from "@/server/searches/progress";
-import { DiscoveryError, type StepRunner, discoverBusinesses } from "./pipeline";
+import { DiscoveryError, MAX_RESULTS, type StepRunner, discoverBusinesses } from "./pipeline";
 import { geocodeLocation } from "./providers/nominatim";
 import { queryOverpass } from "./providers/overpass";
 import { saveDiscoveryResults } from "./store";
@@ -66,6 +67,7 @@ export async function runSearch(
       {
         step,
         ...services,
+        maxResults: capForDev(MAX_RESULTS),
         onProgress: (progress, message) => updateSearchProgress(searchId, progress, message),
         onCost: (operation, credits) =>
           recordContextDevCost({
