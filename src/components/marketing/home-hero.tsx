@@ -11,11 +11,12 @@ export function HomeHero() {
   return (
     <Container className="flex flex-col items-center gap-6 pt-16 pb-12 text-center sm:pt-24">
       <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-        Find local businesses with weak websites. Pitch them a better one.
+        Find businesses anywhere in the world that need a website.
       </h1>
       <p className="max-w-2xl text-lg text-muted-foreground text-pretty">
-        Scout searches your city, audits every site it finds, and hands you a branded report, a redesign preview and a
-        ready-to-send email for each lead. Built for freelancers and small agencies.
+        With their contact details and a ready pitch. Search any niche in any city, region or country, spot the
+        businesses with a weak website or none at all, and send each one a branded report and an email that names
+        what is wrong. Built for freelancers and small agencies.
       </p>
       <div className="flex flex-col items-center gap-3 sm:flex-row">
         <Button asChild size="lg" variant="brand" className="h-11 px-5 text-base">
