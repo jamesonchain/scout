@@ -37,7 +37,10 @@ const nextConfig: NextConfig = {
 };
 
 // Compiles .mdx files imported by the blog.
-const withMDX = createMDX({});
+const withMDX = createMDX({
+  // Plugins by name so Turbopack can load them. remark-gfm adds tables.
+  options: { remarkPlugins: [["remark-gfm", {}]] },
+});
 
 export default withSentryConfig(withMDX(nextConfig), {
   // Source maps upload only when SENTRY_AUTH_TOKEN is set (an org token
