@@ -43,6 +43,8 @@ export const businesses = pgTable(
     region: text(),
     postalCode: text(),
     country: text(),
+    /** ISO 3166-1 alpha-2, upper case, e.g. "GB". */
+    countryCode: text(),
     latitude: doublePrecision(),
     longitude: doublePrecision(),
     category: text(),
@@ -58,6 +60,7 @@ export const businesses = pgTable(
     uniqueIndex("businesses_fingerprint_idx").on(t.fingerprint),
     index("businesses_source_idx").on(t.source, t.sourceId),
     index("businesses_city_category_idx").on(t.city, t.category),
+    index("businesses_country_idx").on(t.countryCode),
   ],
 );
 
