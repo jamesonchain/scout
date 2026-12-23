@@ -27,7 +27,7 @@ export default function FeaturesPage() {
           id="features-heading"
           eyebrow="Features"
           title="Find, audit, pitch and close in one place"
-          description="Scout covers the whole job of winning web clients from local businesses. Every screenshot on this page is the real app."
+          description="Scout covers the whole job of winning web clients from businesses anywhere in the world. Every screenshot on this page is the real app."
         />
         {FEATURES.map((feature, index) => (
           <FeatureRow key={feature.id} feature={feature} flip={index % 2 === 1} />
