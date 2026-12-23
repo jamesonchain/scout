@@ -1,9 +1,10 @@
 "use client";
 
 import { ArrowLeft, Mail } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { GoogleIcon } from "@/components/auth/google-icon";
+import { Turnstile, type TurnstileHandle } from "@/components/auth/turnstile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,12 +16,40 @@ const emailSchema = z.email("Enter a valid email address.");
 
 type Status = "idle" | "sending" | "sent" | "google";
 
-export function LoginForm({ next, initialError }: { next: string; initialError: string | null }) {
+const HUMAN_CHECK_FAILED = "We couldn't confirm you're a person. Try again, or refresh the page.";
+
+/** True when the server turned the request away for a missing or failed Turnstile check. */
+function isCaptchaError(error: { status: number; code?: string }) {
+  return error.code === "MISSING_RESPONSE" || error.code === "VERIFICATION_FAILED";
+}
+
+export function LoginForm({
+  next,
+  initialError,
+  turnstileSiteKey,
+}: {
+  next: string;
+  initialError: string | null;
+  /** Cloudflare Turnstile site key; sign in skips the check when it is not set. */
+  turnstileSiteKey?: string | null;
+}) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(initialError);
+  const turnstile = useRef<TurnstileHandle>(null);
 
   const errorCallbackURL = `${routes.login}?next=${encodeURIComponent(next)}`;
+
+  /** Request options carrying a fresh Turnstile token, or null when the check could not run. */
+  async function verified(): Promise<{ headers: Record<string, string> } | null> {
+    if (!turnstileSiteKey) return { headers: {} };
+    try {
+      const token = await turnstile.current!.getToken();
+      return { headers: { "x-captcha-response": token } };
+    } catch {
+      return null;
+    }
+  }
 
   async function sendLink(event?: FormEvent) {
     event?.preventDefault();
@@ -31,18 +60,27 @@ export function LoginForm({ next, initialError }: { next: string; initialError: 
     }
     setError(null);
     setStatus("sending");
+    const fetchOptions = await verified();
+    if (!fetchOptions) {
+      setStatus("idle");
+      setError(HUMAN_CHECK_FAILED);
+      return;
+    }
     const { error: sendError } = await signIn.magicLink({
       email: parsed.data,
       callbackURL: next,
       newUserCallbackURL: routes.onboarding,
       errorCallbackURL,
+      fetchOptions,
     });
     if (sendError) {
       setStatus("idle");
       setError(
         sendError.status === 429
           ? "Too many attempts. Wait a minute, then try again."
-          : "We couldn't send the email. Check the address and try again.",
+          : isCaptchaError(sendError)
+            ? HUMAN_CHECK_FAILED
+            : "We couldn't send the email. Check the address and try again.",
       );
       return;
     }
@@ -52,15 +90,26 @@ export function LoginForm({ next, initialError }: { next: string; initialError: 
   async function continueWithGoogle() {
     setError(null);
     setStatus("google");
+    const fetchOptions = await verified();
+    if (!fetchOptions) {
+      setStatus("idle");
+      setError(HUMAN_CHECK_FAILED);
+      return;
+    }
     const { error: googleError } = await signIn.social({
       provider: "google",
       callbackURL: next,
       newUserCallbackURL: routes.onboarding,
       errorCallbackURL,
+      fetchOptions,
     });
     if (googleError) {
       setStatus("idle");
-      setError("Google sign in is unavailable right now. Use your email instead.");
+      setError(
+        isCaptchaError(googleError)
+          ? HUMAN_CHECK_FAILED
+          : "Google sign in is unavailable right now. Use your email instead.",
+      );
     }
   }
 
@@ -85,6 +134,13 @@ export function LoginForm({ next, initialError }: { next: string; initialError: 
             <ArrowLeft /> Use a different email
           </Button>
         </div>
+        {error ? (
+          <p role="alert" className="text-sm text-danger">
+            {error}
+          </p>
+        ) : null}
+        {/* Resending needs a fresh token too. */}
+        {turnstileSiteKey ? <Turnstile ref={turnstile} siteKey={turnstileSiteKey} /> : null}
       </div>
     );
   }
@@ -138,6 +194,7 @@ export function LoginForm({ next, initialError }: { next: string; initialError: 
           Continue with email
         </Button>
       </form>
+      {turnstileSiteKey ? <Turnstile ref={turnstile} siteKey={turnstileSiteKey} /> : null}
     </div>
   );
 }
