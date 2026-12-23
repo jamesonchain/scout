@@ -2,7 +2,7 @@
 
 import { Download, Lock } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -33,18 +33,18 @@ export function ExportMenu({
   variant?: "outline" | "default";
 }) {
   const form = useRef<HTMLFormElement>(null);
-  const [format, setFormat] = useState<CrmFormat>("sheets");
+  const formatInput = useRef<HTMLInputElement>(null);
 
   const download = (next: CrmFormat) => {
-    setFormat(next);
-    // Let the hidden input pick up the new format before submitting.
-    requestAnimationFrame(() => form.current?.requestSubmit());
+    if (!form.current || !formatInput.current) return;
+    formatInput.current.value = next;
+    form.current.requestSubmit();
   };
 
   return (
     <>
       <form ref={form} method="post" action="/api/leads/export" className="hidden">
-        <input type="hidden" name="format" value={format} />
+        <input ref={formatInput} type="hidden" name="format" defaultValue="sheets" />
         {leadIds ? <input type="hidden" name="ids" value={leadIds.join(",")} /> : null}
       </form>
       <DropdownMenu>
