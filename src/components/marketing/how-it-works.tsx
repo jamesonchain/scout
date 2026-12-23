@@ -20,7 +20,7 @@ const STEPS = [
 /** Three steps from an empty search box to a signed client. */
 export function HowItWorks() {
   return (
-    <section aria-labelledby="how-heading" className="border-t">
+    <section id="how-it-works" aria-labelledby="how-heading" className="border-t">
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
         <SectionHeading id="how-heading" eyebrow="How it works" title="From a city to a client in three steps" />
         <ol className="grid gap-px overflow-hidden rounded-[10px] border bg-border md:grid-cols-3">
