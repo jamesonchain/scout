@@ -23,7 +23,8 @@ export function ScanStatusCell({
       </span>
     );
   }
-  if (status === "completed" && score !== null) {
+  // A lead with no website is scored when it is found, with no scan behind it.
+  if (score !== null && (status === "completed" || !hasWebsite)) {
     return (
       <span className="inline-flex items-center gap-2">
         <ScoreBadge score={score} kind="opportunity" />
