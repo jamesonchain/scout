@@ -140,3 +140,30 @@ inside the app, more slowly, but the schedules never run.
 3. In Inngest, check the app shows five functions: `run-search`,
    `run-scan`, `generate-report-preview`, `grant-yearly-credits` and
    `send-deal-reminders`.
+
+## 8. Rerun the product screenshots
+
+The marketing pages show real screenshots of the samples workspace
+(`public/product`), and links in them show the domain. Retake them so they
+show `scout.example.com` instead of localhost. This runs against your
+development database, where the samples workspace lives; nothing touches
+production.
+
+1. Rewrite the samples' outreach drafts so their report links use the real
+   domain (a few Gemini calls):
+   ```bash
+   NEXT_PUBLIC_APP_URL=https://scout.example.com pnpm samples:drafts
+   ```
+2. Build and start a local server that presents the real domain:
+   ```bash
+   NEXT_PUBLIC_APP_URL=https://scout.example.com pnpm build
+   NEXT_PUBLIC_APP_URL=https://scout.example.com pnpm start --port 3300
+   ```
+3. In a second terminal, take the screenshots. The second argument tells
+   the script to load stored images from the local server:
+   ```bash
+   pnpm product:screenshots http://localhost:3300 https://scout.example.com
+   ```
+4. Look through `public/product/*.webp` (light and dark), commit them with
+   the updated `src/content/samples`, push, and let Vercel deploy. Rebuild
+   normally (`pnpm build`) before using the local server again.
