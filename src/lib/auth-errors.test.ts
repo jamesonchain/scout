@@ -12,7 +12,7 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage("invalid_token")).toMatch(/expired/);
   });
 
-  it("explains a cancelled Google sign in", () => {
+  it("explains a cancelled provider sign in, whichever provider", () => {
     expect(authErrorMessage("access_denied")).toMatch(/cancelled/);
   });
 

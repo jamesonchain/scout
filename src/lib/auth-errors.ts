@@ -7,7 +7,7 @@ export function authErrorMessage(code: string | null | undefined): string | null
     case "ATTEMPTS_EXCEEDED":
       return "That sign in link has expired or was already used. Request a new one below.";
     case "ACCESS_DENIED":
-      return "Google sign in was cancelled. Try again, or use your email instead.";
+      return "Sign in was cancelled. Try again, or use your email instead.";
     case "ACCOUNT_NOT_LINKED":
       return "This email is already used with a different sign in method. Use your email link instead.";
     default:
