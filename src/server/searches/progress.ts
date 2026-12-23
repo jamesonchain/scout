@@ -58,3 +58,27 @@ export async function failSearch(searchId: string, message: string): Promise<voi
     .set({ status: "failed", error: message, progressMessage: null, completedAt: new Date() })
     .where(eq(searches.id, searchId));
 }
+
+/**
+ * Queues the next page of a finished search for "Load more". Atomic, and only
+ * when tiles are left to search, so a double click queues one page. Returns
+ * what the job needs, or null when there is nothing more to load.
+ */
+export async function requeueSearchForMore(
+  workspaceId: string,
+  searchId: string,
+): Promise<{ id: string; workspaceId: string; tilesDone: number } | null> {
+  const [row] = await db
+    .update(searches)
+    .set({ status: "queued", progress: 0, progressMessage: null, error: null, completedAt: null })
+    .where(
+      and(
+        eq(searches.id, searchId),
+        eq(searches.workspaceId, workspaceId),
+        eq(searches.status, "completed"),
+        lt(searches.tilesDone, searches.tilesTotal),
+      ),
+    )
+    .returning({ id: searches.id, workspaceId: searches.workspaceId, tilesDone: searches.tilesDone });
+  return row ?? null;
+}
