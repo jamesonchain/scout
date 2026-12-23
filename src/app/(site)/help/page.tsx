@@ -1,14 +1,15 @@
 import { ArrowRight } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { routes } from "@/config/routes";
 import { HELP_ARTICLES } from "@/content/help/articles";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Help center",
   description: "Guides for finding, auditing and pitching local businesses with Scout.",
-};
+  path: routes.help,
+});
 
 export default function HelpPage() {
   const categories = [...new Set(HELP_ARTICLES.map((a) => a.category))];
