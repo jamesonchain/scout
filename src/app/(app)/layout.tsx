@@ -8,6 +8,8 @@ import { CommandMenuProvider } from "@/components/app/command-menu";
 import { IdentifyUser } from "@/components/app/identify-user";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { planDisplayName } from "@/config/plans";
+import { env } from "@/env";
+import { isAdmin } from "@/lib/admin/allowlist";
 import { routes } from "@/config/routes";
 import { getCreditSummary } from "@/server/credits/ledger";
 import { listRecentSearches } from "@/server/searches/queries";
@@ -42,6 +44,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
       <SidebarProvider defaultOpen={sidebarOpen}>
         <AppSidebar
           currentWorkspaceId={workspace.id}
+          isAdmin={isAdmin(user, env.ADMIN_EMAILS)}
           workspaces={memberships.map((m) => ({
             id: m.workspace.id,
             name: m.workspace.name,
