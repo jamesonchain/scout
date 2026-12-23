@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authErrorMessage } from "@/lib/auth-errors";
+import { authErrorMessage, unlinkErrorMessage } from "@/lib/auth-errors";
 
 describe("authErrorMessage", () => {
   it("returns null without an error", () => {
@@ -39,5 +39,19 @@ describe("authErrorMessage", () => {
 
   it("falls back to a generic message", () => {
     expect(authErrorMessage("SOMETHING_NEW")).toBe("We couldn't sign you in. Please try again.");
+  });
+});
+
+describe("unlinkErrorMessage", () => {
+  it("explains why the last method stays", () => {
+    expect(unlinkErrorMessage("LAST_SIGN_IN_METHOD")).toMatch(/at least one way to sign in/);
+  });
+
+  it("asks for a fresh sign in when the session is old", () => {
+    expect(unlinkErrorMessage("SESSION_NOT_FRESH")).toMatch(/sign out and back in/);
+  });
+
+  it("falls back to a generic message", () => {
+    expect(unlinkErrorMessage(undefined)).toBe("We couldn't disconnect that method. Please try again.");
   });
 });

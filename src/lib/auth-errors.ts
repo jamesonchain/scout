@@ -23,3 +23,17 @@ export function authErrorMessage(code: string | null | undefined): string | null
       return "We couldn't sign you in. Please try again.";
   }
 }
+
+/** Plain English for Better Auth error codes when disconnecting a sign in method. */
+export function unlinkErrorMessage(code: string | null | undefined): string {
+  switch (code) {
+    case "LAST_SIGN_IN_METHOD":
+      return "Keep at least one way to sign in. Connect another method first.";
+    case "SESSION_NOT_FRESH":
+      return "For your security, sign out and back in, then try again.";
+    case "ACCOUNT_NOT_FOUND":
+      return "That sign in method is not connected.";
+    default:
+      return "We couldn't disconnect that method. Please try again.";
+  }
+}
