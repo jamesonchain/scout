@@ -5,8 +5,8 @@ import { FEW_REVIEWS } from "@/server/scan/scoring/trust";
 
 /**
  * What a lead with no website scores and why: there is nothing to scan, so
- * the score comes from the listing. Explains the pitch angle instead of a
- * dead end.
+ * the score comes from the listing (no website, reviews and rating, and the
+ * best contact). Explains the pitch angle instead of a dead end.
  */
 export function NoWebsiteSummary({
   score,
@@ -36,8 +36,9 @@ export function NoWebsiteSummary({
         {score !== null ? <ScoreRing score={score} className="shrink-0 self-center" /> : null}
         <div className="flex flex-col gap-3 text-sm">
           <p className="text-muted-foreground">
-            There is nothing to scan, so Scout scored this lead from its public listing. It is one of the strongest
-            openings: you can offer a first website, not a redesign.
+            There is nothing to scan, so Scout scored this lead from its public listing: no website, how established
+            the business is and how you can reach it. It is one of the strongest openings: you can offer a first
+            website, not a redesign.
           </p>
           <ul className="flex flex-col gap-1.5">
             {reasons.map((reason) => (
