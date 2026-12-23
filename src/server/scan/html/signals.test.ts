@@ -175,3 +175,28 @@ describe("booking wording", () => {
   });
 });
 
+describe("booking links", () => {
+  const booking = (href: string) =>
+    extractHtmlSignals(`<!DOCTYPE html><html><body><a href="${href}">Become a patient</a></body></html>`, "https://example.com/", now)
+      .booking.hasBookingLink;
+
+  it.each([
+    "https://cdn.powervox.io/scheduler/portal.html?practice=toothbar",
+    "/book",
+    "/booking/",
+    "/appointments",
+    "/request-appointment/",
+    "https://book.example-dental.com/",
+    "/schedule.html",
+  ])("counts a link to %s as booking", (href) => {
+    expect(booking(href)).toBe(true);
+  });
+
+  it.each(["/blog/booking-tips-for-summer", "/books", "/about", "https://facebook.com/bookclub", "/facebook"])(
+    "does not count a link to %s",
+    (href) => {
+      expect(booking(href)).toBe(false);
+    },
+  );
+});
+

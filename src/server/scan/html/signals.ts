@@ -1,6 +1,7 @@
 import { parse, type HTMLElement } from "node-html-parser";
 import {
   BOOKING_PROVIDERS,
+  BOOKING_URL,
   BOOKING_WORDS,
   FORM_BUILDERS,
   QUOTE_WORDS,
@@ -146,7 +147,7 @@ export function extractHtmlSignals(html: string, pageUrl: string, now: Date): Ht
   for (const a of anchors) {
     const href = (a.getAttribute("href") ?? "").trim();
     const label = `${a.text} ${a.getAttribute("title") ?? ""} ${a.getAttribute("aria-label") ?? ""}`.replace(/\s+/g, " ");
-    if (BOOKING_WORDS.test(label)) hasBookingLink = true;
+    if (BOOKING_WORDS.test(label) || BOOKING_URL.test(href)) hasBookingLink = true;
     if (QUOTE_WORDS.test(label)) quoteRequest = true;
     if (/^tel:/i.test(href)) {
       const number = decodeURIComponent(href.slice(4)).replace(/[^\d+]/g, "");

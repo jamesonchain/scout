@@ -62,6 +62,14 @@ export const FORM_BUILDERS =
 export const BOOKING_WORDS =
   /\b(book (now|online|today)|book (an? |your |my )?(appointment|table|consultation|visit|service|exam|cleaning|session)s?|schedule (now|online|today)|schedule (an? |your |my )?(appointment|service|visit|consultation|exam|cleaning)s?|request (an? |your )?appointment|make an? (appointment|reservation)|reserve (now|a table)|online booking)\b/i;
 
+/**
+ * Link addresses that lead to booking: a booking or scheduler path
+ * (/book, /booking, /schedule, /scheduler, /appointments, /request-appointment,
+ * /reservations) or a booking subdomain (book., booking., scheduler.).
+ */
+export const BOOKING_URL =
+  /(^https?:\/\/(book|booking|schedule|scheduler|appointments?)\.)|\/(book|booking|schedule|scheduler|scheduling|appointments?|request-appointment|reservations?)(\/|\.html?|\?|#|$)/i;
+
 /** Wording that asks for a quote or estimate. */
 export const QUOTE_WORDS =
   /\b(free (quote|estimate|consultation|inspection)|get an? (quote|estimate)|request an? (quote|estimate)|quote request)\b/i;
