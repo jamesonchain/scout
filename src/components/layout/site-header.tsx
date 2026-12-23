@@ -25,7 +25,8 @@ export function SiteHeader() {
             aria-label="Scout home"
             className="rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <Logo />
+            <Logo size={22} className="hidden sm:inline-block" />
+            <Logo variant="mark" size={30} className="sm:hidden" />
           </Link>
           <nav aria-label="Main" className="hidden md:block">
             <NavLinks links={MAIN_NAV} />
