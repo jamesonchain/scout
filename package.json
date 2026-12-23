@@ -70,6 +70,7 @@
     "@next/env": "16.5.3",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/mdx": "^2.0.14",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
