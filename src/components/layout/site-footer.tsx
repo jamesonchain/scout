@@ -43,9 +43,11 @@ export function SiteFooter() {
           ))}
         </nav>
       </Container>
-      <Container className="flex flex-col gap-2 border-t py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
-        <p>Payments are processed by Polar, our merchant of record.</p>
-        <p>Built for freelancers and small agencies.</p>
+      <Container>
+        <div className="flex flex-col gap-2 border-t py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
+          <p>Payments are processed by Polar, our merchant of record.</p>
+          <p>Built for freelancers and small agencies.</p>
+        </div>
       </Container>
     </footer>
   );
