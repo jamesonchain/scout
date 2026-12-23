@@ -8,6 +8,7 @@ import { fieldErrors } from "@/lib/validation/settings";
 import { outreachLogSchema } from "@/lib/validation/outreach-log";
 import { addDoNotContact } from "@/server/outreach/do-not-contact";
 import { generateOutreach, type GenerateOutreachResult } from "@/server/outreach/generate";
+import { generateMessages } from "@/server/outreach/generate-messages";
 import { logOutreach } from "@/server/outreach/log";
 import { parseDoNotContact } from "@/lib/outreach/do-not-contact";
 import { chooseSubject, updateDraftBody } from "@/server/outreach/update";
@@ -59,6 +60,28 @@ export async function generateOutreachAction(leadId: string, options: { useTempl
   });
   if (result.ok) return { ok: true };
   return { ok: false, error: GENERATE_ERRORS[result.reason], templateAvailable: TEMPLATE_FALLBACK.has(result.reason) };
+}
+
+/**
+ * Writes (or rewrites) a phone lead's WhatsApp and SMS messages and call
+ * script with the AI, or with the ready-made template when asked.
+ */
+export async function generateMessagesAction(leadId: string, options: { useTemplate?: boolean } = {}): Promise<GenerateActionResult> {
+  const parsed = idSchema.safeParse(leadId);
+  if (!parsed.success) return { ok: false, error: GENERATE_ERRORS.not_found };
+
+  const { user, workspace } = await requireWorkspace();
+  const slow = options.useTemplate ? null : await rateLimitError("outreach", workspace.id);
+  if (slow) return { ok: false, error: slow };
+  const result = await generateMessages({
+    workspaceId: workspace.id,
+    leadId: parsed.data,
+    actorId: user.id,
+    useTemplate: options.useTemplate === true,
+  });
+  if (result.ok) return { ok: true };
+  const error = GENERATE_ERRORS[result.reason].replace("write emails", "write messages").replace("writing emails", "writing messages");
+  return { ok: false, error, templateAvailable: TEMPLATE_FALLBACK.has(result.reason) };
 }
 
 /** Saves edits to one draft's body. */
