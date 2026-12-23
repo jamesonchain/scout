@@ -157,7 +157,7 @@ secret. Leave both empty to hide the button.
 **Sign in with Apple (when you are ready).** In Apple Developer, make a
 Services ID with Sign in with Apple, domain `scout.example.com` and return URL
 `https://scout.example.com/api/auth/callback/apple`. Make a key for Sign in
-with Apple and use it to sign a client secret JWT. In Vercel set
+with Apple and use it to sign a client secret JWT. On Netlify set
 `APPLE_CLIENT_ID` (the Services ID), `APPLE_CLIENT_SECRET` (the JWT) and
 `AUTH_APPLE_ENABLED=true`, then redeploy. The JWT lasts six months at most.
 
