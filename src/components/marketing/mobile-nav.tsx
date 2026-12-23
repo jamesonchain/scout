@@ -125,7 +125,7 @@ export function MobileNav({ links }: { links: readonly NavLink[] }) {
                 </Link>
               </Button>
               <Button asChild variant="brand">
-                <Link href={routes.login} onClick={close}>
+                <Link href={routes.signup} onClick={close}>
                   Start free
                 </Link>
               </Button>
