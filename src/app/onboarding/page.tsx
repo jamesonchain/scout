@@ -47,7 +47,7 @@ export default function OnboardingPage() {
   return (
     <div className="flex min-h-svh flex-col">
       <header className="flex h-14 items-center px-6">
-        <Logo />
+        <Logo size={22} />
       </header>
       <main className="flex flex-1 items-start justify-center px-6 pt-[8vh] pb-24">
         <div className="w-full max-w-xl">
