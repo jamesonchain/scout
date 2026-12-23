@@ -212,6 +212,17 @@ addresses only); everyone else gets the normal 404.
 - **Funnel** shows how many people who signed up in the window onboarded,
   searched, unlocked a lead, made a report, had it opened and paid.
 
+## Abuse protection
+
+- **Turnstile** guards sign in, which is also sign up and the free trial,
+  once `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are set.
+  Add your domain to the widget's hostnames in Cloudflare.
+- **Rate limits** are counted in Postgres (`rate_limit_buckets`) and shared
+  by every server instance. The rules are in `src/config/rate-limits.ts`.
+- **One free trial per inbox:** `trial_claims` remembers each normalized
+  email, and throwaway inbox domains (`src/config/disposable-domains.ts`)
+  cannot sign up.
+
 ## Background jobs
 
 Discovery searches and website scans run as [Inngest](https://www.inngest.com) functions served
