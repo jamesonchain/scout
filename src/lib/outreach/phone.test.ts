@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { telUrl, toInternational, whatsappUrl } from "./phone";
+import { telUrl, whatsappUrl } from "./links";
+import { toInternational } from "./phone";
 
 describe("toInternational", () => {
   it("adds the country code to numbers written the local way", () => {

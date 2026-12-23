@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MESSAGE_LIMITS } from "@/config/outreach";
 import { cn } from "@/lib/utils";
-import { telUrl, whatsappUrl } from "@/lib/outreach/phone";
+import { telUrl, whatsappUrl } from "@/lib/outreach/links";
 
 type Props = {
   label: string;

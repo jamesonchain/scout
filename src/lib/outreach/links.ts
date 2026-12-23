@@ -33,3 +33,13 @@ export function chatMessage(body: string, senderName: string | null): string {
   }
   return text.trim();
 }
+
+/** WhatsApp click to chat: wa.me wants the country code and digits only, no plus. */
+export function whatsappUrl(international: string, message: string): string {
+  return `https://wa.me/${international.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+}
+
+/** Starts a call on phones; desktop apps like FaceTime or Teams pick it up too. */
+export function telUrl(international: string): string {
+  return `tel:${international}`;
+}
