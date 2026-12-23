@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { E2E_ADMIN_EMAIL } from "../support/admin-env";
+import { expectAccessible } from "../support/axe";
 import { workspaceIdFor } from "../support/seed-searches";
 import { createSignedInState } from "../support/signed-in-state";
 import { createTestAuth } from "../support/test-auth";
@@ -115,4 +116,15 @@ test.describe("signed in as the admin", () => {
     await expect(page.getByText("Signed up", { exact: true })).toBeVisible();
     await expect(page.getByText("Paid", { exact: true })).toBeVisible();
   });
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`every admin screen meets WCAG AA in the ${colorScheme} theme`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      for (const path of ["/admin", "/admin/costs", "/admin/funnel"]) {
+        await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        await expectAccessible(page);
+      }
+    });
+  }
 });
