@@ -4,6 +4,7 @@ import { z } from "zod";
 import { OUTREACH_DAILY_LIMIT_PER_LEAD } from "@/config/outreach";
 import { generateOutreach, type GenerateOutreachResult } from "@/server/outreach/generate";
 import { chooseSubject, updateDraftBody } from "@/server/outreach/update";
+import { rateLimitError } from "@/server/rate-limit";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 type ActionResult = { ok: true } | { ok: false; error: string };
@@ -27,6 +28,9 @@ export async function generateOutreachAction(leadId: string): Promise<ActionResu
   if (!parsed.success) return { ok: false, error: GENERATE_ERRORS.not_found };
 
   const { user, workspace } = await requireWorkspace();
+  // Each lead already has a daily cap; this one caps AI calls across the whole workspace.
+  const slow = await rateLimitError("outreach", workspace.id);
+  if (slow) return { ok: false, error: slow };
   const result = await generateOutreach({ workspaceId: workspace.id, leadId: parsed.data, actorId: user.id });
   return result.ok ? { ok: true } : { ok: false, error: GENERATE_ERRORS[result.reason] };
 }
