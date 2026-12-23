@@ -50,6 +50,10 @@ export function LeadsTable({ rows, views }: { rows: LeadRow[]; views: SavedLeads
     () => [...new Set(rows.map((r) => r.category).filter((c): c is string => Boolean(c)))].sort(),
     [rows],
   );
+  const countries = useMemo(
+    () => [...new Set(rows.map((r) => r.countryCode).filter((c): c is string => Boolean(c)))].sort(),
+    [rows],
+  );
   const searches = useMemo(() => {
     const seen = new Map<string, string>();
     for (const r of rows) if (r.searchId && r.searchLabel) seen.set(r.searchId, r.searchLabel);
@@ -93,7 +97,7 @@ export function LeadsTable({ rows, views }: { rows: LeadRow[]; views: SavedLeads
 
   return (
     <div className="flex flex-col gap-4">
-      <LeadsToolbar state={state} onChange={changeState} categories={categories} searches={searches}>
+      <LeadsToolbar state={state} onChange={changeState} categories={categories} countries={countries} searches={searches}>
         <Button variant="outline" onClick={() => exportRows(data)} disabled={data.length === 0}>
           <Download aria-hidden="true" />
           <span className="hidden sm:inline">Export</span>
