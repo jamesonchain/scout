@@ -2,7 +2,9 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
+import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
+import { useSession } from "@/lib/auth-client";
 import "./globals.css";
 
 /**
@@ -16,9 +18,13 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const session = useSession();
   useEffect(() => {
     Sentry.captureException(error);
   }, [error]);
+  // Plain links: a full page load is the surest way out after the root layout failed.
+  const link =
+    "inline-flex h-11 items-center rounded-md border px-3 text-sm font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:h-8";
 
   return (
     <html lang="en">
@@ -39,6 +45,16 @@ export default function GlobalError({
           >
             Try again
           </button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <a href={routes.home} className={link}>
+              Go home
+            </a>
+            {session.data?.user ? (
+              <a href={routes.overview} className={link}>
+                Go to dashboard
+              </a>
+            ) : null}
+          </div>
           <p className="text-xs text-muted-foreground">
             Still stuck? Email{" "}
             <a href={`mailto:${siteConfig.supportEmail}`} className="underline underline-offset-4">
