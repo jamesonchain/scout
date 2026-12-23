@@ -212,7 +212,7 @@ production.
    pnpm product:screenshots http://localhost:3300 https://scout.example.com
    ```
 4. Look through `public/product/*.webp` (light and dark), commit them with
-   the updated `src/content/samples`, push, and let Vercel deploy. Rebuild
+   the updated `src/content/samples`, push, and let Netlify deploy. Rebuild
    normally (`pnpm build`) before using the local server again.
 
 ## 9. The other services
