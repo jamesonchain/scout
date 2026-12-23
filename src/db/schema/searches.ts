@@ -8,6 +8,7 @@ import {
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
+import type { BBox } from "@/lib/geo";
 import { id, timestamps } from "./_columns";
 import { users } from "./users";
 import { workspaces } from "./workspaces";
@@ -33,6 +34,10 @@ export const searches = pgTable(
     radiusKm: integer().notNull(),
     latitude: doublePrecision(),
     longitude: doublePrecision(),
+    /** ISO 3166-1 alpha-2 of the place searched, e.g. "NG". */
+    countryCode: text(),
+    /** The box being searched: the circle's box, or the whole place for radius 0. */
+    area: jsonb().$type<BBox>(),
     status: jobStatusEnum().notNull().default("queued"),
     /** 0–100, streamed to the UI while the job runs. */
     progress: integer().notNull().default(0),
