@@ -155,7 +155,13 @@ function PitchStep({ lead }: { lead: DemoLeadData }) {
           <span className="text-muted-foreground">Subject: </span>
           {lead.email.subject}
         </p>
-        <pre className="max-h-64 overflow-y-auto px-3 py-3 font-sans text-sm leading-6 whitespace-pre-wrap">{body}</pre>
+        <pre
+          tabIndex={0}
+          aria-label="Email body"
+          className="max-h-64 overflow-y-auto px-3 py-3 font-sans text-sm leading-6 whitespace-pre-wrap focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          {body}
+        </pre>
       </div>
       <p className="text-xs text-muted-foreground">Written by Scout from this audit. You send it yourself, from your own inbox.</p>
     </div>
