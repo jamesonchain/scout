@@ -44,6 +44,23 @@ export async function scrapePage(client: ContextDevClient, url: string): Promise
   };
 }
 
+/** One more page's rendered HTML only, for finding contacts. 1 credit. */
+export async function scrapeHtmlOnly(
+  client: ContextDevClient,
+  url: string,
+): Promise<{ finalUrl: string; html: string; credits: number }> {
+  const response = await client.web.scrape({
+    url,
+    formats: { html: true },
+    sharedParams: { viewport: DESKTOP_VIEWPORT, dismissCookies: true, dismissPopups: true },
+    timeoutOpts: TIMEOUT,
+  });
+  const credits = creditsUsed(response, 1);
+  const html = response.html?.success ? response.html.data : null;
+  if (!html) throw new ProviderError("context_dev", response.html?.message ?? "The page could not be loaded", undefined);
+  return { finalUrl: response.url ?? url, html, credits };
+}
+
 /** A phone-sized screenshot of the first screen. 1 credit. */
 export async function captureMobile(
   client: ContextDevClient,
