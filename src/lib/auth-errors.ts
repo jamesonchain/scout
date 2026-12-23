@@ -17,6 +17,8 @@ export function authErrorMessage(code: string | null | undefined): string | null
       return "That account is already connected to a different Scout account.";
     case "UNABLE_TO_GET_USER_INFO":
       return "We couldn't read your profile from the provider. Please try again.";
+    case "UNABLE_TO_LINK_ACCOUNT":
+      return "We couldn't connect that account. Please try again.";
     default:
       return "We couldn't sign you in. Please try again.";
   }

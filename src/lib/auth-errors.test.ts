@@ -33,6 +33,10 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage("unable_to_get_user_info")).toMatch(/read your profile/);
   });
 
+  it("explains a provider account that could not be connected", () => {
+    expect(authErrorMessage("unable_to_link_account")).toMatch(/couldn't connect/);
+  });
+
   it("falls back to a generic message", () => {
     expect(authErrorMessage("SOMETHING_NEW")).toBe("We couldn't sign you in. Please try again.");
   });
