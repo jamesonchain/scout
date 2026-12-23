@@ -2,6 +2,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
+import { siteConfig } from "@/config/site";
 import "./globals.css";
 
 /**
@@ -38,6 +39,12 @@ export default function GlobalError({
           >
             Try again
           </button>
+          <p className="text-xs text-muted-foreground">
+            Still stuck? Email{" "}
+            <a href={`mailto:${siteConfig.supportEmail}`} className="underline underline-offset-4">
+              {siteConfig.supportEmail}
+            </a>
+          </p>
         </main>
       </body>
     </html>
