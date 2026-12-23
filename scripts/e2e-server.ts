@@ -23,8 +23,16 @@ const child = spawn("pnpm", ["exec", "next", "start", "--port", port], {
   stdio: "inherit",
   // Billing uses a fake token and test products and secret, so tests can send
   // signed webhooks and can never reach the real Polar sandbox. Only the
-  // test admin is on the admin list.
-  env: { ...process.env, DATABASE_URL: url, ...E2E_BILLING_ENV, ...E2E_ADMIN_ENV },
+  // test admin is on the admin list. Turnstile is off: its widget and
+  // verdicts come from Cloudflare, and tests must not depend on the network.
+  env: {
+    ...process.env,
+    DATABASE_URL: url,
+    ...E2E_BILLING_ENV,
+    ...E2E_ADMIN_ENV,
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: "",
+    TURNSTILE_SECRET_KEY: "",
+  },
 });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
