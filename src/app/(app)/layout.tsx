@@ -12,6 +12,7 @@ import { env } from "@/env";
 import { isAdmin } from "@/lib/admin/allowlist";
 import { routes } from "@/config/routes";
 import { getCreditSummary } from "@/server/credits/ledger";
+import { getInbox } from "@/server/notifications/inbox";
 import { listRecentSearches } from "@/server/searches/queries";
 import { requireWorkspace } from "@/server/workspaces/current";
 
@@ -23,9 +24,10 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const { user, workspace, memberships } = await requireWorkspace();
   if (!user.onboardingCompletedAt) redirect(routes.onboarding);
 
-  const [credits, recentSearches, cookieStore] = await Promise.all([
+  const [credits, recentSearches, inbox, cookieStore] = await Promise.all([
     getCreditSummary(workspace.id),
     listRecentSearches(workspace.id, 5),
+    getInbox(user.id, workspace.id),
     cookies(),
   ]);
   const sidebarOpen = cookieStore.get("sidebar_state")?.value !== "false";
@@ -56,6 +58,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
           <AppTopbar
             user={{ name: user.name, email: user.email, image: user.image }}
             credits={{ balance: credits.balance, granted: credits.granted }}
+            inbox={inbox}
           />
           <div className="flex min-w-0 flex-1 flex-col">{children}</div>
         </SidebarInset>
