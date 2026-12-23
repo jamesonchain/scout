@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
@@ -35,7 +36,10 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withSentryConfig(nextConfig, {
+// Compiles .mdx files imported by the blog.
+const withMDX = createMDX({});
+
+export default withSentryConfig(withMDX(nextConfig), {
   // Source maps upload only when SENTRY_AUTH_TOKEN is set (an org token
   // carries the organization). Builds without it skip the upload.
   authToken: process.env.SENTRY_AUTH_TOKEN,
