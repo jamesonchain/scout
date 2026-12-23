@@ -1,12 +1,17 @@
 import { Prose } from "@/components/help/prose";
 import { Container } from "@/components/layout/container";
+import { JsonLd } from "@/components/seo/json-ld";
+import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
+import { breadcrumbSchema } from "@/lib/seo/schema";
 
 type Props = {
   title: string;
   /** ISO date the page last changed. */
   updated: string;
   summary: string;
+  /** Site path, for breadcrumb markup. */
+  path?: string;
   children: React.ReactNode;
 };
 
@@ -14,7 +19,7 @@ const formatDate = (iso: string) =>
   new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(iso));
 
 /** Layout for privacy, terms and refund pages: title, date, a plain summary, then the full text. */
-export function LegalPage({ title, updated, summary, children }: Props) {
+export function LegalPage({ title, updated, summary, path, children }: Props) {
   return (
     <Container size="sm" className="flex flex-col gap-8 py-16 sm:py-24">
       <header className="flex flex-col gap-3">
@@ -36,6 +41,14 @@ export function LegalPage({ title, updated, summary, children }: Props) {
         </a>
         .
       </p>
+      {path ? (
+        <JsonLd
+          data={breadcrumbSchema([
+            { name: "Home", path: routes.home },
+            { name: title, path },
+          ])}
+        />
+      ) : null}
     </Container>
   );
 }
