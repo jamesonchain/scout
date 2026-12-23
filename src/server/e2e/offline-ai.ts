@@ -1,6 +1,6 @@
 import "server-only";
 import { REPORT_LINK_TOKEN, SENDER_NAME_TOKEN } from "@/config/outreach";
-import { OUTREACH_SYSTEM_PROMPT } from "@/lib/outreach/prompt";
+import { NO_WEBSITE_SYSTEM_PROMPT, OUTREACH_SYSTEM_PROMPT } from "@/lib/outreach/prompt";
 import { REDESIGN_SYSTEM_PROMPT } from "@/lib/reports/redesign-copy";
 import { AiError, type AiProvider } from "@/server/ai/types";
 
@@ -27,6 +27,24 @@ function outreachAnswer(prompt: string) {
     followUps: [
       `Hi there,\n\nFollowing up on my note about ${name}'s website. The audit also shows the page title is missing, which hurts how you appear on Google.\n\n${REPORT_LINK_TOKEN}\n\n${SENDER_NAME_TOKEN}`,
       `Hi there,\n\nI'll close the loop here. If improving the website is ever on your list, the audit is still there for you.\n\n${SENDER_NAME_TOKEN}`,
+    ],
+  };
+}
+
+function noWebsiteAnswer(prompt: string) {
+  const name = field(prompt, "Business") ?? "your business";
+  const body = (opening: string) =>
+    `Hi there,\n\n${opening} I couldn't find a website for ${name}, so people searching for you on Google mostly see your listing and your competitors.\n\nA simple site with your services, hours and a quote form would fix that.\n\nWould that be useful?\n\nThanks,\n${SENDER_NAME_TOKEN}`;
+  return {
+    subjects: [`A website for ${name}`, "Found on Google", `${name} online`, "Your listing, and a site", "A quick idea"],
+    emails: {
+      friendly: body("I was looking at local businesses near you."),
+      direct: body("I build websites for local businesses."),
+      expert: body("I help local businesses get found online."),
+    },
+    followUps: [
+      `Hi there,\n\nFollowing up on my note. A site also lets customers check your hours before they call.\n\n${SENDER_NAME_TOKEN}`,
+      `Hi there,\n\nI'll close the loop here. If a website is ever on your list, I'm happy to help.\n\n${SENDER_NAME_TOKEN}`,
     ],
   };
 }
@@ -60,7 +78,9 @@ export const offlineAi: AiProvider = {
     const answer =
       request.system === OUTREACH_SYSTEM_PROMPT
         ? outreachAnswer(request.prompt)
-        : request.system === REDESIGN_SYSTEM_PROMPT
+        : request.system === NO_WEBSITE_SYSTEM_PROMPT
+          ? noWebsiteAnswer(request.prompt)
+          : request.system === REDESIGN_SYSTEM_PROMPT
           ? redesignAnswer(request.prompt)
           : null;
     if (!answer) throw new AiError("The offline AI only knows Scout's own prompts", false);
