@@ -10,6 +10,9 @@ PostHog · Sentry · Vitest · Playwright. Deploys to Vercel.
 
 Product and engineering decisions are logged in [DECISIONS.md](DECISIONS.md).
 
+Going live: follow [LAUNCH.md](LAUNCH.md) to deploy on your domain and switch
+every service to production.
+
 ## Requirements
 
 - Node.js 22 or later
