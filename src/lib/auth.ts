@@ -12,6 +12,7 @@ import { verifications } from "@/db/schema/verifications";
 import { env } from "@/env";
 import { sendEmail } from "@/lib/email/send";
 import { magicLinkEmail } from "@/lib/email/templates/magic-link";
+import { ACCOUNT_LINKING } from "@/lib/sign-in/linking";
 import { turnstileOptions } from "@/lib/turnstile";
 import { signInGuard } from "@/server/auth/sign-in-guard";
 import { provisionWorkspaceForUser } from "@/server/workspaces/provision";
@@ -47,7 +48,8 @@ export const auth = betterAuth({
   },
 
   account: {
-    accountLinking: { enabled: true, trustedProviders: ["google"] },
+    // Verified emails join one account; see ACCOUNT_LINKING for the rules.
+    accountLinking: ACCOUNT_LINKING,
   },
 
   socialProviders: {
