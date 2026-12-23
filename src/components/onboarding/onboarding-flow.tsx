@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { completeOnboarding, type OnboardingState } from "@/app/onboarding/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,30 @@ const STEPS = ["Service", "Niche", "City"] as const;
 
 type Answers = { serviceType: ServiceId | ""; niche: string; city: string };
 
+/** Answers so far, kept for this tab so leaving for the home page and coming back loses nothing. */
+const DRAFT_KEY = "scout:onboarding-draft";
+
+function readDraft(): { step: number; answers: Answers } | null {
+  try {
+    const raw = window.sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const draft = JSON.parse(raw) as { step?: unknown; answers?: Partial<Answers> };
+    const step = typeof draft.step === "number" && draft.step >= 0 && draft.step < STEPS.length ? draft.step : 0;
+    const a = draft.answers ?? {};
+    const serviceType = SERVICES.some((s) => s.id === a.serviceType) ? (a.serviceType as ServiceId) : "";
+    return {
+      step,
+      answers: {
+        serviceType,
+        niche: typeof a.niche === "string" ? a.niche.slice(0, 120) : "",
+        city: typeof a.city === "string" ? a.city.slice(0, 120) : "",
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({
@@ -29,6 +53,29 @@ export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
   const [pending, startTransition] = useTransition();
 
   const field = (["serviceType", "niche", "city"] as const)[step]!;
+
+  // Pick up where this tab left off. Read after mount, so the server markup matches.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const draft = readDraft();
+      if (!draft) return;
+      setAnswers((current) => ({
+        serviceType: draft.answers.serviceType || current.serviceType,
+        niche: draft.answers.niche || current.niche,
+        city: draft.answers.city || current.city,
+      }));
+      setStep(draft.step);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ step, answers }));
+    } catch {
+      // Storage can be full or blocked; the flow still works without a draft.
+    }
+  }, [step, answers]);
 
   function validateCurrent(): boolean {
     const shape = onboardingSchema.shape[field];
