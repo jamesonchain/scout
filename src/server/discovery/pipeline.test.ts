@@ -146,4 +146,38 @@ describe("discoverBusinesses", () => {
     expect(search).not.toHaveBeenCalled();
     expect(d.onCost).not.toHaveBeenCalledWith("web_search", expect.anything());
   });
+
+  it("keeps only maxResults businesses and skips paid lookups it no longer needs", async () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({
+      place_id: `p${i}`,
+      name: `Biz ${i}`,
+      website: `https://biz${i}.com`,
+      latitude: 30.27,
+      longitude: -97.74,
+    }));
+    const { deps: d, steps, search } = deps({ maxResults: 5 });
+    vi.mocked(d.contextDev!.web.scrape).mockResolvedValue({
+      parsed: { requested: true, success: true, data: { results: many } },
+    } as never);
+    const result = await discoverBusinesses(query, d);
+    expect(result.businesses).toHaveLength(5);
+    expect(steps).toEqual(["geocode", "maps-listings"]);
+    expect(search).not.toHaveBeenCalled();
+  });
+
+  it("never keeps more than MAX_RESULTS, whatever maxResults says", async () => {
+    const many = Array.from({ length: 150 }, (_, i) => ({
+      place_id: `p${i}`,
+      name: `Biz ${i}`,
+      website: `https://biz${i}.com`,
+      latitude: 30.27,
+      longitude: -97.74,
+    }));
+    const { deps: d } = deps({ maxResults: 500 });
+    vi.mocked(d.contextDev!.web.scrape).mockResolvedValue({
+      parsed: { requested: true, success: true, data: { results: many } },
+    } as never);
+    const result = await discoverBusinesses(query, d);
+    expect(result.businesses).toHaveLength(100);
+  });
 });

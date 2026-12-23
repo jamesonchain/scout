@@ -27,6 +27,8 @@ export type DiscoveryDeps = {
   overpass: (query: string) => Promise<unknown>;
   onProgress: (progress: number, message: string) => Promise<void>;
   onCost: (operation: string, credits: number) => Promise<void>;
+  /** Most businesses to keep; defaults to MAX_RESULTS. Lower in development to save credits. */
+  maxResults?: number;
 };
 
 export type DiscoveryResult = {
@@ -55,6 +57,7 @@ const describe = (error: unknown) => (error instanceof Error ? error.message : S
  */
 export async function discoverBusinesses(query: DiscoveryQuery, deps: DiscoveryDeps): Promise<DiscoveryResult> {
   const { step } = deps;
+  const maxResults = Math.min(deps.maxResults ?? MAX_RESULTS, MAX_RESULTS);
   const warnings: string[] = [];
 
   const location = await step("geocode", async () => {
@@ -81,7 +84,7 @@ export async function discoverBusinesses(query: DiscoveryQuery, deps: DiscoveryD
 
   // Web search fills gaps; skip it (and its credits) when Maps already fills every slot.
   const mapsInRadius = filterByRadius(maps.businesses, location, query.radiusKm);
-  const needsWeb = deps.contextDev !== null && mapsInRadius.length < MAX_RESULTS;
+  const needsWeb = deps.contextDev !== null && mapsInRadius.length < maxResults;
   const web = needsWeb
     ? await step("web-search", async () => {
         await deps.onProgress(45, "Searching the web for business sites");
@@ -96,7 +99,7 @@ export async function discoverBusinesses(query: DiscoveryQuery, deps: DiscoveryD
     : { businesses: [], error: null };
   if (web.error) warnings.push(web.error);
 
-  const needsOsm = !deps.contextDev || mapsInRadius.length < OSM_FALLBACK_THRESHOLD;
+  const needsOsm = !deps.contextDev || mapsInRadius.length < Math.min(OSM_FALLBACK_THRESHOLD, maxResults);
   const osm = needsOsm
     ? await step("openstreetmap", async () => {
         await deps.onProgress(65, "Checking OpenStreetMap");
@@ -117,7 +120,7 @@ export async function discoverBusinesses(query: DiscoveryQuery, deps: DiscoveryD
 
   await deps.onProgress(80, "Removing duplicates");
   const inRadius = filterByRadius([...maps.businesses, ...web.businesses, ...osm.businesses], location, query.radiusKm);
-  const businesses = dedupeByDomain(inRadius, location).slice(0, MAX_RESULTS);
+  const businesses = dedupeByDomain(inRadius, location).slice(0, maxResults);
 
   const sourceCounts: Record<string, number> = {};
   for (const b of businesses) sourceCounts[b.via] = (sourceCounts[b.via] ?? 0) + 1;
