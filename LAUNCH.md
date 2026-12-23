@@ -51,3 +51,37 @@ Scout uses Neon in Frankfurt; Vercel functions are pinned to `fra1`
 4. Deploy. The app checks every variable when it starts and names any
    that is missing or invalid, so a typo shows up in the build or function
    logs straight away.
+
+## 3. Switch Polar to production
+
+Polar production is a separate account from the sandbox, with its own
+organization, products, token and webhook. Nothing carries over.
+
+1. At polar.sh, create the organization and finish its account review and
+   payout setup; Polar cannot take live payments before that.
+2. **Token.** In **Settings → Developers**, create an organization access
+   token with read and write access to products, checkouts, customer
+   sessions and orders. This is the production `POLAR_ACCESS_TOKEN`.
+3. **Products.** `pnpm polar:products` writes product ids into
+   `.env.local`, so keep a copy of your sandbox file first:
+   ```bash
+   cp .env.local .env.sandbox.local
+   POLAR_SERVER=production POLAR_ACCESS_TOKEN=polar_oat_… pnpm polar:products
+   ```
+   It creates Starter ($29 once), Pro ($49 a month), Pro yearly ($390 a
+   year), Agency ($149 once) and Top up ($19 once) from
+   `src/config/plans.ts`, and is safe to run again. Copy the five
+   `POLAR_PRODUCT_*` values it wrote into Vercel, then
+   `mv .env.sandbox.local .env.local` to go back to the sandbox locally.
+4. **Webhook.** In **Settings → Webhooks**, add an endpoint:
+   - URL: `https://scout.example.com/api/webhooks/polar`
+   - Format: **Raw**
+   - Events: `order.paid`, `order.refunded`, `subscription.created`,
+     `subscription.updated`, `subscription.active`, `subscription.canceled`,
+     `subscription.uncanceled`, `subscription.revoked`,
+     `subscription.past_due`, `subscription.cycled`, `dispute.created`,
+     `dispute.updated`
+
+   Its secret is the production `POLAR_WEBHOOK_SECRET`.
+5. In Vercel set `POLAR_SERVER=production`, the token, the secret and the
+   five product ids, then redeploy.
