@@ -54,6 +54,7 @@ test.describe("way home in the app", () => {
       ["/settings/profile", /\/settings$/],
       ["/settings/team", /\/settings$/],
       ["/settings/branding", /\/settings$/],
+      ["/settings/outreach", /\/settings$/],
       ["/settings/billing", /\/settings$/],
       ["/settings/notifications", /\/settings$/],
     ];
