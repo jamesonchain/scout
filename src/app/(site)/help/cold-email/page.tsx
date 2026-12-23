@@ -27,8 +27,8 @@ export default function ColdEmailArticle() {
           that matches what the email says.
         </li>
         <li>
-          <strong>Give an easy way out.</strong> Every draft Scout writes ends with a line inviting the reader to
-          reply &ldquo;no thanks&rdquo;. Keep it.
+          <strong>Give an easy way out.</strong> Every draft Scout writes ends with your name, your business details
+          from Settings, Outreach, and a line inviting the reader to reply &ldquo;no thanks&rdquo;. Keep them.
         </li>
         <li>
           <strong>Respect a no straight away.</strong> Add anyone who asks you to stop to your do not contact list
