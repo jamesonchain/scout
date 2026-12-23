@@ -24,15 +24,15 @@ describe("planDeliveries", () => {
 
   it("sends every default channel when no one changed anything", () => {
     expect(planDeliveries("credits_low", [ana], new Map())).toEqual([
-      { ...ana, inApp: true, push: true, email: true },
+      { userId: "u_ana", address: ana.email, inApp: true, push: true, email: true },
     ]);
   });
 
   it("respects each user's own choices", () => {
     const saved = new Map([["u_ben", { inApp: true, push: false, email: false }]]);
     expect(planDeliveries("proposal_accepted", [ana, ben], saved)).toEqual([
-      { ...ana, inApp: true, push: true, email: true },
-      { ...ben, inApp: true, push: false, email: false },
+      { userId: "u_ana", address: ana.email, inApp: true, push: true, email: true },
+      { userId: "u_ben", address: ben.email, inApp: true, push: false, email: false },
     ]);
   });
 

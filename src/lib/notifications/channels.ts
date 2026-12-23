@@ -15,7 +15,7 @@ export function resolveChannels(type: NotificationType, saved?: Partial<ChannelS
   };
 }
 
-export type Delivery = { userId: string; email: string | null } & ChannelSettings;
+export type Delivery = { userId: string; address: string | null } & ChannelSettings;
 
 /**
  * Decides, for each recipient, which channels this event goes to. Email
@@ -35,7 +35,7 @@ export function planDeliveries(
     const channels = resolveChannels(type, saved.get(recipient.userId));
     if (!recipient.email) channels.email = false;
     if (!NOTIFICATION_CHANNELS.some((channel) => channels[channel])) continue;
-    plan.push({ userId: recipient.userId, email: recipient.email, ...channels });
+    plan.push({ userId: recipient.userId, address: recipient.email, ...channels });
   }
   return plan;
 }
