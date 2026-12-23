@@ -69,6 +69,15 @@ export default function ColdEmailArticle() {
         Identify yourself and include a way to unsubscribe that works for at least 30 days.
       </p>
 
+      <h2 id="other-channels">WhatsApp, calls and social messages</h2>
+      <p>
+        Scout can open a WhatsApp chat, an Instagram page or a Facebook page with your message ready, but you still
+        press send yourself. These channels have their own rules. Many countries limit unsolicited marketing calls
+        and texts more tightly than email, and WhatsApp may block numbers that message strangers in bulk. Use them
+        for a single, relevant message to a number or page the business publishes for customers, and stop as soon as
+        they ask.
+      </p>
+
       <h2 id="do-not-contact">Your do not contact list</h2>
       <p>
         Each workspace keeps a do not contact list under Settings, Outreach. Add an email address, a whole domain or
