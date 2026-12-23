@@ -124,7 +124,7 @@ export function NotificationBell({ initial }: { initial: Inbox }) {
             {inbox.items.map((item) => (
               <li key={item.id} className="group relative">
                 <Link
-                  href={(item.href ?? routes.overview) as never}
+                  href={item.href ?? routes.overview}
                   onClick={() => {
                     if (!item.read) markRead(item.id);
                     setOpen(false);
