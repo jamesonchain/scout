@@ -10,7 +10,8 @@ export async function register() {
 
   Sentry.init({
     dsn,
-    environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
+    // Netlify's deploy context (production, deploy-preview, branch-deploy).
+    environment: process.env.CONTEXT ?? process.env.NODE_ENV,
     tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1,
     dataCollection: { userInfo: false, cookies: false },
   });
