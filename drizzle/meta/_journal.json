@@ -78,6 +78,13 @@
       "when": 1798013103858,
       "tag": "0010_manual_costs",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798014173474,
+      "tag": "0011_rate_limits",
+      "breakpoints": true
     }
   ]
 }
