@@ -15,6 +15,19 @@ test.describe("auth", () => {
     await expect(page.getByLabel("Work email")).toBeVisible();
   });
 
+  test("signup offers the same methods and links back to sign in", async ({ page }) => {
+    await page.goto("/signup?next=%2Fpipeline");
+    await expect(page.getByRole("heading", { name: "Create your Scout account" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continue with GitHub" })).toBeVisible();
+    await page.getByRole("link", { name: "Sign in" }).last().click();
+    await expect(page).toHaveURL(/\/login\?next=%2Fpipeline$/);
+  });
+
+  test("a provider without a verified email explains what to do", async ({ page }) => {
+    await page.goto("/signup?error=email_not_found");
+    await expect(page.locator("#login-error")).toContainText("verified email");
+  });
+
   test("an invalid email is rejected before sending", async ({ page }) => {
     await page.goto("/login");
     await page.getByLabel("Work email").fill("not-an-email");
