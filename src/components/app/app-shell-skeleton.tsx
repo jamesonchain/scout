@@ -1,3 +1,4 @@
+import { Logo } from "@/components/brand/logo";
 import { ListSkeleton } from "@/components/states/list-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -7,10 +8,11 @@ export function AppShellSkeleton() {
     <div className="flex min-h-svh" aria-busy="true">
       <span className="sr-only">Loading Scout</span>
       <div className="hidden w-60 shrink-0 flex-col gap-4 border-r bg-sidebar p-3 md:flex">
-        <div className="flex items-center gap-2 p-1">
-          <Skeleton className="size-6" />
-          <Skeleton className="h-4 w-28" />
+        {/* The logo is known before anything loads, so it shows straight away. */}
+        <div className="flex h-8 items-center px-2">
+          <Logo size={20} />
         </div>
+        <Skeleton className="h-12 w-full" />
         <div className="flex flex-col gap-2 pt-2">
           <Skeleton className="h-7 w-full" />
           <Skeleton className="h-7 w-full" />
