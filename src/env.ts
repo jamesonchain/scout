@@ -31,6 +31,8 @@ const envSchema = z.object({
   NEXT_PUBLIC_APP_URL: required(z.url()),
 
   // Optional for now
+  GITHUB_CLIENT_ID: optional(str()),
+  GITHUB_CLIENT_SECRET: optional(str()),
   CONTEXT_DEV_API_KEY: optional(str()),
   PAGESPEED_API_KEY: optional(str()),
   AI_API_KEY: optional(str()),

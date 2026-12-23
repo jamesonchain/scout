@@ -44,6 +44,12 @@ describe("parseEnv", () => {
     );
   });
 
+  it("leaves GitHub sign in unset when its keys are blank", () => {
+    const env = parseEnv({ ...valid, GITHUB_CLIENT_ID: "", GITHUB_CLIENT_SECRET: " " });
+    expect(env.GITHUB_CLIENT_ID).toBeUndefined();
+    expect(env.GITHUB_CLIENT_SECRET).toBeUndefined();
+  });
+
   it("rejects an unknown Polar server", () => {
     expect(() => parseEnv({ ...valid, POLAR_SERVER: "live" })).toThrowError(/POLAR_SERVER/);
   });
