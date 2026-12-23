@@ -16,6 +16,7 @@ export * from "./deals";
 export * from "./reports";
 export * from "./proposals";
 export * from "./email-drafts";
+export * from "./message-drafts";
 export * from "./orders";
 export * from "./credit-ledger";
 export * from "./webhook-events";
