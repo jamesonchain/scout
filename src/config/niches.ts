@@ -92,3 +92,12 @@ export function matchNiche(input: string): Niche | null {
 export function osmTagsForNiche(niche: string): readonly OsmTag[] {
   return matchNiche(niche)?.osm ?? [];
 }
+
+/** What the niche field's hint says about how Scout will read what was typed. */
+export function nicheHint(input: string): string {
+  if (input.trim().length < 2) return "The kind of business you want to pitch. Pick one from the list or type your own.";
+  const niche = matchNiche(input);
+  if (!niche) return "Not in Scout’s list, so Scout looks for it in business names.";
+  if (niche.label.toLowerCase() === input.trim().toLowerCase()) return "Scout searches map listings in this category.";
+  return `Matched to ${niche.label}: Scout searches map listings in that category.`;
+}

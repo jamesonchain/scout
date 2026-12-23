@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NICHES, matchNiche, osmTagsForNiche } from "./niches";
+import { NICHES, matchNiche, nicheHint, osmTagsForNiche } from "./niches";
 import { SUGGESTED_NICHES } from "./onboarding";
 
 describe("osmTagsForNiche", () => {
@@ -52,5 +52,20 @@ describe("osmTagsForNiche", () => {
 
   it("has unique ids", () => {
     expect(new Set(NICHES.map((n) => n.id)).size).toBe(NICHES.length);
+  });
+});
+
+describe("nicheHint", () => {
+  it("invites a choice before anything is typed", () => {
+    expect(nicheHint("")).toMatch(/Pick one from the list/);
+  });
+
+  it("names the category a free text niche maps to", () => {
+    expect(nicheHint("emergency plumbing")).toBe("Matched to Plumbers: Scout searches map listings in that category.");
+    expect(nicheHint("Plumbers")).toBe("Scout searches map listings in this category.");
+  });
+
+  it("says unmapped niches are matched on names", () => {
+    expect(nicheHint("Escape rooms")).toMatch(/business names/);
   });
 });
