@@ -7,6 +7,7 @@ import {
   pgTable,
   real,
   text,
+  timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { id, timestamps } from "./_columns";
@@ -55,6 +56,8 @@ export const businesses = pgTable(
     source: businessSourceEnum().notNull(),
     sourceId: text(),
     raw: jsonb(),
+    /** When the website was last read for contacts. Contacts are reused for 14 days. */
+    enrichedAt: timestamp({ withTimezone: true }),
     ...timestamps,
   },
   (t) => [
