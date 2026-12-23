@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { businesses, leadEvents, leads, scans } from "@/db/schema";
+import { capForDev } from "@/config/dev-cap";
 import { MAX_BULK_SCAN } from "@/config/scan";
 import { normalizeWebsite } from "@/lib/domain";
 import { unlockLeads } from "@/server/credits/ledger";
@@ -28,7 +29,7 @@ export async function requestLeadScans(input: {
   leadIds: string[];
   actorId?: string | null;
 }): Promise<ScanRequestResult> {
-  const leadIds = [...new Set(input.leadIds)].slice(0, MAX_BULK_SCAN);
+  const leadIds = [...new Set(input.leadIds)].slice(0, capForDev(MAX_BULK_SCAN));
   if (leadIds.length === 0) return { ok: true, outcomes: [], charged: 0 };
 
   const rows = await db
