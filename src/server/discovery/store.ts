@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { businesses } from "@/db/schema/businesses";
 import { leadEvents } from "@/db/schema/lead-events";
@@ -7,6 +7,7 @@ import { leads } from "@/db/schema/leads";
 import { searchResults } from "@/db/schema/search-results";
 import { searches } from "@/db/schema/searches";
 import { distanceKm } from "@/lib/geo";
+import { businessFingerprint } from "./identity";
 import type { DiscoveryResult } from "./pipeline";
 
 /** `coalesce(excluded.col, businesses.col)`: fresh data wins, gaps keep old data. */
@@ -14,7 +15,8 @@ const fresh = (column: string) => sql.raw(`coalesce(excluded.${column}, "busines
 
 /**
  * Saves a finished discovery run in one transaction:
- * 1. upserts every business into the global cache by domain,
+ * 1. upserts every business into the global cache, by domain or, without a
+ *    website, by fingerprint,
  * 2. creates a lead for each business the workspace does not have yet,
  * 3. links all found leads to the search in result order,
  * 4. marks the search completed with its counts.
@@ -29,59 +31,97 @@ export async function saveDiscoveryResults(input: {
   const found = result.businesses;
 
   return db.transaction(async (tx) => {
-    let businessIds = new Map<string, string>();
-    if (found.length > 0) {
-      const rows = await tx
-        .insert(businesses)
-        .values(
-          found.map((b) => ({
-            name: b.name,
-            domain: b.domain,
-            website: b.website,
-            phone: b.phone,
-            email: b.email,
-            address: b.address,
-            city: b.city,
-            region: b.region,
-            postalCode: b.postalCode,
-            country: b.country,
-            latitude: b.latitude,
-            longitude: b.longitude,
-            category: b.category,
-            rating: b.rating,
-            reviewCount: b.reviewCount,
-            source: b.source,
-            sourceId: b.sourceId,
-            raw: b.raw,
-          })),
-        )
-        .onConflictDoUpdate({
-          target: businesses.domain,
-          set: {
-            // Maps names are authoritative; otherwise keep a name unless it is just the domain.
-            name: sql`case when excluded.raw ? 'placeId' or ${businesses.name} = ${businesses.domain} then excluded.name else ${businesses.name} end`,
-            website: sql`excluded.website`,
-            phone: fresh("phone"),
-            email: fresh("email"),
-            address: fresh("address"),
-            city: fresh("city"),
-            region: fresh("region"),
-            postalCode: fresh("postal_code"),
-            country: fresh("country"),
-            latitude: fresh("latitude"),
-            longitude: fresh("longitude"),
-            category: fresh("category"),
-            rating: fresh("rating"),
-            reviewCount: fresh("review_count"),
-            raw: sql`coalesce(${businesses.raw}, '{}'::jsonb) || coalesce(excluded.raw, '{}'::jsonb)`,
-            updatedAt: new Date(),
-          },
-        })
-        .returning({ id: businesses.id, domain: businesses.domain });
-      businessIds = new Map(rows.map((r) => [r.domain!, r.id]));
+    // Each found business, by its position in `found`, maps to its row in the cache.
+    const businessIdAt = new Map<number, string>();
+    const values = found.map((b) => ({
+      name: b.name,
+      domain: b.domain,
+      website: b.website,
+      fingerprint: b.domain ? null : businessFingerprint(b),
+      phone: b.phone,
+      email: b.email,
+      address: b.address,
+      city: b.city,
+      region: b.region,
+      postalCode: b.postalCode,
+      country: b.country,
+      countryCode: b.countryCode ?? result.location.countryCode,
+      latitude: b.latitude,
+      longitude: b.longitude,
+      category: b.category,
+      rating: b.rating,
+      reviewCount: b.reviewCount,
+      socials: b.socials?.length ? b.socials : null,
+      source: b.source,
+      sourceId: b.sourceId,
+      raw: b.raw,
+    }));
+    const refresh = {
+      // Maps names are authoritative; otherwise keep a name unless it is just the domain.
+      name: sql`case when excluded.raw ? 'placeId' or ${businesses.name} = ${businesses.domain} then excluded.name else ${businesses.name} end`,
+      website: sql`coalesce(excluded.website, ${businesses.website})`,
+      phone: fresh("phone"),
+      email: fresh("email"),
+      address: fresh("address"),
+      city: fresh("city"),
+      region: fresh("region"),
+      postalCode: fresh("postal_code"),
+      country: fresh("country"),
+      countryCode: fresh("country_code"),
+      latitude: fresh("latitude"),
+      longitude: fresh("longitude"),
+      category: fresh("category"),
+      rating: fresh("rating"),
+      reviewCount: fresh("review_count"),
+      socials: fresh("socials"),
+      raw: sql`coalesce(${businesses.raw}, '{}'::jsonb) || coalesce(excluded.raw, '{}'::jsonb)`,
+      updatedAt: new Date(),
+    };
+
+    // A business first cached without a website (by fingerprint) that now
+    // shows one becomes the website's row, so it is not cached twice.
+    const upgrades = found.flatMap((b) => {
+      const print = b.domain ? businessFingerprint(b) : null;
+      return print ? [{ print, domain: b.domain!, website: b.website }] : [];
+    });
+    for (const upgrade of upgrades) {
+      await tx
+        .update(businesses)
+        .set({ domain: upgrade.domain, website: upgrade.website, fingerprint: null, updatedAt: new Date() })
+        .where(
+          and(
+            eq(businesses.fingerprint, upgrade.print),
+            isNull(businesses.domain),
+            sql`not exists (select 1 from ${businesses} b2 where b2.domain = ${upgrade.domain})`,
+          ),
+        );
     }
 
-    const ids = [...businessIds.values()];
+    const withDomain = values.flatMap((v, i) => (v.domain ? [{ v, i }] : []));
+    if (withDomain.length > 0) {
+      const rows = await tx
+        .insert(businesses)
+        .values(withDomain.map(({ v }) => v))
+        .onConflictDoUpdate({ target: businesses.domain, set: refresh })
+        .returning({ id: businesses.id, domain: businesses.domain });
+      const byDomain = new Map(rows.map((r) => [r.domain!, r.id]));
+      for (const { v, i } of withDomain) businessIdAt.set(i, byDomain.get(v.domain!)!);
+    }
+
+    // Without a website the fingerprint is the key; a business with no name or nothing to pin it to is skipped.
+    const withPrint = values.flatMap((v, i) => (!v.domain && v.fingerprint ? [{ v, i }] : []));
+    if (withPrint.length > 0) {
+      const unique = [...new Map(withPrint.map((entry) => [entry.v.fingerprint!, entry])).values()];
+      const rows = await tx
+        .insert(businesses)
+        .values(unique.map(({ v }) => v))
+        .onConflictDoUpdate({ target: businesses.fingerprint, set: refresh })
+        .returning({ id: businesses.id, fingerprint: businesses.fingerprint });
+      const byPrint = new Map(rows.map((r) => [r.fingerprint!, r.id]));
+      for (const { v, i } of withPrint) businessIdAt.set(i, byPrint.get(v.fingerprint!)!);
+    }
+
+    const ids = [...new Set(businessIdAt.values())];
     const created =
       ids.length > 0
         ? await tx
@@ -107,7 +147,7 @@ export async function saveDiscoveryResults(input: {
     const leadByBusiness = new Map(workspaceLeads.map((l) => [l.businessId, l.id]));
 
     const links = found.flatMap((b, rank) => {
-      const businessId = businessIds.get(b.domain);
+      const businessId = businessIdAt.get(rank);
       const leadId = businessId ? leadByBusiness.get(businessId) : undefined;
       if (!leadId) return [];
       const distance =

@@ -1,5 +1,5 @@
 import type { ContextDevClient } from "@/server/providers/context-dev";
-import { dedupeByDomain, filterByRadius } from "./dedupe";
+import { dedupeBusinesses, filterByRadius } from "./dedupe";
 import { normalizeGooglePlaces } from "./normalize/google-maps";
 import { normalizeOverpassElements } from "./normalize/overpass";
 import { normalizeSearchResults } from "./normalize/search";
@@ -120,7 +120,7 @@ export async function discoverBusinesses(query: DiscoveryQuery, deps: DiscoveryD
 
   await deps.onProgress(80, "Removing duplicates");
   const inRadius = filterByRadius([...maps.businesses, ...web.businesses, ...osm.businesses], location, query.radiusKm);
-  const businesses = dedupeByDomain(inRadius, location).slice(0, maxResults);
+  const businesses = dedupeBusinesses(inRadius, location).slice(0, maxResults);
 
   const sourceCounts: Record<string, number> = {};
   for (const b of businesses) sourceCounts[b.via] = (sourceCounts[b.via] ?? 0) + 1;

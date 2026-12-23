@@ -1,3 +1,4 @@
+import type { BusinessSocial } from "@/db/schema/businesses";
 import type { BBox, LatLng } from "@/lib/geo";
 
 /** Where a discovered business came from. Matches `business_source`. */
@@ -20,12 +21,15 @@ export type GeocodedLocation = LatLng & {
   kind: PlaceKind;
 };
 
-/** A business normalized from any source, always with a website. */
+/**
+ * A business normalized from any source. Businesses without a website are
+ * leads too (they need one most), so domain and website can be null.
+ */
 export type DiscoveredBusiness = {
   name: string;
-  /** Registrable domain, the dedupe key, e.g. "smithplumbing.com". */
-  domain: string;
-  website: string;
+  /** Registrable domain, e.g. "smithplumbing.com". Null when the business lists no website. */
+  domain: string | null;
+  website: string | null;
   phone: string | null;
   email: string | null;
   address: string | null;
@@ -33,11 +37,15 @@ export type DiscoveredBusiness = {
   region: string | null;
   postalCode: string | null;
   country: string | null;
+  /** ISO 3166-1 alpha-2, upper case, when the source gives it. */
+  countryCode?: string | null;
   latitude: number | null;
   longitude: number | null;
   category: string | null;
   rating: number | null;
   reviewCount: number | null;
+  /** Social profiles the listing gives. */
+  socials?: BusinessSocial[];
   source: DiscoverySource;
   /** The source's own id, e.g. a Google place id or "node/123". */
   sourceId: string;

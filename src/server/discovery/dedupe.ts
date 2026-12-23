@@ -1,10 +1,13 @@
 import { type LatLng, distanceKm, isWithinRadius } from "@/lib/geo";
+import { groupSameBusinesses } from "./identity";
 import type { DiscoveredBusiness } from "./types";
 
 /** Richer sources first: Maps has ratings and coordinates, search has neither. */
 const VIA_RANK: Record<DiscoveredBusiness["via"], number> = { maps: 0, osm: 1, search: 2 };
 
 const FILLABLE = [
+  "domain",
+  "website",
   "phone",
   "email",
   "address",
@@ -12,6 +15,7 @@ const FILLABLE = [
   "region",
   "postalCode",
   "country",
+  "countryCode",
   "latitude",
   "longitude",
   "category",
@@ -42,32 +46,30 @@ export function filterByRadius(
 }
 
 /**
- * One business per domain. The best record wins (Maps over OSM over search,
- * then the location nearest the search center for multi location brands);
- * its empty fields are filled from the other records. Results are ordered by
- * distance, with businesses that have no location last.
+ * One record per business: listings with the same website, or the same name
+ * with the same phone, address or spot, are merged. The best record wins
+ * (Maps over OSM over search, then the location nearest the search center
+ * for multi location brands); its empty fields, including a missing
+ * website, are filled from the others, and socials are combined. Results
+ * are ordered by distance, with businesses that have no location last.
  */
-export function dedupeByDomain(businesses: DiscoveredBusiness[], center: LatLng | null): DiscoveredBusiness[] {
-  const groups = new Map<string, DiscoveredBusiness[]>();
-  for (const b of businesses) {
-    const group = groups.get(b.domain);
-    if (group) group.push(b);
-    else groups.set(b.domain, [b]);
-  }
-
+export function dedupeBusinesses(businesses: DiscoveredBusiness[], center: LatLng | null): DiscoveredBusiness[] {
   const merged: DiscoveredBusiness[] = [];
-  for (const group of groups.values()) {
+  for (const group of groupSameBusinesses(businesses)) {
     const ranked = [...group].sort(
       (a, b) => VIA_RANK[a.via] - VIA_RANK[b.via] || distanceFrom(center, a) - distanceFrom(center, b),
     );
     const best = { ...ranked[0]! };
     for (const other of ranked.slice(1)) {
       for (const field of FILLABLE) {
-        if (best[field] === null && other[field] !== null) {
+        if ((best[field] ?? null) === null && (other[field] ?? null) !== null) {
           (best as Record<string, unknown>)[field] = other[field];
         }
       }
     }
+    const socials = new Map<string, { type: string; url: string }>();
+    for (const record of ranked) for (const social of record.socials ?? []) if (!socials.has(social.type)) socials.set(social.type, social);
+    if (socials.size > 0) best.socials = [...socials.values()];
     if (ranked.length > 1) {
       best.raw = { ...best.raw, alsoFoundVia: [...new Set(ranked.slice(1).map((r) => r.via))] };
     }

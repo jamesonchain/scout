@@ -8,7 +8,7 @@ describe("normalizeGooglePlaces", () => {
   it("keeps only places with a website", () => {
     expect(fixture.parsed.data.results).toHaveLength(13);
     expect(results).toHaveLength(11);
-    expect(results.every((b) => b.website.startsWith("http"))).toBe(true);
+    expect(results.every((b) => b.website?.startsWith("http"))).toBe(true);
   });
 
   it("normalizes the first place", () => {
@@ -33,7 +33,7 @@ describe("normalizeGooglePlaces", () => {
   });
 
   it("drops tracking parameters from websites", () => {
-    expect(results.some((b) => b.website.includes("utm_"))).toBe(false);
+    expect(results.some((b) => b.website?.includes("utm_"))).toBe(false);
   });
 
   it("drops directory and social websites", () => {
