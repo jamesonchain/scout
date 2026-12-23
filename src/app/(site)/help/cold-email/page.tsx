@@ -69,6 +69,14 @@ export default function ColdEmailArticle() {
         Identify yourself and include a way to unsubscribe that works for at least 30 days.
       </p>
 
+      <h2 id="do-not-contact">Your do not contact list</h2>
+      <p>
+        Each workspace keeps a do not contact list under Settings, Outreach. Add an email address, a whole domain or
+        a phone number. Scout then refuses to write emails for any lead that matches it, so nobody on your team
+        reaches out by mistake. When you log a reply as &ldquo;Not interested&rdquo;, you can add the business to the
+        list in the same step. Only workspace owners and admins can remove an entry.
+      </p>
+
       <h2 id="deliverability">Staying out of spam folders</h2>
       <ul>
         <li>Send a handful of emails a day, not hundreds. Scout is built for careful, personal outreach.</li>
