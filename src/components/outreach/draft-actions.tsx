@@ -4,6 +4,7 @@ import { Check, Copy, Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { gmailComposeUrl, outlookComposeUrl } from "@/lib/outreach/links";
 import { buildMailto } from "@/lib/outreach/mailto";
 
 type Props = {
@@ -42,7 +43,8 @@ function CopyAction({ value, children, label }: { value: string; children: React
 }
 
 /**
- * Copy the subject or the email, or open it in the user's own mail app.
+ * Copy the subject, the email or the address, or open it in the user's own
+ * mail app, Gmail or Outlook on the web.
  * Scout never sends email on the user's behalf.
  */
 export function DraftActions({ subject, body, recipient, label, onOpenEmail }: Props) {
@@ -54,6 +56,11 @@ export function DraftActions({ subject, body, recipient, label, onOpenEmail }: P
       <CopyAction value={body} label={`Copy the ${label}`}>
         Email
       </CopyAction>
+      {recipient ? (
+        <CopyAction value={recipient} label={`Copy the address for the ${label}`}>
+          Address
+        </CopyAction>
+      ) : null}
       <Button asChild size="sm">
         <a
           href={buildMailto({ to: recipient, subject, body })}
@@ -62,6 +69,28 @@ export function DraftActions({ subject, body, recipient, label, onOpenEmail }: P
         >
           <Mail aria-hidden="true" />
           Open in email app
+        </a>
+      </Button>
+      <Button asChild size="sm" variant="outline">
+        <a
+          href={gmailComposeUrl({ to: recipient, subject, body })}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open the ${label} in Gmail (opens in a new tab)`}
+          onClick={onOpenEmail}
+        >
+          Gmail
+        </a>
+      </Button>
+      <Button asChild size="sm" variant="outline">
+        <a
+          href={outlookComposeUrl({ to: recipient, subject, body })}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open the ${label} in Outlook (opens in a new tab)`}
+          onClick={onOpenEmail}
+        >
+          Outlook
         </a>
       </Button>
     </div>
