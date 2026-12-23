@@ -14,7 +14,7 @@ const STEPS = [
   },
   {
     title: "Send the report, track the deal",
-    body: "Share a report in the business's own colors, send a drafted email from your own inbox, and move the deal to won.",
+    body: "Share a report in the business's own colors, send the drafted pitch from your own inbox or WhatsApp, and move the deal to won.",
   },
 ] as const;
 
