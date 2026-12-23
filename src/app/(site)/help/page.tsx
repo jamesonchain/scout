@@ -62,7 +62,7 @@ export default function HelpPage() {
           <a href={`mailto:${siteConfig.supportEmail}`} className="font-medium text-foreground underline underline-offset-4">
             {siteConfig.supportEmail}
           </a>{" "}
-          and a person will answer, usually within one working day.
+          and a person will answer.
         </p>
       </section>
       <JsonLd
