@@ -13,6 +13,7 @@ import { NoWebsiteBadge } from "@/components/leads/no-website-badge";
 import { NoWebsiteSummary } from "@/components/leads/no-website-summary";
 import { IssuesList } from "@/components/leads/issues-list";
 import { LeadNotes } from "@/components/leads/lead-notes";
+import { OutreachLog } from "@/components/outreach/outreach-log";
 import { OutreachPanel } from "@/components/outreach/outreach-panel";
 import { LeadPipelinePanel } from "@/components/pipeline/lead-pipeline-panel";
 import { ReportPanel } from "@/components/reports/report-panel";
@@ -30,6 +31,7 @@ import { env } from "@/env";
 import { getAi } from "@/server/ai";
 import { getLeadDetail } from "@/server/leads/queries";
 import { findDoNotContactBlock } from "@/server/outreach/do-not-contact";
+import { listOutreachLog } from "@/server/outreach/log";
 import { getLeadOutreach } from "@/server/outreach/queries";
 import { getLeadDeal } from "@/server/pipeline/queries";
 import { getLatestLeadReport } from "@/server/reports/queries";
@@ -53,7 +55,10 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     getLeadDeal(workspace.id, id),
   ]);
   if (!lead) notFound();
-  const blocked = await findDoNotContactBlock(workspace.id, lead.business.id);
+  const [blocked, outreachLog] = await Promise.all([
+    findDoNotContactBlock(workspace.id, lead.business.id),
+    listOutreachLog(workspace.id, id),
+  ]);
 
   const { business, scan, brandKit } = lead;
   if (scan?.status === "queued") await rescueQueuedScan(scan.id, workspace.id);
@@ -101,6 +106,21 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               }
             : null
         }
+      />
+      <h3 className="pt-2 text-sm font-medium">Outreach log</h3>
+      <OutreachLog
+        leadId={lead.lead.id}
+        today={now.toISOString().slice(0, 10)}
+        blockValue={recipient ?? business.domain}
+        entries={outreachLog.map((entry) => ({
+          id: entry.id,
+          channel: entry.channel,
+          status: entry.status,
+          note: entry.note,
+          when: formatRelativeTime(entry.createdAt, now),
+          followUp: entry.followUpAt ? nextStepDate.format(entry.followUpAt) : null,
+          actorName: entry.actorName,
+        }))}
       />
     </section>
   );
