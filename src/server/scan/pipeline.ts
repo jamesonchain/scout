@@ -9,6 +9,7 @@ import { scoreScan } from "./scoring";
 import type {
   BrandData,
   HtmlSignals,
+  ListingSignals,
   LinkCheckResult,
   PageSpeedResult,
   ScoreResult,
@@ -72,7 +73,7 @@ const encoder = new TextEncoder();
  * ScanError only when nothing at all could be loaded.
  */
 export async function runScanPipeline(
-  input: { scanId: string; url: string; domain: string },
+  input: { scanId: string; url: string; domain: string; listing?: ListingSignals | null },
   deps: ScanDeps,
 ): Promise<ScanOutput> {
   const { step } = deps;
@@ -207,6 +208,7 @@ export async function runScanPipeline(
     security: measured.security,
     links: measured.links,
     now: deps.now(),
+    listing: input.listing ?? null,
   });
 
   return {
