@@ -28,8 +28,8 @@ export default function Home() {
       <HomeHero />
       <DemoSection />
       <HowItWorks />
-      <SamplesSection />
       <FeaturesSection />
+      <SamplesSection />
       <PricingSection />
       <section id="faq" aria-labelledby="home-faq-heading" className="border-t">
         <Container size="md" className="flex flex-col gap-8 py-16 sm:py-24">
