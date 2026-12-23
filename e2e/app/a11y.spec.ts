@@ -20,6 +20,7 @@ const pages: Record<string, string> = {
   profile: "/settings/profile",
   team: "/settings/team",
   branding: "/settings/branding",
+  outreach: "/settings/outreach",
   billing: "/settings/billing",
 };
 
