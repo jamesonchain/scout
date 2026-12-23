@@ -1,7 +1,4 @@
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
-import { Prose } from "@/components/help/prose";
-import { Container } from "@/components/layout/container";
+import { HelpArticle } from "@/components/help/help-article";
 import { routes } from "@/config/routes";
 import { getHelpArticle } from "@/content/help/articles";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -14,96 +11,78 @@ export const metadata = pageMetadata({
   path: routes.helpArticle(article.slug),
 });
 
-const updated = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(article.updated));
-
 export default function ColdEmailArticle() {
   return (
-    <Container size="sm" className="flex flex-col gap-8 py-16 sm:py-24">
-      <Link
-        href={routes.help}
-        className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Help center
-      </Link>
-      <header className="flex flex-col gap-3">
-        <p className="text-sm font-medium text-brand-text">{article.category}</p>
-        <h1 className="text-3xl font-semibold tracking-tight">{article.title}</h1>
-        <p className="text-muted-foreground">{article.description}</p>
-        <p className="text-xs text-muted-foreground">Updated {updated}</p>
-      </header>
+    <HelpArticle article={article}>
+      <p>
+        Scout writes your outreach emails, but it never sends them. You send each one yourself, from your own inbox,
+        to one business at a time. That keeps you in control and keeps your emails personal, which is what both the
+        law and spam filters reward. It also means you are the sender, so the rules below are yours to follow.
+      </p>
 
-      <Prose>
-        <p>
-          Scout writes your outreach emails, but it never sends them. You send each one yourself, from your own inbox,
-          to one business at a time. That keeps you in control and keeps your emails personal, which is what both the
-          law and spam filters reward. It also means you are the sender, so the rules below are yours to follow.
-        </p>
+      <h2 id="everywhere">The rules that apply almost everywhere</h2>
+      <ul>
+        <li>
+          <strong>Be honest about who you are.</strong> Send from your real name and address. Use a subject line
+          that matches what the email says.
+        </li>
+        <li>
+          <strong>Give an easy way out.</strong> Every draft Scout writes ends with a line inviting the reader to
+          reply &ldquo;no thanks&rdquo;. Keep it.
+        </li>
+        <li>
+          <strong>Respect a no straight away.</strong> Keep a list of everyone who asked you to stop and never
+          email them again, from any address.
+        </li>
+        <li>
+          <strong>Put a postal address in your signature.</strong> A business or PO box address is fine.
+        </li>
+        <li>
+          <strong>Email business addresses only.</strong> Use the address the business publishes on its own
+          website or listing, such as <code>info@</code> or <code>hello@</code>. Do not hunt down personal
+          addresses.
+        </li>
+      </ul>
 
-        <h2 id="everywhere">The rules that apply almost everywhere</h2>
-        <ul>
-          <li>
-            <strong>Be honest about who you are.</strong> Send from your real name and address. Use a subject line
-            that matches what the email says.
-          </li>
-          <li>
-            <strong>Give an easy way out.</strong> Every draft Scout writes ends with a line inviting the reader to
-            reply &ldquo;no thanks&rdquo;. Keep it.
-          </li>
-          <li>
-            <strong>Respect a no straight away.</strong> Keep a list of everyone who asked you to stop and never
-            email them again, from any address.
-          </li>
-          <li>
-            <strong>Put a postal address in your signature.</strong> A business or PO box address is fine.
-          </li>
-          <li>
-            <strong>Email business addresses only.</strong> Use the address the business publishes on its own
-            website or listing, such as <code>info@</code> or <code>hello@</code>. Do not hunt down personal
-            addresses.
-          </li>
-        </ul>
+      <h2 id="by-country">What changes by country</h2>
+      <h3>United States (CAN-SPAM)</h3>
+      <p>
+        You may email a business without asking first, as long as the email is truthful, includes your postal
+        address and a clear way to opt out, and you honour opt-outs within 10 business days.
+      </p>
+      <h3>Canada (CASL)</h3>
+      <p>
+        Canada requires consent. Consent is implied when a business publishes its email address openly, does not
+        say it refuses unsolicited email, and your message is relevant to its work. A note about its website fits
+        that. Identify yourself, include contact details and an unsubscribe option.
+      </p>
+      <h3>United Kingdom and the EU (PECR and GDPR)</h3>
+      <p>
+        In the UK you may email limited companies and other corporate bodies with an opt-out in every message. Sole
+        traders and partnerships count as individuals and need consent first. Across the EU the rules vary by
+        country; many treat business email like the UK. Under GDPR, tell people where you found their address if
+        they ask, and delete their details when asked.
+      </p>
+      <h3>Australia (Spam Act)</h3>
+      <p>
+        Consent can be inferred when a business publishes its address and your message relates to its business.
+        Identify yourself and include a way to unsubscribe that works for at least 30 days.
+      </p>
 
-        <h2 id="by-country">What changes by country</h2>
-        <h3>United States (CAN-SPAM)</h3>
-        <p>
-          You may email a business without asking first, as long as the email is truthful, includes your postal
-          address and a clear way to opt out, and you honour opt-outs within 10 business days.
-        </p>
-        <h3>Canada (CASL)</h3>
-        <p>
-          Canada requires consent. Consent is implied when a business publishes its email address openly, does not
-          say it refuses unsolicited email, and your message is relevant to its work. A note about its website fits
-          that. Identify yourself, include contact details and an unsubscribe option.
-        </p>
-        <h3>United Kingdom and the EU (PECR and GDPR)</h3>
-        <p>
-          In the UK you may email limited companies and other corporate bodies with an opt-out in every message. Sole
-          traders and partnerships count as individuals and need consent first. Across the EU the rules vary by
-          country; many treat business email like the UK. Under GDPR, tell people where you found their address if
-          they ask, and delete their details when asked.
-        </p>
-        <h3>Australia (Spam Act)</h3>
-        <p>
-          Consent can be inferred when a business publishes its address and your message relates to its business.
-          Identify yourself and include a way to unsubscribe that works for at least 30 days.
-        </p>
+      <h2 id="deliverability">Staying out of spam folders</h2>
+      <ul>
+        <li>Send a handful of emails a day, not hundreds. Scout is built for careful, personal outreach.</li>
+        <li>Read and edit each draft before you send it. A sentence in your own words goes a long way.</li>
+        <li>Stop after the two follow ups. If someone does not reply after three emails, move on.</li>
+        <li>Send from a domain you own, with SPF, DKIM and DMARC set up by your email provider.</li>
+        <li>Do not attach files. Link to the audit report instead; it is already in every draft.</li>
+      </ul>
 
-        <h2 id="deliverability">Staying out of spam folders</h2>
-        <ul>
-          <li>Send a handful of emails a day, not hundreds. Scout is built for careful, personal outreach.</li>
-          <li>Read and edit each draft before you send it. A sentence in your own words goes a long way.</li>
-          <li>Stop after the two follow ups. If someone does not reply after three emails, move on.</li>
-          <li>Send from a domain you own, with SPF, DKIM and DMARC set up by your email provider.</li>
-          <li>Do not attach files. Link to the audit report instead; it is already in every draft.</li>
-        </ul>
-
-        <h2 id="not-advice">This is not legal advice</h2>
-        <p>
-          This page is a plain summary to help you start well. Laws change and details depend on where you and the
-          business are. If you are unsure, check with a local adviser before you send.
-        </p>
-      </Prose>
-    </Container>
+      <h2 id="not-advice">This is not legal advice</h2>
+      <p>
+        This page is a plain summary to help you start well. Laws change and details depend on where you and the
+        business are. If you are unsure, check with a local adviser before you send.
+      </p>
+    </HelpArticle>
   );
 }
