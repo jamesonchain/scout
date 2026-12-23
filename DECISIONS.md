@@ -553,3 +553,7 @@ pushed immediately.
 - **Saved per user, not per workspace.** A layout follows its user across workspaces and is stored as a list of widgets with sizes, read defensively so a widget removed in a later release is skipped. No saved row means the default layout. Changes save 0.4 seconds after the last one, so a burst of moves is one write.
 - **Recent searches left the overview.** The Searches page and the command menu already list them, and the dashboard holds the widgets asked for.
 - **Native home screen widgets are out of scope.** Widgets on a phone's or computer's home screen (iOS WidgetKit, Android App Widgets, Windows widgets) can only come from a native app. Scout is a web app installed as a PWA, which browsers don't let draw home screen widgets. Push notifications and the installed app cover the "glance without opening Scout" need for now.
+
+## Stage 13: lead engine
+
+- **OpenStreetMap is the main source because it is free and worldwide.** Nominatim turns the place into a point and a box (one request a second, Scout's own User-Agent, cached for 30 days by query). Overpass returns businesses for the niche's OSM tags. Its coverage varies: dense in much of Europe, thin in parts of the US and Africa, so any part of the area with fewer than six businesses also asks Context.dev's map listings, which cost a little and are logged in usage_costs. The public Overpass servers are busy at times; each one is retried with backoff (1 s, then 2 s) before the next is tried, all inside a 45 second budget so a job step stays under Netlify's limit.
