@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
+import { NavigationTracker } from "@/components/navigation/navigation-tracker";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -45,6 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <TooltipProvider delayDuration={300}>
             {children}
             <Toaster />
+            <Suspense fallback={null}>
+              <NavigationTracker />
+            </Suspense>
           </TooltipProvider>
         </ThemeProvider>
       </body>
