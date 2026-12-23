@@ -8,9 +8,9 @@
 
 /** Columns with a set width, in px. */
 export const FIXED_WIDTHS: Record<string, number> = {
-  select: 44,
+  select: 40,
   opportunityScore: 204,
-  rating: 108,
+  rating: 100,
   reviewCount: 92,
   phone: 160,
   email: 220,
@@ -20,9 +20,9 @@ export const FIXED_WIDTHS: Record<string, number> = {
 
 /** Columns that grow: their minimum in px and their share of the spare width. */
 export const FLEX_WIDTHS: Record<string, { min: number; share: number }> = {
-  name: { min: 200, share: 5 },
-  category: { min: 132, share: 3 },
-  city: { min: 104, share: 2 },
+  name: { min: 190, share: 5 },
+  category: { min: 150, share: 3 },
+  city: { min: 116, share: 2 },
 };
 
 export type ColumnLayout = {
