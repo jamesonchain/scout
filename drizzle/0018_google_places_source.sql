@@ -1,0 +1,1 @@
+ALTER TYPE "public"."business_source" ADD VALUE 'google_places';
