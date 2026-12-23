@@ -167,3 +167,21 @@ production.
 4. Look through `public/product/*.webp` (light and dark), commit them with
    the updated `src/content/samples`, push, and let Vercel deploy. Rebuild
    normally (`pnpm build`) before using the local server again.
+
+## 9. The other services
+
+- **R2 (files).** Production should keep screenshots and previews in R2,
+  not Postgres. Create a bucket (for example `scout-files`), connect a
+  custom domain such as `files.scout.example.com` under **Settings →
+  Public access**, and create an API token with Object Read & Write on that
+  bucket. Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
+  `R2_BUCKET` and `R2_PUBLIC_URL` (`https://files.scout.example.com`).
+- **Sentry.** Set `SENTRY_DSN` from the `scout` project and
+  `SENTRY_AUTH_TOKEN` (an organization token) so builds upload source maps.
+- **PostHog.** Set `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST`
+  (`https://eu.i.posthog.com` for an EU project). Events go through
+  `/ingest` on your domain.
+- **Context.dev, PageSpeed and Gemini.** The same keys as development work
+  (`CONTEXT_DEV_API_KEY`, `PAGESPEED_API_KEY`, `AI_API_KEY`, `AI_MODEL`).
+  Check each account's spending limit; every call is recorded in
+  `usage_costs` and shows on `/admin`.
