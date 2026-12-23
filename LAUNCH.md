@@ -23,3 +23,30 @@ Scout uses Neon in Frankfurt; Vercel functions are pinned to `fra1`
    ```
    Both are safe to run again. Run `db:migrate` the same way after any
    future release that adds a migration in `drizzle/`.
+
+## 2. Deploy to Vercel on your domain
+
+1. Import `jamesonchain/scout` in Vercel (framework: Next.js; the defaults
+   are right). Node 24 or later.
+2. In **Settings → Domains**, add `scout.example.com` and create the DNS
+   record Vercel shows. If you also add `www`, redirect it to the apex (or
+   the other way round), so there is one canonical address.
+3. In **Settings → Environment Variables**, for **Production**, add every
+   variable from `.env.example`. These change from development:
+
+   | Variable | Production value |
+   | --- | --- |
+   | `NEXT_PUBLIC_APP_URL` | `https://scout.example.com` (no trailing slash) |
+   | `BETTER_AUTH_URL` | `https://scout.example.com` |
+   | `BETTER_AUTH_SECRET` | a new secret: `openssl rand -base64 32` |
+   | `DATABASE_URL` | the production pooled URL from step 1 |
+   | `ADMIN_EMAILS` | your own address(es), comma separated |
+   | `POLAR_*` | from step 3 |
+   | `EMAIL_FROM` | an address on the domain verified in step 4 |
+   | `SENTRY_AUTH_TOKEN` | a Sentry org token, so source maps upload |
+
+   `NEXT_PUBLIC_APP_URL` is built into the pages: after changing it,
+   redeploy. Every canonical tag, share image, sitemap entry, report and
+   proposal link comes from it.
+4. Deploy. The build runs typecheck and fails on a missing required
+   variable, naming it.
