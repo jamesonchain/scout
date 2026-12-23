@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoMark } from "@/components/brand/logo";
+import { Logo } from "@/components/brand/logo";
 import { siteConfig } from "@/config/site";
 
 type Props = {
@@ -44,8 +44,15 @@ export function ReportFooter({ whiteLabel, watermark, agencyName, agencyLogoUrl,
             : "inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
         }
       >
-        <LogoMark className={watermark ? "size-5" : "size-4"} />
-        {watermark ? `Made with ${siteConfig.name}: free website audits` : `Audit by ${siteConfig.name}`}
+        {watermark ? (
+          <>
+            Made with <Logo size={17} /> <span className="font-normal text-muted-foreground">· free website audits</span>
+          </>
+        ) : (
+          <>
+            Audit by <Logo size={13} />
+          </>
+        )}
       </Link>
     </footer>
   );
