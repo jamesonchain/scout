@@ -5,9 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return ogImage({
-    eyebrow: "Terms of service",
-    title: "The terms for using Scout",
-    description: "Accounts, credits, plans, acceptable use and your responsibilities when you email businesses.",
-  });
+  return ogImage({ title: "The terms for using Scout" });
 }
