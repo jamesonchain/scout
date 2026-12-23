@@ -15,9 +15,9 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { MAIN_NAV, SECONDARY_NAV, isActive, type NavItem } from "@/config/navigation";
+import { ADMIN_NAV_ITEM, MAIN_NAV, SECONDARY_NAV, isActive, type NavItem } from "@/config/navigation";
 
-function NavList({ items, pathname }: { items: NavItem[]; pathname: string }) {
+function NavList({ items, pathname }: { items: Omit<NavItem, "shortcut">[]; pathname: string }) {
   return (
     <SidebarMenu>
       {items.map((item) => (
@@ -37,9 +37,12 @@ function NavList({ items, pathname }: { items: NavItem[]; pathname: string }) {
 export function AppSidebar({
   workspaces,
   currentWorkspaceId,
+  isAdmin = false,
 }: {
   workspaces: SwitcherWorkspace[];
   currentWorkspaceId: string;
+  /** Adds the admin area link for people on the admin list. */
+  isAdmin?: boolean;
 }) {
   const pathname = usePathname();
   return (
@@ -55,7 +58,7 @@ export function AppSidebar({
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <NavList items={SECONDARY_NAV} pathname={pathname} />
+        <NavList items={isAdmin ? [ADMIN_NAV_ITEM, ...SECONDARY_NAV] : SECONDARY_NAV} pathname={pathname} />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
