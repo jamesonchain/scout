@@ -121,7 +121,7 @@ export default async function SearchPage({ params }: PageProps<"/searches/[id]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="results-heading" className="text-sm text-muted-foreground">
               <span className="num font-medium text-foreground">{formatNumber(results.length)}</span>{" "}
-              {results.length === 1 ? "business" : "businesses"} with websites, nearest first
+              {results.length === 1 ? "business" : "businesses"}, nearest first
             </h2>
             {unscanned.length > 0 ? (
               <ScanLeadButton leadIds={unscanned.slice(0, MAX_BULK_SCAN).map((r) => r.leadId)}>
