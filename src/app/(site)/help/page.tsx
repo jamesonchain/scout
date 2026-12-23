@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
+import { siteConfig } from "@/config/site";
 import { HELP_ARTICLES } from "@/content/help/articles";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema } from "@/lib/seo/schema";
@@ -51,6 +52,19 @@ export default function HelpPage() {
           </ul>
         </section>
       ))}
+
+      <section aria-labelledby="help-contact" className="flex flex-col gap-2 rounded-lg border bg-muted/40 px-5 py-4">
+        <h2 id="help-contact" className="font-medium">
+          Still need help?
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Email{" "}
+          <a href={`mailto:${siteConfig.supportEmail}`} className="font-medium text-foreground underline underline-offset-4">
+            {siteConfig.supportEmail}
+          </a>{" "}
+          and a person will answer, usually within one working day.
+        </p>
+      </section>
       <JsonLd
         data={breadcrumbSchema([
           { name: "Home", path: routes.home },
