@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import fixture from "../__fixtures__/overpass.json";
 import { ProviderError } from "./http";
-import { OVERPASS_ENDPOINTS, buildOverpassQuery, buildTileQuery, queryOverpass } from "./overpass";
-
-const austin = { lat: 30.2711286, lng: -97.7436995 };
+import { OVERPASS_ENDPOINTS, buildTileQuery, queryOverpass } from "./overpass";
 
 describe("buildTileQuery", () => {
   const tiles = [
@@ -29,32 +27,6 @@ describe("buildTileQuery", () => {
   it("falls back to a name match and escapes user text", () => {
     expect(buildTileQuery("Escape rooms", tiles.slice(0, 1))).toContain('nwr["name"~"escape room",i](');
     expect(buildTileQuery('Bad"]; out; ("x', tiles.slice(0, 1))).toContain(String.raw`["name"~"bad\"\\]; out; \\(\"x",i]`);
-  });
-});
-
-describe("buildOverpassQuery", () => {
-  it("queries mapped tags with a website within the radius", () => {
-    const query = buildOverpassQuery("Plumbers", austin, 10);
-    expect(query).toContain('nwr["craft"="plumber"]["website"](around:10000,30.271129,-97.743700);');
-    expect(query).toContain('nwr["craft"="plumber"]["contact:website"](around:10000,30.271129,-97.743700);');
-    expect(query).toMatch(/^\[out:json\]\[timeout:25\];/);
-    expect(query).toMatch(/out center tags 200;$/);
-  });
-
-  it("includes every tag of a multi tag niche", () => {
-    const query = buildOverpassQuery("Dentists", austin, 5);
-    expect(query).toContain('["amenity"="dentist"]');
-    expect(query).toContain('["healthcare"="dentist"]');
-  });
-
-  it("falls back to a case insensitive name match", () => {
-    expect(buildOverpassQuery("Escape rooms", austin, 5)).toContain('nwr["name"~"escape room",i]["website"]');
-  });
-
-  it("escapes user text so it cannot break out of the query", () => {
-    const query = buildOverpassQuery('Bad"]; out; ("x', austin, 5);
-    // Quotes become \" and regex metacharacters are escaped, then backslashes doubled.
-    expect(query).toContain(String.raw`["name"~"bad\"\\]; out; \\(\"x",i]`);
   });
 });
 

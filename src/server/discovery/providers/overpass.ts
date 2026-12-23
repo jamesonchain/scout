@@ -1,5 +1,5 @@
 import { osmTagsForNiche } from "@/config/niches";
-import type { BBox, LatLng } from "@/lib/geo";
+import type { BBox } from "@/lib/geo";
 import { DISCOVERY_USER_AGENT, type FetchLike, ProviderError } from "./http";
 
 /**
@@ -12,8 +12,6 @@ export const OVERPASS_ENDPOINTS = [
   "https://overpass.kumi.systems/api/interpreter",
 ] as const;
 
-const MAX_ELEMENTS = 200;
-
 /** Escapes a value for use inside an Overpass QL double quoted string. */
 const quote = (value: string) => value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
@@ -23,23 +21,6 @@ const literal = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** "Escape rooms" → "escape room": a loose name match for unmapped niches. */
 function nameStem(niche: string): string {
   return niche.trim().toLowerCase().replace(/(ies)$/, "y").replace(/s$/, "");
-}
-
-/**
- * Builds an Overpass QL query for businesses in a niche within a radius that
- * list a website. Mapped niches use OSM tags; others match on name.
- */
-export function buildOverpassQuery(niche: string, center: LatLng, radiusKm: number): string {
-  const around = `(around:${Math.round(radiusKm * 1000)},${center.lat.toFixed(6)},${center.lng.toFixed(6)})`;
-  const tags = osmTagsForNiche(niche);
-  const filters = tags.length
-    ? tags.map(([key, value]) => `["${quote(key)}"="${quote(value)}"]`)
-    : [`["name"~"${quote(literal(nameStem(niche)))}",i]`];
-
-  const lines = filters.flatMap((filter) =>
-    ["website", "contact:website"].map((site) => `  nwr${filter}["${site}"]${around};`),
-  );
-  return `[out:json][timeout:25];\n(\n${lines.join("\n")}\n);\nout center tags ${MAX_ELEMENTS};`;
 }
 
 /** Most elements one tile query returns; a full answer means the tile is dense. */
