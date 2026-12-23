@@ -66,7 +66,7 @@ function CellValue({ value }: { value: Cell }) {
 export function PlanComparison() {
   const plans = COLUMNS.map((column) => ({ ...column, plan: getPlan(column.id) }));
   return (
-    <div className="overflow-x-auto rounded-[10px] border">
+    <div className="relative overflow-x-auto rounded-[10px] border">
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <caption className="sr-only">What each plan includes</caption>
         <thead>
