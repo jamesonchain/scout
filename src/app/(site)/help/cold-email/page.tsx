@@ -69,6 +69,13 @@ export default function ColdEmailArticle() {
         Identify yourself and include a way to unsubscribe that works for at least 30 days.
       </p>
 
+      <h3>Nigeria (NDPA)</h3>
+      <p>
+        The Nigeria Data Protection Act 2023 lets people object to direct marketing at any time, and you must stop
+        when they do. Contact businesses through the details they publish, say who you are, and keep only what you
+        need to follow up.
+      </p>
+
       <h2 id="other-channels">WhatsApp, calls and social messages</h2>
       <p>
         Scout can open a WhatsApp chat, an Instagram page or a Facebook page with your message ready, but you still
