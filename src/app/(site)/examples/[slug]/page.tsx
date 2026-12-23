@@ -13,6 +13,9 @@ import { sampleAuditDate, sampleHost, sampleReportData, sampleTheme } from "@/li
 import { pageMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema } from "@/lib/seo/schema";
 
+// The whole page depends on the slug, so there is no shared shell to prefetch.
+export const instant = false;
+
 export function generateStaticParams() {
   return SAMPLES.map((sample) => ({ slug: sample.slug }));
 }
