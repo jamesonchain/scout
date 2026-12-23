@@ -1,5 +1,6 @@
 import "server-only";
 import { REPORT_LINK_TOKEN, SENDER_NAME_TOKEN } from "@/config/outreach";
+import { MESSAGE_SYSTEM_PROMPT } from "@/lib/outreach/message-prompt";
 import { NO_WEBSITE_SYSTEM_PROMPT, OUTREACH_SYSTEM_PROMPT } from "@/lib/outreach/prompt";
 import { REDESIGN_SYSTEM_PROMPT } from "@/lib/reports/redesign-copy";
 import { AiError, type AiProvider } from "@/server/ai/types";
@@ -49,6 +50,22 @@ function noWebsiteAnswer(prompt: string) {
   };
 }
 
+function messagesAnswer(prompt: string) {
+  const name = field(prompt, "Business") ?? "your business";
+  return {
+    opener: `Hi, I build websites for local businesses and had a look at ${name} online. I have a couple of quick ideas to bring in more calls. Can I send them over?`,
+    followUps: [
+      `Hi again, just checking you saw my note about ${name}. It only takes a minute to go through.`,
+      `Last message from me. If a better website for ${name} is ever on your list, just reply here.`,
+    ],
+    callScript: {
+      opening: `Hi, I'm calling about ${name}'s website. Have you got 30 seconds?`,
+      offer: "I help local businesses get more calls from their website, and I have two quick fixes in mind for yours.",
+      priceAnswer: "It depends on what you need. I can take a quick look for free and give you a fixed price first.",
+    },
+  };
+}
+
 function redesignAnswer(prompt: string) {
   const name = field(prompt, "Business name") ?? "Local business";
   const city = field(prompt, "City");
@@ -80,6 +97,8 @@ export const offlineAi: AiProvider = {
         ? outreachAnswer(request.prompt)
         : request.system === NO_WEBSITE_SYSTEM_PROMPT
           ? noWebsiteAnswer(request.prompt)
+          : request.system === MESSAGE_SYSTEM_PROMPT
+          ? messagesAnswer(request.prompt)
           : request.system === REDESIGN_SYSTEM_PROMPT
           ? redesignAnswer(request.prompt)
           : null;

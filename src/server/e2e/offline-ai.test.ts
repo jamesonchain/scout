@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { MESSAGE_SYSTEM_PROMPT } from "@/lib/outreach/message-prompt";
+import { modelMessageCopySchema } from "@/lib/outreach/message-schema";
 import { OUTREACH_SYSTEM_PROMPT } from "@/lib/outreach/prompt";
 import { modelOutreachCopySchema } from "@/lib/outreach/schema";
 import { REDESIGN_SYSTEM_PROMPT, modelRedesignCopySchema } from "@/lib/reports/redesign-copy";
@@ -12,6 +14,12 @@ describe("offlineAi", () => {
     const copy = modelOutreachCopySchema.parse(await ask(OUTREACH_SYSTEM_PROMPT, "Business: Riley's Roofing\nCity: Austin"));
     expect(copy.subjects[0]).toContain("Riley's Roofing");
     expect(copy.emails.direct).toContain("{{report_link}}");
+  });
+
+  it("writes messages that pass the message schema", async () => {
+    const copy = modelMessageCopySchema.parse(await ask(MESSAGE_SYSTEM_PROMPT, "Business: Beauty Hair Salon\nCity: Lagos"));
+    expect(copy.opener).toContain("Beauty Hair Salon");
+    expect(copy.callScript.priceAnswer).toContain("fixed price");
   });
 
   it("writes redesign copy that passes the redesign schema", async () => {
