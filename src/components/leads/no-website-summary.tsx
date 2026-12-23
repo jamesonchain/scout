@@ -1,0 +1,54 @@
+import { Check } from "lucide-react";
+import { ScoreRing } from "@/components/scores/score-ring";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FEW_REVIEWS } from "@/server/scan/scoring/trust";
+
+/**
+ * What a lead with no website scores and why: there is nothing to scan, so
+ * the score comes from the listing. Explains the pitch angle instead of a
+ * dead end.
+ */
+export function NoWebsiteSummary({
+  score,
+  reviewCount,
+  hasSocial,
+}: {
+  score: number | null;
+  reviewCount: number | null;
+  hasSocial: boolean;
+}) {
+  const reasons = [
+    "No website of its own, so customers who search for it find only the listing",
+    typeof reviewCount === "number" && reviewCount < FEW_REVIEWS
+      ? reviewCount === 0
+        ? "No reviews on its listing yet"
+        : `Only ${reviewCount} ${reviewCount === 1 ? "review" : "reviews"} on its listing`
+      : null,
+    hasSocial ? null : "No social profiles Scout could find",
+  ].filter((r): r is string => r !== null);
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>No website yet</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-center">
+        {score !== null ? <ScoreRing score={score} className="shrink-0 self-center" /> : null}
+        <div className="flex flex-col gap-3 text-sm">
+          <p className="text-muted-foreground">
+            There is nothing to scan, so Scout scored this lead from its public listing. It is one of the strongest
+            openings: you can offer a first website, not a redesign.
+          </p>
+          <ul className="flex flex-col gap-1.5">
+            {reasons.map((reason) => (
+              <li key={reason} className="flex items-start gap-2">
+                <Check className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
+                {reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
