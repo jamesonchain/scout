@@ -1,0 +1,51 @@
+import { Container } from "@/components/layout/container";
+import { CtaBand } from "@/components/marketing/cta-band";
+import { FeatureRow } from "@/components/marketing/feature-row";
+import { MoreFeatures } from "@/components/marketing/more-features";
+import { SectionHeading } from "@/components/marketing/section-heading";
+import { JsonLd } from "@/components/seo/json-ld";
+import { routes } from "@/config/routes";
+import { FEATURES } from "@/content/features";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { breadcrumbSchema } from "@/lib/seo/schema";
+
+export const metadata = pageMetadata({
+  title: "Features",
+  description:
+    "Find local businesses, audit their websites, share branded reports with redesign previews, draft cold emails and track deals to won. Everything Scout does, with real screenshots.",
+  path: routes.features,
+});
+
+export default function FeaturesPage() {
+  return (
+    <>
+      <Container className="flex flex-col gap-16 py-16 sm:gap-24 sm:py-24">
+        <SectionHeading
+          as="h1"
+          id="features-heading"
+          eyebrow="Features"
+          title="Find, audit, pitch and close in one place"
+          description="Scout covers the whole job of winning web clients from local businesses. Every screenshot on this page is the real app."
+        />
+        {FEATURES.map((feature, index) => (
+          <FeatureRow key={feature.id} feature={feature} flip={index % 2 === 1} />
+        ))}
+      </Container>
+
+      <section aria-labelledby="more-heading" className="border-t">
+        <Container className="flex flex-col gap-10 py-16 sm:py-24">
+          <SectionHeading id="more-heading" title="And the details that save you time" />
+          <MoreFeatures />
+        </Container>
+      </section>
+
+      <CtaBand />
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: routes.home },
+          { name: "Features", path: routes.features },
+        ])}
+      />
+    </>
+  );
+}
