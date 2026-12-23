@@ -1,12 +1,14 @@
+import { STREAM_LIMIT_MS } from "@/config/runtime";
 import { type SearchSnapshot, isTerminal, sameSnapshot } from "@/lib/search-progress";
 import { getSession } from "@/server/auth/session";
 import { getSearchSnapshotForUser } from "@/server/searches/queries";
 
-// Long lived stream; the browser reconnects if it ends early.
-export const maxDuration = 300;
+// Netlify's function limit (see config/runtime.ts). Must be a literal for Next.
+// The stream closes before it, and the browser reconnects.
+export const maxDuration = 60;
 
 const POLL_MS = 1000;
-const MAX_STREAM_MS = 280_000;
+const MAX_STREAM_MS = STREAM_LIMIT_MS;
 
 const encoder = new TextEncoder();
 const frame = (event: string, data: unknown) => encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
