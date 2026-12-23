@@ -7,6 +7,7 @@ import { routes } from "@/config/routes";
 import { env } from "@/env";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { safeRedirect } from "@/lib/safe-redirect";
+import { enabledProviders } from "@/lib/sign-in/providers";
 import { getSession } from "@/server/auth/session";
 
 export const metadata: Metadata = {
@@ -22,7 +23,14 @@ async function LoginGate({ searchParams }: PageProps<"/login">) {
 
   const error = authErrorMessage(typeof params.error === "string" ? params.error : null);
   // Read at request time, so each deployment (and the e2e server) can set its own key.
-  return <LoginForm next={next} initialError={error} turnstileSiteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null} />;
+  return (
+    <LoginForm
+      next={next}
+      initialError={error}
+      turnstileSiteKey={env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? null}
+      providers={enabledProviders(env)}
+    />
+  );
 }
 
 function LoginSkeleton() {
