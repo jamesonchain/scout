@@ -71,7 +71,7 @@ export const leadsViewSchema = z.object({
     .array(z.object({ id: z.enum(LEAD_COLUMNS), desc: z.boolean() }))
     .max(3)
     .default([{ id: "opportunityScore", desc: true }]),
-  hidden: z.array(z.enum(LEAD_COLUMNS).exclude(["name"])).default(["reviewCount", "email"]),
+  hidden: z.array(z.enum(LEAD_COLUMNS).exclude(["name"])).default(["reviewCount", "email", "search", "createdAt"]),
 });
 
 export type LeadsViewState = z.infer<typeof leadsViewSchema>;
