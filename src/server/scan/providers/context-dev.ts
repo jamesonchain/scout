@@ -1,3 +1,4 @@
+import { PROVIDER_TIME_LIMIT_MS } from "@/config/runtime";
 import { ProviderError } from "@/server/discovery/providers/http";
 import type { ContextDevClient } from "@/server/providers/context-dev";
 import { creditsUsed } from "@/server/providers/credits";
@@ -7,7 +8,7 @@ import { decodeDataUrl } from "./data-url";
 
 export const DESKTOP_VIEWPORT = { width: 1440, height: 900 };
 export const MOBILE_VIEWPORT = { width: 390, height: 844 };
-const TIMEOUT = { milliseconds: 90_000 };
+const TIMEOUT = { milliseconds: PROVIDER_TIME_LIMIT_MS };
 
 export type Screenshot = { bytes: Uint8Array; contentType: string };
 
