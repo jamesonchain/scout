@@ -1,0 +1,80 @@
+Every lead in Scout gets an Opportunity Score from 0 to 100. It answers one question: how much would this business gain from a better website? A high score means a weak site and a strong lead. A low score means the site is already in good shape, so you can move on.
+
+The score is not a black box. This post explains exactly how it is worked out, using a real scan as the example.
+
+## Step 1: nine categories, each scored for quality
+
+Scout loads the site the way a visitor would, on desktop and on a phone, and runs Google PageSpeed Insights on both. It then scores nine categories for quality, from 0 (failing) to 100 (no problems found).
+
+| Category | Weight | What it covers |
+| --- | --- | --- |
+| Speed | 20 | How fast the page loads, from Google PageSpeed |
+| Mobile | 15 | Whether the site fits and works on a phone |
+| Search | 15 | Page title, search description, headings, business details for Google |
+| Conversion | 15 | Contact form, tap to call, booking or quote buttons |
+| Design age | 10 | Table layouts, Flash, old jQuery, a stale copyright year |
+| Trust | 10 | Reviews, testimonials, social profiles |
+| Accessibility | 5 | Basics like image descriptions and readable contrast |
+| Security | 5 | A secure connection, with no insecure images or scripts |
+| Links | 5 | Broken links on the page |
+
+The weights add up to 100. Speed, mobile, search and conversion count most because they are what a small business loses customers over, and what a freelancer can most easily fix.
+
+## Step 2: issues cost points
+
+Each problem Scout finds becomes an issue with a severity, and each severity costs its category a fixed number of points:
+
+- **Critical:** 50 points
+- **High:** 30 points
+- **Medium:** 15 points
+- **Low:** 5 points
+
+Most categories start at 100 and lose points for each issue, never going below 0. A category with a critical issue is capped at 20, because one critical problem, such as the home page being hidden from Google, means the category is failing whatever else it gets right. Links and security are simpler: each broken link costs 20 points, and a site with no secure connection at all scores 0 for security.
+
+Two categories also use Google's own numbers. **Speed** comes straight from PageSpeed's performance score, 70% mobile and 30% desktop, since most local searches happen on phones. **Search** and **accessibility** average Google's score with Scout's own checks.
+
+If Scout could not measure a category, for example because a site blocked the link checker, that category is left out and the other weights are scaled up to fill the gap. A missing measurement never counts as a pass or a fail.
+
+## Step 3: weighted quality
+
+The category scores are combined using the weights above into one quality score from 0 to 100.
+
+## Step 4: flip it into opportunity
+
+Quality runs the wrong way for a lead list: you want the weakest sites at the top. So the Opportunity Score turns it around, with a curve:
+
+> Opportunity = 100 × (1 − quality ÷ 100)<sup>0.6</sup>
+
+A perfect site (quality 100) scores 0. A site that fails everything (quality 0) scores 100. The curve matters in the middle: few real sites are perfect and few fail at everything, so a straight 100 minus quality would bunch most sites together. With the curve, a site of middling quality 50 scores 66, which spreads real leads out where you can tell them apart.
+
+Scout then labels each lead:
+
+- **70 and above:** hot lead
+- **40 to 69:** warm lead
+- **Below 40:** low priority
+
+## A real example
+
+Here is a real scan of [Paul Calder Dental in Leeds](/examples/paul-calder-dental-leeds), one of our sample reports.
+
+| Category | Score |
+| --- | --- |
+| Speed | 74 |
+| Mobile | 100 |
+| Search | 79 |
+| Conversion | 25 |
+| Design age | 85 |
+| Trust | 65 |
+| Accessibility | 100 |
+| Security | 100 |
+| Links | 100 |
+
+The site is fast enough, works on phones and is secure. Where it falls down is conversion: there is no contact form, the phone number is not tappable, and there is no way to book online. That is two high issues and a medium one, so conversion scores 25.
+
+Weighted together, the site's quality is 75. Through the curve, that becomes an Opportunity Score of **44**: a warm lead. The pitch writes itself, because the biggest problem is the one the owner will care about most: patients who cannot easily get in touch.
+
+## What the score is not
+
+The score is a way to sort leads, not a verdict on anyone's business. It measures what can be checked automatically on the home page. It cannot see that a clinic gets all its patients by referral, or that the owner's nephew is rebuilding the site next month. Use it to decide who to look at first, then use your own judgment.
+
+Every issue Scout reports comes with a plain English fix, so the business owner can see what is wrong and what it takes to put it right, whether or not they hire you.
