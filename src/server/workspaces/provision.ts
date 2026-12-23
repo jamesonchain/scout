@@ -13,19 +13,28 @@ import { newId } from "@/lib/id";
 import { slugify } from "@/lib/slug";
 import { defaultWorkspaceName } from "@/lib/workspace-name";
 
-/** Finds a free workspace slug: "jane-s-workspace", then "jane-s-workspace-k3x9". */
-async function uniqueSlug(tx: Transaction, name: string): Promise<string> {
+function slugCandidate(base: string, attempt: number): string {
+  if (attempt === 0) return base;
+  return `${base}-${newId(undefined, attempt < 5 ? 4 : 10).toLowerCase()}`;
+}
+
+/**
+ * Inserts the workspace under the first free slug: "jane-s-workspace", then
+ * "jane-s-workspace-k3x9". A clash is resolved by the insert itself (on
+ * conflict do nothing), so two people with the same name signing up at the
+ * same moment both get a workspace instead of one failing on the unique slug.
+ */
+async function insertWorkspace(tx: Transaction, name: string, ownerId: string) {
   const base = slugify(name);
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const candidate = attempt === 0 ? base : `${base}-${newId(undefined, 4).toLowerCase()}`;
-    const [taken] = await tx
-      .select({ id: workspaces.id })
-      .from(workspaces)
-      .where(eq(workspaces.slug, candidate))
-      .limit(1);
-    if (!taken) return candidate;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const [workspace] = await tx
+      .insert(workspaces)
+      .values({ name, slug: slugCandidate(base, attempt), ownerId })
+      .onConflictDoNothing({ target: workspaces.slug })
+      .returning();
+    if (workspace) return workspace;
   }
-  return `${base}-${newId(undefined, 10).toLowerCase()}`;
+  throw new Error("Could not find a free workspace slug");
 }
 
 /**
@@ -52,11 +61,7 @@ export async function provisionWorkspaceForUser(user: {
     if (existing) return existing;
 
     const name = defaultWorkspaceName(user);
-    const [workspace] = await tx
-      .insert(workspaces)
-      .values({ name, slug: await uniqueSlug(tx, name), ownerId: user.id })
-      .returning();
-    if (!workspace) throw new Error("Workspace insert returned no row");
+    const workspace = await insertWorkspace(tx, name, user.id);
 
     await tx.insert(members).values({
       workspaceId: workspace.id,
