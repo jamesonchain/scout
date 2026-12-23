@@ -185,8 +185,8 @@ export function DemoLead({ leads }: { leads: DemoLeadData[] }) {
         <p className="text-xs font-medium text-muted-foreground">Live demo · real leads</p>
         <p className="text-xs text-muted-foreground">No sign up needed</p>
       </div>
-      <div className="grid md:grid-cols-[220px_1fr]">
-        <div className="border-b md:border-r md:border-b-0">
+      <div className="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="min-w-0 border-b md:border-r md:border-b-0">
           <p id={`${baseId}-leads`} className="px-4 pt-3 pb-1 text-xs font-medium text-muted-foreground">
             Leads
           </p>
