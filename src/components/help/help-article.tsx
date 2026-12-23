@@ -1,7 +1,6 @@
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { Prose } from "@/components/help/prose";
 import { Container } from "@/components/layout/container";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
 import type { HelpArticle as HelpArticleData } from "@/content/help/articles";
@@ -12,13 +11,10 @@ import { breadcrumbSchema } from "@/lib/seo/schema";
 export function HelpArticle({ article, children }: { article: HelpArticleData; children: React.ReactNode }) {
   return (
     <Container size="sm" className="flex flex-col gap-8 py-16 sm:py-24">
-      <Link
-        href={routes.help}
-        className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" aria-hidden="true" />
-        Help center
-      </Link>
+      <PageTrail
+        back={{ href: routes.help, label: "Help center" }}
+        crumbs={[{ label: "Help center", href: routes.help }, { label: article.title }]}
+      />
       <header className="flex flex-col gap-3">
         <p className="text-sm font-medium text-brand-text">{article.category}</p>
         <h1 className="text-3xl font-semibold tracking-tight">{article.title}</h1>
