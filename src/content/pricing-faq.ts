@@ -16,7 +16,7 @@ export const PRICING_FAQ: readonly FaqItem[] = [
   {
     question: "What counts as a lead?",
     answer:
-      "A lead is a business you scan. The first scan of a business uses one credit. Rescanning it, sharing its report and drafting emails for it are free. Searching is free too, up to " +
+      "A lead is a business you unlock. The first scan of a business uses one credit, as does the first pitch for a business with no website. Its contact details, rescans, report and later drafts are free. Searching is free too, up to " +
       `${SEARCH_LIMITS.perDay} searches a day.`,
   },
   {
