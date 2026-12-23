@@ -35,6 +35,8 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
 
   const { user, workspace, role } = await requireWorkspace();
   const { serviceType, niche, city } = parsed.data;
+  // Onboarding runs once. Posting it again must not start more free searches.
+  if (user.onboardingCompletedAt) redirect(routes.overview);
 
   if (role === "owner" || role === "admin") {
     await db
