@@ -8,7 +8,9 @@ import { PageTrail } from "@/components/navigation/page-trail";
 import { ActivityTimeline } from "@/components/leads/activity-timeline";
 import { AutoScan } from "@/components/leads/auto-scan";
 import { BrandKitPanel } from "@/components/leads/brand-kit-panel";
+import { ContactFoundBadge } from "@/components/leads/contact-found-badge";
 import { ContactsPanel } from "@/components/leads/contacts-panel";
+import { NoWebsiteBadge } from "@/components/leads/no-website-badge";
 import { IssuesList } from "@/components/leads/issues-list";
 import { LeadNotes } from "@/components/leads/lead-notes";
 import { OutreachPanel } from "@/components/outreach/outreach-panel";
@@ -92,7 +94,10 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                   <ExternalLink className="size-3" aria-hidden="true" />
                   <span className="sr-only">(opens in a new tab)</span>
                 </a>
-              ) : null}
+              ) : (
+                <NoWebsiteBadge />
+              )}
+              {contacts.some((c) => c.type !== "address" && c.type !== "person") ? <ContactFoundBadge /> : null}
               {[business.category, business.city].filter(Boolean).join(" · ") || null}
               {business.rating !== null ? (
                 <span className="inline-flex items-center gap-1">
