@@ -9,6 +9,18 @@ export type ChangelogEntry = {
 /** What shipped, newest first. Dates come from the commit history. */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-24",
+    title: "A clearer leads table and a fairer score",
+    summary: "The leads table breathes, and the Opportunity Score now weighs the business and how to reach it, not only the website.",
+    changes: [
+      "Opportunity Score in three parts: the website, the business's reviews and rating, and the best contact found, with the breakdown on each lead",
+      "Ties go to the business with more reviews, and very few leads reach 100",
+      "Totals for all leads, hot leads, no website and contacts found that double as quick filters",
+      "Listings under another trade are hidden from a search's results, with a link to show them anyway",
+      "One line per business with small icons for no website and contact found, and a card list on phones",
+    ],
+  },
+  {
     date: "2026-12-23",
     title: "Find businesses anywhere, with their contacts",
     summary: "Search any niche in any city, region or country, including businesses that have no website yet.",
