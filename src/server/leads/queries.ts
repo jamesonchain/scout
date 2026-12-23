@@ -14,6 +14,7 @@ import {
   users,
 } from "@/db/schema";
 import type { LeadRow } from "@/lib/leads/types";
+import { isRelevantToNiche } from "@/server/discovery/relevance";
 import { listBusinessContacts } from "@/server/enrichment/store";
 
 /** Whether the lead's business has a saved contact of one of these kinds. */
@@ -40,6 +41,8 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
       email: businesses.email,
       countryCode: businesses.countryCode,
       distanceKm: searchResults.distanceKm,
+      via: searchResults.via,
+      categories: sql<unknown>`${businesses.raw} -> 'categories'`,
       siteEmail: hasContact(["email"]),
       sitePhone: hasContact(["phone", "whatsapp"]),
       siteForm: hasContact(["form"]),
@@ -61,7 +64,7 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     .orderBy(desc(leads.createdAt))
     .limit(LEADS_TABLE_LIMIT);
 
-  return rows.map(({ niche, location, createdAt, unlockedAt, siteEmail, sitePhone, siteForm, socials, ...row }) => ({
+  return rows.map(({ niche, location, via, categories, createdAt, unlockedAt, siteEmail, sitePhone, siteForm, socials, ...row }) => ({
     ...row,
     hasEmail: Boolean(row.email) || siteEmail,
     hasPhone: Boolean(row.phone) || sitePhone,
@@ -70,6 +73,9 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     searchLabel: niche && location ? `${niche} in ${location}` : null,
     createdAt: createdAt.toISOString(),
     unlocked: unlockedAt !== null,
+    // Judged against the search that found the lead; added by hand or by OpenStreetMap tags, it always fits.
+    offNiche:
+      niche !== null && via !== null && !isRelevantToNiche({ name: row.name, category: row.category, via, raw: { categories } }, niche),
   }));
 }
 

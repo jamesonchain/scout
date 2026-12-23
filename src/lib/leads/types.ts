@@ -33,4 +33,9 @@ export type LeadRow = {
   /** ISO timestamp. */
   createdAt: string;
   unlocked: boolean;
+  /**
+   * The listing's main category doesn't match the niche of the search that
+   * found it (a travel agency in a real estate search). Hidden unless asked for.
+   */
+  offNiche: boolean;
 };

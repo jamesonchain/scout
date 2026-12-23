@@ -36,6 +36,7 @@ const row = (overrides: Partial<LeadRow>): LeadRow => ({
   searchLabel: "Plumbers in Austin, TX",
   createdAt: "2026-06-01T00:00:00.000Z",
   unlocked: false,
+  offNiche: false,
   ...overrides,
 });
 
