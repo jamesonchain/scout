@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { AcceptForm } from "@/components/proposals/accept-form";
 import { ViewBeacon } from "@/components/tracking/view-beacon";
-import { siteConfig } from "@/config/site";
 import { formatMoney } from "@/lib/format";
 import { initials } from "@/lib/initials";
 import { effectiveStatus } from "@/lib/proposals/status";
