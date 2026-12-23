@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
 import { POSTS } from "@/content/blog/posts";
@@ -20,6 +21,7 @@ export default function BlogPage() {
   return (
     <>
       <Container size="md" className="flex flex-col gap-12 py-16 sm:py-24">
+        <PageTrail back={{ href: routes.home, label: "Home" }} crumbs={[{ label: "Home", href: routes.home }, { label: "Blog" }]} />
         <SectionHeading
           as="h1"
           id="blog-heading"
