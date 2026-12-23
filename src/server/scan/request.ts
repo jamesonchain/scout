@@ -8,7 +8,7 @@ import { normalizeWebsite } from "@/lib/domain";
 import { notifyIfCreditsLow } from "@/server/notifications/triggers/credits-low";
 import { unlockLeads } from "@/server/credits/ledger";
 import { chooseScanAction } from "./cache";
-import { enqueueScans } from "./enqueue";
+import { enqueueContacts, enqueueScans } from "./enqueue";
 import { failScan } from "./progress";
 
 export type ScanRequestResult =
@@ -130,5 +130,8 @@ export async function requestLeadScans(input: {
   }
 
   await enqueueScans(toEnqueue, input.workspaceId);
+  // A reused scan ran no job, so its contacts may never have been looked for.
+  const reused = [...new Set([...scanForDomain.values()].filter((t) => t.status === "reused").map((t) => t.scanId))];
+  await enqueueContacts(reused, input.workspaceId);
   return { ok: true, outcomes, charged: unlock.charged.length };
 }
