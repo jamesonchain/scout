@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/site";
 import { escapeHtml } from "@/lib/html";
 import { absoluteUrl } from "@/lib/seo/absolute-url";
 
@@ -39,7 +40,8 @@ export function emailLayout({
 ${body}
 </td></tr>
 <tr><td style="padding:24px 4px 0 4px;font-size:12px;line-height:18px;color:#71717a;">
-${escapeHtml(footer)}
+${escapeHtml(footer)}<br>
+Need help? Write to <a href="mailto:${escapeHtml(siteConfig.supportEmail)}" style="color:#71717a;">${escapeHtml(siteConfig.supportEmail)}</a>.
 </td></tr>
 </table>
 </td></tr>
