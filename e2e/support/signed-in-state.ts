@@ -8,6 +8,7 @@ async function removeUser(pool: import("pg").Pool, email: string) {
   await pool.query(`delete from orders where workspace_id in (${owned})`, [email]);
   await pool.query(`delete from workspaces where owner_id in (select id from users where email = $1)`, [email]);
   await pool.query(`delete from users where email = $1`, [email]);
+  await pool.query(`delete from trial_claims where normalized_email = $1`, [email]);
 }
 
 /**
