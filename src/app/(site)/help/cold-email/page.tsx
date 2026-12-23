@@ -31,8 +31,8 @@ export default function ColdEmailArticle() {
           reply &ldquo;no thanks&rdquo;. Keep it.
         </li>
         <li>
-          <strong>Respect a no straight away.</strong> Keep a list of everyone who asked you to stop and never
-          email them again, from any address.
+          <strong>Respect a no straight away.</strong> Add anyone who asks you to stop to your do not contact list
+          in Scout and never contact them again, from any address or channel.
         </li>
         <li>
           <strong>Put a postal address in your signature.</strong> A business or PO box address is fine.
