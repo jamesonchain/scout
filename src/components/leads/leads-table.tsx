@@ -14,6 +14,7 @@ import {
   clearFilters,
   DEFAULT_VIEW,
   filterLeads,
+  hiddenOffNicheCount,
   type LeadColumnId,
   type LeadsViewState,
   type SavedLeadsView,
@@ -58,6 +59,8 @@ export function LeadsTable({
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const data = useMemo(() => filterLeads(rows, state), [rows, state]);
+  const hiddenOffNiche = useMemo(() => hiddenOffNicheCount(rows, state), [rows, state]);
+  const shownOffNiche = state.showOffNiche ? data.filter((r) => r.offNiche).length : 0;
   const categories = useMemo(
     () => [...new Set(rows.map((r) => r.category).filter((c): c is string => Boolean(c)))].sort(),
     [rows],
@@ -210,9 +213,33 @@ export function LeadsTable({
           </div>
         </div>
       )}
-      <p className="text-xs text-muted-foreground" aria-live="polite">
-        <span className="num">{data.length}</span> of <span className="num">{rows.length}</span> leads
-      </p>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-live="polite">
+        <p>
+          <span className="tabular-nums">{data.length}</span> of <span className="tabular-nums">{rows.length}</span> leads
+        </p>
+        {hiddenOffNiche > 0 || (state.showOffNiche && shownOffNiche > 0) ? (
+          <p>
+            {state.showOffNiche ? (
+              <>
+                Showing <span className="tabular-nums">{shownOffNiche}</span> off niche{" "}
+                {shownOffNiche === 1 ? "result" : "results"}.{" "}
+              </>
+            ) : (
+              <>
+                Hidden <span className="tabular-nums">{hiddenOffNiche}</span> off niche{" "}
+                {hiddenOffNiche === 1 ? "result" : "results"}, listed under another trade.{" "}
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => changeState({ ...state, showOffNiche: !state.showOffNiche })}
+              className="font-medium text-foreground underline underline-offset-2 hover:text-brand focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {state.showOffNiche ? "Hide them" : "Show anyway"}
+            </button>
+          </p>
+        ) : null}
+      </div>
       <ScanWatcher active={scanning} />
     </div>
   );
