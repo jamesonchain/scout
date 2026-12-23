@@ -4,6 +4,7 @@ export * from "./workspaces";
 export * from "./members";
 export * from "./searches";
 export * from "./businesses";
+export * from "./business-contacts";
 export * from "./scans";
 export * from "./issues";
 export * from "./brand-kits";
