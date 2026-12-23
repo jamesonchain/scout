@@ -101,6 +101,20 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
           </tbody>
         </table>
       </div>
+      {results.some((row) => row.via === "osm") ? (
+        <p className="border-t px-4 py-2 text-xs text-muted-foreground">
+          Some listings ©{" "}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-foreground"
+          >
+            OpenStreetMap contributors
+          </a>
+          , available under the Open Database License.
+        </p>
+      ) : null}
     </div>
   );
 }
