@@ -1,12 +1,17 @@
 import { routes } from "./routes";
 
-export type NavLink = { label: string; href: string };
+export type NavLink = {
+  label: string;
+  href: string;
+  /** Id of the home page section this link scrolls to when it is used on the home page. */
+  section?: string;
+};
 
 /** Links in the marketing header, left to right. */
 export const MAIN_NAV: readonly NavLink[] = [
-  { label: "Features", href: routes.features },
-  { label: "Examples", href: routes.examples },
-  { label: "Pricing", href: routes.pricing },
+  { label: "Features", href: routes.features, section: "features" },
+  { label: "Examples", href: routes.examples, section: "examples" },
+  { label: "Pricing", href: routes.pricing, section: "pricing" },
   { label: "Blog", href: routes.blog },
   { label: "Help", href: routes.help },
 ];
