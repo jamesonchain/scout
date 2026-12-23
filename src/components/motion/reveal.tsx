@@ -16,7 +16,7 @@ const item: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } },
 };
 
-type Tag = "div" | "li" | "ul" | "ol";
+type Tag = "div" | "li" | "ul" | "ol" | "section";
 
 type Props = {
   children: React.ReactNode;
@@ -24,7 +24,7 @@ type Props = {
   as?: Tag;
 };
 
-const tags = { div: m.div, li: m.li, ul: m.ul, ol: m.ol };
+const tags = { div: m.div, li: m.li, ul: m.ul, ol: m.ol, section: m.section };
 
 /**
  * Fades its children in and lifts them about 16px the first time they enter
