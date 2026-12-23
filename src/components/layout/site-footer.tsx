@@ -16,7 +16,7 @@ export function SiteFooter() {
             aria-label="Scout home"
             className="w-fit rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <Logo />
+            <Logo size={22} />
           </Link>
           <p className="text-sm text-muted-foreground text-pretty">{siteConfig.tagline}</p>
           <a
