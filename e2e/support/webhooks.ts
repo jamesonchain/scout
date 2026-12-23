@@ -24,6 +24,8 @@ export function orderData(input: {
   workspaceId: string;
   plan: Plan;
   orderId?: string;
+  /** The checkout the order came from, e.g. one the app started. */
+  checkoutId?: string;
   refundedCents?: number;
   subscriptionId?: string | null;
   billingReason?: string;
@@ -42,7 +44,7 @@ export function orderData(input: {
     customer_id: `e2e_cus_${input.workspaceId}`,
     product_id: E2E_PRODUCTS[input.plan],
     subscription_id: input.subscriptionId ?? null,
-    checkout_id: `e2e_chk_${id}`,
+    checkout_id: input.checkoutId ?? `e2e_chk_${id}`,
     metadata: { workspace_id: input.workspaceId },
     customer: { id: `e2e_cus_${input.workspaceId}`, external_id: input.workspaceId, email: "buyer@e2e.scout.test" },
   };
