@@ -5,6 +5,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  real,
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
@@ -43,6 +44,11 @@ export const searches = pgTable(
     progress: integer().notNull().default(0),
     progressMessage: text(),
     resultCount: integer().notNull().default(0),
+    /** Tile size in km, fixed when the search first runs so every page uses the same grid. */
+    tileKm: real(),
+    tilesTotal: integer(),
+    /** Tiles searched so far, nearest first. "Load more" carries on from here. */
+    tilesDone: integer().notNull().default(0),
     /** Per-source counts, e.g. { context_dev: 18, osm: 7 }. */
     sourceCounts: jsonb().$type<Record<string, number>>(),
     error: text(),
