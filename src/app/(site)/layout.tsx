@@ -1,7 +1,8 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { SmoothScroll } from "@/components/motion/smooth-scroll";
 
-/** Public pages: help center and, later, the marketing site. */
+/** Public pages: the marketing site, blog, help center and legal pages. */
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -10,6 +11,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         {children}
       </main>
       <SiteFooter />
+      <SmoothScroll />
     </>
   );
 }
