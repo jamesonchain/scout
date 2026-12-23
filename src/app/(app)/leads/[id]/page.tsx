@@ -29,6 +29,7 @@ import { collectContacts } from "@/lib/leads/contacts";
 import { env } from "@/env";
 import { getAi } from "@/server/ai";
 import { getLeadDetail } from "@/server/leads/queries";
+import { findDoNotContactBlock } from "@/server/outreach/do-not-contact";
 import { getLeadOutreach } from "@/server/outreach/queries";
 import { getLeadDeal } from "@/server/pipeline/queries";
 import { getLatestLeadReport } from "@/server/reports/queries";
@@ -44,7 +45,7 @@ const nextStepDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "nu
 
 export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const { id } = await params;
-  const { workspace } = await requireWorkspace();
+  const { user, workspace } = await requireWorkspace();
   const [lead, report, outreach, deal] = await Promise.all([
     getLeadDetail(workspace.id, id),
     getLatestLeadReport(workspace.id, id),
@@ -52,6 +53,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     getLeadDeal(workspace.id, id),
   ]);
   if (!lead) notFound();
+  const blocked = await findDoNotContactBlock(workspace.id, lead.business.id);
 
   const { business, scan, brandKit } = lead;
   if (scan?.status === "queued") await rescueQueuedScan(scan.id, workspace.id);
@@ -68,6 +70,38 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     saved: lead.contacts,
   });
   const recipient = contacts.find((c) => c.type === "email")?.value ?? null;
+  const channels = {
+    whatsapp: contacts.filter((c) => c.type === "whatsapp").map((c) => c.value),
+    socials: contacts.flatMap((c) =>
+      c.type === "social" && (c.label === "instagram" || c.label === "facebook") ? [{ network: c.label, url: c.value }] : [],
+    ),
+  };
+  const outreachSection = (
+    <section aria-labelledby="outreach-heading" className="flex flex-col gap-3">
+      <h2 id="outreach-heading" className="text-sm font-medium">
+        Outreach
+      </h2>
+      <OutreachPanel
+        key={outreach?.createdAt.toISOString() ?? "none"}
+        leadId={lead.lead.id}
+        recipient={recipient}
+        aiConfigured={getAi() !== null}
+        channels={channels}
+        senderName={workspace.ctaName?.trim() || user.name?.trim() || workspace.name}
+        hasWebsite={Boolean(business.website)}
+        blocked={blocked?.value ?? null}
+        outreach={
+          outreach
+            ? {
+                initial: outreach.initial,
+                followUps: outreach.followUps,
+                written: formatRelativeTime(outreach.createdAt, now),
+              }
+            : null
+        }
+      />
+    </section>
+  );
 
   return (
     <Container size="xl" className="flex flex-col gap-8 py-8">
@@ -121,11 +155,14 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {!business.website ? (
-            <NoWebsiteSummary
-              score={lead.lead.opportunityScore}
-              reviewCount={business.reviewCount}
-              hasSocial={contacts.some((c) => c.type === "social")}
-            />
+            <>
+              <NoWebsiteSummary
+                score={lead.lead.opportunityScore}
+                reviewCount={business.reviewCount}
+                hasSocial={contacts.some((c) => c.type === "social")}
+              />
+              {outreachSection}
+            </>
           ) : !scan ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
@@ -192,26 +229,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                   </p>
                 )}
               </section>
-              <section aria-labelledby="outreach-heading" className="flex flex-col gap-3">
-                <h2 id="outreach-heading" className="text-sm font-medium">
-                  Outreach
-                </h2>
-                <OutreachPanel
-                  key={outreach?.createdAt.toISOString() ?? "none"}
-                  leadId={lead.lead.id}
-                  recipient={recipient}
-                  aiConfigured={getAi() !== null}
-                  outreach={
-                    outreach
-                      ? {
-                          initial: outreach.initial,
-                          followUps: outreach.followUps,
-                          written: formatRelativeTime(outreach.createdAt, now),
-                        }
-                      : null
-                  }
-                />
-              </section>
+              {outreachSection}
               {scan.completedAt ? (
                 <p className="text-xs text-muted-foreground">
                   Scanned {formatRelativeTime(scan.completedAt, now)}. Scans are reused for 14 days.
