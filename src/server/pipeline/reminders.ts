@@ -7,19 +7,25 @@ import { db } from "@/db";
 import { deals, pipelineStages, users, workspaces } from "@/db/schema";
 import { env } from "@/env";
 import { dealReminderEmail, type ReminderItem } from "@/lib/email/templates/deal-reminder";
-import { sendEmail } from "@/lib/email/send";
+import { nextStepDueMessage } from "@/lib/notifications/messages";
 import { dueState } from "@/lib/pipeline/next-step";
+import { deliverNotification, type NotifyDeps } from "@/server/notifications/deliver";
+import { notifyDeps } from "@/server/notifications/notify";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const owners = alias(users, "owner");
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 /**
- * Emails each deal owner one digest of their open deals whose next step is
- * due today or overdue, then marks those deals reminded. Deals are claimed
- * before sending, so overlapping runs never send twice.
+ * Sends each deal owner one digest of their open deals whose next step is
+ * due today or overdue, on the channels they chose for next steps, then
+ * marks those deals reminded. Deals are claimed before sending, so
+ * overlapping runs never send twice.
  */
-export async function sendDueReminders(now: Date = new Date()): Promise<{ emails: number; deals: number }> {
+export async function sendDueReminders(
+  now: Date = new Date(),
+  deps: NotifyDeps = notifyDeps,
+): Promise<{ emails: number; deals: number }> {
   const endOfToday = new Date((Math.floor(now.getTime() / DAY_MS) + 1) * DAY_MS);
 
   const due = await db
@@ -60,7 +66,7 @@ export async function sendDueReminders(now: Date = new Date()): Promise<{ emails
 
   let emails = 0;
   let reminded = 0;
-  const day = now.toISOString().slice(0, 10);
+  const hour = now.toISOString().slice(0, 13);
 
   for (const group of byRecipient.values()) {
     const claimed = await db
@@ -82,21 +88,37 @@ export async function sendDueReminders(now: Date = new Date()): Promise<{ emails
       }));
     if (items.length === 0) continue;
 
-    try {
-      await sendEmail({
-        to: group.email,
-        tag: "deal_reminder",
+    const pipelineUrl = new URL(routes.pipeline, env.NEXT_PUBLIC_APP_URL).toString();
+    const sent = await deliverNotification(
+      {
+        type: "next_step_due",
         workspaceId: group.workspaceId,
-        content: dealReminderEmail({ items, pipelineUrl: new URL(routes.pipeline, env.NEXT_PUBLIC_APP_URL).toString() }),
-        idempotencyKey: `deal-reminder:${group.workspaceId}:${group.userId}:${day}`,
-      });
-      emails += 1;
-      reminded += items.length;
-    } catch (error) {
+        userIds: [group.userId],
+        ...nextStepDueMessage({
+          userId: group.userId,
+          period: hour,
+          deals: group.deals
+            .filter((d) => ids.has(d.id))
+            .map((d) => ({ businessName: d.title, nextStep: d.nextStep })),
+        }),
+        data: { dealIds: [...ids] },
+        email: {
+          build: () => dealReminderEmail({ items, pipelineUrl }),
+          idempotencyKey: `deal-reminder:${group.workspaceId}:${hour}`,
+        },
+      },
+      deps,
+    ).catch((error: unknown) => {
+      Sentry.captureException(error, { tags: { area: "deal_reminders" } });
+      return null;
+    });
+    if (sent === null) {
       // Release the claim so the next run tries again.
       await db.update(deals).set({ reminderSentAt: null }).where(inArray(deals.id, [...ids]));
-      Sentry.captureException(error, { tags: { area: "deal_reminders" } });
+      continue;
     }
+    if (sent.length > 0) emails += 1;
+    reminded += items.length;
   }
 
   return { emails, deals: reminded };
