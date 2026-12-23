@@ -9,7 +9,7 @@ import { FEATURES } from "@/content/features";
 /** The product, one job at a time, each shown with a real screenshot. */
 export function FeaturesSection() {
   return (
-    <section aria-labelledby="features-heading" className="border-t">
+    <section id="features" aria-labelledby="features-heading" className="border-t">
       <Container className="flex flex-col gap-16 py-16 sm:gap-24 sm:py-24">
         <SectionHeading
           id="features-heading"
