@@ -3,8 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
+import { BackLink } from "@/components/navigation/back-link";
 import { AcceptForm } from "@/components/proposals/accept-form";
 import { ViewBeacon } from "@/components/tracking/view-beacon";
+import { routes } from "@/config/routes";
 import { formatMoney } from "@/lib/format";
 import { initials } from "@/lib/initials";
 import { effectiveStatus } from "@/lib/proposals/status";
@@ -53,6 +55,10 @@ export default async function PublicProposalPage({ params }: PageProps<"/p/[slug
         } as React.CSSProperties
       }
     >
+      {/* Only for someone who opened the proposal from inside Scout; the client sees nothing here. */}
+      <div className="mx-auto w-full max-w-3xl px-6 pt-3 empty:hidden">
+        <BackLink href={routes.pipeline} label="Pipeline" onlyInApp />
+      </div>
       <header className="border-b">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
