@@ -13,7 +13,7 @@ import { env } from "@/env";
 import { sendEmail } from "@/lib/email/send";
 import { magicLinkEmail } from "@/lib/email/templates/magic-link";
 import { githubProviderOptions } from "@/lib/sign-in/github";
-import { ACCOUNT_LINKING } from "@/lib/sign-in/linking";
+import { ACCOUNT_LINKING, lastSignInMethodGuard } from "@/lib/sign-in/linking";
 import { enabledProviders } from "@/lib/sign-in/providers";
 import { turnstileOptions } from "@/lib/turnstile";
 import { signInGuard } from "@/server/auth/sign-in-guard";
@@ -122,6 +122,8 @@ export const auth = betterAuth({
       },
     }),
     ...(turnstile ? [captcha(turnstile)] : []),
+    // Email links are always on, so they count as a way in.
+    lastSignInMethodGuard({ emailLink: true }),
     // Must stay last: lets server actions set auth cookies.
     nextCookies(),
   ],
