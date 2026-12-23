@@ -23,6 +23,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
     category: "Billing",
     updated: "2026-12-23",
   },
+  {
+    slug: "reports",
+    title: "Sharing audit reports",
+    description: "Create a report for a lead, share the link or PDF, see when it is opened, and put your own name on it.",
+    category: "Reports",
+    updated: "2026-12-23",
+  },
 ];
 
 export function getHelpArticle(slug: string): HelpArticle | undefined {
