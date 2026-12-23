@@ -5,7 +5,7 @@ import { normalizeOverpassElements } from "./overpass";
 describe("normalizeOverpassElements", () => {
   const results = normalizeOverpassElements(fixture);
 
-  it("normalizes every element that has a name and website", () => {
+  it("normalizes every element that has a name and a website, phone or address", () => {
     expect(results).toHaveLength(3);
   });
 
@@ -49,15 +49,56 @@ describe("normalizeOverpassElements", () => {
     expect(way).toMatchObject({ latitude: 1, longitude: 2, sourceId: "way/9", category: "Car repair" });
   });
 
-  it("skips elements without a name or own website", () => {
+  it("skips elements without a name or any way to reach them", () => {
     expect(
       normalizeOverpassElements({
         elements: [
           { type: "node", id: 1, lat: 0, lon: 0, tags: { website: "x.com" } },
-          { type: "node", id: 2, lat: 0, lon: 0, tags: { name: "Social Co", website: "https://instagram.com/social" } },
+          { type: "node", id: 2, lat: 0, lon: 0, tags: { name: "Social Co", website: "https://yelp.com/biz/social" } },
           { type: "node", id: 3, lat: 0, lon: 0, tags: { name: "No Site" } },
         ],
       }),
     ).toEqual([]);
+  });
+
+  it("keeps businesses without a website when they have a phone or address", () => {
+    const [shop] = normalizeOverpassElements({
+      elements: [
+        {
+          type: "node",
+          id: 4,
+          lat: 6.45,
+          lon: 3.39,
+          tags: { name: "Bola Beauty Salon", shop: "beauty", phone: "+234 801 234 5678", "addr:country": "ng" },
+        },
+      ],
+    });
+    expect(shop).toMatchObject({ name: "Bola Beauty Salon", domain: null, website: null, phone: "+234 801 234 5678", countryCode: "NG" });
+  });
+
+  it("reads social profiles, including a website that is really a profile", () => {
+    const [shop] = normalizeOverpassElements({
+      elements: [
+        {
+          type: "node",
+          id: 5,
+          lat: 0,
+          lon: 0,
+          tags: {
+            name: "Glow Nails",
+            website: "https://www.instagram.com/glownails/",
+            "contact:facebook": "GlowNailsLagos",
+            "contact:whatsapp": "+234 801 234 5678",
+            "addr:street": "Allen Avenue",
+          },
+        },
+      ],
+    });
+    expect(shop?.website).toBeNull();
+    expect(shop?.socials).toEqual([
+      { type: "instagram", url: "https://www.instagram.com/glownails" },
+      { type: "facebook", url: "https://www.facebook.com/GlowNailsLagos" },
+      { type: "whatsapp", url: "https://wa.me/2348012345678" },
+    ]);
   });
 });
