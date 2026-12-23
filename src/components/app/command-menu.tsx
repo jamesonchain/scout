@@ -175,7 +175,7 @@ export function CommandMenuButton() {
     <Button
       variant="outline"
       onClick={() => setOpen(true)}
-      className="h-8 w-full max-w-64 justify-start gap-2 px-2.5 text-muted-foreground sm:w-64"
+      className="h-8 min-w-0 flex-1 justify-start gap-2 px-2.5 text-muted-foreground sm:w-64 sm:flex-none"
       aria-keyshortcuts="Meta+K Control+K"
     >
       <Search aria-hidden="true" />
