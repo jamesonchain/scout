@@ -29,7 +29,7 @@ export default function PricingPage() {
           id="pricing-heading"
           eyebrow="Pricing"
           title="Pay for the leads you scan. Nothing else."
-          description={`Searching is free. A lead costs one credit the first time you scan it, and credits never expire. Your first ${getPlan("trial").credits} are on us.`}
+          description={`Finding businesses anywhere in the world is free. A lead costs one credit the first time you scan it or write its pitch, and credits never expire. Your first ${getPlan("trial").credits} are on us.`}
         />
         <h2 className="sr-only">Plans</h2>
         <PricingPlans />
