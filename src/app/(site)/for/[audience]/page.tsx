@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { Container } from "@/components/layout/container";
 import { AudienceChecks } from "@/components/marketing/audience-checks";
 import { AudienceProblems } from "@/components/marketing/audience-problems";
@@ -48,6 +49,10 @@ export default async function AudiencePage({ params }: PageProps<"/for/[audience
   return (
     <>
       <Container className="flex flex-col gap-8 py-16 sm:py-24">
+        <PageTrail
+          back={{ href: routes.home, label: "Home" }}
+          crumbs={[{ label: "Home", href: routes.home }, { label: `For ${audience.inSentence}` }]}
+        />
         <SectionHeading
           as="h1"
           id="audience-heading"
