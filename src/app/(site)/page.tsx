@@ -31,7 +31,7 @@ export default function Home() {
       <SamplesSection />
       <FeaturesSection />
       <PricingSection />
-      <section aria-labelledby="home-faq-heading" className="border-t">
+      <section id="faq" aria-labelledby="home-faq-heading" className="border-t">
         <Container size="md" className="flex flex-col gap-8 py-16 sm:py-24">
           <SectionHeading id="home-faq-heading" eyebrow="FAQ" title="Questions people ask" />
           <FaqList items={HOME_FAQ} />
