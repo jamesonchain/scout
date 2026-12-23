@@ -9,7 +9,7 @@ import { SAMPLES } from "@/content/samples";
 /** Real reports Scout made on real local businesses, linking to the full report pages. */
 export function SamplesSection() {
   return (
-    <section aria-labelledby="samples-heading" className="border-t">
+    <section id="examples" aria-labelledby="samples-heading" className="border-t">
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeading
