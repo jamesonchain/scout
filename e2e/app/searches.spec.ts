@@ -55,7 +55,7 @@ test.describe("searches", () => {
   test("a completed search lists its businesses nearest first", async ({ page }) => {
     await page.goto(`/searches/${completedId}`);
     await expect(page.getByRole("heading", { name: "Bakeries in Portland, OR" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "3 businesses with websites, nearest first" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "3 businesses, nearest first" })).toBeVisible();
     const rows = page.getByRole("table").getByRole("row");
     await expect(rows.nth(1)).toContainText("Crust & Crumb Bakery");
     await expect(rows.nth(1)).toContainText("0.4 km");
