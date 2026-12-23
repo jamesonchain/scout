@@ -196,6 +196,22 @@ legal pages. Its content is in `src/content`, and every price comes from
 - **Lighthouse:** build, start, then `pnpm lighthouse http://localhost:3000`
   audits every marketing page on mobile and desktop and fails under 95.
 
+## Admin and profit records
+
+`/admin` is for the people in `ADMIN_EMAILS` (comma separated, verified
+addresses only); everyone else gets the normal 404.
+
+- **Profit** lists every paid order in a date window (the contest window,
+  from 20 Dec 2026, by default) with gross amount, refunds, chargebacks and
+  processing fees, then API costs from `usage_costs` and costs entered by
+  hand, and the net profit. Fees are estimated at Polar's 4% + 40¢.
+- **Export CSV** downloads the same report: orders, costs and a summary,
+  with no customer names or emails.
+- **Costs** is where ads, marketing, tools and hosting paid outside the app
+  are entered, so net profit is complete.
+- **Funnel** shows how many people who signed up in the window onboarded,
+  searched, unlocked a lead, made a report, had it opened and paid.
+
 ## Background jobs
 
 Discovery searches and website scans run as [Inngest](https://www.inngest.com) functions served
