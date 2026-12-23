@@ -84,3 +84,53 @@ export function filterLeads(rows: LeadRow[], state: LeadsViewState): LeadRow[] {
 
 /** A named view saved for the workspace. */
 export type SavedLeadsView = { id: string; name: string; state: LeadsViewState };
+
+const SORTABLE = new Set<string>(LEAD_COLUMNS);
+
+/**
+ * Writes a view into URL search params (only what differs from the default),
+ * so going back to the leads page, or sharing its link, keeps the view.
+ */
+export function viewToSearchParams(state: LeadsViewState, viewId: string | null = null): URLSearchParams {
+  const params = new URLSearchParams();
+  if (viewId) params.set("view", viewId);
+  if (state.query) params.set("q", state.query);
+  if (state.scan !== DEFAULT_VIEW.scan) params.set("scan", state.scan);
+  if (state.minScore !== null) params.set("min", String(state.minScore));
+  if (state.category !== null) params.set("category", state.category);
+  if (state.searchId !== null) params.set("search", state.searchId);
+  const sort = state.sorting.map((s) => `${s.id}.${s.desc ? "desc" : "asc"}`).join(",");
+  if (sort !== DEFAULT_VIEW.sorting.map((s) => `${s.id}.${s.desc ? "desc" : "asc"}`).join(",")) params.set("sort", sort);
+  const hidden = [...state.hidden].sort().join(",");
+  if (hidden !== [...DEFAULT_VIEW.hidden].sort().join(",")) params.set("hidden", hidden || "none");
+  return params;
+}
+
+/** Reads a view from URL search params; anything missing or invalid falls back to the default. */
+export function viewFromSearchParams(params: URLSearchParams): { state: LeadsViewState; viewId: string | null } {
+  const min = params.get("min");
+  const sort = params.get("sort");
+  const hidden = params.get("hidden");
+  const candidate: Record<keyof LeadsViewState, unknown> = {
+    query: params.get("q") ?? undefined,
+    scan: params.get("scan") ?? undefined,
+    minScore: min !== null && /^\d+$/.test(min) ? Number(min) : undefined,
+    category: params.get("category") ?? undefined,
+    searchId: params.get("search") ?? undefined,
+    sorting: sort
+      ? sort
+          .split(",")
+          .map((part) => part.split("."))
+          .filter(([id, dir]) => SORTABLE.has(id) && (dir === "asc" || dir === "desc"))
+          .map(([id, dir]) => ({ id, desc: dir === "desc" }))
+      : undefined,
+    hidden: hidden === "none" ? [] : hidden ? hidden.split(",") : undefined,
+  };
+  // Each field falls back on its own, so one bad value does not reset the whole view.
+  const state = { ...DEFAULT_VIEW };
+  for (const key of Object.keys(candidate) as (keyof LeadsViewState)[]) {
+    const field = leadsViewSchema.shape[key].safeParse(candidate[key]);
+    if (field.success) Object.assign(state, { [key]: field.data });
+  }
+  return { state, viewId: params.get("view") };
+}

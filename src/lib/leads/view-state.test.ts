@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { LeadRow } from "./types";
-import { DEFAULT_VIEW, filterLeads, hasActiveFilters, parseViewState } from "./view-state";
+import {
+  DEFAULT_VIEW,
+  filterLeads,
+  hasActiveFilters,
+  type LeadsViewState,
+  parseViewState,
+  viewFromSearchParams,
+  viewToSearchParams,
+} from "./view-state";
 
 const row = (overrides: Partial<LeadRow>): LeadRow => ({
   id: "lead_1",
@@ -82,5 +90,36 @@ describe("hasActiveFilters", () => {
     expect(hasActiveFilters(DEFAULT_VIEW)).toBe(false);
     expect(hasActiveFilters({ ...DEFAULT_VIEW, hidden: [], sorting: [] })).toBe(false);
     expect(hasActiveFilters({ ...DEFAULT_VIEW, minScore: 40 })).toBe(true);
+  });
+});
+
+describe("view search params", () => {
+  it("writes nothing for the default view", () => {
+    expect(viewToSearchParams(DEFAULT_VIEW).toString()).toBe("");
+  });
+
+  it("round trips a filtered, sorted view", () => {
+    const state: LeadsViewState = {
+      query: "dental",
+      scan: "scanned",
+      minScore: 40,
+      category: "Dentist",
+      searchId: "srch_1",
+      sorting: [
+        { id: "rating", desc: false },
+        { id: "name", desc: true },
+      ],
+      hidden: [],
+    };
+    const params = viewToSearchParams(state, "view_9");
+    expect(viewFromSearchParams(new URLSearchParams(params.toString()))).toEqual({ state, viewId: "view_9" });
+  });
+
+  it("ignores invalid values", () => {
+    const { state } = viewFromSearchParams(new URLSearchParams("scan=bogus&min=abc&sort=evil.up,rating.asc&hidden=name"));
+    expect(state.scan).toBe("all");
+    expect(state.minScore).toBeNull();
+    expect(state.sorting).toEqual([{ id: "rating", desc: false }]);
+    expect(state.hidden).toEqual(DEFAULT_VIEW.hidden);
   });
 });
