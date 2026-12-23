@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildActivitySeries, isActivityEmpty, sumSeries, utcDay } from "@/lib/activity";
+import { axisWidth, buildActivitySeries, isActivityEmpty, peakDay, sumSeries, utcDay } from "@/lib/activity";
 
 const end = new Date("2026-12-22T18:30:00Z");
 
@@ -49,4 +49,24 @@ describe("isActivityEmpty", () => {
 
 describe("utcDay", () => {
   it("formats in UTC", () => expect(utcDay(new Date("2026-12-22T23:59:59Z"))).toBe("2026-12-22"));
+});
+
+describe("peakDay", () => {
+  it("adds up every series on the busiest day", () => {
+    expect(
+      peakDay([
+        { day: "2026-12-01", searches: 1, leads: 90, scans: 5, reportViews: 0 },
+        { day: "2026-12-02", searches: 4, leads: 396, scans: 19, reportViews: 1 },
+      ]),
+    ).toBe(420);
+    expect(peakDay([])).toBe(0);
+  });
+});
+
+describe("axisWidth", () => {
+  it("grows with the number of digits", () => {
+    expect(axisWidth(5)).toBeLessThan(axisWidth(420));
+    expect(axisWidth(420)).toBeLessThan(axisWidth(996));
+    expect(axisWidth(0)).toBe(axisWidth(1));
+  });
 });

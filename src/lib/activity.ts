@@ -1,3 +1,5 @@
+import { formatNumber } from "@/lib/format";
+
 export const ACTIVITY_SERIES = ["searches", "leads", "scans", "reportViews"] as const;
 export type ActivitySeries = (typeof ACTIVITY_SERIES)[number];
 
@@ -35,4 +37,17 @@ export function isActivityEmpty(points: ActivityPoint[]): boolean {
 /** Sum of one series across all points. */
 export function sumSeries(points: ActivityPoint[], series: ActivitySeries): number {
   return points.reduce((total, p) => total + p[series], 0);
+}
+
+/** Tallest stacked bar: every series added up on the busiest day. */
+export function peakDay(points: ActivityPoint[]): number {
+  return points.reduce((peak, point) => Math.max(peak, ACTIVITY_SERIES.reduce((sum, s) => sum + point[s], 0)), 0);
+}
+
+/**
+ * Y axis width in pixels that fits the longest tick label. Ticks can round
+ * up past the peak (996 shows a 1,000 tick), so it sizes for a little more.
+ */
+export function axisWidth(peak: number): number {
+  return 12 + formatNumber(Math.ceil(Math.max(peak, 1) * 1.25)).length * 8;
 }
