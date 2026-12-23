@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildOutreachPrompt, OUTREACH_SYSTEM_PROMPT, type OutreachPromptInput } from "./prompt";
+import {
+  buildOutreachPrompt,
+  NO_WEBSITE_SYSTEM_PROMPT,
+  OUTREACH_SYSTEM_PROMPT,
+  type OutreachPromptInput,
+  outreachSystemPrompt,
+} from "./prompt";
 
 const input: OutreachPromptInput = {
   sender: { name: "Erin Lee", service: "web_design", businessName: "Lee Studio" },
@@ -50,6 +56,24 @@ describe("buildOutreachPrompt", () => {
     expect(prompt).not.toMatch(/City:|Category:|rating|health score|Sender's business|Sender sells/);
   });
 
+  it("passes on the sender's price range only when there is one", () => {
+    expect(buildOutreachPrompt({ ...input, sender: { ...input.sender, priceRange: "$800 to $2,000" } })).toContain(
+      "Sender's price range: $800 to $2,000",
+    );
+    expect(buildOutreachPrompt(input)).not.toContain("price range");
+  });
+
+  it("pitches a first site to a business with no website, with no audit", () => {
+    const prompt = buildOutreachPrompt({
+      ...input,
+      business: { ...input.business, hasWebsite: false },
+      healthScore: null,
+      issues: [],
+    });
+    expect(prompt).toContain("Website: none found");
+    expect(prompt).not.toMatch(/Audit findings|No serious problems/);
+  });
+
   it("handles a site with no serious issues", () => {
     expect(buildOutreachPrompt({ ...input, issues: [] })).toContain("No serious problems were found");
   });
@@ -63,5 +87,18 @@ describe("OUTREACH_SYSTEM_PROMPT", () => {
 
   it("forbids invented facts", () => {
     expect(OUTREACH_SYSTEM_PROMPT).toMatch(/Never invent facts/);
+  });
+});
+
+describe("outreachSystemPrompt", () => {
+  it("chooses the first site prompt only for businesses with no website", () => {
+    expect(outreachSystemPrompt({ business: { ...input.business, hasWebsite: false } })).toBe(NO_WEBSITE_SYSTEM_PROMPT);
+    expect(outreachSystemPrompt(input)).toBe(OUTREACH_SYSTEM_PROMPT);
+  });
+
+  it("keeps the first site prompt free of report links", () => {
+    expect(NO_WEBSITE_SYSTEM_PROMPT).not.toContain("{{report_link}}");
+    expect(NO_WEBSITE_SYSTEM_PROMPT).toContain("{{sender_name}}");
+    expect(NO_WEBSITE_SYSTEM_PROMPT).toMatch(/Never mock or shame/);
   });
 });
