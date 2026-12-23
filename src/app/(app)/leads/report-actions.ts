@@ -7,6 +7,7 @@ import { db } from "@/db";
 import { reports } from "@/db/schema";
 import { env } from "@/env";
 import { writeAudit } from "@/server/audit/log";
+import { rateLimitError } from "@/server/rate-limit";
 import { createReport } from "@/server/reports/create";
 import { enqueueReportPreview } from "@/server/reports/enqueue";
 import { requireWorkspace } from "@/server/workspaces/current";
@@ -29,6 +30,8 @@ export async function createReportAction(leadId: string): Promise<CreateReportAc
   if (!parsed.success) return { ok: false, error: CREATE_ERRORS.not_found };
 
   const { user, workspace } = await requireWorkspace();
+  const slow = await rateLimitError("report", workspace.id);
+  if (slow) return { ok: false, error: slow };
   const result = await createReport({ workspaceId: workspace.id, leadId: parsed.data, actorId: user.id });
   if (!result.ok) return { ok: false, error: CREATE_ERRORS[result.reason] };
 
@@ -48,6 +51,9 @@ export async function regeneratePreviewAction(
   if (!parsed.success) return { ok: false, error: "This report no longer exists." };
 
   const { user, workspace } = await requireWorkspace();
+  // Each rewrite is an AI call and a new image.
+  const slow = await rateLimitError("report", workspace.id);
+  if (slow) return { ok: false, error: slow };
   const updated = await db
     .update(reports)
     .set({
