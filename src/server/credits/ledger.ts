@@ -86,7 +86,8 @@ export async function getCreditSummary(
 }
 
 export type UnlockResult =
-  | { ok: true; charged: string[] }
+  /** balance is what is left after charging; missing when nothing was charged. */
+  | { ok: true; charged: string[]; balance?: number }
   | { ok: false; needed: number; balance: number };
 
 /**
@@ -131,6 +132,6 @@ export async function unlockLeads(input: {
     await tx.insert(leadEvents).values(
       ids.map((leadId) => ({ workspaceId: input.workspaceId, leadId, actorId: input.actorId ?? null, type: "unlocked" as const })),
     );
-    return { ok: true as const, charged: ids };
+    return { ok: true as const, charged: ids, balance: balance - ids.length };
   });
 }
