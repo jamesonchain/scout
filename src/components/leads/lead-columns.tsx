@@ -2,6 +2,7 @@
 
 import {
   columnVisibilityFeature,
+  constructSortFn,
   createColumnHelper,
   createSortedRowModel,
   rowSelectionFeature,
@@ -13,19 +14,27 @@ import {
 import { Star } from "lucide-react";
 import Link from "next/link";
 import { LeadFlags } from "@/components/leads/lead-flags";
-import { ScanStatusCell } from "@/components/scans/scan-status-cell";
+import { OpportunityCell } from "@/components/leads/opportunity-cell";
 import { Checkbox } from "@/components/ui/checkbox";
 import { routes } from "@/config/routes";
 import { formatNumber } from "@/lib/format";
 import type { LeadRow } from "@/lib/leads/types";
 import { LEAD_COLUMN_LABELS } from "@/lib/leads/view-state";
 
+/** By score, then by review count: of two leads that score the same, the busier business comes first. */
+const sortFn_opportunity = constructSortFn({
+  ...sortFn_basic,
+  sort: (a, b, rowA, rowB, columnId) =>
+    sortFn_basic.sort(a, b, rowA, rowB, columnId) ||
+    ((rowA.original as LeadRow).reviewCount ?? -1) - ((rowB.original as LeadRow).reviewCount ?? -1),
+});
+
 export const leadFeatures = tableFeatures({
   columnVisibilityFeature,
   rowSelectionFeature,
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
-  sortFns: { alphanumeric: sortFn_alphanumeric, basic: sortFn_basic },
+  sortFns: { alphanumeric: sortFn_alphanumeric, basic: sortFn_basic, opportunity: sortFn_opportunity },
 });
 
 const helper = createColumnHelper<typeof leadFeatures, LeadRow>();
@@ -78,12 +87,13 @@ export const leadColumns = helper.columns([
   }),
   helper.accessor("opportunityScore", {
     header: LEAD_COLUMN_LABELS.opportunityScore,
-    sortFn: "basic",
+    sortFn: "opportunity",
     sortUndefined: "last",
     sortDescFirst: true,
     cell: ({ row }) => (
-      <ScanStatusCell
+      <OpportunityCell
         leadId={row.original.id}
+        name={row.original.name}
         hasWebsite={Boolean(row.original.website)}
         score={row.original.opportunityScore}
         status={row.original.scanStatus}
