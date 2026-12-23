@@ -1,10 +1,9 @@
-import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { ExampleBadge } from "@/components/marketing/example-badge";
 import { SampleCta } from "@/components/marketing/sample-cta";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { ReportView } from "@/components/reports/report-view";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
@@ -40,13 +39,10 @@ export default async function ExamplePage({ params }: PageProps<"/examples/[slug
     <>
       <div className="border-b bg-muted/40">
         <div className="mx-auto flex max-w-4xl flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <Link
-            href={routes.examples}
-            className="inline-flex w-fit items-center gap-1 text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            All sample reports
-          </Link>
+          <PageTrail
+            back={{ href: routes.examples, label: "Sample reports" }}
+            crumbs={[{ label: "Sample reports", href: routes.examples }, { label: sample.business.name.split(" - ")[0] }]}
+          />
           <p className="flex items-start gap-2 text-muted-foreground sm:items-center">
             <ExampleBadge className="mt-0.5 sm:mt-0" />
             <span>
