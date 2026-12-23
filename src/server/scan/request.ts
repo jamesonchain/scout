@@ -7,6 +7,7 @@ import { MAX_BULK_SCAN } from "@/config/scan";
 import { normalizeWebsite } from "@/lib/domain";
 import { notifyIfCreditsLow } from "@/server/notifications/triggers/credits-low";
 import { unlockLeads } from "@/server/credits/ledger";
+import { rescoreBusinessLeads } from "@/server/leads/rescore";
 import { chooseScanAction } from "./cache";
 import { enqueueContacts, enqueueScans } from "./enqueue";
 import { failScan } from "./progress";
@@ -53,7 +54,7 @@ export async function requestLeadScans(input: {
   const outcomes: LeadScanOutcome[] = [];
   const toEnqueue: string[] = [];
   // Leads in one request can share a domain; scan it once.
-  const scanForDomain = new Map<string, { scanId: string; status: "reused" | "joined" | "queued"; score: number | null }>();
+  const scanForDomain = new Map<string, { scanId: string; status: "reused" | "joined" | "queued" }>();
 
   for (const leadId of leadIds) {
     const row = rows.find((r) => r.leadId === leadId);
@@ -75,7 +76,6 @@ export async function requestLeadScans(input: {
           status: scans.status,
           createdAt: scans.createdAt,
           expiresAt: scans.expiresAt,
-          opportunityScore: scans.opportunityScore,
         })
         .from(scans)
         .where(eq(scans.domain, row.domain))
@@ -83,9 +83,9 @@ export async function requestLeadScans(input: {
         .limit(1);
       const action = chooseScanAction(latest ?? null, now);
       if (latest && action === "reuse") {
-        target = { scanId: latest.id, status: "reused", score: latest.opportunityScore };
+        target = { scanId: latest.id, status: "reused" };
       } else if (latest && action === "join") {
-        target = { scanId: latest.id, status: "joined", score: null };
+        target = { scanId: latest.id, status: "joined" };
       } else {
         if (latest && (latest.status === "queued" || latest.status === "running")) {
           // Stuck for 15 minutes: retire it so a fresh scan can take its place.
@@ -98,7 +98,7 @@ export async function requestLeadScans(input: {
           .returning({ id: scans.id });
         if (created) {
           toEnqueue.push(created.id);
-          target = { scanId: created.id, status: "queued", score: null };
+          target = { scanId: created.id, status: "queued" };
         } else {
           // Another request started a scan of this domain a moment ago: share it.
           const [active] = await db
@@ -107,23 +107,21 @@ export async function requestLeadScans(input: {
             .where(and(eq(scans.domain, row.domain), inArray(scans.status, ["queued", "running"])))
             .limit(1);
           if (!active) throw new Error(`Could not start or find a scan for ${row.domain}`);
-          target = { scanId: active.id, status: "joined", score: null };
+          target = { scanId: active.id, status: "joined" };
         }
       }
       scanForDomain.set(row.domain, target);
     }
 
-    await db
-      .update(leads)
-      .set({ latestScanId: target.scanId, ...(target.status === "reused" ? { opportunityScore: target.score } : {}) })
-      .where(eq(leads.id, leadId));
+    await db.update(leads).set({ latestScanId: target.scanId }).where(eq(leads.id, leadId));
     if (target.status === "reused") {
+      const score = (await rescoreBusinessLeads([row.businessId])).get(leadId) ?? null;
       await db.insert(leadEvents).values({
         workspaceId: input.workspaceId,
         leadId,
         actorId: input.actorId ?? null,
         type: "scanned",
-        data: { scanId: target.scanId, opportunityScore: target.score, cached: true },
+        data: { scanId: target.scanId, opportunityScore: score, cached: true },
       });
     }
     outcomes.push({ leadId, status: target.status, scanId: target.scanId });
