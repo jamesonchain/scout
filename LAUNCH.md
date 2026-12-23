@@ -282,4 +282,5 @@ inbox you have not used on Scout before. Tick every line.
 - [ ] Sentry receives a test error (visit a page, then trigger one from the
       Sentry project's verify step) with readable stack traces.
 - [ ] PostHog shows the visit and the sign up.
-- [ ] Vercel's function logs show no errors for the steps above.
+- [ ] Netlify's function logs (**Logs → Functions**) show no errors for the
+      steps above.
