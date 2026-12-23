@@ -43,6 +43,8 @@ const envSchema = z.object({
   PAGESPEED_API_KEY: optional(str()),
   // Optional paid discovery source; used only when DISCOVERY_GOOGLE_PLACES is "true".
   GOOGLE_PLACES_API_KEY: optional(str()),
+  // Feature flag: Google Places stays off unless this is "true".
+  DISCOVERY_GOOGLE_PLACES: optional(z.enum(["true", "false"])),
   AI_API_KEY: optional(str()),
   AI_MODEL: optional(str()),
   INNGEST_EVENT_KEY: optional(str()),
