@@ -294,6 +294,13 @@ and serves the production build connected to `DATABASE_URL_TEST`. The test
 scripts refuse any `DATABASE_URL_TEST` that is not on this machine. Set
 `E2E_SKIP_BUILD=1` to reuse the last build.
 
+The e2e server also runs offline (`SCOUT_E2E_OFFLINE=1`, which only works
+with a local database): jobs run inline, discovery and scans answer from the
+recorded fixtures in `src/server/*/__fixtures__`, AI writes fixed copy, and
+checkout goes straight back to the app, where tests pay with signed
+webhooks. No test reaches Inngest, Context.dev, Gemini, Polar, R2, Resend or
+Cloudflare.
+
 ## Project layout
 
 ```
