@@ -3,8 +3,10 @@ import { db } from "@/db";
 import { proposals } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { isLikelyBot } from "@/lib/bots";
+import { clientIp } from "@/lib/rate-limit";
 import { isReportSlug } from "@/lib/reports/slug";
 import { recordProposalView } from "@/server/proposals/views";
+import { consumeRateLimit } from "@/server/rate-limit";
 import { isWorkspaceMember } from "@/server/reports/views";
 
 const noContent = () => new Response(null, { status: 204 });
@@ -17,6 +19,7 @@ const noContent = () => new Response(null, { status: 204 });
 export async function POST(request: Request, ctx: RouteContext<"/api/p/[slug]/view">) {
   const { slug } = await ctx.params;
   if (!isReportSlug(slug) || isLikelyBot(request.headers.get("user-agent"))) return noContent();
+  if (!(await consumeRateLimit("publicView", clientIp(request.headers))).allowed) return noContent();
 
   const proposal = await db.query.proposals.findFirst({
     where: eq(proposals.slug, slug),
