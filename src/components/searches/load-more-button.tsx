@@ -33,8 +33,8 @@ export function LoadMoreButton({ searchId, tilesLeft }: { searchId: string; tile
         Load more businesses
       </Button>
       <p className="text-xs text-muted-foreground">
-        Searches the next <span className="num">{tilesLeft}</span> {tilesLeft === 1 ? "part" : "parts"} of the area,
-        nearest first. Free.
+        <span className="num">{tilesLeft}</span> {tilesLeft === 1 ? "part" : "parts"} of the area left to search,
+        nearest first. Finding businesses is free.
       </p>
     </div>
   );
