@@ -24,14 +24,14 @@ export const FEATURES: readonly Feature[] = [
   {
     id: "find",
     eyebrow: "Find",
-    title: "Every local business with a website, in one search",
+    title: "Businesses anywhere in the world, with or without a website",
     description:
-      "Type a niche and a city. Scout pulls businesses from local listings and OpenStreetMap, keeps the ones that have a website, and removes duplicates by domain.",
+      "Type a niche and any city, region or country. Scout searches OpenStreetMap first and map listings where it is thin, covers a whole city piece by piece, and removes duplicates by name, address and phone. Finding businesses costs no credits.",
     points: [
-      "Search by niche, city and radius",
-      "Ratings, phone numbers and addresses, when the listing has them",
-      "Searches run in the background; watch results arrive",
-      "Sort, filter, save views and export to CSV",
+      "A niche picker, or describe the business in your own words",
+      "Businesses with no website get their own badge, filter and pitch",
+      "Load more to search further out, nearest first",
+      "Filter by website, contacts found, score, distance, category and country",
     ],
     visual: "leads",
     visualAlt: "The Scout leads table with real businesses, their Opportunity Scores, ratings and phone numbers",
