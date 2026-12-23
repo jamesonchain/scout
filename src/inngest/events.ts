@@ -1,9 +1,12 @@
 import { eventType } from "inngest";
 import { z } from "zod";
 
-/** A discovery search was created and should run. */
+/**
+ * A discovery search was created, or asked for its next page, and should run.
+ * page is the tiles already searched, as text, so each page is its own job.
+ */
 export const searchRequested = eventType("scout/search.requested", {
-  schema: z.object({ searchId: z.string(), workspaceId: z.string() }),
+  schema: z.object({ searchId: z.string(), workspaceId: z.string(), page: z.string() }),
 });
 
 /** A website scan was queued and should run. workspaceId is who asked, for cost records. */
