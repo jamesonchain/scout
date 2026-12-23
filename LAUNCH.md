@@ -115,3 +115,11 @@ client:
    can sign in.
 
 Keep the localhost entries for development.
+
+## 6. Turnstile
+
+In Cloudflare, **Turnstile**, open the Scout widget and add
+`scout.example.com` to its hostnames. Production uses the real site key
+and secret (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`), never
+the always-pass test keys. Scout checks that each token was issued for your
+domain and for the sign in action.
