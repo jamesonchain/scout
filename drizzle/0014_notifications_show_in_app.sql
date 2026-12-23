@@ -1,0 +1,1 @@
+ALTER TABLE "notifications" ADD COLUMN "show_in_app" boolean DEFAULT true NOT NULL;
