@@ -2,7 +2,7 @@ import "server-only";
 import * as Sentry from "@sentry/nextjs";
 import { and, eq, gt } from "drizzle-orm";
 import { db } from "@/db";
-import { brandKits, scans } from "@/db/schema";
+import { brandKits, businesses, scans } from "@/db/schema";
 import { BRAND_KIT_MAX_AGE_DAYS, DAY_MS } from "@/config/scan";
 import { env } from "@/env";
 import { isOfflineE2e } from "@/lib/offline-e2e";
@@ -38,8 +38,16 @@ export async function runScan(
 ): Promise<void> {
   const scan = await step("load-scan", async () => {
     const [row] = await db
-      .select({ businessId: scans.businessId, domain: scans.domain, url: scans.url, status: scans.status })
+      .select({
+        businessId: scans.businessId,
+        domain: scans.domain,
+        url: scans.url,
+        status: scans.status,
+        rating: businesses.rating,
+        reviewCount: businesses.reviewCount,
+      })
       .from(scans)
+      .innerJoin(businesses, eq(businesses.id, scans.businessId))
       .where(eq(scans.id, scanId))
       .limit(1);
     if (!row) return null;
@@ -81,7 +89,12 @@ export async function runScan(
             isPublicHost: (host) => isPublicHost(host),
           };
     const output = await runScanPipeline(
-      { scanId, url: scan.url, domain: scan.domain },
+      {
+        scanId,
+        url: scan.url,
+        domain: scan.domain,
+        listing: { rating: scan.rating, reviewCount: scan.reviewCount },
+      },
       {
         step,
         ...services,
