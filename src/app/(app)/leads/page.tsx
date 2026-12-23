@@ -19,7 +19,7 @@ export default async function LeadsPage() {
   const [rows, views] = await Promise.all([listLeads(workspace.id), listSavedViews(workspace.id)]);
 
   return (
-    <Container size="wide" className="flex flex-col gap-6 py-8 lg:px-10">
+    <Container size="wide" className="flex flex-col gap-6 py-8">
       <PageHeader
         title="Leads"
         description="Every business your searches found. Scan a lead to audit its website and score it; the first scan of a lead uses 1 credit."
