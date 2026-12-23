@@ -26,6 +26,7 @@ import { routes } from "@/config/routes";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { collectContacts } from "@/lib/leads/contacts";
 import { env } from "@/env";
+import { getAi } from "@/server/ai";
 import { getLeadDetail } from "@/server/leads/queries";
 import { getLeadOutreach } from "@/server/outreach/queries";
 import { getLeadDeal } from "@/server/pipeline/queries";
@@ -202,7 +203,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                   key={outreach?.createdAt.toISOString() ?? "none"}
                   leadId={lead.lead.id}
                   recipient={recipient}
-                  aiConfigured={Boolean(env.AI_API_KEY)}
+                  aiConfigured={getAi() !== null}
                   outreach={
                     outreach
                       ? {
