@@ -2,7 +2,8 @@ import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import type { OutreachTone } from "@/config/outreach";
 import { db } from "@/db";
-import { emailDrafts } from "@/db/schema";
+import { emailDrafts, messageDrafts } from "@/db/schema";
+import type { CallScript } from "@/db/schema/message-drafts";
 
 export type DraftView = {
   id: string;
@@ -47,4 +48,26 @@ export async function getLeadOutreach(workspaceId: string, leadId: string): Prom
     reportId: friendly.reportId,
     createdAt: friendly.createdAt,
   };
+}
+
+export type LeadMessages = {
+  opener: string;
+  followUps: string[];
+  callScript: CallScript;
+  createdAt: Date;
+};
+
+/** A lead's WhatsApp and SMS messages and call script, or null when none have been written. */
+export async function getLeadMessages(workspaceId: string, leadId: string): Promise<LeadMessages | null> {
+  const [row] = await db
+    .select({
+      opener: messageDrafts.opener,
+      followUps: messageDrafts.followUps,
+      callScript: messageDrafts.callScript,
+      createdAt: messageDrafts.updatedAt,
+    })
+    .from(messageDrafts)
+    .where(and(eq(messageDrafts.workspaceId, workspaceId), eq(messageDrafts.leadId, leadId)))
+    .limit(1);
+  return row ?? null;
 }
