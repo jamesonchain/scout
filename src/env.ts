@@ -33,6 +33,10 @@ const envSchema = z.object({
   // Optional for now
   GITHUB_CLIENT_ID: optional(str()),
   GITHUB_CLIENT_SECRET: optional(str()),
+  // Feature flag: Sign in with Apple stays off unless this is "true".
+  AUTH_APPLE_ENABLED: optional(z.enum(["true", "false"])),
+  APPLE_CLIENT_ID: optional(str()),
+  APPLE_CLIENT_SECRET: optional(str()),
   CONTEXT_DEV_API_KEY: optional(str()),
   PAGESPEED_API_KEY: optional(str()),
   AI_API_KEY: optional(str()),

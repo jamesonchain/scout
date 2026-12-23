@@ -50,6 +50,11 @@ describe("parseEnv", () => {
     expect(env.GITHUB_CLIENT_SECRET).toBeUndefined();
   });
 
+  it("accepts the Apple sign in flag only as true or false", () => {
+    expect(parseEnv({ ...valid, AUTH_APPLE_ENABLED: "false" }).AUTH_APPLE_ENABLED).toBe("false");
+    expect(() => parseEnv({ ...valid, AUTH_APPLE_ENABLED: "yes" })).toThrowError(/AUTH_APPLE_ENABLED/);
+  });
+
   it("rejects an unknown Polar server", () => {
     expect(() => parseEnv({ ...valid, POLAR_SERVER: "live" })).toThrowError(/POLAR_SERVER/);
   });
