@@ -8,6 +8,8 @@ import { DISCOVERY_USER_AGENT, type FetchLike, ProviderError } from "./http";
  */
 export const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
+  // VK Maps' public instance, listed on the OSM wiki; steady when the others are overloaded.
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
   "https://overpass.private.coffee/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
 ] as const;
