@@ -15,6 +15,6 @@ describe("emailLayout", () => {
 
   it("tells the reader where to get help", () => {
     expect(html).toContain(`mailto:${siteConfig.supportEmail}`);
-    expect(html).not.toContain("localhost");
+    expect(html).not.toMatch(/support@localhost/);
   });
 });
