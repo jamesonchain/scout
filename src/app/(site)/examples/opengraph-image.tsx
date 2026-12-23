@@ -5,9 +5,5 @@ export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return ogImage({
-    eyebrow: "Sample reports",
-    title: "Real reports on real local businesses",
-    description: "Opportunity Scores, issues and redesign previews, exactly as prospects see them.",
-  });
+  return ogImage({ title: "Real reports on real local businesses" });
 }
