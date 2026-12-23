@@ -23,5 +23,7 @@ describe("plan comparison", () => {
     expect(row("White label reports").value(getPlan("pro_monthly"))).toBe(true);
     expect(row("No Scout watermark").value(getPlan("trial"))).toBe(false);
     expect(row("No Scout watermark").value(getPlan("starter"))).toBe(true);
+    expect(row("CRM export (HubSpot, Pipedrive, Sheets)").value(getPlan("trial"))).toBe(false);
+    expect(row("CRM export (HubSpot, Pipedrive, Sheets)").value(getPlan("starter"))).toBe(true);
   });
 });

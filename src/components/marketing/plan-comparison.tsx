@@ -1,5 +1,5 @@
 import { Check, Minus } from "lucide-react";
-import { getPlan, type PlanDefinition, type PlanId } from "@/config/plans";
+import { canExportLeads, getPlan, type PlanDefinition, type PlanId } from "@/config/plans";
 import { formatNumber } from "@/lib/format";
 import { planPriceParts } from "@/lib/pricing";
 
@@ -32,11 +32,14 @@ export const COMPARISON_ROWS: { label: string; value: (plan: PlanDefinition) => 
     value: (plan) => (plan.interval === "monthly" ? `${formatNumber(plan.credits)} every month` : formatNumber(plan.credits)),
   },
   { label: "Seats", value: (plan) => formatNumber(plan.seats) },
+  { label: "Worldwide business search, free", value: () => true },
+  { label: "Public contact details", value: () => true },
   { label: "Website scans and Opportunity Score", value: () => true },
   { label: "Shareable audit reports and PDF", value: () => true },
   { label: "Redesign preview", value: () => true },
   { label: "Outreach email drafts", value: () => true },
   { label: "Pipeline", value: () => true },
+  { label: "CRM export (HubSpot, Pipedrive, Sheets)", value: (plan) => canExportLeads(plan.id) },
   { label: "Proposals with online accept", value: (plan) => plan.features.proposals },
   { label: "White label reports", value: (plan) => plan.features.whiteLabel },
   { label: "No Scout watermark", value: (plan) => !plan.features.watermark },
