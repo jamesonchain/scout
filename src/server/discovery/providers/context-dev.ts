@@ -30,7 +30,7 @@ export async function fetchMapsListings(
     url: googleMapsSearchUrl(input.niche, input.location, input.center, input.radiusKm),
     formats: { parse: true },
     parseParams: { type: "prebuilt", parser: "google-maps" },
-    timeoutOpts: { milliseconds: 120_000 },
+    timeoutOpts: { milliseconds: PROVIDER_TIME_LIMIT_MS },
   });
   const credits = creditsUsed(response, 1);
   if (!response.parsed?.success) {
