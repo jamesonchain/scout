@@ -29,6 +29,10 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage("account_already_linked_to_different_user")).toMatch(/different Scout account/);
   });
 
+  it("explains a profile the provider would not share", () => {
+    expect(authErrorMessage("unable_to_get_user_info")).toMatch(/read your profile/);
+  });
+
   it("falls back to a generic message", () => {
     expect(authErrorMessage("SOMETHING_NEW")).toBe("We couldn't sign you in. Please try again.");
   });

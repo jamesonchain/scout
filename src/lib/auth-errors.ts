@@ -15,6 +15,8 @@ export function authErrorMessage(code: string | null | undefined): string | null
       return "We need a verified email to sign you in. Verify your primary email with the provider, or use your email instead.";
     case "ACCOUNT_ALREADY_LINKED_TO_DIFFERENT_USER":
       return "That account is already connected to a different Scout account.";
+    case "UNABLE_TO_GET_USER_INFO":
+      return "We couldn't read your profile from the provider. Please try again.";
     default:
       return "We couldn't sign you in. Please try again.";
   }
