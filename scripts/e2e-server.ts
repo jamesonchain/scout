@@ -37,6 +37,11 @@ const child = spawn("pnpm", ["exec", "next", "start", "--port", port], {
     ...E2E_BILLING_ENV,
     ...E2E_ADMIN_ENV,
     SCOUT_E2E_OFFLINE: "1",
+    // Fake GitHub keys so the button always shows; no test clicks it through
+    // to GitHub. Apple stays behind its flag, off.
+    GITHUB_CLIENT_ID: "e2e-github-client",
+    GITHUB_CLIENT_SECRET: "e2e-github-secret",
+    AUTH_APPLE_ENABLED: "false",
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: "",
     TURNSTILE_SECRET_KEY: "",
     CONTEXT_DEV_API_KEY: "",
