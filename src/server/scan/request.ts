@@ -5,6 +5,7 @@ import { businesses, leadEvents, leads, scans } from "@/db/schema";
 import { capForDev } from "@/config/dev-cap";
 import { MAX_BULK_SCAN } from "@/config/scan";
 import { normalizeWebsite } from "@/lib/domain";
+import { notifyIfCreditsLow } from "@/server/notifications/triggers/credits-low";
 import { unlockLeads } from "@/server/credits/ledger";
 import { chooseScanAction } from "./cache";
 import { enqueueScans } from "./enqueue";
@@ -46,6 +47,7 @@ export async function requestLeadScans(input: {
   const scannable = rows.filter((r) => r.domain && normalizeWebsite(r.website)).map((r) => r.leadId);
   const unlock = await unlockLeads({ workspaceId: input.workspaceId, leadIds: scannable, actorId: input.actorId });
   if (!unlock.ok) return { ok: false, reason: "credits", needed: unlock.needed, balance: unlock.balance };
+  if (unlock.balance !== undefined) await notifyIfCreditsLow({ workspaceId: input.workspaceId, balance: unlock.balance });
 
   const now = new Date();
   const outcomes: LeadScanOutcome[] = [];
