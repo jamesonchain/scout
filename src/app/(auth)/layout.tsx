@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
           aria-label="Scout home"
           className="rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
-          <Logo />
+          <Logo size={22} />
         </Link>
       </header>
       <main className="flex flex-1 items-center justify-center px-6 pb-24">
