@@ -149,8 +149,9 @@
   --success-subtle: oklch(0.792 0.209 151.711 / 12%);
   --warning: oklch(0.828 0.189 84.429);
   --warning-subtle: oklch(0.828 0.189 84.429 / 12%);
-  --danger: oklch(0.704 0.191 22.216);
-  --danger-subtle: oklch(0.704 0.191 22.216 / 12%);
+  /* Light enough for AA (4.5:1) as text on its own subtle tint over muted. */
+  --danger: oklch(0.74 0.165 22.216);
+  --danger-subtle: oklch(0.74 0.165 22.216 / 12%);
 
   --chart-1: oklch(0.75 0.183 55.934);
   --chart-2: oklch(0.705 0.015 286.067);
