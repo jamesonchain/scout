@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import mapsFixture from "./__fixtures__/context-dev-google-maps.json";
 import placesFixture from "./__fixtures__/google-places-text-search.json";
+import lagosFixture from "./__fixtures__/nominatim-lagos.json";
 import manchesterFixture from "./__fixtures__/nominatim-manchester.json";
 import nominatimFixture from "./__fixtures__/nominatim-search.json";
+import lagosSalons from "./__fixtures__/overpass-lagos-salons.json";
+import manchesterPlumbers from "./__fixtures__/overpass-manchester-plumbers.json";
 import overpassFixture from "./__fixtures__/overpass.json";
 import searchFixture from "./__fixtures__/context-dev-search.json";
 import {
@@ -128,6 +131,24 @@ describe("discoverBusinesses", () => {
     expect(places).toHaveBeenCalled();
     expect(d.onCost).toHaveBeenCalledWith({ provider: "google_places", operation: "text_search", units: 1 });
     expect(result.businesses.map((b) => b.name)).toContain("Dave's Drains");
+  });
+
+  it("falls back to map listings in every batch where OpenStreetMap has almost nothing", async () => {
+    // Recorded answers: Overpass knows no plumbers in Manchester and one name only salon in Lagos.
+    for (const [geo, osm, niche, location] of [
+      [manchesterFixture, manchesterPlumbers, "Plumbers", "Manchester, UK"],
+      [lagosFixture, lagosSalons, "Salons", "Lagos, Nigeria"],
+    ] as const) {
+      const { deps: d } = deps({
+        geocode: vi.fn().mockResolvedValue(parseNominatim(geo)),
+        overpass: vi.fn().mockResolvedValue(osm),
+        mapsListing: vi.fn().mockResolvedValue({ data: [], units: 1 }),
+      });
+      const result = await discoverBusinesses({ niche, location, radiusKm: 0 }, d);
+      expect(d.mapsListing).toHaveBeenCalled();
+      // A listing with a name and nothing to contact it by is not a lead.
+      expect(result.businesses.map((b) => b.name)).not.toContain("Theolandbrian Beauty Place");
+    }
   });
 
   it("searches the whole place when the radius is 0", async () => {
