@@ -3,6 +3,7 @@ import { CtaBand } from "@/components/marketing/cta-band";
 import { FeatureRow } from "@/components/marketing/feature-row";
 import { MoreFeatures } from "@/components/marketing/more-features";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
 import { FEATURES } from "@/content/features";
@@ -20,6 +21,7 @@ export default function FeaturesPage() {
   return (
     <>
       <Container className="flex flex-col gap-16 py-16 sm:gap-24 sm:py-24">
+        <PageTrail back={{ href: routes.home, label: "Home" }} crumbs={[{ label: "Home", href: routes.home }, { label: "Features" }]} className="-mb-6 sm:-mb-14" />
         <SectionHeading
           as="h1"
           id="features-heading"
