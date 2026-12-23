@@ -66,7 +66,13 @@ function CellValue({ value }: { value: Cell }) {
 export function PlanComparison() {
   const plans = COLUMNS.map((column) => ({ ...column, plan: getPlan(column.id) }));
   return (
-    <div className="relative overflow-x-auto rounded-[10px] border">
+    // Scrolls sideways on phones; focusable so keyboard users can scroll it too.
+    <div
+      role="region"
+      aria-label="Plan comparison"
+      tabIndex={0}
+      className="relative overflow-x-auto rounded-[10px] border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+    >
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <caption className="sr-only">What each plan includes</caption>
         <thead>
