@@ -1,5 +1,6 @@
 import { Container } from "@/components/layout/container";
 import { DemoLead } from "@/components/marketing/demo-lead";
+import { Reveal } from "@/components/motion/reveal";
 import { SAMPLES } from "@/content/samples";
 import { toDemoLead } from "@/lib/samples";
 
@@ -11,10 +12,12 @@ export function DemoSection() {
         <h2 id="demo-heading" className="sr-only">
           Interactive demo
         </h2>
-        <DemoLead leads={SAMPLES.map(toDemoLead)} />
-        <p className="mt-3 text-center text-xs text-muted-foreground">
-          Real businesses, scanned by Scout. Click a lead, then step through what you would see in the app.
-        </p>
+        <Reveal>
+          <DemoLead leads={SAMPLES.map(toDemoLead)} />
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            Real businesses, scanned by Scout. Click a lead, then step through what you would see in the app.
+          </p>
+        </Reveal>
       </Container>
     </section>
   );
