@@ -1,0 +1,15 @@
+# Netlify builds Scout with its Next.js runtime (the OpenNext adapter), which
+# it detects on its own: no plugin entry is needed.
+#
+# The functions region (Frankfurt, `fra`, next to the Neon database) is a
+# site setting, not a file setting: Project configuration > Functions >
+# Region. It needs a Pro plan. See LAUNCH.md.
+
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # The Next.js runtime needs a hoisted node_modules with pnpm.
+  PNPM_FLAGS = "--shamefully-hoist"
