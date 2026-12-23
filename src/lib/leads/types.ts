@@ -13,6 +13,18 @@ export type LeadRow = {
   reviewCount: number | null;
   phone: string | null;
   email: string | null;
+  /** ISO 3166-1 alpha-2, e.g. "GB". */
+  countryCode: string | null;
+  /** Distance from the centre of the search that found the lead, in km. */
+  distanceKm: number | null;
+  /** An email from the listing or the business's own site. */
+  hasEmail: boolean;
+  /** A phone or WhatsApp number from the listing or the site. */
+  hasPhone: boolean;
+  /** Any public social profile. */
+  hasSocial: boolean;
+  /** Some way to reach the business: email, phone, WhatsApp or a contact form. */
+  contactFound: boolean;
   opportunityScore: number | null;
   scanStatus: ScanStatus | null;
   searchId: string | null;

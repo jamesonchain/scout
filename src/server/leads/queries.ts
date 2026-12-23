@@ -1,8 +1,23 @@
 import "server-only";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { brandKits, businesses, leadEvents, leads, scans, searches, users } from "@/db/schema";
+import {
+  brandKits,
+  businessContacts,
+  businesses,
+  type ContactKind,
+  leadEvents,
+  leads,
+  scans,
+  searchResults,
+  searches,
+  users,
+} from "@/db/schema";
 import type { LeadRow } from "@/lib/leads/types";
+
+/** Whether the lead's business has a saved contact of one of these kinds. */
+const hasContact = (kinds: ContactKind[]) =>
+  sql<boolean>`exists (select 1 from ${businessContacts} where ${businessContacts.businessId} = ${businesses.id} and ${inArray(businessContacts.kind, kinds)})`;
 
 /** Most leads the table loads at once; filtering and sorting run in the browser. */
 export const LEADS_TABLE_LIMIT = 2_000;
@@ -22,6 +37,12 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
       reviewCount: businesses.reviewCount,
       phone: businesses.phone,
       email: businesses.email,
+      countryCode: businesses.countryCode,
+      distanceKm: searchResults.distanceKm,
+      siteEmail: hasContact(["email"]),
+      sitePhone: hasContact(["phone", "whatsapp"]),
+      siteForm: hasContact(["form"]),
+      socials: businesses.socials,
       opportunityScore: leads.opportunityScore,
       scanStatus: scans.status,
       searchId: leads.searchId,
@@ -34,12 +55,17 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
     .leftJoin(scans, eq(scans.id, leads.latestScanId))
     .leftJoin(searches, eq(searches.id, leads.searchId))
+    .leftJoin(searchResults, and(eq(searchResults.searchId, leads.searchId), eq(searchResults.leadId, leads.id)))
     .where(and(eq(leads.workspaceId, workspaceId), isNull(leads.archivedAt)))
     .orderBy(desc(leads.createdAt))
     .limit(LEADS_TABLE_LIMIT);
 
-  return rows.map(({ niche, location, createdAt, unlockedAt, ...row }) => ({
+  return rows.map(({ niche, location, createdAt, unlockedAt, siteEmail, sitePhone, siteForm, socials, ...row }) => ({
     ...row,
+    hasEmail: Boolean(row.email) || siteEmail,
+    hasPhone: Boolean(row.phone) || sitePhone,
+    hasSocial: (socials?.length ?? 0) > 0,
+    contactFound: Boolean(row.email || row.phone) || siteEmail || sitePhone || siteForm,
     searchLabel: niche && location ? `${niche} in ${location}` : null,
     createdAt: createdAt.toISOString(),
     unlocked: unlockedAt !== null,
