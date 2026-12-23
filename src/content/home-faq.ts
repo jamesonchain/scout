@@ -12,6 +12,11 @@ export const HOME_FAQ: readonly FaqItem[] = [
       "Public data. Scout searches OpenStreetMap for your niche anywhere in the world, and adds map listings where OpenStreetMap is thin. It keeps businesses with or without a website and removes duplicates by name, address and phone.",
   },
   {
+    question: "Does Scout find contact details?",
+    answer:
+      "Yes, the ones a business publishes. When you scan a lead, Scout reads its homepage and its contact, about and team pages for emails, phones, WhatsApp, contact forms, social pages and owner names, and adds what its listing shows. It checks each email's domain can receive mail and never collects anything behind a login or personal home details.",
+  },
+  {
     question: "What does a scan check?",
     answer: `Scout loads the site on desktop and mobile, runs Google PageSpeed Insights, and checks ${categoryList}. Each problem it finds comes with a plain English fix.`,
   },
