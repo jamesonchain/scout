@@ -2,6 +2,7 @@ import { Container } from "@/components/layout/container";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { SampleCard } from "@/components/marketing/sample-card";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { PageTrail } from "@/components/navigation/page-trail";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
 import { SAMPLES } from "@/content/samples";
@@ -19,6 +20,7 @@ export default function ExamplesPage() {
   return (
     <>
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
+        <PageTrail back={{ href: routes.home, label: "Home" }} crumbs={[{ label: "Home", href: routes.home }, { label: "Sample reports" }]} />
         <SectionHeading
           as="h1"
           id="examples-heading"
