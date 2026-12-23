@@ -17,5 +17,11 @@ export const EXTERNAL_CALL_TIMEOUT_MS = 45_000;
  */
 export const INNGEST_CHECKPOINT_SECONDS = 8;
 
+/**
+ * The time limit Scout asks providers that take one (Context.dev) to stop
+ * at, so they answer with a timeout error before Scout gives up on them.
+ */
+export const PROVIDER_TIME_LIMIT_MS = 40_000;
+
 /** A progress stream closes after this long; the browser reconnects. */
 export const STREAM_LIMIT_MS = 50_000;
