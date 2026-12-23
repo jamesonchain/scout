@@ -6,6 +6,7 @@ import { AppSidebar } from "@/components/app/app-sidebar";
 import { AppTopbar } from "@/components/app/app-topbar";
 import { CommandMenuProvider } from "@/components/app/command-menu";
 import { IdentifyUser } from "@/components/app/identify-user";
+import { ServiceWorker } from "@/components/pwa/service-worker";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { planDisplayName } from "@/config/plans";
 import { env } from "@/env";
@@ -64,6 +65,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
         </SidebarInset>
       </SidebarProvider>
       <IdentifyUser userId={user.id} workspaceId={workspace.id} />
+      <ServiceWorker />
     </CommandMenuProvider>
   );
 }
