@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import type { LeadRow } from "@/lib/leads/types";
 import {
+  clearFilters,
   DEFAULT_VIEW,
   filterLeads,
   type LeadColumnId,
@@ -125,7 +126,7 @@ export function LeadsTable({
           title="No leads match"
           description="Try a different search or clear the filters to see every lead."
           action={
-            <Button variant="outline" onClick={() => changeState({ ...state, query: "", scan: "all", minScore: null, category: null, searchId: null })}>
+            <Button variant="outline" onClick={() => changeState(clearFilters(state))}>
               Clear filters
             </Button>
           }
