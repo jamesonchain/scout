@@ -1,7 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
+import { EXTERNAL_CALL_TIMEOUT_MS } from "@/config/runtime";
 import { AiError, type AiProvider, type JsonRequest, type JsonResponse } from "./types";
 
-const TIMEOUT_MS = 60_000;
+const TIMEOUT_MS = EXTERNAL_CALL_TIMEOUT_MS;
 
 /** The slice of the Gemini SDK this adapter calls; tests pass a stub. */
 export type GeminiClient = {
