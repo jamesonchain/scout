@@ -1,4 +1,8 @@
 import { escapeHtml } from "@/lib/html";
+import { absoluteUrl } from "@/lib/seo/absolute-url";
+
+/** The full logo, served from the site's public folder (built by `pnpm brand:icons`). */
+export const EMAIL_LOGO_PATH = "/brand/scout-logo-email.png";
 
 export type EmailContent = { subject: string; html: string; text: string };
 
@@ -29,10 +33,7 @@ export function emailLayout({
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
 <tr><td style="padding:0 0 24px 0;">
-<table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="width:24px;height:24px;background:#f97316;border-radius:6px;"></td>
-<td style="padding-left:8px;font-size:15px;font-weight:600;letter-spacing:-0.01em;">Scout</td>
-</tr></table>
+<img src="${escapeHtml(absoluteUrl(EMAIL_LOGO_PATH))}" width="89" height="24" alt="Scout" style="display:block;width:89px;height:24px;border:0;outline:none;text-decoration:none;font-size:18px;font-weight:700;color:#09090b;">
 </td></tr>
 <tr><td style="background:#ffffff;border:1px solid #e4e4e7;border-radius:10px;padding:32px;">
 ${body}
