@@ -18,7 +18,7 @@ export function CreditsLeftWidget({ balance, granted, planName }: { balance: num
       />
       <div
         role="meter"
-        aria-label="Lead credits left"
+        aria-label="Credits remaining"
         aria-valuemin={0}
         aria-valuemax={Math.max(granted, 1)}
         aria-valuenow={Math.max(0, balance)}
