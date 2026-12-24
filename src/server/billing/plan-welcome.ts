@@ -10,7 +10,7 @@ import { sendEmail } from "@/lib/email/send";
 import { planWelcomeEmail } from "@/lib/email/templates/plan-welcome";
 import { absoluteUrl } from "@/lib/seo/absolute-url";
 import { getCreditBalance } from "@/server/credits/ledger";
-import type { PaidPlanId } from "@/server/payments/types";
+import type { PaidPlanId } from "@/config/billing";
 
 /**
  * Emails the buyer (or, when the order names nobody, the workspace owner) a
