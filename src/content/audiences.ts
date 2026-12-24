@@ -68,7 +68,7 @@ export const AUDIENCES: readonly Audience[] = [
       {
         question: "What is in the redesign preview?",
         answer:
-          "A modern hero and services section drawn with the business's logo, brand colors, real name and services. AI writes the copy from what is on their current site. It sits next to their real homepage on a before and after slider.",
+          "A modern hero and services section drawn with the business's logo, brand colors, name, niche and city. It sits next to their real homepage on a before and after slider.",
       },
       {
         question: "Can I put my own name on the report?",
