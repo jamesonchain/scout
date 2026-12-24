@@ -92,6 +92,11 @@ describe("templateValues", () => {
     expect(values.niche).toBe("local businesses");
   });
 
+  it("falls back to a plain description of the work when the sender hasn't said", () => {
+    const values = templateValues({ ...base, sender: { ...sender, service: null } });
+    expect(values.service).toBe("help local businesses with their websites");
+  });
+
   it("never invents a report link", () => {
     const values = templateValues({ ...base, reportUrl: null });
     expect(values.report_link).toBeNull();

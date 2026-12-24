@@ -53,6 +53,8 @@ export function issueClause(description: string): string {
 /** Used when the listing has no city or niche, so a sentence still reads true: "dentists in your area". */
 export const CITY_FALLBACK = "your area";
 export const NICHE_FALLBACK = "local businesses";
+/** What the sender does when they haven't said: true of anyone pitching with Scout, and keeps the report link's paragraph. */
+export const SERVICE_FALLBACK = "help local businesses with their websites";
 
 const STRONG_RATING = 4;
 const STRONG_REVIEW_COUNT = 10;
@@ -66,7 +68,7 @@ export function templateValues(input: TemplateInput): TemplateValues {
     return issue ? issueClause(issue.description) : (clauses[0] ?? null);
   };
   const strong = (lead.rating ?? 0) >= STRONG_RATING && (lead.reviewCount ?? 0) >= STRONG_REVIEW_COUNT;
-  const service = sender.service?.trim() || null;
+  const service = sender.service?.trim() || SERVICE_FALLBACK;
 
   const offerLine = lead.hasWebsite
     ? reportUrl
@@ -75,7 +77,7 @@ export function templateValues(input: TemplateInput): TemplateValues {
     : "I could make you a free one page mock up of a website, so you can see what it would look like.";
   const callOffer = lead.hasWebsite
     ? "I put together a short free review of your website, with a few fixes that could bring in more enquiries. Could I email it to you, or walk you through it in 10 minutes?"
-    : `I noticed ${lead.name} doesn't have a website yet.${service ? ` I ${service}, and` : " I"} I could make you a free one page mock up so you can see what it would look like. Would that be useful?`;
+    : `I noticed ${lead.name} doesn't have a website yet. I ${service}, and I could make you a free one page mock up so you can see what it would look like. Would that be useful?`;
   const price = sender.startingPrice?.trim();
 
   return {
