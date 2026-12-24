@@ -17,7 +17,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of service"
       path={routes.terms}
-      updated="2026-12-23"
+      updated="2026-12-24"
       summary="Use Scout to find, audit and pitch businesses honestly. You send your own emails and follow the law where you and they are. Credits are paid for up front and never expire; Pro renews until you cancel. Polar processes payments. Scout's scores are automated estimates, not guarantees."
     >
       <h2>1. Agreement</h2>
@@ -89,7 +89,7 @@ export default function TermsPage() {
           starting point, not legal advice.
         </li>
         <li>You identify yourself honestly, stop contacting anyone who asks, and do not send bulk or automated mail with Scout&apos;s content.</li>
-        <li>You review every draft before sending. Drafts are written by AI and can contain mistakes.</li>
+        <li>You review every message before sending. Templates are filled in automatically and can contain mistakes.</li>
       </ul>
 
       <h2>7. Acceptable use</h2>
