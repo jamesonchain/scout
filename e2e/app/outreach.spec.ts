@@ -8,6 +8,8 @@ import { createTestAuth } from "../support/test-auth";
 // so no AI call runs.
 const STATE = `e2e/.auth/outreach-${process.pid}.json`;
 
+// AI writing is off until it is turned back on (AI_ENABLED); templates cover outreach meanwhile.
+test.skip(process.env.E2E_AI_ENABLED !== "true", "AI writing is off; set E2E_AI_ENABLED=true to run");
 test.describe.configure({ mode: "serial" });
 test.use({ storageState: STATE });
 
