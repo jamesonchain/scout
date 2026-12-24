@@ -26,9 +26,11 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import sharp from "sharp";
 import { DEMO_SAMPLE } from "../src/content/samples";
+import { TOUR_COOKIE } from "../src/lib/tour";
 import { accounts } from "../src/db/schema/accounts";
 import { businesses } from "../src/db/schema/businesses";
 import { leads } from "../src/db/schema/leads";
+import { reports } from "../src/db/schema/reports";
 import { sessions } from "../src/db/schema/sessions";
 import { users } from "../src/db/schema/users";
 import { verifications } from "../src/db/schema/verifications";
@@ -41,23 +43,34 @@ const SAMPLES_USER_ID = "usr_scout_samples";
 const OUT_DIR = join(process.cwd(), "public", "product");
 const VIEWPORT = { width: 1440, height: 900 };
 
-type Shot = { name: string; path: (ids: { leadId: string }) => string; prepare?: (page: Page) => Promise<void> };
+type Ids = { leadId: string; searchId: string; reportSlug: string };
+type Shot = { name: string; path: (ids: Ids) => string; prepare?: (page: Page) => Promise<void> };
+
+/** Scrolls so the first heading with this text sits just below the top bar. */
+function scrollTo(name: string, role: "heading" | "text" = "heading") {
+  return async (page: Page) => {
+    const target = role === "heading" ? page.getByRole("heading", { name, exact: true }).first() : page.getByText(name, { exact: true }).first();
+    await target.evaluate((node) => node.scrollIntoView({ block: "start" }));
+    await page.mouse.wheel(0, -24);
+    await page.waitForTimeout(500);
+  };
+}
 
 const SHOTS: Shot[] = [
   { name: "overview", path: () => "/overview" },
   { name: "leads", path: () => "/leads" },
   { name: "lead", path: ({ leadId }) => `/leads/${leadId}` },
-  {
-    name: "outreach",
-    path: ({ leadId }) => `/leads/${leadId}`,
-    prepare: async (page) => {
-      const heading = page.getByRole("heading", { name: "Outreach", exact: true }).first();
-      await heading.evaluate((node) => node.scrollIntoView({ block: "start" }));
-      await page.mouse.wheel(0, -24);
-      await page.waitForTimeout(500);
-    },
-  },
+  { name: "outreach", path: ({ leadId }) => `/leads/${leadId}`, prepare: scrollTo("Outreach") },
   { name: "pipeline", path: () => "/pipeline" },
+  { name: "searches", path: ({ searchId }) => `/searches/${searchId}` },
+  { name: "contacts", path: ({ leadId }) => `/leads/${leadId}`, prepare: scrollTo("Contacts found", "text") },
+  { name: "outreach-log", path: ({ leadId }) => `/leads/${leadId}`, prepare: scrollTo("Outreach log") },
+  { name: "report", path: ({ reportSlug }) => `/r/${reportSlug}` },
+  { name: "billing", path: () => "/settings/billing" },
+  { name: "notifications", path: () => "/settings/notifications" },
+  { name: "team", path: () => "/settings/team" },
+  { name: "branding", path: () => "/settings/branding" },
+  { name: "sender", path: () => "/settings/outreach" },
 ];
 
 async function main() {
@@ -79,12 +92,23 @@ async function main() {
   if (!workspace) throw new Error("No samples workspace. Run pnpm samples:capture first.");
   // The lead page shows the same business the home page demo opens with.
   const [lead] = await db
-    .select({ id: leads.id })
+    .select({ id: leads.id, searchId: leads.searchId })
     .from(leads)
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
     .where(and(eq(leads.workspaceId, workspace.id), eq(businesses.website, DEMO_SAMPLE.business.website)))
     .limit(1);
   if (!lead) throw new Error(`No lead for ${DEMO_SAMPLE.business.website} in the samples workspace.`);
+  if (!lead.searchId) throw new Error("The sample lead is not linked to a search.");
+  const ids: Ids = { leadId: lead.id, searchId: lead.searchId, reportSlug: "" };
+  // The lead page creates the report on its first visit, so look it up once the lead shots ran.
+  const reportSlug = async () => {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const [report] = await db.select({ slug: reports.slug }).from(reports).where(eq(reports.leadId, lead.id)).limit(1);
+      if (report) return report.slug;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+    throw new Error("The sample lead has no report and the lead page did not create one.");
+  };
 
   const ctx = await auth.$context;
   const host = new URL(base).hostname;
@@ -95,7 +119,11 @@ async function main() {
   try {
     for (const theme of ["light", "dark"] as const) {
       const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 2, colorScheme: theme });
-      await context.addCookies(cookies.map((c) => ({ ...c, domain: host, path: c.path ?? "/", secure: false, sameSite: "Lax" as const })));
+      await context.addCookies([
+        ...cookies.map((c) => ({ ...c, domain: host, path: c.path ?? "/", secure: false, sameSite: "Lax" as const })),
+        // The first run tour would cover the dashboard.
+        { name: TOUR_COOKIE, value: "done", domain: host, path: "/", secure: false, sameSite: "Lax" as const },
+      ]);
       await context.addInitScript((value) => localStorage.setItem("theme", value), theme);
       if (publicUrl && publicUrl !== base) {
         // Stored files are linked under the public url; fetch them from the local server.
@@ -106,7 +134,8 @@ async function main() {
       }
       const page = await context.newPage();
       for (const shot of SHOTS) {
-        await page.goto(`${base}${shot.path({ leadId: lead.id })}`, { waitUntil: "networkidle", timeout: 120_000 });
+        if (shot.name === "report" && !ids.reportSlug) ids.reportSlug = await reportSlug();
+        await page.goto(`${base}${shot.path(ids)}`, { waitUntil: "networkidle", timeout: 120_000 });
         // The dev server's floating indicator is not part of the product.
         await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
         await page.waitForTimeout(800);
