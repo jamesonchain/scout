@@ -1,4 +1,5 @@
 import "server-only";
+import * as Sentry from "@sentry/nextjs";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { orders } from "@/db/schema/orders";
@@ -10,6 +11,7 @@ import { estimateProviderFeeCents } from "@/lib/billing/fees";
 import { formatMoney } from "@/lib/format";
 import { paymentReceivedMessage } from "@/lib/notifications/messages";
 import { writeAudit } from "@/server/audit/log";
+import { sendPlanWelcome } from "@/server/billing/plan-welcome";
 import { syncWorkspacePlan } from "@/server/billing/sync-plan";
 import { grantCredits, lockWorkspaceCredits } from "@/server/credits/ledger";
 import { notify } from "@/server/notifications/notify";
@@ -67,7 +69,8 @@ export async function handleOrderPaid(provider: string, order: PaidOrder): Promi
       .where(and(eq(orders.provider, provider), eq(orders.providerOrderId, order.providerOrderId)));
     if (!saved) throw new Error(`Order ${order.providerOrderId} was not saved.`);
 
-    if (saved.creditsGranted === 0) {
+    const firstGrant = saved.creditsGranted === 0;
+    if (firstGrant) {
       await grantCredits(
         {
           workspaceId,
@@ -112,7 +115,7 @@ export async function handleOrderPaid(provider: string, order: PaidOrder): Promi
       },
       tx,
     );
-    return { status: "processed" as const, orderId: saved.id, notify: [workspace.ownerId, buyer?.id] };
+    return { status: "processed" as const, orderId: saved.id, notify: [workspace.ownerId, buyer?.id], buyerId: buyer?.id ?? null, firstGrant };
   });
   if (result.status !== "processed") return result;
 
@@ -129,5 +132,16 @@ export async function handleOrderPaid(provider: string, order: PaidOrder): Promi
     }),
     data: { orderId: result.orderId },
   });
+
+  // A new plan or top up gets a welcome email, once; renewals don't. A failed email never fails the payment.
+  if (result.firstGrant && creditReasonForOrder(order.planId, order.billingReason) !== "subscription_renewal") {
+    await sendPlanWelcome({
+      workspaceId,
+      orderId: result.orderId,
+      buyerId: result.buyerId,
+      planId: order.planId,
+      amount: formatMoney(order.amountCents + order.taxCents, order.currency),
+    }).catch((error: unknown) => Sentry.captureException(error, { tags: { area: "plan_welcome", orderId: result.orderId } }));
+  }
   return { status: "processed" };
 }
