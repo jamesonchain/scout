@@ -11,6 +11,7 @@ const FIXED: Record<string, string> = {
   "/settings/team": "Team",
   "/settings/branding": "Branding",
   "/settings/outreach": "Outreach",
+  "/settings/templates": "Templates",
   "/settings/billing": "Billing",
   "/settings/notifications": "Notifications",
   "/admin": "Admin",
