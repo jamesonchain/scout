@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { BookOpen, Home, LogOut, Sparkles, Tag } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -17,6 +18,14 @@ import { routes } from "@/config/routes";
 import { resetAnalytics } from "@/lib/analytics";
 import { signOut } from "@/lib/auth-client";
 import { initials } from "@/lib/initials";
+
+/** The public site, one click away from inside the app. */
+const PUBLIC_LINKS = [
+  { label: "Home", href: routes.home, icon: Home },
+  { label: "Pricing", href: routes.pricing, icon: Tag },
+  { label: "How it works", href: routes.howItWorks, icon: BookOpen },
+  { label: "What's new", href: routes.changelog, icon: Sparkles },
+];
 
 export function UserMenu({
   user,
@@ -52,6 +61,14 @@ export function UserMenu({
           <span className="truncate text-sm font-medium">{user.name || user.email}</span>
           <span className="truncate text-xs text-muted-foreground">{user.email}</span>
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {PUBLIC_LINKS.map(({ label, href, icon: Icon }) => (
+          <DropdownMenuItem key={href} asChild>
+            <Link href={href}>
+              <Icon aria-hidden="true" /> {label}
+            </Link>
+          </DropdownMenuItem>
+        ))}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={handleSignOut} disabled={pending}>
           <LogOut /> Sign out
