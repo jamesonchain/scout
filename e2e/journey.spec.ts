@@ -82,8 +82,8 @@ test("a new user goes from sign up to a won client", async ({ page, browser, req
   let reportUrl = "";
   await test.step("shares a report the prospect can open", async () => {
     const panel = page.getByRole("complementary", { name: "Lead details" });
-    await panel.getByRole("button", { name: "Create report" }).click();
-    await expect(page.getByText("Report created. The link is copied.")).toBeVisible({ timeout: 30_000 });
+    // Scout creates the report on the lead's first visit after the scan, so templates can link it.
+    await expect(panel.getByRole("link", { name: "Open", exact: true })).toBeVisible({ timeout: 30_000 });
     reportUrl = (await panel.getByRole("link", { name: "Open", exact: true }).getAttribute("href")) ?? "";
     const path = new URL(reportUrl).pathname;
     expect(path).toMatch(/^\/r\/[\w-]+$/);
