@@ -28,12 +28,12 @@ export const HOME_FAQ: readonly FaqItem[] = [
   {
     question: "Does Scout send emails for me?",
     answer:
-      "No. Scout drafts the emails and you send them from your own inbox, one at a time, with copy and mailto buttons. Scout never sends bulk or cold email on your behalf.",
+      "No. Scout fills in the emails and you send them from your own inbox, one at a time, with copy and open in email app buttons. Scout never sends bulk or cold email on your behalf.",
   },
   {
-    question: "Can I edit the AI drafts?",
+    question: "Can I edit the emails?",
     answer:
-      "Yes. Every email, follow up and subject line can be edited in place before you copy it. The drafts mention the real issues found on the site and link to its report.",
+      "Yes. Every email, message and call script can be edited before you send it, and you can save your own version of any template for your workspace. They mention the real issues found on the site and link to its report.",
   },
   {
     question: "How fresh are the audits?",
