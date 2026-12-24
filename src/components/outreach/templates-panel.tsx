@@ -307,7 +307,11 @@ export function TemplatesPanel({
             ? "Scout found no phone number for this business, so copy the text and send it however you reach them."
             : channel === "message" && phone && !phone.international
               ? "Scout couldn't add a country code to this number, so WhatsApp is off. Copy the text instead."
-              : "Opening or copying adds it to the outreach log with a suggested follow up. Scout never sends anything for you."}
+              : "Opening or copying adds it to the outreach log with a suggested follow up. Scout never sends anything for you."}{" "}
+        <Link href={routes.helpArticle("cold-email")} className="underline underline-offset-2 hover:text-foreground">
+          Cold email rules
+        </Link>{" "}
+        by country.
       </p>
     </div>
   );
