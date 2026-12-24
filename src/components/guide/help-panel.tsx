@@ -27,7 +27,7 @@ export function HelpPanelButton({ section: id }: { section: string }) {
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground">
           <CircleHelp aria-hidden="true" />
-          <span className="sr-only">How {section.title.toLowerCase()} works</span>
+          <span className="sr-only">Help: {section.title}</span>
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full overflow-y-auto data-[side=right]:sm:max-w-md">
