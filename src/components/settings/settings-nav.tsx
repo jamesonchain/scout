@@ -11,6 +11,7 @@ const ITEMS = [
   { title: "Team", href: routes.settingsTeam },
   { title: "Branding", href: routes.settingsBranding },
   { title: "Outreach", href: routes.settingsOutreach },
+  { title: "Templates", href: routes.settingsTemplates },
   { title: "Notifications", href: routes.settingsNotifications },
   { title: "Billing", href: routes.settingsBilling },
 ];
