@@ -17,6 +17,9 @@ import { LeadNotes } from "@/components/leads/lead-notes";
 import { OutreachLog } from "@/components/outreach/outreach-log";
 import { MessagesPanel } from "@/components/outreach/messages-panel";
 import { OutreachPanel } from "@/components/outreach/outreach-panel";
+import { AutoReport } from "@/components/outreach/auto-report";
+import { TemplateDraftsProvider } from "@/components/outreach/template-drafts";
+import { type LeadPhone, TemplatesPanel } from "@/components/outreach/templates-panel";
 import { LeadPipelinePanel } from "@/components/pipeline/lead-pipeline-panel";
 import { ReportPanel } from "@/components/reports/report-panel";
 import { SiteScreenshots } from "@/components/leads/site-screenshots";
@@ -32,9 +35,10 @@ import { collectContacts, type FoundContact } from "@/lib/leads/contacts";
 import { bestReach, NO_WEBSITE_NEED, opportunityParts } from "@/lib/leads/opportunity";
 import { toInternational } from "@/lib/outreach/phone";
 import { env } from "@/env";
-import { getAi } from "@/server/ai";
+import { getAi, isAiEnabled } from "@/server/ai";
 import { getLeadDetail } from "@/server/leads/queries";
 import { findDoNotContactBlock } from "@/server/outreach/do-not-contact";
+import { getLeadTemplates } from "@/server/outreach/lead-templates";
 import { listOutreachLog } from "@/server/outreach/log";
 import { getLeadMessages, getLeadOutreach } from "@/server/outreach/queries";
 import { getLeadDeal } from "@/server/pipeline/queries";
@@ -66,6 +70,9 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   ]);
 
   const { business, scan, brandKit } = lead;
+  const reportUrl = report ? new URL(routes.report(report.slug), env.NEXT_PUBLIC_APP_URL).toString() : null;
+  const leadTemplates = await getLeadTemplates({ workspace, userId: user.id, lead, reportUrl, log: outreachLog });
+  const aiOn = isAiEnabled();
   if (scan?.status === "queued") await rescueQueuedScan(scan.id, workspace.id);
   const now = new Date();
   const scanning = scan?.status === "queued" || scan?.status === "running";
@@ -105,12 +112,31 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         : [],
     ),
   };
+  const emails = contacts.filter((c) => c.type === "email").map((c) => c.value);
+  const phones: LeadPhone[] = contacts.flatMap((c) =>
+    c.type === "phone" || c.type === "whatsapp"
+      ? [{ label: c.type === "whatsapp" ? `+${c.value.replace(/\D/g, "")}` : c.value, international: international(c) }]
+      : [],
+  );
+  const locked = !business.website && !lead.lead.unlockedAt;
+  // A scanned site gets its report link made on the first visit, so templates can include it.
+  const reportPending = completed && Boolean(business.website) && (!report || report.scanId !== scan.id);
   const outreachSection = (
     <section aria-labelledby="outreach-heading" className="flex flex-col gap-3">
       <h2 id="outreach-heading" className="text-sm font-medium">
         Outreach
       </h2>
-      {phoneOnly ? (
+      <TemplatesPanel
+        leadId={lead.lead.id}
+        emails={emails}
+        phones={phones}
+        locked={locked}
+        blocked={blocked?.value ?? null}
+        senderIncomplete={leadTemplates.senderIncomplete}
+        reportPending={reportPending}
+      />
+      {reportPending ? <AutoReport leadId={lead.lead.id} /> : null}
+      {!aiOn ? null : phoneOnly ? (
         <MessagesPanel
           key={messages?.createdAt.toISOString() ?? "none"}
           leadId={lead.lead.id}
@@ -217,6 +243,13 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         />
       </div>
 
+      <TemplateDraftsProvider
+        leadId={lead.lead.id}
+        templates={leadTemplates.templates}
+        values={leadTemplates.values}
+        recommended={leadTemplates.recommended}
+        sendable={!locked && !blocked}
+      >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {!business.website ? (
@@ -333,7 +366,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                     report
                       ? {
                           id: report.id,
-                          url: new URL(routes.report(report.slug), env.NEXT_PUBLIC_APP_URL).toString(),
+                          url: reportUrl!,
                           pdfUrl: routes.reportPdf(report.slug),
                           previewStatus: report.previewStatus,
                           viewCount: report.viewCount,
@@ -373,7 +406,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               <CardTitle>Contacts found</CardTitle>
             </CardHeader>
             <CardContent>
-              <ContactsPanel contacts={contacts} />
+              <ContactsPanel contacts={contacts} countryCode={business.countryCode} />
             </CardContent>
           </Card>
           {brandKit ? (
@@ -404,6 +437,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
           </Card>
         </aside>
       </div>
+      </TemplateDraftsProvider>
       <ScanWatcher active={scanning || previewPending} />
     </Container>
   );
