@@ -24,6 +24,7 @@ export function sitemapEntries(): MetadataRoute.Sitemap {
     page(routes.home, 1),
     page(routes.pricing, 0.9),
     page(routes.features, 0.9),
+    page(routes.howItWorks, 0.8),
     page(routes.examples, 0.8),
     ...SAMPLES.map((sample) => page(routes.example(sample.slug), 0.7, sample.auditedAt)),
     ...AUDIENCES.map((audience) => page(routes.forAudience(audience.id), 0.8)),
