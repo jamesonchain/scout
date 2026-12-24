@@ -10,6 +10,19 @@ export type ChangelogEntry = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-24",
+    title: "Outreach templates",
+    summary: "Every lead gets ready emails, messages and a call script, filled with its real details and signed by you.",
+    changes: [
+      "Emails for no website, a weak site, a slow mobile site and Google, two follow ups and a breakup email",
+      "WhatsApp and SMS openers and follow ups, and a 30 second call script with answers to common questions",
+      "The template that fits each lead is marked, and moves to the next follow up as you send",
+      "Open in your email app or WhatsApp, or copy, from the outreach panel or any contact found",
+      "Each send is logged with a suggested follow up date",
+      "A sender profile in Settings, and your own versions of any template for your workspace",
+    ],
+  },
+  {
+    date: "2026-12-24",
     title: "A clearer leads table and a fairer score",
     summary: "The leads table breathes, and the Opportunity Score now weighs the business and how to reach it, not only the website.",
     changes: [
