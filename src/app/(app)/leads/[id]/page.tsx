@@ -201,7 +201,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
           back={{ href: routes.leads, label: "Leads" }}
           crumbs={[{ label: "Leads", href: routes.leads }, { label: business.name }]}
         />
-        <PageHeader
+        <PageHeader help="scan"
           title={business.name}
           description={
             <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
