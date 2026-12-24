@@ -4,6 +4,7 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { brandKits, businesses, leads } from "@/db/schema";
 import { needsBrandKit } from "@/lib/brand/freshness";
+import { looksLikePrivateEmail } from "@/lib/contacts/private";
 import { isOfflineE2e } from "@/lib/offline-e2e";
 import { fixtureScanServices } from "@/server/e2e/fixture-services";
 import { rescoreBusinessLeads } from "@/server/leads/rescore";
@@ -21,7 +22,7 @@ export type BrandKitLoad = "loaded" | "fresh" | "no_website" | "not_found" | "un
  */
 export async function loadBrandKit(input: { workspaceId: string; leadId: string }): Promise<BrandKitLoad> {
   const [row] = await db
-    .select({ businessId: businesses.id, domain: businesses.domain, kitUpdatedAt: brandKits.updatedAt })
+    .select({ businessId: businesses.id, name: businesses.name, domain: businesses.domain, kitUpdatedAt: brandKits.updatedAt })
     .from(leads)
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
     .leftJoin(brandKits, eq(brandKits.businessId, businesses.id))
@@ -64,13 +65,16 @@ export async function loadBrandKit(input: { workspaceId: string; leadId: string 
       .insert(brandKits)
       .values({ businessId: row.businessId, ...kit })
       .onConflictDoUpdate({ target: brandKits.businessId, set: { ...kit, updatedAt: new Date() } });
-    if (brand && (brand.phone || brand.email || brand.address)) {
+    // The brand API is not the business's own site or listing: drop an
+    // address that looks like a private person's rather than the business's.
+    const email = brand?.email && !looksLikePrivateEmail(brand.email, row.name) ? brand.email : null;
+    if (brand && (brand.phone || email || brand.address)) {
       // Fill what the listing did not have; never overwrite what is there.
       await tx
         .update(businesses)
         .set({
           phone: sql`coalesce(${businesses.phone}, ${brand.phone})`,
-          email: sql`coalesce(${businesses.email}, ${brand.email})`,
+          email: sql`coalesce(${businesses.email}, ${email})`,
           address: sql`coalesce(${businesses.address}, ${brand.address})`,
         })
         .where(eq(businesses.id, row.businessId));

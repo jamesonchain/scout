@@ -1,4 +1,5 @@
 import type { Confidence } from "@/lib/contacts/confidence";
+import { isPersonalProfile } from "@/lib/contacts/private";
 
 export type FoundContact = {
   type: "phone" | "email" | "whatsapp" | "form" | "social" | "person" | "address" | "website";
@@ -106,6 +107,8 @@ export function collectContacts({ business, site, brand, saved = [] }: Input): F
   if (business.address) out.push({ type: "address", value: business.address, source: "listing" });
   for (const social of site?.socials ?? []) addSocial(social, "website");
   for (const social of business.socials ?? []) addSocial(social, "listing");
-  for (const social of brand?.socials ?? []) addSocial(social, "brand");
+  // The brand profile is gathered by a third party, not published by the
+  // business itself: leave out profiles of private people.
+  for (const social of brand?.socials ?? []) if (!isPersonalProfile(social.url)) addSocial(social, "brand");
   return out;
 }

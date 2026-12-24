@@ -69,6 +69,21 @@ describe("collectContacts", () => {
     expect(contacts[2]?.href).toBe("https://wa.me/15125550100");
   });
 
+  it("leaves out people's profiles from the brand profile, but keeps the ones the business links itself", () => {
+    const contacts = collectContacts({
+      business,
+      site: { phoneLinks: [], emailLinks: [], socials: [{ type: "linkedin", url: "https://linkedin.com/in/owner" }] },
+      brand: { socials: [{ type: "facebook", url: "https://facebook.com/a" }, { type: "x", url: "https://x.com/a" }] },
+    });
+    expect(contacts.filter((c) => c.type === "social").map((c) => c.value)).toEqual([
+      "https://linkedin.com/in/owner",
+      "https://facebook.com/a",
+      "https://x.com/a",
+    ]);
+    const fromBrand = collectContacts({ business, brand: { socials: [{ type: "linkedin", url: "https://linkedin.com/in/someone" }] } });
+    expect(fromBrand.filter((c) => c.type === "social")).toEqual([]);
+  });
+
   it("includes social profiles from the listing", () => {
     const contacts = collectContacts({ business: { ...business, socials: [{ type: "instagram", url: "https://instagram.com/b" }] } });
     expect(contacts.find((c) => c.type === "social")).toMatchObject({ label: "instagram", source: "listing" });
