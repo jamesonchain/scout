@@ -14,6 +14,11 @@ describe("fillTemplate", () => {
     expect(text).toBe("Found your business, but no website.");
   });
 
+  it("keeps a value's own leading space", () => {
+    const { text } = fillTemplate("Found your business{with_reviews}, but no website.", { with_reviews: " with strong reviews" });
+    expect(text).toBe("Found your business with strong reviews, but no website.");
+  });
+
   it("drops a paragraph whose required value is blank and reports it", () => {
     const filled = fillTemplate("Hello.\n\nOne thing stood out: {issue_1}.\n\nThanks.", { issue_1: null });
     expect(filled.text).toBe("Hello.\n\nThanks.");

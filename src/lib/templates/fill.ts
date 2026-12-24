@@ -12,7 +12,11 @@ export type FilledText = {
 const TOKEN = /\{([a-z0-9_]+)\}/g;
 const KNOWN = new Map<string, boolean>(TEMPLATE_VARIABLES.map((v) => [v.token, v.optional]));
 
-const valueOf = (values: TemplateValues, token: string) => values[token as TemplateToken]?.trim() || null;
+/** The value as given (a leading space can matter, as in " with strong reviews"), or null when blank. */
+const valueOf = (values: TemplateValues, token: string) => {
+  const value = values[token as TemplateToken];
+  return value && value.trim() ? value : null;
+};
 
 /** Tidies a line after optional values vanished: no dangling separators or doubled spaces. */
 function tidyLine(line: string): string {
