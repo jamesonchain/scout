@@ -41,8 +41,8 @@ database with it (and update the privacy policy, which names the region).
 ## 2. Deploy to Netlify on your domain
 
 `netlify.toml` holds the build settings (`pnpm build`, Node 24, hoisted
-pnpm installs). Netlify detects Next.js and runs it with its OpenNext
-runtime; no plugin is needed.
+pnpm installs). Netlify runs Next.js with its OpenNext runtime,
+`@netlify/plugin-nextjs`, installed in the site's settings (step 2).
 
 1. Create the project; the CLI links this folder to it. Scout's project is
    `tryscout-519` (Netlify added the number because `tryscout` was taken):
@@ -50,16 +50,31 @@ runtime; no plugin is needed.
    netlify sites:create --name tryscout --account-slug jamesonchain
    ```
 2. Connect the repository so every push to `main` builds on Netlify's Linux
-   machines (a deploy from your Mac would ship macOS image binaries): in
-   the Netlify dashboard, **Project configuration → Build & deploy →
-   Continuous deployment → Link repository → GitHub →
-   `jamesonchain/scout`**, branch `main`.
+   machines (a deploy from your Mac would ship macOS image binaries). In
+   the dashboard: **Project configuration → Build & deploy → Continuous
+   deployment → Link repository → GitHub → `jamesonchain/scout`**, branch
+   `main`. Scout's was linked without the dashboard, the way
+   `netlify init --manual` does it: `netlify api createDeployKey`, the
+   public key added to the repo as a read-only deploy key
+   (`gh repo deploy-key add`), `netlify api updateSite` with the repo,
+   branch and key, and a GitHub webhook (push and pull request events) to
+   the `deploy_hook` URL that call returns.
+   - Linked that way, the site does not get the Next.js runtime, and Netlify
+     publishes `.next` as plain files, so every page is a 404 and the deploy
+     lists no functions. Install it in the site's settings:
+     `netlify api updateSite --data '{"site_id":"…","body":{"plugins":[{"package":"@netlify/plugin-nextjs"}]}}'`.
+   - Team accounts can start with **Visitor access** (Netlify login) on
+     every deploy, which answers 401 to the public. Keep it for previews
+     only: **Project configuration → General → Visitor access → Non
+     production deploys**, or `"sso_login_context":"non_production"`.
 3. **Domain management → Add a domain**: `tryscout.website`, then add
    `www.tryscout.website` too; Netlify redirects `www` to the apex. At your
-   DNS host, point both at `tryscout-519.netlify.app` with CNAME records (an
-   apex CNAME works on Cloudflare, which flattens it). On Cloudflare keep
-   both records **DNS only** (grey cloud), so Netlify can issue the HTTPS
-   certificate and see real visitor addresses.
+   DNS host, point the apex at Netlify's load balancer with an A record to
+   `75.2.60.5`, and `www` at `tryscout-519.netlify.app` with a CNAME. On
+   Cloudflare keep both records **DNS only** (grey cloud), so Netlify can
+   issue the HTTPS certificate and see real visitor addresses. Leave the
+   mail records (Email Routing MX and SPF, Resend's DKIM, `send` and DMARC)
+   as they are.
 4. Set every variable from `.env.example` for production. Variables in
    `netlify.toml` do not reach functions, so set them on the project, with
    the CLI (`netlify env:set NAME value --context production`) or in bulk
