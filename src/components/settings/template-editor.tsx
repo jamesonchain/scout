@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { resetTemplateAction, saveTemplateAction } from "@/app/(app)/settings/template-actions";
 import { FormField } from "@/components/forms/form-field";
 import { SubmitButton } from "@/components/forms/submit-button";
+import { SendYourselfNote } from "@/components/outreach/send-yourself-note";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -165,7 +166,8 @@ function TemplateForm({ template }: { template: WorkspaceTemplate }) {
           </ul>
         </div>
       </div>
-      <div className="flex items-center justify-end gap-2 border-t bg-muted/40 px-6 py-3">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t bg-muted/40 px-6 py-3">
+        <SendYourselfNote className="mr-auto" />
         {template.customized ? (
           <Button type="button" variant="ghost" size="sm" onClick={reset} disabled={resetting}>
             {resetting ? "Resetting…" : "Reset to default"}

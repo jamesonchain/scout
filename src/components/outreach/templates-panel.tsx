@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { unlockLeadAction } from "@/app/(app)/leads/template-actions";
+import { SendYourselfNote } from "@/components/outreach/send-yourself-note";
 import { useTemplateDrafts } from "@/components/outreach/template-drafts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -306,12 +307,13 @@ export function TemplatesPanel({
             ? "Scout found no phone number for this business, so copy the text and send it however you reach them."
             : channel === "message" && phone && !phone.international
               ? "Scout couldn't add a country code to this number, so WhatsApp is off. Copy the text instead."
-              : "Opening or copying adds it to the outreach log with a suggested follow up. Scout never sends anything for you."}{" "}
+              : "Opening or copying adds it to the outreach log with a suggested follow up."}{" "}
         <Link href={routes.helpArticle("cold-email")} className="underline underline-offset-2 hover:text-foreground">
           Cold email rules
         </Link>{" "}
         by country.
       </p>
+      <SendYourselfNote />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { Copy, MessageCircle, Phone } from "lucide-react";
 import { useId, useState } from "react";
 import { toast } from "sonner";
+import { SendYourselfNote } from "@/components/outreach/send-yourself-note";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MESSAGE_LIMITS } from "@/config/outreach";
@@ -74,6 +75,7 @@ export function MessageCard({ label, hint, text, phone, onContact }: Props) {
           </Button>
         ) : null}
       </div>
+      <SendYourselfNote />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { Check, Copy, Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { SendYourselfNote } from "@/components/outreach/send-yourself-note";
 import { Button } from "@/components/ui/button";
 import { gmailComposeUrl, outlookComposeUrl } from "@/lib/outreach/links";
 import { buildMailto } from "@/lib/outreach/mailto";
@@ -49,50 +50,53 @@ function CopyAction({ value, children, label }: { value: string; children: React
  */
 export function DraftActions({ subject, body, recipient, label, onOpenEmail }: Props) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <CopyAction value={subject} label={`Copy the ${label} subject`}>
-        Subject
-      </CopyAction>
-      <CopyAction value={body} label={`Copy the ${label}`}>
-        Email
-      </CopyAction>
-      {recipient ? (
-        <CopyAction value={recipient} label={`Copy the address for the ${label}`}>
-          Address
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <CopyAction value={subject} label={`Copy the ${label} subject`}>
+          Subject
         </CopyAction>
-      ) : null}
-      <Button asChild size="sm">
-        <a
-          href={buildMailto({ to: recipient, subject, body })}
-          aria-label={`Open the ${label} in your email app`}
-          onClick={onOpenEmail}
-        >
-          <Mail aria-hidden="true" />
-          Open in email app
-        </a>
-      </Button>
-      <Button asChild size="sm" variant="outline">
-        <a
-          href={gmailComposeUrl({ to: recipient, subject, body })}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Open the ${label} in Gmail (opens in a new tab)`}
-          onClick={onOpenEmail}
-        >
-          Gmail
-        </a>
-      </Button>
-      <Button asChild size="sm" variant="outline">
-        <a
-          href={outlookComposeUrl({ to: recipient, subject, body })}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Open the ${label} in Outlook (opens in a new tab)`}
-          onClick={onOpenEmail}
-        >
-          Outlook
-        </a>
-      </Button>
+        <CopyAction value={body} label={`Copy the ${label}`}>
+          Email
+        </CopyAction>
+        {recipient ? (
+          <CopyAction value={recipient} label={`Copy the address for the ${label}`}>
+            Address
+          </CopyAction>
+        ) : null}
+        <Button asChild size="sm">
+          <a
+            href={buildMailto({ to: recipient, subject, body })}
+            aria-label={`Open the ${label} in your email app`}
+            onClick={onOpenEmail}
+          >
+            <Mail aria-hidden="true" />
+            Open in email app
+          </a>
+        </Button>
+        <Button asChild size="sm" variant="outline">
+          <a
+            href={gmailComposeUrl({ to: recipient, subject, body })}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open the ${label} in Gmail (opens in a new tab)`}
+            onClick={onOpenEmail}
+          >
+            Gmail
+          </a>
+        </Button>
+        <Button asChild size="sm" variant="outline">
+          <a
+            href={outlookComposeUrl({ to: recipient, subject, body })}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Open the ${label} in Outlook (opens in a new tab)`}
+            onClick={onOpenEmail}
+          >
+            Outlook
+          </a>
+        </Button>
+      </div>
+      <SendYourselfNote />
     </div>
   );
 }

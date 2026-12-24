@@ -4,6 +4,8 @@ import { seedCompletedSearchWithLeads, workspaceIdFor } from "../support/seed-se
 import { createSignedInState } from "../support/signed-in-state";
 import { createTestAuth } from "../support/test-auth";
 
+const SEND_IT_YOURSELF = "Scout never sends messages for you. You send each one yourself.";
+
 // Outreach from templates: filled with the lead's real details, sent from
 // the person's own email app or WhatsApp, and logged with a follow up.
 // No AI and no paid call runs.
@@ -59,6 +61,7 @@ test("fills the recommended template with the lead's details and its report link
   // The report is created on the first visit, then linked.
   await expect(body).toHaveValue(/http:\/\/localhost:\d+\/r\/[\w-]+/);
   await expect(panel.getByRole("textbox", { name: "Subject" })).toHaveValue("Crust & Crumb Bakery on a phone");
+  await expect(panel.getByText(SEND_IT_YOURSELF)).toBeVisible();
 });
 
 test("opens the edited email in the person's own email app and logs it", async ({ page }) => {
@@ -89,6 +92,7 @@ test("copies a text message and opens WhatsApp with it prefilled", async ({ page
   const text = panel.getByRole("textbox", { name: "Message" });
   await expect(text).toHaveValue(/^Hi Crust & Crumb Bakery, I'm Erin Tester/);
   await expect(text).toHaveValue(/Reply STOP to opt out\.$/);
+  await expect(panel.getByText(SEND_IT_YOURSELF)).toBeVisible();
 
   const whatsapp = panel.getByRole("link", { name: /Open in WhatsApp/ });
   expect(await whatsapp.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/442079460018\?text=Hi%20Crust/);
@@ -136,6 +140,7 @@ test("a template edited in settings is used on leads, and can be reset", async (
   await page.goto("/settings/templates");
   await page.getByRole("button", { name: "Breakup email" }).click();
   const form = page.locator("form", { has: page.getByRole("heading", { name: "Breakup email" }) });
+  await expect(form.getByText(SEND_IT_YOURSELF)).toBeVisible();
   await form.getByRole("textbox", { name: "Message" }).fill("Hi {business} team,\n\nThanks for your time. {sender_name}");
   await form.getByRole("button", { name: "Save template" }).click();
   await expect(page.getByText("Template saved for your workspace.")).toBeVisible();
