@@ -10,6 +10,18 @@ export type ChangelogEntry = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-24",
+    title: "How Scout works",
+    summary: "A plain words guide to every part of Scout, on the website and inside the app.",
+    changes: [
+      "A new How it works page: search, scan, contact, pitch, track and win, with a real screenshot for each part",
+      "The same guide inside the app, with search, from the sidebar's Help link or Cmd K",
+      "A ? beside every page title opens the matching guide section in a side panel",
+      "A short tour of searches, leads, scans, templates and the pipeline the first time you open Scout, with Replay tour in the guide",
+      "Answers on data sources, contacting businesses, credits, refunds and cancelling",
+    ],
+  },
+  {
+    date: "2026-12-24",
     title: "Outreach templates",
     summary: "Every lead gets ready emails, messages and a call script, filled with its real details and signed by you.",
     changes: [
