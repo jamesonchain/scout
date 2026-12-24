@@ -73,8 +73,9 @@ test.describe("home demo", () => {
     await expect(demo.getByRole("tab", { name: /Issues/ })).toHaveAttribute("aria-selected", "true");
 
     await demo.getByRole("tab", { name: /Pitch/ }).click();
-    await demo.getByRole("radio", { name: /direct/i }).click();
-    await expect(demo.getByRole("radio", { name: /direct/i })).toHaveAttribute("aria-checked", "true");
+    // The pitch is Scout's recommended template, filled from the sample's audit.
+    await expect(demo.getByText(/^Template:/)).toBeVisible();
+    await expect(demo.getByLabel("Email body")).toContainText("/examples/");
 
     await demo.getByRole("button", { name: /Paul Calder Dental/ }).click();
     await expect(demo.getByRole("heading", { name: "Paul Calder Dental" })).toBeVisible();
