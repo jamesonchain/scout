@@ -1,7 +1,9 @@
 import Image from "next/image";
+import type { GuideScreen } from "@/content/guide";
 import { cn } from "@/lib/utils";
 
-export type ProductScreen = "overview" | "leads" | "lead" | "outreach" | "pipeline";
+/** Every screen `pnpm product:screenshots` captures: the marketing screens and one per guide section. */
+export type ProductScreen = GuideScreen;
 
 /** Screenshots are 1440 by 900 app viewports, saved at 1600 wide. */
 const WIDTH = 1600;
