@@ -34,6 +34,7 @@ const MISSING_WORDS: Record<string, string> = {
   sender_name: "your name",
   service: "what you do",
   offer_line: "the offer",
+  message_offer: "the offer",
   call_offer: "the offer",
 };
 
