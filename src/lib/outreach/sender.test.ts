@@ -8,7 +8,7 @@ describe("senderWithDefaults", () => {
     expect(senderWithDefaults(null, known)).toEqual({
       name: "Erin Tester",
       studioName: "Erin's workspace",
-      service: "simple, fast websites for local businesses",
+      service: "build simple, fast websites for local businesses",
       portfolioUrl: null,
       startingPrice: "$800 to $2,000",
       signature: null,

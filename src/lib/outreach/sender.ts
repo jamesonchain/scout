@@ -10,12 +10,12 @@ export type SenderProfile = {
   signature: string | null;
 };
 
-/** What each onboarding answer does for a client, in a few plain words. */
+/** What each onboarding answer does for a client, finishing the sentence "I …". */
 export const SERVICE_PHRASES: Record<ServiceId, string> = {
-  web_design: "simple, fast websites for local businesses",
+  web_design: "build simple, fast websites for local businesses",
   seo: "help local businesses show up on Google",
-  web_development: "fast websites, online booking and contact forms",
-  marketing: "websites and marketing for local businesses",
+  web_development: "build fast websites with online booking and contact forms",
+  marketing: "help local businesses with their websites and marketing",
 };
 
 /**
