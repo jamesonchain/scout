@@ -96,6 +96,7 @@ test("copies a text message and opens WhatsApp with it prefilled", async ({ page
   await panel.getByRole("button", { name: "Copy SMS text" }).click();
   await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Hi Crust & Crumb Bakery/);
+  await expect(page.getByText("Logged in the outreach log")).toBeVisible();
   await page.reload();
   await expect(panel.getByText("“Short opener” template, copied as a text message")).toBeVisible();
 });
