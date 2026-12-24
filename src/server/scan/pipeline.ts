@@ -37,7 +37,7 @@ export type ScanDeps = {
   isPublicHost: (host: string) => Promise<boolean>;
   storage: Pick<FileStorage, "put">;
   onCost: (operation: string, credits: number) => Promise<void>;
-  /** False when the business already has a recent brand kit. */
+  /** Whether to look up the brand kit too. Scans pass false: kits load when a lead page opens. */
   fetchBrand: boolean;
   now: () => Date;
 };
