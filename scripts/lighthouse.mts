@@ -17,6 +17,7 @@ const PAGES = [
   "/",
   "/pricing",
   "/features",
+  "/how-it-works",
   "/examples",
   "/examples/paul-calder-dental-leeds",
   "/for/web-designers",
