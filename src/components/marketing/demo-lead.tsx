@@ -21,9 +21,6 @@ const STEPS = [
 ] as const;
 type StepId = (typeof STEPS)[number]["id"];
 
-const TONES = ["friendly", "direct", "expert"] as const;
-type Tone = (typeof TONES)[number];
-
 const severityClasses = {
   critical: "bg-danger text-danger-foreground",
   high: "bg-danger-subtle text-danger",
@@ -111,39 +108,19 @@ function RedesignStep({ lead }: { lead: DemoLeadData }) {
 }
 
 function PitchStep({ lead }: { lead: DemoLeadData }) {
-  const [tone, setTone] = useState<Tone>("friendly");
   const [copied, setCopied] = useState(false);
-  const groupId = useId();
-  if (!lead.email) return <p className="text-sm text-muted-foreground">No drafts for this lead.</p>;
-  const body = lead.email[tone];
+  const { template, subject, body } = lead.email;
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="radiogroup" aria-labelledby={groupId} className="inline-flex rounded-md border p-0.5 text-xs">
-          <span id={groupId} className="sr-only">
-            Tone
-          </span>
-          {TONES.map((value) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={tone === value}
-              onClick={() => setTone(value)}
-              className={cn(
-                "rounded-[4px] px-2.5 py-1 font-medium capitalize transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-                tone === value ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {value}
-            </button>
-          ))}
-        </div>
+        <p className="text-xs text-muted-foreground">
+          Template: <span className="font-medium text-foreground">{template}</span>
+        </p>
         <button
           type="button"
           onClick={() => {
-            void navigator.clipboard?.writeText(body).then(() => {
+            void navigator.clipboard?.writeText(`Subject: ${subject}\n\n${body}`).then(() => {
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
             });
@@ -157,7 +134,7 @@ function PitchStep({ lead }: { lead: DemoLeadData }) {
       <div className="rounded-md border bg-background">
         <p className="border-b px-3 py-2 text-sm">
           <span className="text-muted-foreground">Subject: </span>
-          {lead.email.subject}
+          {subject}
         </p>
         <pre
           tabIndex={0}
@@ -167,7 +144,10 @@ function PitchStep({ lead }: { lead: DemoLeadData }) {
           {body}
         </pre>
       </div>
-      <p className="text-xs text-muted-foreground">Written by Scout from this audit. You send it yourself, from your own inbox.</p>
+      <p className="text-xs text-muted-foreground">
+        Filled from this audit with Scout&apos;s template, signed with your sender profile. You edit it and send it yourself, from
+        your own inbox.
+      </p>
     </div>
   );
 }

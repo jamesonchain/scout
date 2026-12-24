@@ -39,10 +39,11 @@ describe("toDemoLead", () => {
     expect(lead).not.toHaveProperty("business");
   });
 
-  it("points report links in drafts at the sample page", () => {
+  it("fills the recommended template, linking the sample report", () => {
     const lead = toDemoLead(sample);
-    if (!lead.email) return;
-    expect(lead.email.friendly).not.toContain("{{report_link}}");
-    expect(lead.email.friendly).toContain(`/examples/${sample.slug}`);
+    expect(lead.email.body).toContain(`/examples/${sample.slug}`);
+    expect(lead.email.body).not.toMatch(/\{[a-z_]+\}/);
+    expect(lead.email.subject).not.toMatch(/\{[a-z_]+\}/);
+    expect(lead.email.body).toContain("Your name\nYour studio");
   });
 });
