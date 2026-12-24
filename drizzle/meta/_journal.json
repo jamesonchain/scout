@@ -169,6 +169,13 @@
       "when": 1798072499790,
       "tag": "0023_sender_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798073089409,
+      "tag": "0024_outreach_templates",
+      "breakpoints": true
     }
   ]
 }
