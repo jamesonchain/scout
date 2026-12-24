@@ -19,7 +19,7 @@ export const MAIN_NAV: NavItem[] = [
 
 export const SECONDARY_NAV: NavItem[] = [
   { title: "Settings", href: routes.settings, icon: Settings, shortcut: ["g", ","] },
-  { title: "Help", href: routes.help, icon: LifeBuoy, shortcut: ["g", "h"] },
+  { title: "Help", href: routes.appHelp, icon: LifeBuoy, shortcut: ["g", "h"] },
 ];
 
 /** Shown only to people on ADMIN_EMAILS. No shortcut: it is not part of the everyday app. */
