@@ -20,7 +20,7 @@ export default async function LeadsPage() {
 
   return (
     <Container size="wide" className="flex flex-col gap-6 py-8">
-      <PageHeader
+      <PageHeader help="leads"
         title="Leads"
         description="Every business your searches found. Scan a lead to audit its website and score it; the first scan of a lead uses 1 credit."
         actions={
