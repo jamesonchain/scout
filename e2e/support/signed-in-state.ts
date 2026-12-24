@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { TOUR_COOKIE } from "../../src/lib/tour";
 import { E2E_EMAIL_DOMAIN, createTestAuth } from "./test-auth";
 
 /** Removes a leftover user with this email, with its workspaces and orders, from a run that did not tear down. */
@@ -35,16 +36,20 @@ export async function createSignedInState(path: string, label = "user", email?: 
     writeFileSync(
       path,
       JSON.stringify({
-        cookies: cookies.map((c) => ({
-          name: c.name,
-          value: c.value,
-          domain: "localhost",
-          path: c.path,
-          expires: c.expires ?? -1,
-          httpOnly: c.httpOnly ?? true,
-          secure: false,
-          sameSite: c.sameSite ?? "Lax",
-        })),
+        cookies: [
+          ...cookies.map((c) => ({
+            name: c.name,
+            value: c.value,
+            domain: "localhost",
+            path: c.path,
+            expires: c.expires ?? -1,
+            httpOnly: c.httpOnly ?? true,
+            secure: false,
+            sameSite: c.sameSite ?? "Lax",
+          })),
+          // Tests start with the first run tour done, so its dialog never covers the page; tour.spec.ts clears it.
+          { name: TOUR_COOKIE, value: "done", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" },
+        ],
         origins: [],
       }),
     );
