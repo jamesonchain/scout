@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FaqList } from "@/components/marketing/faq-list";
@@ -33,6 +34,13 @@ export default function PricingPage() {
         />
         <h2 className="sr-only">Plans</h2>
         <PricingPlans />
+        <p className="text-center text-sm text-muted-foreground">
+          What uses a credit, and what you get for it?{" "}
+          <Link href={`${routes.howItWorks}#credits`} className="font-medium text-foreground underline underline-offset-4">
+            See how Scout works
+          </Link>
+          .
+        </p>
       </Container>
 
       <Container className="flex flex-col gap-8 pb-16 sm:pb-24">
