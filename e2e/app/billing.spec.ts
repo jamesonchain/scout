@@ -60,6 +60,12 @@ test("rejects webhooks that Polar did not sign", async ({ request }) => {
   expect(await balance()).toBe(5);
 });
 
+test("the stand by Lemon Squeezy webhook stays closed while Polar runs billing", async ({ request }) => {
+  const response = await request.post("/api/webhooks/lemonsqueezy", { data: { meta: { event_name: "order_created" } } });
+  expect(response.status()).toBe(503);
+  expect(await balance()).toBe(5);
+});
+
 test("a paid order grants its credits once, even when Polar retries", async ({ request, page }) => {
   const id = `msg_${randomUUID()}`;
   const data = orderData({ workspaceId, plan: "starter", orderId: starterOrderId });
