@@ -6,6 +6,7 @@ import {
   outreachSettingsSchema,
   whiteLabelSettingsSchema,
   profileSettingsSchema,
+  senderProfileSchema,
   workspaceSettingsSchema,
 } from "@/lib/validation/settings";
 
@@ -102,5 +103,42 @@ describe("outreachSettingsSchema", () => {
   it("limits the length", () => {
     const result = outreachSettingsSchema.safeParse({ priceRange: "x".repeat(61), senderAddress: "" });
     expect(result.error?.issues[0]?.message).toBe("Price range must be at most 60 characters.");
+  });
+});
+
+describe("senderProfileSchema", () => {
+  const blank = { name: "", studioName: "", service: "", portfolioUrl: "", startingPrice: "", signature: "" };
+
+  it("tidies what was typed and treats blanks as unset", () => {
+    expect(
+      senderProfileSchema.parse({
+        name: " Erin  Tester ",
+        studioName: "Northlight Studio",
+        service: "websites for local businesses",
+        portfolioUrl: "https://northlight.example",
+        startingPrice: "from $900",
+        signature: "Erin Tester\n+1 503 555 0100",
+      }),
+    ).toEqual({
+      name: "Erin Tester",
+      studioName: "Northlight Studio",
+      service: "websites for local businesses",
+      portfolioUrl: "https://northlight.example",
+      startingPrice: "from $900",
+      signature: "Erin Tester\n+1 503 555 0100",
+    });
+    expect(senderProfileSchema.parse(blank)).toEqual({
+      name: null,
+      studioName: null,
+      service: null,
+      portfolioUrl: null,
+      startingPrice: null,
+      signature: null,
+    });
+  });
+
+  it("needs a full portfolio link", () => {
+    const result = senderProfileSchema.safeParse({ ...blank, portfolioUrl: "northlight.example" });
+    expect(fieldErrors(result.error!)).toEqual({ portfolioUrl: "Portfolio link must be a full link starting with https://" });
   });
 });

@@ -57,6 +57,18 @@ export const outreachSettingsSchema = z.object({
   senderAddress: optionalText("Business address", 200),
 });
 
+/** How a teammate signs their outreach; every field is optional and templates skip blanks. */
+export const senderProfileSchema = z.object({
+  name: optionalText("Your name", 80),
+  studioName: optionalText("Business or studio name", 80),
+  service: optionalText("What you do", 120),
+  portfolioUrl: optionalUrl("Portfolio link"),
+  startingPrice: optionalText("Starting price", 60),
+  signature: optionalText("Signature", 300),
+});
+
+export type SenderProfileInput = z.infer<typeof senderProfileSchema>;
+
 /** Agency logo, color and the white label switch for reports and proposals. */
 export const whiteLabelSettingsSchema = z.object({
   logoUrl: optionalUrl("Logo link"),
