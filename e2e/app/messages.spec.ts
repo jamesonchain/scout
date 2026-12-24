@@ -9,6 +9,8 @@ const STATE = `e2e/.auth/messages-${process.pid}.json`;
 const PHONE = "020 7946 0018";
 const INTERNATIONAL = "+442079460018";
 
+// AI writing is off until it is turned back on (AI_ENABLED); templates cover outreach meanwhile.
+test.skip(process.env.E2E_AI_ENABLED !== "true", "AI writing is off; set E2E_AI_ENABLED=true to run");
 test.describe.configure({ mode: "serial" });
 test.use({ storageState: STATE });
 
