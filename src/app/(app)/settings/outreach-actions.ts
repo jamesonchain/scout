@@ -3,9 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { routes } from "@/config/routes";
 import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
-import { fieldErrors, outreachSettingsSchema } from "@/lib/validation/settings";
+import { fieldErrors, outreachSettingsSchema, senderProfileSchema } from "@/lib/validation/settings";
 import { parseDoNotContact } from "@/lib/outreach/do-not-contact";
 import { addDoNotContact, removeDoNotContact } from "@/server/outreach/do-not-contact";
+import { saveSenderProfile } from "@/server/outreach/sender-profile";
 import { canManageWorkspace, SettingsPermissionError, updateOutreachSettings } from "@/server/workspaces/settings";
 import { requireWorkspace } from "@/server/workspaces/current";
 
@@ -25,6 +26,26 @@ export async function updateOutreachSettingsAction(_: ActionResult | null, formD
   }
   revalidatePath(routes.settingsOutreach);
   return ok("Outreach settings saved.");
+}
+
+/** Saves the signed in person's own sender profile, which templates sign with. Anyone in the workspace can. */
+export async function updateSenderProfileAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  const field = (name: string) => String(formData.get(name) ?? "");
+  const parsed = senderProfileSchema.safeParse({
+    name: field("name"),
+    studioName: field("studioName"),
+    service: field("service"),
+    portfolioUrl: field("portfolioUrl"),
+    startingPrice: field("startingPrice"),
+    signature: field("signature"),
+  });
+  if (!parsed.success) return invalid(fieldErrors(parsed.error));
+
+  const { user, workspace } = await requireWorkspace();
+  await saveSenderProfile({ workspaceId: workspace.id, userId: user.id, profile: parsed.data });
+  revalidatePath(routes.settingsOutreach);
+  revalidatePath("/leads", "layout");
+  return ok("Sender profile saved. Templates now sign with it.");
 }
 
 /** Adds an email, domain or phone number to the do not contact list. Anyone in the workspace can. */
