@@ -94,13 +94,20 @@ test("a refund takes the credits back and ends the plan", async ({ request, page
   await expect(page.getByText("You are on the free trial.")).toBeVisible();
 });
 
-test("the checkout return page waits for the payment to arrive", async ({ request, page }) => {
+test("the checkout return page waits for the payment, then welcomes the buyer", async ({ request, page }) => {
   const orderId = `e2e_order_${randomUUID()}`;
   await page.goto(`/settings/billing?checkout_id=e2e_chk_${orderId}`);
   await expect(page.getByRole("status").filter({ hasText: "Adding your leads" })).toBeVisible();
 
   await sendPolarWebhook(request, "order.paid", orderData({ workspaceId, plan: "topup", orderId }));
-  await expect(page.getByRole("status").filter({ hasText: "Payment complete" })).toBeVisible();
+  // Once the payment is recorded, the buyer is welcomed to what they bought.
+  const welcome = page.getByRole("dialog", { name: "100 more leads are ready" });
+  await expect(welcome).toBeVisible();
+  await expect(welcome.getByRole("list", { name: "What's included" })).toContainText("100 lead credits added");
+  await expect(welcome.getByRole("link", { name: "Start a search" })).toHaveAttribute("href", "/searches/new");
+  await welcome.getByRole("button", { name: "Close" }).click();
+  await expect(welcome).toBeHidden();
+  await expect(page).toHaveURL(/\/settings\/billing$/);
   await expect(page.getByRole("meter", { name: "Lead credits" })).toHaveAttribute("aria-valuenow", "105");
 });
 
