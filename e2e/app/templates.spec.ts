@@ -122,7 +122,7 @@ test("a lead with no website is unlocked with one credit before templates", asyn
     await panel.getByRole("button", { name: "Unlock for 1 credit" }).click();
     // A phone and no email: messages first, offering a mock up instead of a report.
     await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Short opener · Recommended/);
-    await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/free one page mock up/);
+    await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/free mock up of a website/);
     await panel.getByRole("button", { name: "Email", exact: true }).click();
     await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/No website · Recommended/);
     await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/found your business with strong reviews, but no website/);
