@@ -175,7 +175,7 @@ All the best to you and the team.`,
     name: "Short opener",
     description: "A first WhatsApp or text message, under 300 characters.",
     subject: null,
-    body: `Hi {business}, I'm {sender_name} from {studio_name}. I found you while looking for {niche} in {city}. {offer_line} Would you be open to a quick chat? Reply STOP and I won't message again.`,
+    body: `Hi {business}, I'm {sender_name} from {studio_name}. I found you looking for {niche} in {city}. {message_offer} Open to a quick chat? Reply STOP to opt out.`,
     followUpDays: 3,
   },
   {

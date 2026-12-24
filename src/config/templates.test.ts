@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { fillTemplate } from "@/lib/templates/fill";
+import { templateValues } from "@/lib/templates/variables";
+import { reportSlug } from "@/lib/reports/slug";
 import { DEFAULT_TEMPLATES, TEMPLATE_IDS, TEMPLATE_VARIABLES } from "./templates";
 
 const known = new Set<string>(TEMPLATE_VARIABLES.map((v) => v.token));
@@ -39,5 +42,21 @@ describe("default templates", () => {
 
   it("avoids hype and spam words", () => {
     for (const t of DEFAULT_TEMPLATES) expect(`${t.subject ?? ""} ${t.body}`, t.id).not.toMatch(SPAM_WORDS);
+  });
+
+  it("keeps the opener under 300 characters for a long business name and report link", () => {
+    const name = "Shedevr Dessert Elegance Cafe-Patisserie";
+    const values = templateValues({
+      lead: { name, city: "Portland", category: "Bakery", hasWebsite: true, rating: null, reviewCount: null },
+      searchedNiche: "bakeries",
+      issues: [{ category: "speed", description: "Slow on phones." }],
+      reportUrl: `https://tryscout.website/r/${reportSlug(name)}`,
+      senderAddress: null,
+      sender: { name: "Alexandra Johnson", studioName: "Northside Web Studio", service: null, portfolioUrl: null, startingPrice: null, signature: null },
+    });
+    const opener = DEFAULT_TEMPLATES.find((t) => t.id === "message_opener")!;
+    const { text, missing } = fillTemplate(opener.body, values);
+    expect(missing).toEqual([]);
+    expect(text.length).toBeLessThanOrEqual(300);
   });
 });
