@@ -26,6 +26,7 @@ export * from "./rate-limits";
 export * from "./provider-cache";
 export * from "./outreach-log";
 export * from "./do-not-contact";
+export * from "./sender-profiles";
 export * from "./trial-claims";
 export * from "./audit-log";
 export * from "./stored-files";
