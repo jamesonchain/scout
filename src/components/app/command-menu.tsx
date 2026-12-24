@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Building2, Coins, FileText, LogOut, Monitor, Moon, Plus, Radar, Search, Sun } from "lucide-react";
+import { Bell, BookOpen, Building2, Coins, FileText, LogOut, Monitor, Moon, Plus, Radar, Search, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -99,6 +99,10 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
               >
                 <FileText aria-hidden="true" />
                 Edit outreach templates
+              </CommandItem>
+              <CommandItem value="how it works guide help tour credits" onSelect={() => run(() => router.push(routes.appHelp))}>
+                <BookOpen aria-hidden="true" />
+                How it works
               </CommandItem>
             </CommandGroup>
             <CommandGroup heading="Go to">
