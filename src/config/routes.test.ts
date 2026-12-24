@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { isProtectedPath, routes } from "@/config/routes";
 
 describe("isProtectedPath", () => {
-  it.each(["/overview", "/searches/srch_1", "/settings/team", "/onboarding"])(
+  it.each(["/overview", "/searches/srch_1", "/settings/team", "/onboarding", "/app/help"])(
     "protects %s",
     (path) => expect(isProtectedPath(path)).toBe(true),
   );
 
-  it.each(["/", "/login", "/signup", "/r/abc123", "/p/abc123", "/pricing", "/overviewer", "/invite/tok"])(
+  it.each(["/", "/login", "/signup", "/r/abc123", "/p/abc123", "/pricing", "/overviewer", "/invite/tok", "/how-it-works", "/apple-icon.png"])(
     "leaves %s public",
     (path) => expect(isProtectedPath(path)).toBe(false),
   );

@@ -40,6 +40,8 @@ export const routes = {
   pricing: "/pricing",
   /** The guide to every part of Scout, public and inside the app. */
   howItWorks: "/how-it-works",
+  /** The same guide inside the app, with search and the tour. */
+  appHelp: "/app/help",
   features: "/features",
   examples: "/examples",
   example: (slug: string) => `/examples/${slug}`,
@@ -66,6 +68,7 @@ export const PROTECTED_PREFIXES = [
   "/settings",
   "/billing",
   "/admin",
+  "/app",
 ] as const;
 
 export function isProtectedPath(pathname: string): boolean {
