@@ -96,6 +96,16 @@ export async function isCheckoutRecorded(workspaceId: string, checkoutId: string
   return row !== undefined;
 }
 
+/** The plan and credits a returning checkout bought, once its payment is recorded; null until then. */
+export async function getCheckoutOrder(workspaceId: string, checkoutId: string) {
+  const [row] = await db
+    .select({ planId: orders.planId, credits: orders.creditsGranted })
+    .from(orders)
+    .where(and(eq(orders.workspaceId, workspaceId), eq(orders.providerCheckoutId, checkoutId)))
+    .limit(1);
+  return row ?? null;
+}
+
 /** The provider order behind one of the workspace's orders, for its invoice link. */
 export async function getOrderForInvoice(workspaceId: string, orderId: string) {
   const [row] = await db
