@@ -31,6 +31,7 @@ export function planWelcomeEmail({
   billingUrl: string;
 }): EmailContent {
   const n = (value: number) => value.toLocaleString("en-US");
+  const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
   const greeting = firstName ? `Hi ${firstName},` : "Hi,";
   const paid = `Your payment of ${amount} went through, and ${n(credits)} lead credits are now in ${workspaceName}. You have ${n(balance)} to use.`;
   const subject = welcome.title.startsWith("Welcome") ? `${welcome.title}: you're all set` : welcome.title;
@@ -57,7 +58,7 @@ export function planWelcomeEmail({
 ${benefits}
 </table>
 <p style="margin:0 0 4px 0;font-size:14px;line-height:22px;font-weight:600;color:#18181b;">Where to start</p>
-<p style="margin:0;font-size:14px;line-height:22px;color:#52525b;">Search a niche in any city, open the best leads and send your first pitch today. Then ${escapeHtml(welcome.steps[1].label.charAt(0).toLowerCase() + welcome.steps[1].label.slice(1))}: <a href="${escapeHtml(stepUrls[1])}" style="color:#18181b;">${escapeHtml(welcome.steps[1].label)}</a>.</p>
+<p style="margin:0;font-size:14px;line-height:22px;color:#52525b;">Search a niche in any city, open the best leads and send your first pitch today. Then <a href="${escapeHtml(stepUrls[1])}" style="color:#18181b;">${escapeHtml(lowerFirst(welcome.steps[1].label))}</a>.</p>
 ${emailButton(stepUrls[0], welcome.steps[0].label)}
 <p style="margin:0;padding:16px 0 0 0;border-top:1px solid #e4e4e7;font-size:12px;line-height:18px;color:#71717a;">Polar, our merchant of record, emails your receipt separately. Your invoices are always in <a href="${escapeHtml(billingUrl)}" style="color:#71717a;">Settings, Billing</a>.</p>`,
     footer: "You received this email because you bought a Scout plan.",
