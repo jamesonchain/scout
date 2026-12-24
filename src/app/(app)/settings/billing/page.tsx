@@ -4,8 +4,11 @@ import { CheckoutReturn } from "@/components/billing/checkout-return";
 import { CurrentPlan } from "@/components/billing/current-plan";
 import { OrderHistory } from "@/components/billing/order-history";
 import { PlanPicker } from "@/components/billing/plan-picker";
+import { PurchaseWelcome } from "@/components/billing/purchase-welcome";
+import { PLANS } from "@/config/plans";
+import { planWelcome, type PaidPlanWelcomeId } from "@/content/plan-welcome";
 import { ACTIVE_SUBSCRIPTION_STATUSES } from "@/lib/billing/resolve-plan";
-import { getBillingOverview, isCheckoutRecorded } from "@/server/billing/queries";
+import { getBillingOverview, getCheckoutOrder } from "@/server/billing/queries";
 import { canManageWorkspace } from "@/server/workspaces/settings";
 import { requireWorkspace } from "@/server/workspaces/current";
 
@@ -20,7 +23,10 @@ export default async function BillingSettingsPage({ searchParams }: PageProps<"/
   const canManage = canManageWorkspace(role);
 
   const checkoutId = typeof params.checkout_id === "string" && CHECKOUT_ID.test(params.checkout_id) ? params.checkout_id : null;
-  const recorded = checkoutId ? await isCheckoutRecorded(workspace.id, checkoutId) : false;
+  const order = checkoutId ? await getCheckoutOrder(workspace.id, checkoutId) : null;
+  const recorded = order !== null;
+  // Once the payment is recorded, the buyer gets a welcome to what they bought.
+  const boughtPlan = PLANS.find((p) => p.id === order?.planId && p.id !== "trial");
   const hasActiveSubscription = (ACTIVE_SUBSCRIPTION_STATUSES as readonly (string | null)[]).includes(
     billing.subscriptionStatus,
   );
@@ -28,6 +34,14 @@ export default async function BillingSettingsPage({ searchParams }: PageProps<"/
   return (
     <div className="flex flex-col gap-8">
       {checkoutId ? <CheckoutReturn key={checkoutId} checkoutId={checkoutId} recorded={recorded} /> : null}
+      {checkoutId && order && boughtPlan ? (
+        <PurchaseWelcome
+          key={`welcome-${checkoutId}`}
+          welcome={planWelcome(boughtPlan.id as PaidPlanWelcomeId)}
+          credits={order.credits || boughtPlan.credits}
+          balance={billing.credits.balance}
+        />
+      ) : null}
       {!checkoutId && params.checkout === "cancelled" ? <CheckoutCancelled /> : null}
       {params.invoice === "unavailable" ? (
         <p role="status" className="rounded-[10px] border bg-card px-4 py-3 text-sm text-muted-foreground">
