@@ -30,7 +30,14 @@ export function PurchaseWelcome({ welcome, credits, balance }: { welcome: PlanWe
   return (
     <Dialog open={open} onOpenChange={close}>
       {open ? <ConfettiBurst /> : null}
-      <DialogContent className="gap-6 sm:max-w-lg">
+      <DialogContent
+        className="gap-6 sm:max-w-lg"
+        // Focus the dialog itself, so screen readers start at its title and no button opens with a focus ring.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus();
+        }}
+      >
         <DialogHeader className="items-center gap-3 text-center sm:text-center">
           <span className="flex size-12 items-center justify-center rounded-full bg-brand-subtle text-brand-text ring-1 ring-brand/30">
             <PartyPopper className="size-6" aria-hidden="true" />
@@ -52,6 +59,9 @@ export function PurchaseWelcome({ welcome, credits, balance }: { welcome: PlanWe
             </li>
           ))}
         </ul>
+        <p className="-mt-2 text-center text-xs text-muted-foreground">
+          We&apos;ve emailed you a welcome. Polar sends your receipt, and invoices are on this page.
+        </p>
         <DialogFooter className="gap-2 sm:justify-between">
           <Button asChild variant="outline">
             <Link href={welcome.steps[1].href}>{welcome.steps[1].label}</Link>
@@ -60,9 +70,6 @@ export function PurchaseWelcome({ welcome, credits, balance }: { welcome: PlanWe
             <Link href={welcome.steps[0].href}>{welcome.steps[0].label}</Link>
           </Button>
         </DialogFooter>
-        <p className="-mt-2 text-center text-xs text-muted-foreground">
-          We&apos;ve emailed you a welcome. Polar sends your receipt, and invoices are on this page.
-        </p>
       </DialogContent>
     </Dialog>
   );
