@@ -22,10 +22,11 @@ export type ReportPanelReport = {
   outdated: boolean;
 };
 
-type Props = { leadId: string; report: ReportPanelReport | null };
+/** canRewrite: AI writing is on, so the redesign copy can be written again. */
+type Props = { leadId: string; report: ReportPanelReport | null; canRewrite?: boolean };
 
 /** Create, share and track the lead's audit report. */
-export function ReportPanel({ leadId, report }: Props) {
+export function ReportPanel({ leadId, report, canRewrite = false }: Props) {
   const router = useRouter();
   const [creating, startCreate] = useTransition();
   const [regenerating, startRegenerate] = useTransition();
@@ -124,11 +125,13 @@ export function ReportPanel({ leadId, report }: Props) {
               Try again
             </Button>
           </div>
-        ) : (
+        ) : canRewrite ? (
           <Button variant="ghost" size="sm" className="justify-start" onClick={() => regenerate(true)} disabled={regenerating}>
             {regenerating ? <Spinner /> : <Sparkles aria-hidden="true" />}
             Rewrite the redesign copy
           </Button>
+        ) : (
+          <p className="text-sm text-muted-foreground">Ready. It shows on the report next to their current homepage.</p>
         )}
       </div>
     </div>
