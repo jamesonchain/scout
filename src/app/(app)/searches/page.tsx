@@ -18,7 +18,7 @@ export default async function SearchesPage() {
 
   return (
     <Container className="flex flex-col gap-8 py-8">
-      <PageHeader
+      <PageHeader help="searches"
         title="Searches"
         description="Every discovery run in this workspace, newest first."
         actions={
