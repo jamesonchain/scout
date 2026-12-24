@@ -19,7 +19,7 @@ export default async function PipelinePage() {
 
   return (
     <Container size="xl" className="flex min-h-0 flex-1 flex-col gap-6 py-8">
-      <PageHeader
+      <PageHeader help="pipeline"
         title="Pipeline"
         description="Every lead you are working, from first email to won. Drag a deal to move it."
       />
