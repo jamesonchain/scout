@@ -61,9 +61,9 @@ export function ContactActions(
   const number = props.international;
   return (
     <div className="flex flex-wrap gap-1.5">
-      {number && props.kind === "phone" ? (
+      {props.kind === "phone" ? (
         <Button asChild size="xs" variant="outline">
-          <a href={telUrl(number)}>
+          <a href={telUrl(number ?? props.value)}>
             <Phone aria-hidden="true" />
             Call
           </a>
