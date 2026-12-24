@@ -17,6 +17,7 @@ import { LeadNotes } from "@/components/leads/lead-notes";
 import { OutreachLog } from "@/components/outreach/outreach-log";
 import { MessagesPanel } from "@/components/outreach/messages-panel";
 import { OutreachPanel } from "@/components/outreach/outreach-panel";
+import { AutoBrandKit } from "@/components/leads/auto-brand-kit";
 import { AutoReport } from "@/components/outreach/auto-report";
 import { TemplateDraftsProvider } from "@/components/outreach/template-drafts";
 import { type LeadPhone, TemplatesPanel } from "@/components/outreach/templates-panel";
@@ -31,6 +32,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { routes } from "@/config/routes";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
+import { brandKitHasContent, needsBrandKit } from "@/lib/brand/freshness";
 import { collectContacts, type FoundContact } from "@/lib/leads/contacts";
 import { bestReach, NO_WEBSITE_NEED, opportunityParts } from "@/lib/leads/opportunity";
 import { toInternational } from "@/lib/outreach/phone";
@@ -121,6 +123,8 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const locked = !business.website && !lead.lead.unlockedAt;
   // A scanned site gets its report link made on the first visit, so templates can include it.
   const reportPending = completed && Boolean(business.website) && (!report || report.scanId !== scan.id);
+  // Brand kits are looked up here, for scanned leads someone opens, not during scans; the report waits for it.
+  const brandPending = completed && needsBrandKit({ hasWebsite: Boolean(business.website), kitUpdatedAt: brandKit?.updatedAt ?? null }, now);
   const outreachSection = (
     <section aria-labelledby="outreach-heading" className="flex flex-col gap-3">
       <h2 id="outreach-heading" className="text-sm font-medium">
@@ -135,7 +139,11 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         senderIncomplete={leadTemplates.senderIncomplete}
         reportPending={reportPending}
       />
-      {reportPending ? <AutoReport leadId={lead.lead.id} /> : null}
+      {brandPending ? (
+        <AutoBrandKit leadId={lead.lead.id} createReport={reportPending} />
+      ) : reportPending ? (
+        <AutoReport leadId={lead.lead.id} />
+      ) : null}
       {!aiOn ? null : phoneOnly ? (
         <MessagesPanel
           key={messages?.createdAt.toISOString() ?? "none"}
@@ -410,7 +418,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               <ContactsPanel contacts={contacts} countryCode={business.countryCode} />
             </CardContent>
           </Card>
-          {brandKit ? (
+          {brandKit && brandKitHasContent(brandKit) ? (
             <Card>
               <CardHeader>
                 <CardTitle>Brand kit</CardTitle>
