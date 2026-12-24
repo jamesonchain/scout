@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Building2, Coins, LogOut, Monitor, Moon, Plus, Radar, Search, Sun } from "lucide-react";
+import { Bell, Building2, Coins, FileText, LogOut, Monitor, Moon, Plus, Radar, Search, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -92,6 +92,13 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
               >
                 <Bell aria-hidden="true" />
                 Notification settings
+              </CommandItem>
+              <CommandItem
+                value="templates outreach email whatsapp sms call script"
+                onSelect={() => run(() => router.push(routes.settingsTemplates))}
+              >
+                <FileText aria-hidden="true" />
+                Edit outreach templates
               </CommandItem>
             </CommandGroup>
             <CommandGroup heading="Go to">
