@@ -18,8 +18,8 @@ const FIELDS: Field[] = [
   {
     id: "service",
     label: "What you do",
-    hint: "Finishes the sentence “I build…” or “I help…”, in your own words.",
-    placeholder: "simple, fast websites for local businesses",
+    hint: "Finishes the sentence “I …”, in your own words: templates say “I build simple, fast websites for local businesses.”",
+    placeholder: "build simple, fast websites for local businesses",
     max: 120,
   },
   { id: "portfolioUrl", label: "Portfolio link", hint: "Shown next to your studio name.", placeholder: "https://northlight.example", max: 500, type: "url" },
