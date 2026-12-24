@@ -57,6 +57,7 @@ export const TEMPLATE_VARIABLES = [
   { token: "report_link", label: "Link to the free audit report", optional: false },
   { token: "with_reviews", label: "“ with strong reviews”, only when the listing has them", optional: true },
   { token: "offer_line", label: "The offer: the report link, or a free mock up when there is no website", optional: false },
+  { token: "message_offer", label: "A shorter offer for WhatsApp and text messages", optional: false },
   { token: "call_offer", label: "The offer for a call", optional: false },
   { token: "price_sentence", label: "Your starting price as a sentence", optional: true },
   { token: "sender_name", label: "Your name", optional: false },
