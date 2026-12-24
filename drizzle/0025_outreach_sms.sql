@@ -1,0 +1,1 @@
+ALTER TYPE "public"."outreach_channel" ADD VALUE 'sms' BEFORE 'phone';
