@@ -1,6 +1,6 @@
 import { OG_CONTENT_TYPE, OG_SIZE, ogImage } from "@/lib/seo/og-image";
 
-export const alt = "Scout: find local businesses with weak websites and win them as clients";
+export const alt = "Scout: website audits and branded reports that win you clients";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

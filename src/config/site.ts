@@ -16,9 +16,9 @@ export function supportEmailFrom(value: string | undefined): string {
 
 export const siteConfig = {
   name: "Scout",
-  tagline: "Find businesses anywhere in the world that need a website, with their contact details and a ready pitch.",
+  tagline: "Website audits and branded reports that win you clients.",
   description:
-    "Scout helps freelancers and small agencies find businesses anywhere in the world with a weak website or none at all, gather their public contact details, audit their sites and send a ready pitch.",
+    "Scout audits business websites and turns each one into a branded report with a redesign preview and a ready pitch, for freelancers and small agencies. It also finds businesses anywhere in the world that need a better website, with their public contact details.",
   url,
   accentColor: "#F97316",
   /** Where people reach a human: support and legal requests. From SUPPORT_EMAIL, never from the app URL. */

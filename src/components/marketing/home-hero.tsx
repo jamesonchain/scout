@@ -5,18 +5,18 @@ import { Button } from "@/components/ui/button";
 import { getPlan } from "@/config/plans";
 import { routes } from "@/config/routes";
 
-/** The first screen of the home page: what Scout does, in one line, and two ways in. */
+/** The first screen of the home page: audits and branded reports first, finding businesses second, and two ways in. */
 export function HomeHero() {
   const trialLeads = getPlan("trial").credits;
   return (
     <Container className="flex flex-col items-center gap-6 pt-16 pb-12 text-center sm:pt-24">
       <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-        Find businesses anywhere in the world that need a website.
+        Website audits and branded reports that win you clients.
       </h1>
       <p className="max-w-2xl text-lg text-muted-foreground text-pretty">
-        With their contact details and a ready pitch. Search any niche in any city, region or country, spot the
-        businesses with a weak website or none at all, and send each one a branded report and an email that names
-        what is wrong. Built for freelancers and small agencies.
+        Scout checks a business&apos;s website for speed, mobile, search, trust and more, then turns what it finds into a
+        report in their own colors, with a redesign preview and a pitch you send yourself. It can also find businesses
+        in any city that need the work. Built for freelancers and small agencies.
       </p>
       <div className="flex flex-col items-center gap-3 sm:flex-row">
         <Button asChild size="lg" variant="brand" className="h-11 px-5 text-base">

@@ -16,9 +16,9 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { organizationSchema, softwareApplicationSchema, websiteSchema } from "@/lib/seo/schema";
 
 export const metadata = pageMetadata({
-  title: "Scout: find local businesses with weak websites and win them as clients",
+  title: "Scout: website audits and branded reports that win you clients",
   description:
-    "Scout finds local businesses with weak websites, audits each one, and gives you a branded report, a redesign preview and a drafted pitch. For freelancers and small agencies.",
+    "Audit any business's website and send a branded report with a redesign preview and a ready pitch. Scout also finds the businesses that need one.",
   path: routes.home,
   absoluteTitle: true,
 });
