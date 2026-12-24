@@ -45,6 +45,8 @@ const envSchema = z.object({
   GOOGLE_PLACES_API_KEY: optional(str()),
   // Feature flag: Google Places stays off unless this is "true".
   DISCOVERY_GOOGLE_PLACES: optional(z.enum(["true", "false"])),
+  // Feature flag: AI writing (emails, messages, redesign copy) stays off unless this is "true".
+  AI_ENABLED: optional(z.enum(["true", "false"])),
   AI_API_KEY: optional(str()),
   AI_MODEL: optional(str()),
   // Answers when AI_MODEL is rate limited or out of quota; defaults to gemma-4-31b-it.
