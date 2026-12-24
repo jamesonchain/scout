@@ -38,6 +38,8 @@ export const routes = {
   help: "/help",
   helpArticle: (slug: string) => `/help/${slug}`,
   pricing: "/pricing",
+  /** The guide to every part of Scout, public and inside the app. */
+  howItWorks: "/how-it-works",
   features: "/features",
   examples: "/examples",
   example: (slug: string) => `/examples/${slug}`,
