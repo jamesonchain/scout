@@ -86,6 +86,12 @@ describe("templateValues", () => {
     expect(values.issue_1).toBeNull();
   });
 
+  it("says “your area” and “local businesses” when the listing has no city or niche", () => {
+    const values = templateValues({ ...base, searchedNiche: null, lead: { ...base.lead, city: null, category: null } });
+    expect(values.city).toBe("your area");
+    expect(values.niche).toBe("local businesses");
+  });
+
   it("never invents a report link", () => {
     const values = templateValues({ ...base, reportUrl: null });
     expect(values.report_link).toBeNull();

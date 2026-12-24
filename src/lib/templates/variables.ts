@@ -50,6 +50,10 @@ export function issueClause(description: string): string {
   return startsWithAcronym ? clause : clause.charAt(0).toLowerCase() + clause.slice(1);
 }
 
+/** Used when the listing has no city or niche, so a sentence still reads true: "dentists in your area". */
+export const CITY_FALLBACK = "your area";
+export const NICHE_FALLBACK = "local businesses";
+
 const STRONG_RATING = 4;
 const STRONG_REVIEW_COUNT = 10;
 
@@ -76,8 +80,8 @@ export function templateValues(input: TemplateInput): TemplateValues {
 
   return {
     business: lead.name.trim(),
-    city: lead.city,
-    niche: nicheForTemplate(input.searchedNiche, lead.category),
+    city: lead.city?.trim() || CITY_FALLBACK,
+    niche: nicheForTemplate(input.searchedNiche, lead.category) ?? NICHE_FALLBACK,
     issue_1: clauses[0] ?? null,
     issue_2: clauses[1] ?? null,
     mobile_issue: firstIn(["mobile", "speed"]),
