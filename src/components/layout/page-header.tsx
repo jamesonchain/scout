@@ -1,14 +1,18 @@
 import type { ReactNode } from "react";
+import { HelpPanelButton } from "@/components/guide/help-panel";
 import { cn } from "@/lib/utils";
 
-/** Title row for app pages: title, optional description and actions. */
+/** Title row for app pages: title, optional "?" guide link, description and actions. */
 export function PageHeader({
   title,
   description,
   actions,
+  help,
   className,
 }: {
   title: ReactNode;
+  /** The guide section (from src/content/guide.ts) the "?" beside the title opens. */
+  help?: string;
   description?: ReactNode;
   actions?: ReactNode;
   className?: string;
@@ -21,7 +25,10 @@ export function PageHeader({
       )}
     >
       <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
+        <div className="flex min-w-0 items-center gap-1">
+          <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
+          {help ? <HelpPanelButton section={help} /> : null}
+        </div>
         {description ? (
           <p className="text-sm text-muted-foreground">{description}</p>
         ) : null}
