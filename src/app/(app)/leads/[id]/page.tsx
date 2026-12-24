@@ -362,6 +362,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               <CardContent>
                 <ReportPanel
                   leadId={lead.lead.id}
+                  canRewrite={aiOn}
                   report={
                     report
                       ? {
