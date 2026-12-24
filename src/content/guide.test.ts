@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PLANS, getPlan } from "@/config/plans";
 import { planPriceParts } from "@/lib/pricing";
-import { GUIDE_FAQ, GUIDE_SECTIONS, GUIDE_STEPS, guideSection } from "./guide";
+import { GUIDE_FAQ, GUIDE_SECTIONS, GUIDE_STEPS, guideSection, TOUR_SECTION_IDS } from "./guide";
 
 const text = (id: string) => guideSection(id).body.join(" ");
 
@@ -49,6 +49,10 @@ describe("guide", () => {
       "Can I get a refund?",
       "Can I cancel anytime?",
     ]);
+  });
+
+  it("tours Searches, Leads, Scan, Templates and Pipeline", () => {
+    expect(TOUR_SECTION_IDS.map((id) => guideSection(id).title)).toEqual(["Searches", "Leads", "Scan", "Templates and outreach", "Pipeline"]);
   });
 
   it("throws for an unknown section", () => {

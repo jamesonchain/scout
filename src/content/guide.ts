@@ -269,6 +269,9 @@ export const GUIDE_STEPS: readonly { label: string; text: string; section: strin
   { label: "Win", text: "Send a proposal and close.", section: "proposals" },
 ];
 
+/** The first run tour: five stops, each showing its guide section's picture and summary. */
+export const TOUR_SECTION_IDS = ["searches", "leads", "scan", "templates", "pipeline"] as const;
+
 export const GUIDE_FAQ: readonly { question: string; answer: string }[] = [
   {
     question: "Where does Scout's data come from?",
