@@ -4,11 +4,11 @@ import { Container } from "@/components/layout/container";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { MobileNav } from "@/components/marketing/mobile-nav";
 import { NavLinks } from "@/components/marketing/nav-links";
-import { Button } from "@/components/ui/button";
+import { SiteAccount } from "@/components/marketing/site-account";
 import { MAIN_NAV } from "@/config/marketing";
 import { routes } from "@/config/routes";
 
-/** Header for public pages: main navigation, theme, sign in and the free trial. */
+/** Header for public pages: main navigation, theme, and sign in and the free trial (or the dashboard, when signed in). */
 export function SiteHeader() {
   return (
     <header data-site-header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -34,12 +34,7 @@ export function SiteHeader() {
         </div>
         <div className="flex items-center gap-1">
           <ThemeToggle />
-          <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
-            <Link href={routes.login}>Sign in</Link>
-          </Button>
-          <Button asChild size="sm" variant="brand" className="hidden md:inline-flex">
-            <Link href={routes.signup}>Start free</Link>
-          </Button>
+          <SiteAccount variant="header" />
           <MobileNav links={MAIN_NAV} />
         </div>
       </Container>
