@@ -3,7 +3,6 @@ import { getPlan } from "@/config/plans";
 import { DEFAULT_PIPELINE_STAGES } from "@/config/pipeline";
 import { SCAN_CACHE_DAYS } from "@/config/scan";
 import { CATEGORY_ORDER, SCORE_CATEGORIES } from "@/config/score-categories";
-import { SUBJECT_COUNT } from "@/config/outreach";
 
 export type Feature = {
   id: string;
@@ -85,11 +84,11 @@ export const FEATURES: readonly Feature[] = [
     eyebrow: "Pitch",
     title: "A ready pitch that names the real problems",
     description:
-      "Scout drafts the first email in three tones, two follow ups and subject lines, each citing the issues it found, your service and price range, and the report link. Businesses with no website get a pitch for their first one. You edit and send it yourself.",
+      "Scout fills its templates with the lead's real details: the business name, city and niche, the top issues from the scan, the report link and your sender profile. Businesses with no website get a pitch for their first one. You edit and send it yourself.",
     points: [
-      "Friendly, direct and expert versions of the first email",
-      `${SUBJECT_COUNT} subject lines and two follow ups`,
-      "Open in Gmail, Outlook or your email app, or start a WhatsApp chat",
+      "Emails for no website, a weak site, a slow mobile site and Google, plus follow ups",
+      "WhatsApp and SMS openers and a 30 second call script",
+      "Open in your email app or WhatsApp; every send is logged with a follow up date",
       "Scout never sends for you: no shared sending domains, no bulk blasts",
     ],
     visual: "outreach",
