@@ -141,7 +141,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
       "You see when a report is opened and how often. Reports are free once a lead is unlocked, and every template links to it.",
     ],
     when: "With your first message. A report they can check for themselves does more than any claim in an email.",
-    visual: { kind: "shot", screen: "report", alt: "A Scout audit report in the business's own colors" },
+    visual: { kind: "shot", screen: "report", alt: "A Scout audit report with the site's overall health and a score for each area" },
     tryIt: { label: "See a sample report", href: routes.examples },
   },
   {
@@ -166,7 +166,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
       "On the follow up date Scout reminds you, in the app and by push or email, depending on your notification settings. Logging a reply or a meeting moves the lead forward in the pipeline.",
     ],
     when: "Every time you contact a lead or hear back, so nothing slips.",
-    visual: { kind: "shot", screen: "outreach-log", alt: "The outreach log on a lead page with its follow up date" },
+    visual: { kind: "shot", screen: "outreach-log", alt: "The outreach log under the templates: how you reached out, what happened and when to follow up" },
     tryIt: { label: "Open a lead", href: routes.leads },
   },
   {
@@ -240,7 +240,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
       "Reports made on the free trial carry a small Scout watermark.",
     ],
     when: "When you send reports to clients as your own agency.",
-    visual: { kind: "shot", screen: "branding", alt: "Branding settings with a logo and brand color" },
+    visual: { kind: "shot", screen: "branding", alt: "Branding settings: the call to action on every report, and white label options" },
     tryIt: { label: "Set up branding", href: routes.settingsBranding },
   },
   {
