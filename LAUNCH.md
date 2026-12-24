@@ -306,3 +306,45 @@ inbox you have not used on Scout before. Tick every line.
 - [ ] PostHog shows the visit and the sign up.
 - [ ] Netlify's function logs (**Logs → Functions**) show no errors for the
       steps above.
+
+### Results, 24 Dec 2026 (Polar sandbox)
+
+Checked on `https://tryscout.website`, deploy `f821f8c`.
+
+**Passed**
+- Every public page returns 200: home, `/how-it-works`, `/pricing`,
+  `/features`, `/examples`, `/for/web-designers`, `/blog`, `/changelog`,
+  `/help` and its articles, `/privacy`, `/terms`, `/refund-policy`,
+  `/login`, `/signup`, `/offline`. An unknown page returns 404.
+- `/sitemap.xml` lists 23 `https://tryscout.website` URLs; `robots.txt`,
+  the web manifest, the service worker, the favicon, the share images and
+  the Apple icon load.
+- `/overview` and `/admin` send signed out visitors to sign in (307).
+- HTTPS: a Let's Encrypt certificate for `tryscout.website`; `www`
+  redirects to it (301).
+- Inngest is synced at `/api/inngest`.
+- Resend shows `tryscout.website` as verified.
+- Google sign in: two accounts signed up.
+- Search: "Restaurants in Lagos, Nigeria" finished with 48 businesses.
+- Scan: 3 scans finished with scores, issues, screenshots and brand
+  colors; 18 contacts found; 3 reports with their redesign previews; a
+  public report opens signed out.
+- Pipeline: 2 deals.
+- Notifications: "Payment received" and "Scan finished" arrived in the
+  bell.
+- Checkout: two sandbox Starter orders. Each `order.paid` webhook worked
+  on the first try, granted 100 credits through the ledger, and its invoice
+  generates. An unsigned webhook is refused (403).
+
+**Found**
+- When a lead's site can't be reached, the scan fails but the lead's
+  credit stays spent (`apapapark.com`).
+- The "Powered by Netlify" badge can't be turned off on the free plan.
+
+**Still to tick by hand**
+- GitHub sign in, email sign in (the magic link from Resend), templates
+  (copy, open in email app, WhatsApp), the outreach log, push
+  notifications, the help panel and the tour.
+- The purchase welcome window and email (shipped after the two orders
+  above): buy a sandbox top up to see them.
+- Sentry and PostHog: not set up yet, so not tested.
