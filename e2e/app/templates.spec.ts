@@ -1,0 +1,170 @@
+import { expect, test, type Page } from "@playwright/test";
+import { creditBalance } from "../support/seed-billing";
+import { seedCompletedSearchWithLeads, workspaceIdFor } from "../support/seed-searches";
+import { createSignedInState } from "../support/signed-in-state";
+import { createTestAuth } from "../support/test-auth";
+
+// Outreach from templates: filled with the lead's real details, sent from
+// the person's own email app or WhatsApp, and logged with a follow up.
+// No AI and no paid call runs.
+const STATE = `e2e/.auth/templates-${process.pid}.json`;
+const EMAIL = "hello@crustandcrumb.example";
+const PHONE = "020 7946 0018";
+
+test.describe.configure({ mode: "serial" });
+test.use({ storageState: STATE, permissions: ["clipboard-read", "clipboard-write"] });
+
+let scannedLeadId = "";
+let noWebsiteLeadId = "";
+let workspaceId = "";
+
+test.beforeAll(async ({ browser }) => {
+  const user = await createSignedInState(STATE, "templates");
+  const context = await browser.newContext({ storageState: STATE });
+  await (await context.newPage()).goto("/overview");
+  await context.close();
+
+  const { pool } = createTestAuth();
+  try {
+    workspaceId = await workspaceIdFor(pool, user.id);
+    const seeded = await seedCompletedSearchWithLeads(pool, workspaceId, user.id);
+    [scannedLeadId, noWebsiteLeadId] = seeded.leadIds;
+    await pool.query(
+      `update businesses set email = $2, phone = $3, country_code = 'GB', city = 'Portland'
+       where id = (select business_id from leads where id = $1)`,
+      [scannedLeadId, EMAIL, PHONE],
+    );
+    // A scan unlocks a lead; the seed skips the scan itself.
+    await pool.query(`update leads set unlocked_at = now() where id = $1`, [scannedLeadId]);
+    await pool.query(
+      `update businesses set website = null, domain = null, phone = $2, country_code = 'GB', city = 'Portland'
+       where id = (select business_id from leads where id = $1)`,
+      [noWebsiteLeadId, PHONE],
+    );
+  } finally {
+    await pool.end();
+  }
+});
+
+const outreach = (page: Page) => page.locator("section", { has: page.getByRole("heading", { name: "Outreach", exact: true }) });
+
+test("fills the recommended template with the lead's details and its report link", async ({ page }) => {
+  await page.goto(`/leads/${scannedLeadId}`);
+  const panel = outreach(page);
+  // The top issue is about phones, so the mobile email is recommended.
+  await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Slow or broken on mobile · Recommended/);
+  const body = panel.getByRole("textbox", { name: "Message" });
+  await expect(body).toHaveValue(/^Hi Crust & Crumb Bakery team,/);
+  await expect(body).toHaveValue(/searching for bakeries in Portland, and noticed that phones show a shrunken desktop page\./);
+  // The report is created on the first visit, then linked.
+  await expect(body).toHaveValue(/http:\/\/localhost:\d+\/r\/[\w-]+/);
+  await expect(panel.getByRole("textbox", { name: "Subject" })).toHaveValue("Crust & Crumb Bakery on a phone");
+});
+
+test("opens the edited email in the person's own email app and logs it", async ({ page }) => {
+  await page.goto(`/leads/${scannedLeadId}`);
+  const panel = outreach(page);
+  const body = panel.getByRole("textbox", { name: "Message" });
+  await expect(body).toHaveValue(/\/r\//);
+  await body.fill("Hi Crust & Crumb Bakery team,\n\nA quick hello from Portland.");
+
+  const open = panel.getByRole("link", { name: "Open in email app" });
+  const href = await open.getAttribute("href");
+  expect(href).toMatch(/^mailto:hello@crustandcrumb\.example\?subject=Crust%20%26%20Crumb%20Bakery%20on%20a%20phone/);
+  expect(decodeURIComponent(href!.split("body=")[1]!)).toContain("A quick hello from Portland.");
+
+  await open.click();
+  await expect(page.getByText("Logged in the outreach log")).toBeVisible();
+  await expect(page.getByText(/Follow up suggested for/)).toBeVisible();
+  await page.reload();
+  await expect(panel.getByText("“Slow or broken on mobile” template, opened in an email app")).toBeVisible();
+  // The next email Scout recommends is the first follow up.
+  await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Follow up 1 · Recommended/);
+});
+
+test("copies a text message and opens WhatsApp with it prefilled", async ({ page }) => {
+  await page.goto(`/leads/${scannedLeadId}`);
+  const panel = outreach(page);
+  await panel.getByRole("button", { name: "WhatsApp or SMS" }).click();
+  const text = panel.getByRole("textbox", { name: "Message" });
+  await expect(text).toHaveValue(/^Hi Crust & Crumb Bakery, I'm Erin Tester/);
+  await expect(text).toHaveValue(/Reply STOP and I won't message again\./);
+
+  const whatsapp = panel.getByRole("link", { name: /Open in WhatsApp/ });
+  expect(await whatsapp.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/442079460018\?text=Hi%20Crust/);
+
+  await panel.getByRole("button", { name: "Copy SMS text" }).click();
+  await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Hi Crust & Crumb Bakery/);
+  await page.reload();
+  await expect(panel.getByText("“Short opener” template, copied as a text message")).toBeVisible();
+});
+
+test("each contact found sends the chosen template", async ({ page }) => {
+  await page.goto(`/leads/${scannedLeadId}`);
+  const contacts = page.locator("[data-slot=card]", { has: page.getByText("Contacts found", { exact: true }) });
+  const email = contacts.getByRole("link", { name: /Open in email app/ });
+  await expect(email).toHaveAttribute("href", /^mailto:hello@crustandcrumb\.example\?subject=/);
+  await expect(contacts.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+442079460018");
+  await expect(contacts.getByRole("link", { name: /Open in WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/442079460018\?text=Hi%20/);
+  await contacts.getByRole("button", { name: "Copy email" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(EMAIL);
+});
+
+test("a lead with no website is unlocked with one credit before templates", async ({ page }) => {
+  const { pool } = createTestAuth();
+  try {
+    const before = await creditBalance(pool, workspaceId);
+    await page.goto(`/leads/${noWebsiteLeadId}`);
+    const panel = outreach(page);
+    await expect(panel.getByText("Unlock this lead to use templates")).toBeVisible();
+    await panel.getByRole("button", { name: "Unlock for 1 credit" }).click();
+    // A phone and no email: messages first, offering a mock up instead of a report.
+    await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Short opener · Recommended/);
+    await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/free one page mock up/);
+    await panel.getByRole("button", { name: "Email", exact: true }).click();
+    await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/No website · Recommended/);
+    await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/found your business with strong reviews, but no website/);
+    expect(await creditBalance(pool, workspaceId)).toBe(before - 1);
+  } finally {
+    await pool.end();
+  }
+});
+
+test("a template edited in settings is used on leads, and can be reset", async ({ page }) => {
+  await page.goto("/settings/templates");
+  await page.getByRole("button", { name: "Breakup email" }).click();
+  const form = page.locator("form", { has: page.getByRole("heading", { name: "Breakup email" }) });
+  await form.getByRole("textbox", { name: "Message" }).fill("Hi {business} team,\n\nThanks for your time. {sender_name}");
+  await form.getByRole("button", { name: "Save template" }).click();
+  await expect(page.getByText("Template saved for your workspace.")).toBeVisible();
+  await expect(form.getByText("Edited", { exact: true })).toBeVisible();
+
+  await page.goto(`/leads/${scannedLeadId}`);
+  const panel = outreach(page);
+  await panel.getByRole("combobox", { name: "Template" }).click();
+  await page.getByRole("option", { name: "Breakup email" }).click();
+  await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue("Hi Crust & Crumb Bakery team,\n\nThanks for your time. Erin Tester");
+
+  await page.goto("/settings/templates");
+  await page.getByRole("button", { name: "Breakup email" }).click();
+  await form.getByRole("button", { name: "Reset to default" }).click();
+  await expect(page.getByText("Template reset to Scout's default.")).toBeVisible();
+  await expect(form.getByText("Scout default", { exact: true })).toBeVisible();
+  await expect(form.getByRole("textbox", { name: "Message" })).toHaveValue(/I have not heard back, so I will not keep writing/);
+});
+
+test("templates sign with the sender profile", async ({ page }) => {
+  await page.goto("/settings/outreach");
+  const profile = page.locator("form#sender-profile");
+  await profile.getByLabel("Business or studio name").fill("Northlight Studio");
+  await profile.getByLabel("Portfolio link").fill("https://northlight.example");
+  await profile.getByLabel("What you do").fill("build simple, fast websites for local businesses");
+  await profile.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Sender profile saved. Templates now sign with it.")).toBeVisible();
+
+  await page.goto(`/leads/${scannedLeadId}`);
+  const panel = outreach(page);
+  await expect(panel.getByText("Templates sign with your sender profile.")).toHaveCount(0);
+  await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/Erin Tester\nNorthlight Studio · https:\/\/northlight\.example/);
+});
