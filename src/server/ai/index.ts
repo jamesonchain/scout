@@ -14,12 +14,19 @@ export { AiError, type AiProvider } from "./types";
 
 let provider: AiProvider | null = null;
 
+/** Whether AI writing is turned on. Off unless AI_ENABLED is "true": outreach then uses templates only. */
+export function isAiEnabled(): boolean {
+  return env.AI_ENABLED === "true";
+}
+
 /**
- * The configured AI provider, or null when AI_API_KEY is not set. AI_MODEL
- * answers first; on a rate limit or quota error the same request goes to
- * AI_FALLBACK_MODEL. Offline e2e runs get offlineAi.
+ * The configured AI provider, or null when AI is turned off or AI_API_KEY
+ * is not set, so nothing ever calls the provider while AI_ENABLED is off.
+ * AI_MODEL answers first; on a rate limit or quota error the same request
+ * goes to AI_FALLBACK_MODEL. Offline e2e runs get offlineAi.
  */
 export function getAi(): AiProvider | null {
+  if (!isAiEnabled()) return null;
   if (isOfflineE2e()) return offlineAi;
   if (!env.AI_API_KEY) return null;
   if (!provider) {
