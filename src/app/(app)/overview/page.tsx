@@ -65,7 +65,7 @@ export default async function OverviewPage() {
 
   return (
     <Container className="flex flex-col gap-8 py-8">
-      <PageHeader title={firstName ? `Welcome back, ${firstName}` : "Dashboard"} description={workspace.name} />
+      <PageHeader help="dashboard" title={firstName ? `Welcome back, ${firstName}` : "Dashboard"} description={workspace.name} />
 
       {stats.leads === 0 ? (
         <EmptyState
