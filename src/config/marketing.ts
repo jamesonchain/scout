@@ -23,6 +23,7 @@ export const FOOTER_NAV: readonly { title: string; links: readonly NavLink[] }[]
   {
     title: "Product",
     links: [
+      { label: "How it works", href: routes.howItWorks },
       { label: "Features", href: routes.features },
       { label: "Pricing", href: routes.pricing },
       { label: "Sample reports", href: routes.examples },
