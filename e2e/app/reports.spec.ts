@@ -102,7 +102,7 @@ test.describe("report panel", () => {
 
   // Last: it removes the seeded report. The preview runs inline on the
   // offline e2e server, with the offline AI instead of a model.
-  test("creates a report from the lead profile", async ({ page }) => {
+  test("creates the report on the lead's first visit, for templates to link", async ({ page }) => {
     const { pool } = createTestAuth();
     try {
       await pool.query(`delete from reports where id = $1`, [report.reportId]);
@@ -111,15 +111,14 @@ test.describe("report panel", () => {
     }
     await page.goto(`/leads/${leadId}`);
     const panel = page.getByRole("complementary", { name: "Lead details" });
-    await panel.getByRole("button", { name: "Create report" }).click();
     // Creating runs several database round trips and queues the preview job,
     // which can pass 10 seconds while the whole suite runs in parallel.
-    await expect(page.getByText("Report created. The link is copied.")).toBeVisible({ timeout: 30_000 });
-    await expect(panel.getByText(/\/r\/crust-and-crumb-bakery-/)).toBeVisible();
-    // The preview is drawn after the response; once it is, the copy can be rewritten.
+    await expect(panel.getByText(/\/r\/crust-and-crumb-bakery-/)).toBeVisible({ timeout: 30_000 });
+    // The preview is drawn after the response. With AI writing off, its copy comes from a template and is not rewritten.
     await expect(async () => {
       await page.reload();
-      await expect(panel.getByRole("button", { name: "Rewrite the redesign copy" })).toBeVisible({ timeout: 2_000 });
+      await expect(panel.getByText("Ready. It shows on the report next to their current homepage.")).toBeVisible({ timeout: 2_000 });
     }).toPass({ timeout: 30_000 });
+    await expect(panel.getByRole("button", { name: "Rewrite the redesign copy" })).toHaveCount(0);
   });
 });
