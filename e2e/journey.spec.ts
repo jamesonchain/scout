@@ -115,7 +115,11 @@ test("a new user goes from sign up to a won client", async ({ page, browser, req
     );
     const paid = await sendPolarWebhook(request, "order.paid", orderData({ workspaceId: workspace!.id, plan: "starter", checkoutId }));
     expect(paid.ok()).toBe(true);
-    await expect(page.getByRole("status").filter({ hasText: "Payment complete" })).toBeVisible({ timeout: 30_000 });
+    const welcome = page.getByRole("dialog", { name: "Welcome to Scout Starter" });
+    await expect(welcome).toBeVisible({ timeout: 30_000 });
+    await expect(welcome).toContainText("100 lead credits just arrived");
+    await welcome.getByRole("button", { name: "Close" }).click();
+    await expect(welcome).toBeHidden();
   });
 
   await test.step("adds the lead to the pipeline and moves it along", async () => {
