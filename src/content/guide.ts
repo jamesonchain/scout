@@ -154,7 +154,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
       "Open in email app or WhatsApp, or copy the text. Scout never sends anything for you: every message goes from your own email or phone. Save your own version of any template in Settings, Templates.",
     ],
     when: "When you are ready to reach out. Start with the recommended template; it changes to the next follow up as you send.",
-    visual: { kind: "shot", screen: "outreach", alt: "A filled outreach template on a lead page, ready to open in an email app" },
+    visual: { kind: "shot", screen: "outreach", alt: "A filled outreach template on a lead page, ready to open in WhatsApp or copy as a text" },
     tryIt: { label: "Edit your templates", href: routes.settingsTemplates },
   },
   {
