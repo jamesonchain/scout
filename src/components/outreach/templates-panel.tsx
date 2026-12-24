@@ -136,7 +136,7 @@ export function TemplatesPanel({
             </button>
           ))}
         </div>
-        <div className="flex min-w-0 flex-col gap-1.5 sm:w-72">
+        <div className="flex min-w-0 flex-col gap-1.5 sm:w-[21rem]">
           <Label htmlFor={`${ids}-template`}>Template</Label>
           <Select value={selectedId} onValueChange={(id) => drafts.select(channel, id as TemplateId)}>
             <SelectTrigger id={`${ids}-template`} className="w-full">
