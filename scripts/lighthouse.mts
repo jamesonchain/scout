@@ -33,6 +33,7 @@ const PAGES = [
   "/privacy",
   "/terms",
   "/refund-policy",
+  "/acceptable-use",
 ];
 
 const CATEGORIES = ["performance", "accessibility", "best-practices", "seo"] as const;

@@ -52,6 +52,7 @@ export const FOOTER_NAV: readonly { title: string; links: readonly NavLink[] }[]
       { label: "Privacy", href: routes.privacy },
       { label: "Terms", href: routes.terms },
       { label: "Refund policy", href: routes.refundPolicy },
+      { label: "Acceptable use", href: routes.acceptableUse },
     ],
   },
 ];

@@ -52,6 +52,7 @@ describe("marketing routes", () => {
       routes.privacy,
       routes.terms,
       routes.refundPolicy,
+      routes.acceptableUse,
     ];
     for (const path of paths) expect(isProtectedPath(path)).toBe(false);
   });

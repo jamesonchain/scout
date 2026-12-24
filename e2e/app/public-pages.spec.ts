@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Signed in people can read every public page; only sign in and sign up send them to the dashboard.
-const PUBLIC_PAGES = ["/", "/features", "/examples", "/pricing", "/how-it-works", "/blog", "/changelog", "/help", "/privacy", "/terms", "/refund-policy"];
+const PUBLIC_PAGES = ["/", "/features", "/examples", "/pricing", "/how-it-works", "/blog", "/changelog", "/help", "/privacy", "/terms", "/refund-policy", "/acceptable-use"];
 
 for (const path of PUBLIC_PAGES) {
   test(`${path} stays open to a signed in person, with a dashboard link`, async ({ page }) => {

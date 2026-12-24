@@ -36,5 +36,6 @@ export function sitemapEntries(): MetadataRoute.Sitemap {
     page(routes.privacy, 0.3),
     page(routes.terms, 0.3),
     page(routes.refundPolicy, 0.3),
+    page(routes.acceptableUse, 0.3),
   ];
 }

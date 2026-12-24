@@ -101,7 +101,10 @@ export default function TermsPage() {
         <li>resell, copy or reverse engineer the service, or get around credits, limits or plan features;</li>
         <li>break the law or the rights of others.</li>
       </ul>
-      <p>We may suspend accounts that break these rules. Where we can, we will tell you why first.</p>
+      <p>
+        The <Link href={routes.acceptableUse}>acceptable use policy</Link> sets out these rules in full. We may suspend
+        accounts that break them. Where we can, we will tell you why first.
+      </p>
 
       <h2>8. Data about businesses</h2>
       <p>

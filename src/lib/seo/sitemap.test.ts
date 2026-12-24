@@ -17,7 +17,7 @@ describe("sitemapEntries", () => {
   });
 
   it("lists every marketing page, sample and post", () => {
-    for (const path of ["/pricing", "/features", "/examples", "/blog", "/changelog", "/help", "/privacy", "/terms", "/refund-policy"]) {
+    for (const path of ["/pricing", "/features", "/examples", "/blog", "/changelog", "/help", "/privacy", "/terms", "/refund-policy", "/acceptable-use"]) {
       expect(urls).toContain(`${siteConfig.url}${path}`);
     }
     for (const audience of ["web-designers", "seo-freelancers", "agencies"]) {

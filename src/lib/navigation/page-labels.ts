@@ -28,6 +28,7 @@ const FIXED: Record<string, string> = {
   "/privacy": "Privacy policy",
   "/terms": "Terms",
   "/refund-policy": "Refund policy",
+  "/acceptable-use": "Acceptable use",
 };
 
 /** Pages with an id in the path, named by what they show. */

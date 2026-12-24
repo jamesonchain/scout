@@ -19,6 +19,7 @@ const PAGES = [
   "/privacy",
   "/terms",
   "/refund-policy",
+  "/acceptable-use",
 ];
 
 test.describe("marketing pages", () => {

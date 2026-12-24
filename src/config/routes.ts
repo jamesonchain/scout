@@ -52,6 +52,7 @@ export const routes = {
   privacy: "/privacy",
   terms: "/terms",
   refundPolicy: "/refund-policy",
+  acceptableUse: "/acceptable-use",
   /** Served by the service worker when a page can't load offline. */
   offline: "/offline",
 } as const;

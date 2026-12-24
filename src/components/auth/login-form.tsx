@@ -241,6 +241,17 @@ export function LoginForm({
         </Button>
       </form>
       {turnstileSiteKey ? <Turnstile ref={turnstile} siteKey={turnstileSiteKey} /> : null}
+      <p className="text-xs text-muted-foreground">
+        By continuing you agree to the{" "}
+        <Link href={routes.terms} className={LINK}>
+          terms
+        </Link>{" "}
+        and the{" "}
+        <Link href={routes.acceptableUse} className={LINK}>
+          acceptable use policy
+        </Link>
+        : no spam, no bulk messaging, and every opt out honored.
+      </p>
     </div>
   );
 }

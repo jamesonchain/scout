@@ -18,6 +18,7 @@ const PAGES = [
   "/privacy",
   "/terms",
   "/refund-policy",
+  "/acceptable-use",
   "/login",
   "/signup",
 ];
