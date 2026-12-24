@@ -49,7 +49,7 @@ export function FirstRunTour({ done }: { done: boolean }) {
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : close())}>
       <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-5 overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <p className="text-xs font-medium text-muted-foreground tabular-nums" aria-hidden="true">
+          <p className="text-xs font-medium text-muted-foreground tabular-nums">
             Tour · {step + 1} of {STOPS.length}
           </p>
           <DialogTitle>{stop.title}</DialogTitle>
