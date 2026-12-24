@@ -56,7 +56,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
         back={{ href: routes.searches, label: "Searches" }}
         crumbs={[{ label: "Searches", href: routes.searches }, { label: `${search.niche} in ${search.location}` }]}
       />
-      <PageHeader
+      <PageHeader help="searches"
         title={`${search.niche} in ${search.location}`}
         description={
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
