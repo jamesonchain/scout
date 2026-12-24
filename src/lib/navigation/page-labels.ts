@@ -20,6 +20,7 @@ const FIXED: Record<string, string> = {
   "/help": "Help center",
   "/blog": "Blog",
   "/pricing": "Pricing",
+  "/how-it-works": "How it works",
   "/features": "Features",
   "/examples": "Sample reports",
   "/changelog": "Changelog",
