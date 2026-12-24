@@ -39,7 +39,12 @@ export function whatsappUrl(international: string, message: string): string {
   return `https://wa.me/${international.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
 
-/** Starts a call on phones; desktop apps like FaceTime or Teams pick it up too. */
-export function telUrl(international: string): string {
-  return `tel:${international}`;
+/**
+ * Starts a call on phones; desktop apps like FaceTime or Teams pick it up too.
+ * Takes an international number, or a local one when the country is unknown
+ * (it then dials like the number was typed in), keeping only digits and a leading plus.
+ */
+export function telUrl(number: string): string {
+  const trimmed = number.trim();
+  return `tel:${trimmed.startsWith("+") ? "+" : ""}${trimmed.replace(/\D/g, "")}`;
 }

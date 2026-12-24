@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatMessage, gmailComposeUrl, outlookComposeUrl, whatsappChatUrl } from "./links";
+import { chatMessage, gmailComposeUrl, outlookComposeUrl, telUrl, whatsappChatUrl } from "./links";
 
 const email = { to: "hello@acme.com", subject: "Your site on phones", body: "Hi there,\n\nLine one & two.\n\nErin" };
 
@@ -37,5 +37,15 @@ describe("chatMessage", () => {
   it("drops the email footer and opt out", () => {
     const body = "Hi there,\n\nYour site is slow.\n\nThanks,\nErin Lee\nPixel Studio\n12 Mill Lane\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.";
     expect(chatMessage(body, "Erin Lee")).toBe("Hi there,\n\nYour site is slow.\n\nThanks,\nErin Lee");
+  });
+});
+
+describe("telUrl", () => {
+  it("keeps the plus and digits of an international number", () => {
+    expect(telUrl("+44 161 496 0000")).toBe("tel:+441614960000");
+  });
+
+  it("dials a local number when the country is unknown", () => {
+    expect(telUrl("(971) 313-0793")).toBe("tel:9713130793");
   });
 });
