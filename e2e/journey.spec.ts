@@ -77,6 +77,8 @@ test("a new user goes from sign up to a won client", async ({ page, browser, req
     }).toPass({ timeout: 60_000 });
     await row.getByRole("link", { name: business }).click();
     await expect(page.getByRole("heading", { name: business })).toBeVisible();
+    // The scan left the brand kit out; opening the lead looks it up.
+    await expect(page.getByRole("button", { name: "Copy color #e5202a" })).toBeVisible({ timeout: 30_000 });
   });
 
   let reportUrl = "";
