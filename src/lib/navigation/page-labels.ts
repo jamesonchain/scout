@@ -18,6 +18,7 @@ const FIXED: Record<string, string> = {
   "/admin/costs": "Costs",
   "/admin/funnel": "Funnel",
   "/help": "Help center",
+  "/app/help": "How it works",
   "/blog": "Blog",
   "/pricing": "Pricing",
   "/how-it-works": "How it works",
