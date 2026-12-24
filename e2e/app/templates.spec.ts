@@ -88,7 +88,7 @@ test("copies a text message and opens WhatsApp with it prefilled", async ({ page
   await panel.getByRole("button", { name: "WhatsApp or SMS" }).click();
   const text = panel.getByRole("textbox", { name: "Message" });
   await expect(text).toHaveValue(/^Hi Crust & Crumb Bakery, I'm Erin Tester/);
-  await expect(text).toHaveValue(/Reply STOP and I won't message again\./);
+  await expect(text).toHaveValue(/Reply STOP to opt out\.$/);
 
   const whatsapp = panel.getByRole("link", { name: /Open in WhatsApp/ });
   expect(await whatsapp.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/442079460018\?text=Hi%20Crust/);
