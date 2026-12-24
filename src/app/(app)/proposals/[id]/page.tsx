@@ -35,7 +35,7 @@ export default async function ProposalPage({ params }: PageProps<"/proposals/[id
             { label: "Proposal" },
           ]}
         />
-        <PageHeader
+        <PageHeader help="proposals"
           title={`Proposal for ${business.name}`}
           description={
             <Link href={routes.lead(proposal.leadId)} className="hover:text-foreground hover:underline">
