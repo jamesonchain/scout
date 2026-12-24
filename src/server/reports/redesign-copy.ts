@@ -7,7 +7,8 @@ import {
   type RedesignCopy,
 } from "@/lib/reports/redesign-copy";
 import { prepareSiteText } from "@/lib/reports/site-text";
-import { AiError, aiCostRecorder, generateObject, getAi } from "@/server/ai";
+import { templateRedesignCopy } from "@/lib/reports/redesign-template";
+import { AiError, aiCostRecorder, generateObject, getAi, isAiEnabled } from "@/server/ai";
 
 export type WriteRedesignCopyInput = {
   businessName: string;
@@ -25,6 +26,8 @@ export type WriteRedesignCopyInput = {
  * the model fails twice.
  */
 export async function writeRedesignCopy(input: WriteRedesignCopyInput): Promise<RedesignCopy> {
+  // With AI off the preview still gets honest copy, from the listing alone.
+  if (!isAiEnabled()) return templateRedesignCopy(input);
   const ai = getAi();
   if (!ai) throw new AiError("AI is not configured. Set AI_API_KEY to write redesign copy.", false);
 
