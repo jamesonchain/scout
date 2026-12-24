@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 export const metadata = pageMetadata({
   title: "Privacy policy",
   description:
-    "What Scout collects, why, who processes it (Polar for payments, Neon in the US for data, Google Gemini for drafts), how long we keep it and how to delete it.",
+    "What Scout collects, why, who processes it (Polar for payments, Neon in the US for data, Google for sign in and site speed), how long we keep it and how to delete it.",
   path: routes.privacy,
 });
 
@@ -16,7 +16,7 @@ const PROCESSORS: { name: string; purpose: string }[] = [
   { name: "Cloudflare", purpose: "Stores screenshots and generated images." },
   { name: "Polar", purpose: "Merchant of record: checkout, payments, tax, receipts and invoices." },
   { name: "Resend", purpose: "Sends sign in links, report and proposal notifications and reminders." },
-  { name: "Google", purpose: "Google sign in; the Gemini API, which writes email drafts and redesign copy; PageSpeed Insights, which measures site speed." },
+  { name: "Google", purpose: "Google sign in; PageSpeed Insights, which measures site speed; and, only when AI writing is on, the Gemini API." },
   { name: "Context.dev", purpose: "Finds businesses and fetches the public websites Scout audits." },
   { name: "OpenStreetMap", purpose: "Public map data used to find businesses that list a website." },
   { name: "Inngest", purpose: "Runs searches, scans and reminders in the background." },
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy policy"
       path={routes.privacy}
-      updated="2026-12-23"
+      updated="2026-12-24"
       summary="We collect what we need to run Scout: your account, your workspace and your billing records. Polar handles your card, we never see it. We audit public business websites, never private data. We do not sell data, and you can ask us to delete yours at any time."
     >
       <h2>Who we are</h2>
@@ -91,8 +91,9 @@ export default function PrivacyPage() {
 
       <h2>AI</h2>
       <p>
-        To write email drafts and redesign copy, Scout sends the relevant lead details (business name, the text of its
-        public website and the issues found) to Google&apos;s Gemini API. We do not send your account details to it.
+        Scout fills its email templates and redesign copy on its own servers, without AI. AI writing is currently off. If we
+        turn it on, Scout would send the relevant lead details (business name, the text of its public website and the
+        issues found) to Google&apos;s Gemini API, never your account details, and we would update this policy first.
       </p>
 
       <h2>Who processes data for us</h2>
