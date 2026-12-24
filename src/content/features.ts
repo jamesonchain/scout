@@ -1,5 +1,5 @@
 import type { ProductScreen } from "@/components/marketing/product-shot";
-import { getPlan } from "@/config/plans";
+import { getPlan, LEAD_EXPORT_DAILY_LIMIT } from "@/config/plans";
 import { DEFAULT_PIPELINE_STAGES } from "@/config/pipeline";
 import { SCAN_CACHE_DAYS } from "@/config/scan";
 import { CATEGORY_ORDER, SCORE_CATEGORIES } from "@/config/score-categories";
@@ -114,7 +114,7 @@ export const FEATURES: readonly Feature[] = [
 export const MORE_FEATURES: readonly { title: string; description: string }[] = [
   {
     title: "CRM export",
-    description: "On Starter and above, export leads with their contacts, score, issues and report link, ready for HubSpot, Pipedrive or Google Sheets.",
+    description: `On Starter and above, export the leads in your pipeline with their contacts, score, issues and report link, ready for HubSpot, Pipedrive or Google Sheets. Up to ${LEAD_EXPORT_DAILY_LIMIT} rows a day.`,
   },
   {
     title: "Outreach log",

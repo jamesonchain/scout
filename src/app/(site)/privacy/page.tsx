@@ -129,7 +129,7 @@ export default function PrivacyPage() {
       <h2>Your rights</h2>
       <p>
         You can ask to see, correct, export or delete your personal data, or object to how we use it. You can export
-        your leads as CSV from the app at any time. Email{" "}
+        the leads in your pipeline as CSV from the app. Email{" "}
         <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a> and we will answer within 30 days.
         You can also complain to your local data protection authority.
       </p>

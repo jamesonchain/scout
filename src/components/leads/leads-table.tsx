@@ -25,7 +25,6 @@ import {
 } from "@/lib/leads/view-state";
 import { cn } from "@/lib/utils";
 import { leadColumns, leadFeatures } from "./lead-columns";
-import { ExportMenu } from "./export-menu";
 import { LeadCardList } from "./lead-card-list";
 import { LeadsBulkBar } from "./leads-bulk-bar";
 import { LeadsSummary } from "./leads-summary";
@@ -34,18 +33,15 @@ import { SavedViewsMenu } from "./saved-views-menu";
 
 /**
  * The leads table: search, filters, sorting, column visibility, saved
- * views, bulk selection, bulk scan and CSV export. Filtering runs on the
+ * views, bulk selection and bulk scan. Filtering runs on the
  * loaded rows so it is instant.
  */
 export function LeadsTable({
   rows,
   views,
-  canExport,
 }: {
   rows: LeadRow[];
   views: SavedLeadsView[];
-  /** Starter and above: CRM ready exports. */
-  canExport: boolean;
 }) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -123,7 +119,6 @@ export function LeadsTable({
     <div className="flex flex-col gap-4">
       <LeadsSummary rows={rows} state={state} onChange={changeState} />
       <LeadsToolbar state={state} onChange={changeState} categories={categories} countries={countries} searches={searches}>
-        <ExportMenu leadIds={data.length === rows.length ? null : data.map((r) => r.id)} canExport={canExport} />
         <SavedViewsMenu views={views} state={state} activeViewId={activeViewId} onApply={applyView} />
       </LeadsToolbar>
 
@@ -132,8 +127,6 @@ export function LeadsTable({
           count={selected.length}
           scannableIds={scannable.map((r) => r.id)}
           scanCost={scanCreditCost(scannable.slice(0, MAX_BULK_SCAN))}
-          selectedIds={selected.map((r) => r.id)}
-          canExport={canExport}
           onClear={() => setRowSelection({})}
         />
       ) : null}

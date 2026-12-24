@@ -63,37 +63,66 @@ test.describe("leads table", () => {
     await expect(page.getByRole("columnheader", { name: "Reviews" })).toBeVisible();
   });
 
-  test("selects leads, shows the scan cost and keeps exports for paid plans", async ({ page }) => {
+  test("selects leads and shows the scan cost, with no bulk export", async ({ page }) => {
     await page.goto("/leads");
     await page.getByRole("checkbox", { name: "Select Rose City Rolls" }).click();
     const bar = page.getByRole("region", { name: "Selected leads" });
     await expect(bar).toContainText("1 selected");
     await expect(bar.getByRole("button", { name: "Scan 1" })).toBeVisible();
     await expect(bar.getByText(/Uses 1 credit|Free: already unlocked/)).toBeVisible();
-    await bar.getByRole("button", { name: "Export selected" }).click();
+    await expect(page.getByRole("button", { name: /Export/ })).toHaveCount(0);
+  });
+
+  test("exports only pipeline leads, on paid plans, up to 200 rows a day", async ({ page }) => {
+    await page.goto("/pipeline");
+    await expect(page.getByRole("button", { name: "Export" })).toBeDisabled();
+
+    await page.goto(`/leads/${scannedLeadId}`);
+    const name = (await page.getByRole("heading", { level: 1 }).textContent())!.trim();
+    await page.getByRole("button", { name: "Add to pipeline" }).click();
+    await expect(page.getByText("Added to the pipeline")).toBeVisible();
+
+    await page.goto("/pipeline");
+    await page.getByRole("button", { name: "Export" }).click();
     await expect(page.getByRole("menuitem", { name: /Google Sheets/ })).toBeDisabled();
     await expect(page.getByRole("menuitem", { name: "Exports come with Starter and above" })).toBeVisible();
     await page.keyboard.press("Escape");
-  });
 
-  test("exports selected leads for a CRM on a paid plan", async ({ page }) => {
     const { pool } = createTestAuth();
     try {
       await pool.query(`update workspaces set plan_id = 'starter' where id = (select workspace_id from leads where id = $1)`, [scannedLeadId]);
+      await page.reload();
+      await page.getByRole("button", { name: "Export" }).click();
+      await expect(page.getByText("1 pipeline lead. 200 of 200 rows left today.")).toBeVisible();
+      const download = page.waitForEvent("download");
+      await page.getByRole("menuitem", { name: /HubSpot/ }).click();
+      const file = await download;
+      expect(file.suggestedFilename()).toMatch(/^scout-leads-hubspot-\d{4}-\d{2}-\d{2}\.csv$/);
+      const csv = await readFile((await file.path())!, "utf8");
+      expect(csv).toContain(name);
+      for (const other of ["Rose City Rolls", "Hearth Loaf Co", "Crust & Crumb Bakery"].filter((n) => n !== name)) {
+        expect(csv).not.toContain(other);
+      }
+
+      await page.reload();
+      await page.getByRole("button", { name: "Export" }).click();
+      await expect(page.getByText("1 pipeline lead. 199 of 200 rows left today.")).toBeVisible();
+      await page.keyboard.press("Escape");
+
+      await pool.query(
+        `insert into audit_log (id, workspace_id, action, metadata)
+         select 'aud_e2e_cap_' || $2, workspace_id, 'leads.exported', '{"count": 199}'::jsonb from leads where id = $1`,
+        [scannedLeadId, String(process.pid)],
+      );
+      await page.reload();
+      await page.getByRole("button", { name: "Export" }).click();
+      await expect(page.getByText(/You've used today's 200 rows/)).toBeVisible();
+      await expect(page.getByRole("menuitem", { name: /HubSpot/ })).toBeDisabled();
+      const refused = await page.request.post("/api/leads/export", { form: { format: "sheets" } });
+      expect(refused.status()).toBe(429);
     } finally {
       await pool.end();
     }
-    await page.goto("/leads");
-    await page.getByRole("checkbox", { name: "Select Rose City Rolls" }).click();
-    const bar = page.getByRole("region", { name: "Selected leads" });
-    await bar.getByRole("button", { name: "Export selected" }).click();
-    const download = page.waitForEvent("download");
-    await page.getByRole("menuitem", { name: /HubSpot/ }).click();
-    const file = await download;
-    expect(file.suggestedFilename()).toMatch(/^scout-leads-hubspot-\d{4}-\d{2}-\d{2}\.csv$/);
-    const csv = await readFile((await file.path())!, "utf8");
-    expect(csv).toContain("Rose City Rolls");
-    expect(csv).not.toContain("Crust & Crumb Bakery");
   });
 
   test("saves a view and applies it", async ({ page }) => {

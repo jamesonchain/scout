@@ -1,21 +1,53 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, isNull, lte } from "drizzle-orm";
+import { and, asc, countDistinct, desc, eq, exists, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import { routes } from "@/config/routes";
 import { db } from "@/db";
-import { businessContacts, businesses, issues, leads, reports, searches } from "@/db/schema";
+import { auditLog, businessContacts, businesses, deals, issues, leads, reports, searches } from "@/db/schema";
 import { env } from "@/env";
 import type { ExportLead } from "@/lib/leads/crm-export";
-import { LEADS_TABLE_LIMIT } from "./queries";
 
 const TOP_ISSUES = 3;
 const RANK = { high: 0, medium: 1, low: 2 } as const;
 
+/** The audit action an export writes, with the number of rows in its metadata. */
+export const LEADS_EXPORTED = "leads.exported";
+
+/** Leads the workspace has added to its pipeline: the only ones it can export. */
+const inPipeline = (workspaceId: string) =>
+  exists(
+    db
+      .select({ one: sql`1` })
+      .from(deals)
+      .where(and(eq(deals.leadId, leads.id), eq(deals.workspaceId, workspaceId))),
+  );
+
+/** How many active leads the workspace has in its pipeline. */
+export async function countPipelineLeads(workspaceId: string): Promise<number> {
+  const [row] = await db
+    .select({ count: countDistinct(deals.leadId) })
+    .from(deals)
+    .innerJoin(leads, eq(leads.id, deals.leadId))
+    .where(and(eq(deals.workspaceId, workspaceId), isNull(leads.archivedAt)));
+  return row?.count ?? 0;
+}
+
+/** Rows the workspace has exported since `since` (the start of the UTC day), from the audit log. */
+export async function exportedRowsSince(workspaceId: string, since: Date): Promise<number> {
+  const [row] = await db
+    .select({ rows: sql<number>`coalesce(sum((${auditLog.metadata}->>'count')::int), 0)::int` })
+    .from(auditLog)
+    .where(and(eq(auditLog.workspaceId, workspaceId), eq(auditLog.action, LEADS_EXPORTED), gte(auditLog.createdAt, since)));
+  return row?.rows ?? 0;
+}
+
 /**
- * The workspace's leads as export rows: listing details, the best public
- * contacts enrichment found, the top issues of the latest scan and the
- * newest report link. All active leads, or only the ones chosen.
+ * The workspace's pipeline leads as export rows, newest first and at most
+ * `limit`: listing details, the best public contacts enrichment found, the
+ * top issues of the latest scan and the newest report link. Leads that are
+ * only search results are never exported.
  */
-export async function listExportLeads(workspaceId: string, leadIds: string[] | null): Promise<ExportLead[]> {
+export async function listExportLeads(workspaceId: string, limit: number): Promise<ExportLead[]> {
+  if (limit <= 0) return [];
   const rows = await db
     .select({
       leadId: leads.id,
@@ -40,14 +72,10 @@ export async function listExportLeads(workspaceId: string, leadIds: string[] | n
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
     .leftJoin(searches, eq(searches.id, leads.searchId))
     .where(
-      and(
-        eq(leads.workspaceId, workspaceId),
-        isNull(leads.archivedAt),
-        leadIds ? inArray(leads.id, leadIds) : undefined,
-      ),
+      and(eq(leads.workspaceId, workspaceId), isNull(leads.archivedAt), inPipeline(workspaceId)),
     )
     .orderBy(desc(leads.createdAt))
-    .limit(LEADS_TABLE_LIMIT);
+    .limit(limit);
   if (rows.length === 0) return [];
 
   const businessIds = rows.map((r) => r.businessId);

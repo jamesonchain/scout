@@ -37,7 +37,7 @@ export function planWelcome(planId: PaidPlanWelcomeId): PlanWelcome {
           { title: `${leads}, yours to keep`, detail: "Paid once and never expire. One credit opens a lead: its scan, report and pitch." },
           { title: "Clean audit reports", detail: "Share reports without the trial watermark, in the business's own colors." },
           { title: "Ready to send outreach", detail: "Emails, WhatsApp and SMS messages and a call script, filled with each lead's details." },
-          { title: "CRM export with contacts", detail: "Export leads with contacts, scores and report links for HubSpot, Pipedrive or Google Sheets." },
+          { title: "CRM export with contacts", detail: "Export your pipeline leads with contacts, scores and report links for HubSpot, Pipedrive or Google Sheets." },
         ],
         steps: [search, { label: "Set up your sender profile", href: routes.settingsOutreach }],
       };

@@ -6,7 +6,6 @@ import { PageHeader } from "@/components/layout/page-header";
 import { LeadsTable } from "@/components/leads/leads-table";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
-import { canExportLeads } from "@/config/plans";
 import { routes } from "@/config/routes";
 import { listLeads } from "@/server/leads/queries";
 import { listSavedViews } from "@/server/leads/views";
@@ -44,7 +43,7 @@ export default async function LeadsPage() {
           }
         />
       ) : (
-        <LeadsTable rows={rows} views={views} canExport={canExportLeads(workspace.planId)} />
+        <LeadsTable rows={rows} views={views} />
       )}
     </Container>
   );

@@ -5,24 +5,19 @@ import { ScanLeadButton } from "@/components/scans/scan-lead-button";
 import { Button } from "@/components/ui/button";
 import { MAX_BULK_SCAN } from "@/config/scan";
 import { creditCostLabel } from "@/lib/credits/scan-cost";
-import { ExportMenu } from "./export-menu";
 
-/** Actions for the selected leads: bulk scan and CSV export. */
+/** Actions for the selected leads: bulk scan. Exports live on the pipeline, for leads being worked. */
 export function LeadsBulkBar({
   count,
-  selectedIds,
   scannableIds,
   scanCost,
-  canExport,
   onClear,
 }: {
   count: number;
-  selectedIds: string[];
   /** Selected leads with a website and no scan running, in selection order. */
   scannableIds: string[];
   /** Credits the scan of the first MAX_BULK_SCAN of those will take. */
   scanCost: number;
-  canExport: boolean;
   onClear: () => void;
 }) {
   const scanIds = scannableIds.slice(0, MAX_BULK_SCAN);
@@ -47,7 +42,6 @@ export function LeadsBulkBar({
             {scannableIds.length > MAX_BULK_SCAN ? ` of ${scannableIds.length}` : ""}
           </ScanLeadButton>
         ) : null}
-        <ExportMenu leadIds={selectedIds} canExport={canExport} label="Export selected" />
         <Button variant="ghost" onClick={onClear}>
           <X aria-hidden="true" />
           Clear

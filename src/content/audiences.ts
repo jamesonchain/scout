@@ -1,4 +1,4 @@
-import { getPlan } from "@/config/plans";
+import { getPlan, LEAD_EXPORT_DAILY_LIMIT } from "@/config/plans";
 import type { FaqItem } from "@/content/pricing-faq";
 import type { Feature } from "@/content/features";
 
@@ -131,7 +131,7 @@ export const AUDIENCES: readonly Audience[] = [
       },
       {
         question: "Can I export the leads?",
-        answer: "Yes. Export every lead that matches your filters, or just the ones you select, to CSV.",
+        answer: `Yes, on Starter and above. Add the leads you are working to your pipeline, then export them as a CSV for HubSpot, Pipedrive or Google Sheets, up to ${LEAD_EXPORT_DAILY_LIMIT} rows a day.`,
       },
     ],
   },

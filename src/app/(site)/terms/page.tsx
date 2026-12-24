@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/legal/legal-page";
 import { REFUND_WINDOW_DAYS } from "@/config/billing";
+import { LEAD_EXPORT_DAILY_LIMIT } from "@/config/plans";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -117,7 +118,7 @@ export default function TermsPage() {
       <h2>9. Your content</h2>
       <p>
         Your notes, proposals, branding and other content belong to you. You give us permission to store and process
-        them only to run the service for you. You can export your leads as CSV at any time. Reports and proposals you
+        them only to run the service for you. You can export the leads in your pipeline as CSV, up to {LEAD_EXPORT_DAILY_LIMIT} rows a day. Reports and proposals you
         share can be opened by anyone with their link; write to us to take a link down.
       </p>
 

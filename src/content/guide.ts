@@ -1,5 +1,5 @@
 import { REFUND_WINDOW_DAYS } from "@/config/billing";
-import { getPlan } from "@/config/plans";
+import { getPlan, LEAD_EXPORT_DAILY_LIMIT } from "@/config/plans";
 import { REPORT_TOP_ISSUES } from "@/config/reports";
 import { routes } from "@/config/routes";
 import { SEARCH_LIMITS } from "@/config/search";
@@ -86,7 +86,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     body: [
       "Each row shows the business, its website (or No website), category, city, rating, phone and Opportunity Score. Small icons mark businesses with no website and those where Scout found a contact.",
       "The totals above the table (all leads, hot leads, no website, contacts found) double as quick filters. Filter by search, score or status, choose which columns to show, and save the view to come back to.",
-      "Select leads to scan them in bulk or export them. Exports for HubSpot, Pipedrive and Google Sheets are on Starter and above.",
+      "Select leads to scan them in bulk. To take leads into your CRM, add them to the pipeline first: exports come from there.",
     ],
     when: "After a search, to choose who is worth your time. Sort by Opportunity Score and start at the top.",
     visual: { kind: "shot", screen: "leads", alt: "The leads table sorted by Opportunity Score" },
@@ -176,6 +176,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     body: [
       "The stages are New, Contacted, Replied, Meeting, Proposal, Won and Lost. Drag a deal between them, or let the outreach log move it for you.",
       "Give each deal a value and a next step with a date. Moving a deal to Won records the revenue, which the dashboard adds up.",
+      `The Export button saves the leads in your pipeline as a CSV for HubSpot, Pipedrive or Google Sheets, with their contacts, score, issues and report link. Exports are on Starter and above, up to ${LEAD_EXPORT_DAILY_LIMIT} rows a day; leads that are only search results are not exported.`,
     ],
     when: "Once a lead is in conversation. Check it weekly to see what is stuck.",
     visual: { kind: "shot", screen: "pipeline", alt: "The pipeline board with deals in each stage" },

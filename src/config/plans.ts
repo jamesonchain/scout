@@ -118,6 +118,12 @@ export function planFeatures(planId: string | null | undefined): PlanDefinition[
   return plan.features;
 }
 
+/**
+ * Rows a workspace can export per day (UTC), so exports serve the leads
+ * someone is working, never a bulk list of search results.
+ */
+export const LEAD_EXPORT_DAILY_LIMIT = 200;
+
 /** CRM ready exports (contacts, issues, report links) come with any paid plan: Starter and above. */
 export function canExportLeads(planId: string | null | undefined): boolean {
   const plan = PLANS.find((p) => p.id === planId && !p.isTopUp);
