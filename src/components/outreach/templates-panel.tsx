@@ -1,0 +1,358 @@
+"use client";
+
+import { Check, Copy, Lock, Mail, MessageCircle, Phone, RotateCcw, UserRound } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { unlockLeadAction } from "@/app/(app)/leads/template-actions";
+import { useTemplateDrafts } from "@/components/outreach/template-drafts";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { routes } from "@/config/routes";
+import { TEMPLATE_CHANNELS, type TemplateChannel, type TemplateId } from "@/config/templates";
+import { telUrl, whatsappUrl } from "@/lib/outreach/links";
+import { buildMailto } from "@/lib/outreach/mailto";
+import { cn } from "@/lib/utils";
+
+/** A phone number the lead can be reached on; international is null when Scout couldn't add a country code. */
+export type LeadPhone = { label: string; international: string | null };
+
+/** What a blank detail means, in words, for the "left out" note. */
+const MISSING_WORDS: Record<string, string> = {
+  issue_1: "the scan's issues",
+  issue_2: "a second scan issue",
+  mobile_issue: "the scan's issues",
+  google_issue: "the scan's issues",
+  report_link: "the report link",
+  city: "the city",
+  niche: "the niche",
+  business: "the business name",
+  sender_name: "your name",
+  service: "what you do",
+  offer_line: "the offer",
+  call_offer: "the offer",
+};
+
+const MESSAGE_LIMIT = 300;
+
+function useCopied() {
+  const [copied, setCopied] = useState<string | null>(null);
+  const copy = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      setTimeout(() => setCopied((c) => (c === key ? null : c)), 1_500);
+      return true;
+    } catch {
+      toast.error("Couldn't copy. Select the text and copy it instead.");
+      return false;
+    }
+  };
+  return { copied, copy };
+}
+
+/**
+ * The lead's outreach, written from Scout's templates: pick a channel and a
+ * template (the one that fits this lead is marked), edit the filled text,
+ * then open it in an email app or WhatsApp, or copy it. Each send is logged
+ * with a suggested follow up. Scout never sends anything itself.
+ */
+export function TemplatesPanel({
+  leadId,
+  emails,
+  phones,
+  locked,
+  blocked,
+  senderIncomplete,
+  reportPending,
+}: {
+  leadId: string;
+  emails: string[];
+  phones: LeadPhone[];
+  /** A business with no website that hasn't been unlocked with a credit yet. */
+  locked: boolean;
+  blocked: string | null;
+  senderIncomplete: boolean;
+  reportPending: boolean;
+}) {
+  const drafts = useTemplateDrafts();
+  const [channel, setChannel] = useState<TemplateChannel>(emails.length > 0 || phones.length === 0 ? "email" : "message");
+  const [to, setTo] = useState(emails[0] ?? "");
+  const [phoneIndex, setPhoneIndex] = useState(0);
+  const { copied, copy } = useCopied();
+  const ids = useId();
+
+  if (blocked) {
+    return (
+      <p role="status" className="rounded-lg border px-4 py-6 text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">{blocked}</span> is on your do not contact list, so Scout won&apos;t offer
+        templates for this business.
+      </p>
+    );
+  }
+  if (locked) return <UnlockLead leadId={leadId} />;
+  if (!drafts) return null;
+
+  const options = drafts.templates.filter((t) => t.channel === channel);
+  const selectedId = drafts.selected[channel];
+  const draft = drafts.draft(selectedId);
+  const phone = phones[phoneIndex] ?? null;
+  const missing = [...new Set(draft.missing.map((token) => MISSING_WORDS[token] ?? token))];
+  const fullEmail = draft.subject ? `Subject: ${draft.subject}\n\n${draft.body}` : draft.body;
+
+  return (
+    <div className="flex flex-col gap-4 rounded-lg border p-4">
+      {senderIncomplete ? (
+        <p className="flex items-start gap-2 rounded-md bg-muted/60 px-3 py-2 text-sm">
+          <UserRound className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span>
+            Templates sign with your sender profile.{" "}
+            <Link href={`${routes.settingsOutreach}#sender-profile`} className="font-medium underline underline-offset-2">
+              Add your name, studio and what you do
+            </Link>{" "}
+            so they sound like you.
+          </span>
+        </p>
+      ) : null}
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div role="group" aria-label="Channel" className="inline-flex w-fit rounded-md border p-0.5">
+          {(Object.keys(TEMPLATE_CHANNELS) as TemplateChannel[]).map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={c === channel}
+              onClick={() => setChannel(c)}
+              className={cn(
+                "min-h-9 rounded-[5px] px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                c === channel ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {TEMPLATE_CHANNELS[c]}
+            </button>
+          ))}
+        </div>
+        <div className="flex min-w-0 flex-col gap-1.5 sm:w-72">
+          <Label htmlFor={`${ids}-template`}>Template</Label>
+          <Select value={selectedId} onValueChange={(id) => drafts.select(channel, id as TemplateId)}>
+            <SelectTrigger id={`${ids}-template`} className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((t) => (
+                <SelectItem key={t.id} value={t.id}>
+                  {t.name}
+                  {t.id === drafts.recommended[channel] ? " · Recommended" : ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">{draft.template.description}</p>
+
+      {channel === "email" ? (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${ids}-to`}>To</Label>
+          {emails.length > 1 ? (
+            <Select value={to} onValueChange={setTo}>
+              <SelectTrigger id={`${ids}-to`} className="w-full sm:w-80">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {emails.map((email) => (
+                  <SelectItem key={email} value={email}>
+                    {email}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
+            <Input id={`${ids}-to`} value={to} onChange={(e) => setTo(e.target.value)} placeholder="No email found: type one, or leave it blank" className="sm:w-80" />
+          )}
+        </div>
+      ) : channel === "message" && phones.length > 1 ? (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${ids}-phone`}>To</Label>
+          <Select value={String(phoneIndex)} onValueChange={(v) => setPhoneIndex(Number(v))}>
+            <SelectTrigger id={`${ids}-phone`} className="w-full sm:w-80">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {phones.map((p, i) => (
+                <SelectItem key={p.label} value={String(i)}>
+                  {p.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
+
+      {draft.template.subject !== null ? (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={`${ids}-subject`}>Subject</Label>
+          <Input id={`${ids}-subject`} value={draft.subject} onChange={(e) => drafts.edit(selectedId, { subject: e.target.value })} />
+        </div>
+      ) : null}
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor={`${ids}-body`}>{channel === "call" ? "Script" : "Message"}</Label>
+          {draft.edited ? (
+            <Button type="button" variant="ghost" size="xs" onClick={() => drafts.discardEdits(selectedId)}>
+              <RotateCcw aria-hidden="true" />
+              Undo my edits
+            </Button>
+          ) : null}
+        </div>
+        <Textarea
+          id={`${ids}-body`}
+          value={draft.body}
+          onChange={(e) => drafts.edit(selectedId, { body: e.target.value })}
+          rows={channel === "message" ? 5 : 14}
+          aria-describedby={`${ids}-body-note`}
+          className="text-sm leading-6"
+        />
+        <p id={`${ids}-body-note`} className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <span>
+            {missing.length > 0
+              ? `Left out a paragraph that needs ${missing.join(" and ")}, which Scout doesn't have for this lead.`
+              : reportPending && channel !== "call"
+                ? "Creating the report link…"
+                : "Filled with this lead's details. Edit anything before you send."}
+          </span>
+          {channel === "message" ? (
+            <span className={cn("num", draft.body.length > MESSAGE_LIMIT && "text-warning")}>
+              {draft.body.length}/{MESSAGE_LIMIT}
+            </span>
+          ) : null}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {channel === "email" ? (
+          <>
+            <Button asChild>
+              <a
+                href={buildMailto({ to: to || null, subject: draft.subject, body: draft.body })}
+                onClick={() => drafts.logUse(selectedId, "email_open")}
+              >
+                <Mail aria-hidden="true" />
+                Open in email app
+              </a>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={async () => {
+                if (await copy("email", fullEmail)) drafts.logUse(selectedId, "email_copy");
+              }}
+            >
+              {copied === "email" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "email" ? "Copied" : "Copy"}
+            </Button>
+          </>
+        ) : channel === "message" ? (
+          <>
+            {phone?.international ? (
+              <Button asChild>
+                <a
+                  href={whatsappUrl(phone.international, draft.body)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => drafts.logUse(selectedId, "whatsapp")}
+                >
+                  <MessageCircle aria-hidden="true" />
+                  Open in WhatsApp
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </Button>
+            ) : null}
+            <Button
+              variant="outline"
+              onClick={async () => {
+                if (await copy("sms", draft.body)) drafts.logUse(selectedId, "sms_copy");
+              }}
+            >
+              {copied === "sms" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "sms" ? "Copied" : "Copy SMS text"}
+            </Button>
+          </>
+        ) : (
+          <>
+            {phones.map((p) =>
+              p.international ? (
+                <Button key={p.label} asChild>
+                  <a href={telUrl(p.international)}>
+                    <Phone aria-hidden="true" />
+                    Call <span className="num">{p.label}</span>
+                  </a>
+                </Button>
+              ) : null,
+            )}
+            <Button variant="outline" onClick={() => void copy("call", draft.body)}>
+              {copied === "call" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "call" ? "Copied" : "Copy script"}
+            </Button>
+          </>
+        )}
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {channel === "call"
+          ? "After the call, log how it went in the outreach log below."
+          : phones.length === 0 && channel === "message"
+            ? "Scout found no phone number for this business, so copy the text and send it however you reach them."
+            : channel === "message" && phone && !phone.international
+              ? "Scout couldn't add a country code to this number, so WhatsApp is off. Copy the text instead."
+              : "Opening or copying adds it to the outreach log with a suggested follow up. Scout never sends anything for you."}
+      </p>
+    </div>
+  );
+}
+
+/** A business with no website has nothing to scan, so outreach is what unlocks it. */
+function UnlockLead({ leadId }: { leadId: string }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [noCredits, setNoCredits] = useState(false);
+  return (
+    <div className="flex flex-col items-start gap-3 rounded-lg border p-4">
+      <div className="flex items-start gap-3">
+        <Lock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-medium">Unlock this lead to use templates</p>
+          <p className="text-sm text-muted-foreground">
+            This business has no website, so there is nothing to scan. Unlocking it for outreach uses 1 credit, once; templates,
+            contacts and follow ups are free after that.
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const result = await unlockLeadAction(leadId);
+              if (result.ok) {
+                router.refresh();
+                return;
+              }
+              setNoCredits(Boolean(result.noCredits));
+              toast.error(result.error);
+            })
+          }
+        >
+          {pending ? "Unlocking…" : "Unlock for 1 credit"}
+        </Button>
+        {noCredits ? (
+          <Button variant="outline" asChild>
+            <Link href={routes.settingsBilling}>Buy credits</Link>
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
