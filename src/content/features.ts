@@ -92,7 +92,7 @@ export const FEATURES: readonly Feature[] = [
       "Scout never sends for you: no shared sending domains, no bulk blasts",
     ],
     visual: "outreach",
-    visualAlt: "Scout's outreach drafts for a real lead, with subject lines and a friendly first email",
+    visualAlt: "The outreach panel on a real lead: a short WhatsApp or SMS opener filled with its name, city and report link",
   },
   {
     id: "close",
