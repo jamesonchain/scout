@@ -8,8 +8,8 @@ import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import type { NavLink } from "@/config/marketing";
-import { routes } from "@/config/routes";
 import { navHref, useCurrentLink } from "./nav-links";
+import { SiteAccount } from "./site-account";
 
 const panel: Variants = {
   closed: { opacity: 0, y: -8 },
@@ -118,17 +118,8 @@ export function MobileNav({ links }: { links: readonly NavLink[] }) {
                 ))}
               </ul>
             </nav>
-            <m.div variants={item} className="mt-4 grid grid-cols-2 gap-2">
-              <Button asChild variant="outline">
-                <Link href={routes.login} onClick={close}>
-                  Sign in
-                </Link>
-              </Button>
-              <Button asChild variant="brand">
-                <Link href={routes.signup} onClick={close}>
-                  Start free
-                </Link>
-              </Button>
+            <m.div variants={item}>
+              <SiteAccount variant="menu" onNavigate={close} />
             </m.div>
           </m.div>
         ) : null}
