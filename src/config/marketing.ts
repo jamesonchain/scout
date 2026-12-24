@@ -10,6 +10,7 @@ export type NavLink = {
 /** Links in the marketing header, left to right. */
 export const MAIN_NAV: readonly NavLink[] = [
   { label: "Home", href: routes.home },
+  { label: "How it works", href: routes.howItWorks },
   { label: "Features", href: routes.features, section: "features" },
   { label: "Examples", href: routes.examples, section: "examples" },
   { label: "Pricing", href: routes.pricing, section: "pricing" },
