@@ -1,7 +1,9 @@
 import { AtSign, FileText, Globe, MapPin, MessageCircle, Phone, UserRound } from "lucide-react";
 import { CONFIDENCE_LABELS } from "@/lib/contacts/confidence";
 import type { FoundContact } from "@/lib/leads/contacts";
+import { toInternational } from "@/lib/outreach/phone";
 import { cn } from "@/lib/utils";
+import { ContactActions } from "./contact-actions";
 import { CopyButton } from "./copy-button";
 
 const icons = {
@@ -34,8 +36,12 @@ function text(contact: FoundContact): string {
   return contact.value;
 }
 
-/** Every way to reach the business, with where Scout found it and how sure it is. */
-export function ContactsPanel({ contacts }: { contacts: FoundContact[] }) {
+/**
+ * Every way to reach the business, with where Scout found it and how sure
+ * it is. Emails and phones carry actions that use the template chosen in
+ * the outreach panel.
+ */
+export function ContactsPanel({ contacts, countryCode = null }: { contacts: FoundContact[]; countryCode?: string | null }) {
   if (contacts.length === 0) {
     return <p className="text-sm text-muted-foreground">No contact details found yet. Scan the website to look for more.</p>;
   }
@@ -76,10 +82,25 @@ export function ContactsPanel({ contacts }: { contacts: FoundContact[] }) {
                 ) : null}
                 <span className="truncate">{meta.join(" · ")}</span>
               </span>
+              {contact.type === "email" ? (
+                <div className="pt-2">
+                  <ContactActions kind="email" value={contact.value} />
+                </div>
+              ) : contact.type === "phone" || contact.type === "whatsapp" ? (
+                <div className="pt-2">
+                  <ContactActions
+                    kind={contact.type}
+                    value={contact.value}
+                    international={
+                      contact.type === "whatsapp"
+                        ? toInternational(`+${contact.value.replace(/\D/g, "")}`, null)
+                        : toInternational(contact.value, countryCode)
+                    }
+                  />
+                </div>
+              ) : null}
             </div>
-            {contact.type === "email" || contact.type === "phone" || contact.type === "address" ? (
-              <CopyButton value={contact.value} label={contact.type} />
-            ) : null}
+            {contact.type === "address" ? <CopyButton value={contact.value} label={contact.type} /> : null}
           </li>
         );
       })}
