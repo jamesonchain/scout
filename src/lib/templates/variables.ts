@@ -75,6 +75,12 @@ export function templateValues(input: TemplateInput): TemplateValues {
       ? `I put together a short free review of your website: ${reportUrl}`
       : "I have a few quick ideas to help your website bring in more enquiries."
     : "I could make you a free one page mock up of a website, so you can see what it would look like.";
+  // Messages have 300 characters, so their offer says the same in fewer words.
+  const messageOffer = lead.hasWebsite
+    ? reportUrl
+      ? `I made a free review of your website: ${reportUrl}`
+      : "I have a few quick ideas for your website."
+    : "I could make you a free mock up of a website.";
   const callOffer = lead.hasWebsite
     ? "I put together a short free review of your website, with a few fixes that could bring in more enquiries. Could I email it to you, or walk you through it in 10 minutes?"
     : `I noticed ${lead.name} doesn't have a website yet. I ${service}, and I could make you a free one page mock up so you can see what it would look like. Would that be useful?`;
@@ -91,6 +97,7 @@ export function templateValues(input: TemplateInput): TemplateValues {
     report_link: reportUrl,
     with_reviews: strong ? " with strong reviews" : null,
     offer_line: offerLine,
+    message_offer: messageOffer,
     call_offer: callOffer,
     price_sentence: price ? `Projects like this usually cost ${price}.` : null,
     sender_name: sender.name,

@@ -58,6 +58,7 @@ describe("templateValues", () => {
     expect(values.price_sentence).toBe("Projects like this usually cost $800.");
     expect(values.sender_address).toBe("1 Main St, Austin");
     expect(values.offer_line).toContain("https://tryscout.website/r/abc");
+    expect(values.message_offer).toBe("I made a free review of your website: https://tryscout.website/r/abc");
   });
 
   it("picks the best issue for the mobile and Google templates", () => {
@@ -81,6 +82,7 @@ describe("templateValues", () => {
   it("offers a mock up when there is no website", () => {
     const values = templateValues({ ...base, issues: [], reportUrl: null, lead: { ...base.lead, hasWebsite: false } });
     expect(values.offer_line).toContain("mock up");
+    expect(values.message_offer).toContain("mock up");
     expect(values.call_offer).toContain("doesn't have a website yet");
     expect(values.call_offer).toContain("I build simple, fast websites");
     expect(values.issue_1).toBeNull();
@@ -101,5 +103,6 @@ describe("templateValues", () => {
     const values = templateValues({ ...base, reportUrl: null });
     expect(values.report_link).toBeNull();
     expect(values.offer_line).not.toContain("http");
+    expect(values.message_offer).not.toContain("http");
   });
 });
