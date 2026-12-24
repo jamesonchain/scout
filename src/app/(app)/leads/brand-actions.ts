@@ -12,6 +12,5 @@ export async function loadBrandKitAction(leadId: string): Promise<BrandKitAction
   if (!id.success) return { ok: false };
   const { workspace } = await requireWorkspace();
   const result = await loadBrandKit({ workspaceId: workspace.id, leadId: id.data });
-  // A failed lookup still lets the page go on, so its report is made without brand colors.
-  return { ok: true, changed: result !== "fresh" && result !== "no_website" };
+  return { ok: true, changed: result === "loaded" || result === "not_found" };
 }
