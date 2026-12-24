@@ -37,16 +37,17 @@ export default function ReportsArticle() {
       <ol>
         <li>Open a lead and scan it, if it has not been scanned yet.</li>
         <li>
-          In the <strong>Audit report</strong> panel, choose <strong>Create report</strong>.
+          Scout creates the report when the scan finishes and you next open the lead. If it could not, choose{" "}
+          <strong>Create report</strong> in the <strong>Audit report</strong> panel.
         </li>
         <li>Copy the link, open the report, or download it as a PDF.</li>
       </ol>
       <p>
         The redesign preview takes a little longer than the rest, so the report may appear first and the preview a
-        moment later. If you do not like the copy, choose <strong>Rewrite the redesign copy</strong>.
+        moment later.
       </p>
       <p>
-        Creating and sharing reports is free once a lead is unlocked. Every outreach draft already includes the
+        Creating and sharing reports is free once a lead is unlocked. Every outreach template already includes the
         report link.
       </p>
 
