@@ -3,6 +3,7 @@ import { z } from "zod";
 export const OUTREACH_CHANNELS = {
   email: "Email",
   whatsapp: "WhatsApp",
+  sms: "SMS",
   phone: "Phone call",
   instagram: "Instagram",
   facebook: "Facebook",

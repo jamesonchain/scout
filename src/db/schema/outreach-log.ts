@@ -7,6 +7,7 @@ import { workspaces } from "./workspaces";
 export const outreachChannelEnum = pgEnum("outreach_channel", [
   "email",
   "whatsapp",
+  "sms",
   "phone",
   "instagram",
   "facebook",
