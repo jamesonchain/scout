@@ -22,7 +22,7 @@ export const senderProfiles = pgTable(
     name: text(),
     /** The business or studio they send as, e.g. "Northlight Studio". */
     studioName: text(),
-    /** What they do, in their words, e.g. "websites for local businesses". */
+    /** What they do, finishing "I …", e.g. "build simple, fast websites for local businesses". */
     service: text(),
     portfolioUrl: text(),
     /** Free text quoted as written, e.g. "from $900". */
