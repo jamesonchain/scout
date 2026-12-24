@@ -10,6 +10,16 @@ export type ChangelogEntry = {
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     date: "2026-12-24",
+    title: "A proper welcome to your plan",
+    summary: "Buying a plan or a top up now ends with a welcome: what you get, and where to start.",
+    changes: [
+      "A welcome on your return from checkout with your plan's benefits, your new balance and your first steps",
+      "A welcome email with the same, plus where to find your receipt and invoices",
+      "Brand kits now load when you open a lead, so scans finish sooner",
+    ],
+  },
+  {
+    date: "2026-12-24",
     title: "How Scout works",
     summary: "A plain words guide to every part of Scout, on the website and inside the app.",
     changes: [
