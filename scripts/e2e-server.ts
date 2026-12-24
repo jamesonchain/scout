@@ -37,6 +37,9 @@ const child = spawn("pnpm", ["exec", "next", "start", "--port", port], {
     ...E2E_BILLING_ENV,
     ...E2E_ADMIN_ENV,
     SCOUT_E2E_OFFLINE: "1",
+    // AI writing is off in the product until it is turned back on; set
+    // E2E_AI_ENABLED=true to run the AI outreach specs on the offline AI.
+    AI_ENABLED: process.env.E2E_AI_ENABLED === "true" ? "true" : "false",
     // Fake GitHub keys so the button always shows; no test clicks it through
     // to GitHub. Apple stays behind its flag, off.
     GITHUB_CLIENT_ID: "e2e-github-client",
