@@ -1,9 +1,8 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
-import { and, eq, gt } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { brandKits, businesses, leads, scans } from "@/db/schema";
-import { BRAND_KIT_MAX_AGE_DAYS, DAY_MS } from "@/config/scan";
+import { businesses, leads, scans } from "@/db/schema";
 import { env } from "@/env";
 import { isOfflineE2e } from "@/lib/offline-e2e";
 import { inlineSteps } from "@/server/discovery/run";
@@ -52,18 +51,7 @@ export async function runScan(
       .innerJoin(businesses, eq(businesses.id, scans.businessId))
       .where(eq(scans.id, scanId))
       .limit(1);
-    if (!row) return null;
-    const [kit] = await db
-      .select({ id: brandKits.id })
-      .from(brandKits)
-      .where(
-        and(
-          eq(brandKits.businessId, row.businessId),
-          gt(brandKits.updatedAt, new Date(Date.now() - BRAND_KIT_MAX_AGE_DAYS * DAY_MS)),
-        ),
-      )
-      .limit(1);
-    return { ...row, hasRecentBrandKit: Boolean(kit) };
+    return row ?? null;
   });
   if (!scan || scan.status === "completed" || scan.status === "failed") return;
 
@@ -109,7 +97,8 @@ export async function runScan(
             referenceType: "scan",
             referenceId: scanId,
           }),
-        fetchBrand: !scan.hasRecentBrandKit,
+        // Brand kits load when someone opens the lead (src/server/brand/load.ts), so bulk scans don't pay for them.
+        fetchBrand: false,
         now: () => new Date(),
       },
     );
