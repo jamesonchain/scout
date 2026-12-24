@@ -18,7 +18,7 @@ export default async function NewSearchPage() {
           back={{ href: routes.searches, label: "Searches" }}
           crumbs={[{ label: "Searches", href: routes.searches }, { label: "New search" }]}
         />
-        <PageHeader
+        <PageHeader help="searches"
           title="New search"
           description="Scout finds local businesses that have a website, so you can audit and pitch them."
         />
