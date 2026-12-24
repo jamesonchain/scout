@@ -283,16 +283,14 @@ export function TemplatesPanel({
           </>
         ) : (
           <>
-            {phones.map((p) =>
-              p.international ? (
-                <Button key={p.label} asChild>
-                  <a href={telUrl(p.international)}>
-                    <Phone aria-hidden="true" />
-                    Call <span className="num">{p.label}</span>
-                  </a>
-                </Button>
-              ) : null,
-            )}
+            {phones.map((p) => (
+              <Button key={p.label} asChild>
+                <a href={telUrl(p.international ?? p.label)}>
+                  <Phone aria-hidden="true" />
+                  Call <span className="num">{p.label}</span>
+                </a>
+              </Button>
+            ))}
             <Button variant="outline" onClick={() => void copy("call", draft.body)}>
               {copied === "call" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
               {copied === "call" ? "Copied" : "Copy script"}
