@@ -24,6 +24,8 @@ const CHANNELS = Object.keys(TEMPLATE_CHANNELS) as TemplateChannel[];
  */
 export function TemplateEditor({ templates }: { templates: WorkspaceTemplate[] }) {
   const [selectedId, setSelectedId] = useState<TemplateId>(templates[0]!.id);
+  // Bumped after a reset, so the form shows the default text again; a save keeps the form (and its toast) in place.
+  const [resets, setResets] = useState(0);
   const selected = templates.find((t) => t.id === selectedId) ?? templates[0]!;
 
   return (
@@ -55,12 +57,12 @@ export function TemplateEditor({ templates }: { templates: WorkspaceTemplate[] }
           </div>
         ))}
       </nav>
-      <TemplateForm key={`${selected.id}:${selected.customized ? "own" : "default"}`} template={selected} />
+      <TemplateForm key={`${selected.id}:${resets}`} template={selected} onReset={() => setResets((n) => n + 1)} />
     </div>
   );
 }
 
-function TemplateForm({ template }: { template: WorkspaceTemplate }) {
+function TemplateForm({ template, onReset }: { template: WorkspaceTemplate; onReset: () => void }) {
   const [state, action] = useActionState(saveTemplateAction, null);
   useActionToast(state);
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
@@ -85,8 +87,10 @@ function TemplateForm({ template }: { template: WorkspaceTemplate }) {
   function reset() {
     startReset(async () => {
       const result = await resetTemplateAction(template.id);
-      if (result.ok) toast.success(result.message ?? "Template reset.");
-      else toast.error(result.error ?? "Couldn't reset the template.");
+      if (result.ok) {
+        toast.success(result.message ?? "Template reset.");
+        onReset();
+      } else toast.error(result.error ?? "Couldn't reset the template.");
     });
   }
 
