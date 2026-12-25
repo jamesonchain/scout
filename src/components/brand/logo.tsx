@@ -42,17 +42,18 @@ const INK: Record<LogoTheme, { dot: string; text: string }> = {
  * upward, so wearing it changes no layout.
  */
 export const HAT = {
-  transform: "rotate(-12 47 8)",
+  // Tipped right, and half again as large as drawn, from the middle of its band, so it reads at header size.
+  transform: "rotate(-12 47 8) translate(47 7) scale(1.5) translate(-47 -7)",
   cap: "M31 6 C34 -6 44 -16 56 -18 C62 -19 68 -16 72 -10 C66 -12 62 -10 61 -4 L62 6 Z",
   band: { x: 28, y: 2, width: 38, height: 10, rx: 5 },
   pompom: { cx: 72, cy: -9, r: 5.5 },
 } as const;
 
 const TRIM: Record<LogoTheme, string> = {
-  // On light surfaces the white fur is a soft grey with a hairline, or it would vanish into the page.
-  auto: "fill-zinc-100 stroke-zinc-400 dark:fill-[#FAFAFA] dark:stroke-transparent",
-  light: "fill-zinc-100 stroke-zinc-400",
-  dark: "fill-[#FAFAFA] stroke-transparent",
+  // On light surfaces the white fur gets a crisp grey hairline, or it would vanish into the page.
+  auto: "fill-white stroke-zinc-400 dark:fill-white dark:stroke-transparent",
+  light: "fill-white stroke-zinc-400",
+  dark: "fill-white stroke-transparent",
 };
 
 /** A true Christmas red; brighter on dark surfaces so it doesn't sink into them. */

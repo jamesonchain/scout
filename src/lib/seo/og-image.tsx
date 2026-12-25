@@ -67,10 +67,10 @@ function OgLogo({ fontSize, festive = false }: { fontSize: number; festive?: boo
       {festive ? (
         // Satori clips SVG to its box, so the hat is its own SVG laid over the top of the S.
         <svg
-          viewBox="21 -30 70 50"
-          width={70 * unit}
-          height={50 * unit}
-          style={{ position: "absolute", left: 0, top: sTop - 39 * unit }}
+          viewBox="13 -45 85 65"
+          width={85 * unit}
+          height={65 * unit}
+          style={{ position: "absolute", left: -8 * unit, top: sTop - 54 * unit }}
         >
           <g transform={HAT.transform}>
             <path d={HAT.cap} fill={CHRISTMAS_RED} />
