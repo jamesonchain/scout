@@ -76,8 +76,11 @@ export interface PaymentProvider {
   readonly name: string;
   /** Starts a hosted checkout and returns the URL to send the buyer to. */
   createCheckout(input: CheckoutInput): Promise<{ id: string; url: string }>;
-  /** A link to the provider's customer portal, where the buyer manages billing. */
-  createPortalUrl(input: { workspaceId: string; returnUrl: string }): Promise<string>;
+  /**
+   * A link to the provider's customer portal, where the buyer manages billing.
+   * `customerId` is the provider's customer id saved from the first payment.
+   */
+  createPortalUrl(input: { workspaceId: string; returnUrl: string; customerId?: string | null }): Promise<string>;
   /** A link to an order's invoice or receipt, or null when there is none yet. */
   getInvoiceUrl(providerOrderId: string): Promise<string | null>;
   /**
@@ -88,5 +91,18 @@ export interface PaymentProvider {
   parseWebhook(
     body: string,
     headers: Headers,
-  ): Promise<{ eventId: string; type: string; payload: unknown; event: BillingEvent | null }>;
+  ): Promise<{
+    eventId: string;
+    type: string;
+    payload: unknown;
+    event: BillingEvent | null;
+    /** For a webhook that means more than one thing (a renewal: a payment and a new period), every event in order. */
+    events?: BillingEvent[];
+  }>;
+  /**
+   * Refunds an order in full through the provider's API, where it has one.
+   * Credits come back off when the provider's refund webhook arrives, as
+   * for a refund made in its dashboard.
+   */
+  refundOrder?(providerOrderId: string): Promise<{ status: string }>;
 }

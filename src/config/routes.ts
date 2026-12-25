@@ -42,6 +42,8 @@ export const routes = {
   howItWorks: "/how-it-works",
   /** The same guide inside the app, with search and the tour. */
   appHelp: "/app/help",
+  /** Where a payment provider returns the buyer; opens the billing page. */
+  appBilling: "/app/billing",
   features: "/features",
   examples: "/examples",
   example: (slug: string) => `/examples/${slug}`,
