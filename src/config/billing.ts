@@ -14,6 +14,15 @@ export const PLAN_PRODUCT_ENV = {
   topup: "POLAR_PRODUCT_TOPUP",
 } as const satisfies Record<PaidPlanId, string>;
 
+/** The env variable holding each paid plan's Creem product id. */
+export const CREEM_PRODUCT_ENV = {
+  starter: "CREEM_PRODUCT_STARTER",
+  pro_monthly: "CREEM_PRODUCT_PRO_MONTHLY",
+  pro_yearly: "CREEM_PRODUCT_PRO_YEARLY",
+  agency: "CREEM_PRODUCT_AGENCY",
+  topup: "CREEM_PRODUCT_TOPUP",
+} as const satisfies Record<PaidPlanId, string>;
+
 export function isPaidPlanId(value: string): value is PaidPlanId {
   return (PAID_PLAN_IDS as readonly string[]).includes(value);
 }
@@ -24,6 +33,22 @@ export function isPaidPlanId(value: string): value is PaidPlanId {
  * fee, so this is an estimate; see DECISIONS.md.
  */
 export const PROVIDER_FEE = { basisPoints: 400, fixedCents: 40 } as const;
+
+/**
+ * Each provider's published fee per successful payment, for the same
+ * estimate. Creem: 3.9% plus 40 cents (creem.io/pricing), with no extra
+ * for subscriptions or international cards.
+ */
+export const PROVIDER_FEES: Record<string, { basisPoints: number; fixedCents: number }> = {
+  polar: PROVIDER_FEE,
+  creem: { basisPoints: 390, fixedCents: 40 },
+  lemonsqueezy: { basisPoints: 500, fixedCents: 50 },
+};
+
+/** The fee schedule for a provider; Polar's for one Scout doesn't know. */
+export function providerFee(provider: string): { basisPoints: number; fixedCents: number } {
+  return PROVIDER_FEES[provider] ?? PROVIDER_FEE;
+}
 
 /** What each plan card lists, in order. Kept beside the prices in plans.ts. */
 export const PLAN_HIGHLIGHTS: Record<Exclude<PaidPlanId, "pro_yearly">, readonly string[]> = {

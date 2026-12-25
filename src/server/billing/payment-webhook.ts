@@ -36,14 +36,19 @@ export async function handlePaymentWebhook(request: Request, name: PaymentsProvi
   });
   if (claimed.duplicate) return json({ received: true, duplicate: true }, 200);
 
-  if (!parsed.event) {
+  const events = parsed.events ?? (parsed.event ? [parsed.event] : []);
+  if (events.length === 0) {
     await finishWebhookEvent(claimed.id, "ignored");
     return json({ received: true }, 202);
   }
 
   try {
-    const result = await processBillingEvent(provider.name, parsed.event);
-    await finishWebhookEvent(claimed.id, result.status, result.status === "ignored" ? result.reason : undefined);
+    // Every handler is idempotent, so a retry after a partial failure is safe.
+    const results = [];
+    for (const event of events) results.push(await processBillingEvent(provider.name, event));
+    const ignored = results.flatMap((r) => (r.status === "ignored" ? [r.reason] : []));
+    const status = ignored.length === results.length ? "ignored" : "processed";
+    await finishWebhookEvent(claimed.id, status, status === "ignored" ? ignored.join(" ") : undefined);
     return json({ received: true }, 202);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

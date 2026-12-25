@@ -1,10 +1,11 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { orders } from "@/db/schema/orders";
 import { users } from "@/db/schema/users";
 import { workspaces } from "@/db/schema/workspaces";
+import { providerFee } from "@/config/billing";
 import { getPlan } from "@/config/plans";
 import { creditReasonForOrder } from "@/lib/billing/credit-reason";
 import { estimateProviderFeeCents } from "@/lib/billing/fees";
@@ -25,8 +26,8 @@ export type HandlerResult = { status: "processed" } | { status: "ignored"; reaso
  * order: the order row is unique per provider order and the grant has a key.
  */
 export async function handleOrderPaid(provider: string, order: PaidOrder): Promise<HandlerResult> {
-  if (!order.workspaceId) return { status: "ignored", reason: "The order names no workspace." };
-  const workspaceId = order.workspaceId;
+  const workspaceId = order.workspaceId ?? (await workspaceForSubscription(order.providerSubscriptionId));
+  if (!workspaceId) return { status: "ignored", reason: "The order names no workspace." };
   const plan = getPlan(order.planId);
 
   const result = await db.transaction(async (tx) => {
@@ -58,10 +59,16 @@ export async function handleOrderPaid(provider: string, order: PaidOrder): Promi
         currency: order.currency,
         amountCents: order.amountCents,
         taxCents: order.taxCents,
-        feeCents: estimateProviderFeeCents(order.amountCents + order.taxCents),
+        feeCents: estimateProviderFeeCents(order.amountCents + order.taxCents, providerFee(provider)),
         paidAt: order.paidAt,
       })
-      .onConflictDoNothing({ target: [orders.provider, orders.providerOrderId] });
+      // The same payment can arrive twice under different events (Creem sends
+      // a first subscription payment as a checkout and as a subscription
+      // payment): keep the first, and fill in the checkout id if it lacked one.
+      .onConflictDoUpdate({
+        target: [orders.provider, orders.providerOrderId],
+        set: { providerCheckoutId: sql`coalesce(${orders.providerCheckoutId}, excluded.provider_checkout_id)` },
+      });
 
     const [saved] = await tx
       .select({ id: orders.id, creditsGranted: orders.creditsGranted })
@@ -144,4 +151,15 @@ export async function handleOrderPaid(provider: string, order: PaidOrder): Promi
     }).catch((error: unknown) => Sentry.captureException(error, { tags: { area: "plan_welcome", orderId: result.orderId } }));
   }
   return { status: "processed" };
+}
+
+/** The workspace a subscription belongs to, for a renewal whose payment carries no workspace. */
+async function workspaceForSubscription(subscriptionId: string | null): Promise<string | null> {
+  if (!subscriptionId) return null;
+  const [row] = await db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(eq(workspaces.subscriptionId, subscriptionId))
+    .limit(1);
+  return row?.id ?? null;
 }

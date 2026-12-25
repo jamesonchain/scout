@@ -25,7 +25,8 @@
     "product:screenshots": "tsx scripts/capture-screenshots.ts",
     "lighthouse": "node scripts/lighthouse.mts",
     "brand:icons": "node scripts/generate-icons.mts",
-    "leads:rescore": "node --env-file=.env.local --conditions react-server --import tsx scripts/rescore-leads.ts"
+    "leads:rescore": "node --env-file=.env.local --conditions react-server --import tsx scripts/rescore-leads.ts",
+    "creem:check": "tsx scripts/creem-check.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",

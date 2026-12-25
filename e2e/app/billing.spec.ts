@@ -60,6 +60,17 @@ test("rejects webhooks that Polar did not sign", async ({ request }) => {
   expect(await balance()).toBe(5);
 });
 
+test("a provider's return to /app/billing opens the billing page with its checkout id", async ({ page }) => {
+  await page.goto("/app/billing?checkout_id=ch_e2e_return&order_id=ord_x");
+  await expect(page).toHaveURL(/\/settings\/billing\?checkout_id=ch_e2e_return&order_id=ord_x$/);
+  await expect(page.getByRole("heading", { name: "Billing", level: 1 }).or(page.getByRole("heading", { name: "Settings", level: 1 }))).toBeVisible();
+});
+
+test("the Creem webhook stays closed while Polar runs billing", async ({ request }) => {
+  const response = await request.post("/api/webhooks/creem", { data: { id: "evt_x", eventType: "checkout.completed", object: {} } });
+  expect(response.status()).toBe(503);
+});
+
 test("the stand by Lemon Squeezy webhook stays closed while Polar runs billing", async ({ request }) => {
   const response = await request.post("/api/webhooks/lemonsqueezy", { data: { meta: { event_name: "order_created" } } });
   expect(response.status()).toBe(503);

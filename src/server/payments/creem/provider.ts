@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { routes } from "@/config/routes";
+import { creemApiBase } from "@/server/payments/creem/base";
 import { creemWebhookSchema, toCreemEvents, type CreemProducts } from "@/server/payments/creem/normalize";
 import { WebhookVerificationError, type PaymentProvider } from "@/server/payments/types";
 
@@ -11,10 +12,7 @@ export type CreemProviderConfig = {
   products: CreemProducts;
 };
 
-/** Live API, or Creem's test API for a test key (creem_test_…), which only ever runs locally. */
-export function creemApiBase(apiKey: string): string {
-  return apiKey.startsWith("creem_test_") ? "https://test-api.creem.io/v1" : "https://api.creem.io/v1";
-}
+export { creemApiBase };
 
 /** True when the creem-signature header is the HMAC-SHA256 (hex) of the raw body with the webhook secret. */
 export function isValidCreemSignature(body: string, signature: string | null, secret: string): boolean {

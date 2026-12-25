@@ -48,7 +48,8 @@ export async function startCheckout(input: { workspaceId: string; actor: Actor; 
     userId: input.actor.id,
     customerEmail: input.actor.email,
     customerName: input.actor.name,
-    // Polar fills in {CHECKOUT_ID}, so the billing page can wait for that payment.
+    // Polar fills in {CHECKOUT_ID} (Creem adds checkout_id itself), so the
+    // billing page can wait for that payment.
     successUrl: billingUrl("?checkout_id={CHECKOUT_ID}"),
     // The back link in checkout: says nothing was charged and offers a way home.
     returnUrl: billingUrl("?checkout=cancelled"),
@@ -75,5 +76,5 @@ export async function openBillingPortal(input: { workspaceId: string; role: Memb
     .from(workspaces)
     .where(eq(workspaces.id, input.workspaceId));
   if (!workspace?.customerId) throw new BillingError("There is nothing to manage until you buy a plan.");
-  return provider.createPortalUrl({ workspaceId: input.workspaceId, returnUrl: billingUrl() });
+  return provider.createPortalUrl({ workspaceId: input.workspaceId, returnUrl: billingUrl(), customerId: workspace.customerId });
 }
