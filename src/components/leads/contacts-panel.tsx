@@ -1,6 +1,8 @@
-import { AtSign, FileText, Globe, MapPin, MessageCircle, Phone, UserRound } from "lucide-react";
+import { AtSign, FileText, Globe, MapPin, MessageCircle, Navigation, Phone, UserRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { CONFIDENCE_LABELS } from "@/lib/contacts/confidence";
 import type { FoundContact } from "@/lib/leads/contacts";
+import { directionsUrl } from "@/lib/outreach/links";
 import { toInternational } from "@/lib/outreach/phone";
 import { cn } from "@/lib/utils";
 import { ContactActions } from "./contact-actions";
@@ -41,7 +43,16 @@ function text(contact: FoundContact): string {
  * it is. Emails and phones carry actions that use the template chosen in
  * the outreach panel.
  */
-export function ContactsPanel({ contacts, countryCode = null }: { contacts: FoundContact[]; countryCode?: string | null }) {
+export function ContactsPanel({
+  contacts,
+  countryCode = null,
+  businessName = null,
+}: {
+  contacts: FoundContact[];
+  countryCode?: string | null;
+  /** For directions to the address: the name lands Maps on the business, not just the building. */
+  businessName?: string | null;
+}) {
   if (contacts.length === 0) {
     return <p className="text-sm text-muted-foreground">No contact details found yet. Scan the website to look for more.</p>;
   }
@@ -97,6 +108,16 @@ export function ContactsPanel({ contacts, countryCode = null }: { contacts: Foun
                         : toInternational(contact.value, countryCode)
                     }
                   />
+                </div>
+              ) : contact.type === "address" ? (
+                <div className="pt-2">
+                  <Button asChild size="xs" variant="outline">
+                    <a href={directionsUrl({ name: businessName ?? "", address: contact.value })} target="_blank" rel="noopener noreferrer">
+                      <Navigation aria-hidden="true" />
+                      Get directions
+                      <span className="sr-only"> (opens Google Maps in a new tab)</span>
+                    </a>
+                  </Button>
                 </div>
               ) : null}
             </div>

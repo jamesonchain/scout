@@ -29,6 +29,10 @@ describe("recommendTemplate", () => {
     expect(recommendTemplate("social", lead)).toBe("social_dm");
   });
 
+  it("uses the walk in script for visits", () => {
+    expect(recommendTemplate("visit", lead)).toBe("walk_in");
+  });
+
   it("always uses the call script for calls", () => {
     expect(recommendTemplate("call", { ...lead, sentOnChannel: 4 })).toBe("call_script");
   });

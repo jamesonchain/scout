@@ -140,6 +140,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         emails={emails}
         phones={phones}
         socials={channels.socials}
+        visit={business.address ? { name: business.name, address: business.address } : null}
         locked={locked}
         unreachable={reachState === "none"}
         blocked={blocked?.value ?? null}
@@ -428,7 +429,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               <CardTitle>Contacts found</CardTitle>
             </CardHeader>
             <CardContent>
-              <ContactsPanel contacts={contacts} countryCode={business.countryCode} />
+              <ContactsPanel contacts={contacts} countryCode={business.countryCode} businessName={business.name} />
             </CardContent>
           </Card>
           {brandKit && brandKitHasContent(brandKit) ? (

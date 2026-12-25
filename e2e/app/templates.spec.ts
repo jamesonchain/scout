@@ -189,6 +189,28 @@ test("a lead found only on Instagram gets a short direct message to paste there"
   }
 });
 
+test("a lead with an address gets directions and a walk in script", async ({ page }) => {
+  const { pool } = createTestAuth();
+  try {
+    await pool.query(
+      `update businesses set address = '41 Alder St, Portland, OR 97204' where id = (select business_id from leads where id = $1)`,
+      [unreachableLeadId],
+    );
+  } finally {
+    await pool.end();
+  }
+  await page.goto(`/leads/${unreachableLeadId}`);
+  const panel = outreach(page);
+  await panel.getByRole("button", { name: "In person" }).click();
+  await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Walk in script · Recommended/);
+  await expect(panel.getByRole("textbox", { name: "Script" })).toHaveValue(/thirty seconds[\s\S]*If they ask how much it costs/);
+  const directions = panel.getByRole("link", { name: /Get directions/ });
+  const href = new URL((await directions.getAttribute("href"))!);
+  expect(href.searchParams.get("destination")).toBe("Hearth Loaf Co, 41 Alder St, Portland, OR 97204");
+  await panel.getByRole("button", { name: "Copy script" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Opening\nHi, is the owner or manager in\?/);
+});
+
 test("a template edited in settings is used on leads, and can be reset", async ({ page }) => {
   await page.goto("/settings/templates");
   await page.getByRole("button", { name: "Breakup email" }).click();

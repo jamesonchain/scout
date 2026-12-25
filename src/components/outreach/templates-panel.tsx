@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Check, Copy, Lock, Mail, MessageCircle, MessagesSquare, Phone, RotateCcw, UserRound } from "lucide-react";
+import { Camera, Check, Copy, Lock, Mail, MessageCircle, MessagesSquare, Navigation, Phone, RotateCcw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { routes } from "@/config/routes";
 import { TEMPLATE_CHANNELS, type TemplateChannel, type TemplateId } from "@/config/templates";
-import { telUrl, whatsappUrl } from "@/lib/outreach/links";
+import { directionsUrl, telUrl, whatsappUrl } from "@/lib/outreach/links";
 import { buildMailto } from "@/lib/outreach/mailto";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +29,9 @@ const SOCIAL_BUTTONS = {
   instagram: { label: "Message on Instagram", icon: Camera },
   facebook: { label: "Message on Facebook", icon: MessagesSquare },
 } as const;
+
+/** Channels read aloud, not sent. */
+const SCRIPT_CHANNELS: TemplateChannel[] = ["call", "visit"];
 
 /** Channels with a character limit: chat apps cut or bury longer openers. */
 const SHORT_CHANNELS: TemplateChannel[] = ["message", "social"];
@@ -79,6 +82,7 @@ export function TemplatesPanel({
   emails,
   phones,
   socials = [],
+  visit = null,
   locked,
   unreachable = false,
   blocked,
@@ -89,6 +93,8 @@ export function TemplatesPanel({
   emails: string[];
   phones: LeadPhone[];
   socials?: LeadSocial[];
+  /** Where the business is, for directions and a walk in visit; null without an address. */
+  visit?: { name: string; address: string } | null;
   /** A business with no website that hasn't been unlocked with a credit yet. */
   locked: boolean;
   /** Scout looked and found no way to reach the business, so unlocking it costs nothing. */
@@ -141,7 +147,7 @@ export function TemplatesPanel({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div role="group" aria-label="Channel" className="inline-flex w-fit rounded-md border p-0.5">
-          {(Object.keys(TEMPLATE_CHANNELS) as TemplateChannel[]).filter((c) => c !== "social" || socials.length > 0).map((c) => (
+          {(Object.keys(TEMPLATE_CHANNELS) as TemplateChannel[]).filter((c) => (c === "social" ? socials.length > 0 : c === "visit" ? visit !== null : true)).map((c) => (
             <button
               key={c}
               type="button"
@@ -221,7 +227,7 @@ export function TemplatesPanel({
       ) : null}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <Label htmlFor={`${ids}-body`}>{channel === "call" ? "Script" : "Message"}</Label>
+          <Label htmlFor={`${ids}-body`}>{SCRIPT_CHANNELS.includes(channel) ? "Script" : "Message"}</Label>
           {draft.edited ? (
             <Button type="button" variant="ghost" size="xs" onClick={() => drafts.discardEdits(selectedId)}>
               <RotateCcw aria-hidden="true" />
@@ -241,7 +247,7 @@ export function TemplatesPanel({
           <span>
             {missing.length > 0
               ? `Left out a paragraph that needs ${missing.join(" and ")}, which Scout doesn't have for this lead.`
-              : reportPending && channel !== "call"
+              : reportPending && !SCRIPT_CHANNELS.includes(channel)
                 ? "Creating the report link…"
                 : "Filled with this lead's details. Edit anything before you send."}
           </span>
@@ -327,6 +333,20 @@ export function TemplatesPanel({
               {copied === "dm" ? "Copied" : "Copy message"}
             </Button>
           </>
+        ) : channel === "visit" && visit ? (
+          <>
+            <Button asChild>
+              <a href={directionsUrl(visit)} target="_blank" rel="noopener noreferrer">
+                <Navigation aria-hidden="true" />
+                Get directions
+                <span className="sr-only"> (opens Google Maps in a new tab)</span>
+              </a>
+            </Button>
+            <Button variant="outline" onClick={() => void copy("visit", draft.body)}>
+              {copied === "visit" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "visit" ? "Copied" : "Copy script"}
+            </Button>
+          </>
         ) : (
           <>
             {phones.map((p) => (
@@ -347,6 +367,8 @@ export function TemplatesPanel({
       <p className="text-xs text-muted-foreground">
         {channel === "call"
           ? "After the call, log how it went in the outreach log below."
+          : channel === "visit"
+            ? "After the visit, log how it went in the outreach log below."
           : channel === "social"
             ? "Instagram and Facebook don't let a message be typed in for you, so Scout copies it: open the chat on their page and paste it."
           : phones.length === 0 && channel === "message"

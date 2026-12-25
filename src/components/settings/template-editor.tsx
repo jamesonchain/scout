@@ -128,7 +128,7 @@ function TemplateForm({ template }: { template: WorkspaceTemplate }) {
 
         <FormField
           id={fieldId("body")}
-          label={template.channel === "call" ? "Script" : "Message"}
+          label={template.channel === "call" || template.channel === "visit" ? "Script" : "Message"}
           hint="Blank details are left out: a paragraph that needs a missing detail, like a scan issue, is skipped."
           error={errors.body}
         >
