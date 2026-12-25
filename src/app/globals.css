@@ -111,6 +111,11 @@
   /* Christmas red, a quiet second accent in season only. AA as text on white. */
   --festive: oklch(0.52 0.2 29);
   --festive-subtle: oklch(0.97 0.014 20);
+  /* Christmas lights: glass colors that read on white. */
+  --bulb-red: #dc2626;
+  --bulb-green: #16a34a;
+  --bulb-gold: #d97706;
+  --bulb-white: #94a3b8;
 
   --chart-1: oklch(0.705 0.213 47.604);
   --chart-2: oklch(0.552 0.016 285.938);
@@ -164,6 +169,10 @@
   /* AA as text on the dark background and on its own tint. */
   --festive: oklch(0.74 0.16 25);
   --festive-subtle: oklch(0.74 0.16 25 / 12%);
+  --bulb-red: #f87171;
+  --bulb-green: #4ade80;
+  --bulb-gold: #fbbf24;
+  --bulb-white: #f8fafc;
 
   --chart-1: oklch(0.75 0.183 55.934);
   --chart-2: oklch(0.705 0.015 286.067);
@@ -291,6 +300,46 @@ html[data-snow="off"] .season-snow {
   }
 }
 
+/*
+ * Christmas lights along a header's bottom edge: four bulbs in a 72px
+ * repeat, red, green, gold and white. The element paints them dim; two
+ * layers on top light half of them each and fade in and out at different
+ * speeds, so the string twinkles without a single repaint.
+ */
+.season-lights {
+  --bulb: 2px 3px;
+  --glow: 5px 6px;
+  background-repeat: repeat-x;
+  background-size: 72px 100%;
+  background-image:
+    radial-gradient(var(--bulb) at 9px 5px, var(--bulb-red), transparent),
+    radial-gradient(var(--bulb) at 27px 5px, var(--bulb-green), transparent),
+    radial-gradient(var(--bulb) at 45px 5px, var(--bulb-gold), transparent),
+    radial-gradient(var(--bulb) at 63px 5px, var(--bulb-white), transparent);
+  opacity: 0.9;
+}
+.season-lights::before,
+.season-lights::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-size: 72px 100%;
+  animation: season-twinkle 1.9s ease-in-out infinite alternate;
+}
+.season-lights::before {
+  background-image:
+    radial-gradient(var(--glow) at 9px 5px, var(--bulb-red) 30%, transparent),
+    radial-gradient(var(--glow) at 45px 5px, var(--bulb-gold) 30%, transparent);
+}
+.season-lights::after {
+  background-image:
+    radial-gradient(var(--glow) at 27px 5px, var(--bulb-green) 30%, transparent),
+    radial-gradient(var(--glow) at 63px 5px, var(--bulb-white) 30%, transparent);
+  animation-duration: 2.7s;
+  animation-delay: -1.1s;
+}
+
 /* Respect users who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -301,9 +350,11 @@ html[data-snow="off"] .season-snow {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* The banner's glints hold still. */
+  /* The banner's glints and the lights hold still, fully lit. */
   .season-sparkle::before,
-  .season-sparkle::after {
+  .season-sparkle::after,
+  .season-lights::before,
+  .season-lights::after {
     animation: none !important;
   }
   /* Sections that fade in are simply shown. */
