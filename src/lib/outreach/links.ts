@@ -59,3 +59,35 @@ export function directionsUrl({ name, address }: { name: string; address: string
   const destination = [name.trim(), address.trim()].filter(Boolean).join(", ");
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
 }
+
+/**
+ * Opens a chat with the business's page, the same as its Message button:
+ * ig.me for an Instagram account, m.me for a Facebook page (by its name, or
+ * the number in /p/Name-123/ and profile.php?id= links). Falls back to the
+ * page itself when the link names no account.
+ */
+export function socialMessageUrl(network: "instagram" | "facebook", pageUrl: string): string {
+  let url: URL;
+  try {
+    url = new URL(pageUrl);
+  } catch {
+    return pageUrl;
+  }
+  const parts = url.pathname.split("/").filter(Boolean);
+  if (network === "instagram") {
+    const user = parts[0];
+    return user && /^[\w.]+$/.test(user) && !["p", "reel", "explore", "stories"].includes(user) ? `https://ig.me/m/${user}` : pageUrl;
+  }
+  const id = url.searchParams.get("id");
+  if (parts[0] === "profile.php" && id && /^\d+$/.test(id)) return `https://m.me/${id}`;
+  if (parts[0] === "p" && parts[1]) {
+    const number = parts[1].match(/-(\d{6,})$/)?.[1];
+    return number ? `https://m.me/${number}` : pageUrl;
+  }
+  if (parts[0] === "pages") {
+    const number = parts.find((p) => /^\d{6,}$/.test(p));
+    return number ? `https://m.me/${number}` : pageUrl;
+  }
+  const page = parts[0];
+  return page && /^[\w.-]+$/.test(page) ? `https://m.me/${page}` : pageUrl;
+}

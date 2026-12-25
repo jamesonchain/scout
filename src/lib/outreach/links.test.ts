@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatMessage, directionsUrl, gmailComposeUrl, outlookComposeUrl, telUrl, whatsappChatUrl } from "./links";
+import { chatMessage, directionsUrl, gmailComposeUrl, outlookComposeUrl, socialMessageUrl, telUrl, whatsappChatUrl } from "./links";
 
 const email = { to: "hello@acme.com", subject: "Your site on phones", body: "Hi there,\n\nLine one & two.\n\nErin" };
 
@@ -45,6 +45,24 @@ describe("directionsUrl", () => {
     const url = new URL(directionsUrl({ name: "Hearth & Loaf", address: "12 King St, Manchester M2 4WU" }));
     expect(url.origin + url.pathname).toBe("https://www.google.com/maps/dir/");
     expect(Object.fromEntries(url.searchParams)).toEqual({ api: "1", destination: "Hearth & Loaf, 12 King St, Manchester M2 4WU" });
+  });
+});
+
+describe("socialMessageUrl", () => {
+  it("opens an Instagram DM with the account", () => {
+    expect(socialMessageUrl("instagram", "https://www.instagram.com/hearthloafco/")).toBe("https://ig.me/m/hearthloafco");
+    expect(socialMessageUrl("instagram", "https://www.instagram.com/p/C1abc/")).toBe("https://www.instagram.com/p/C1abc/");
+  });
+
+  it("opens Messenger with the Facebook page, by name or number", () => {
+    expect(socialMessageUrl("facebook", "https://www.facebook.com/kfcnigeria/")).toBe("https://m.me/kfcnigeria");
+    expect(socialMessageUrl("facebook", "https://www.facebook.com/p/Clarke-Kent-Plumbing-100063674103366")).toBe("https://m.me/100063674103366");
+    expect(socialMessageUrl("facebook", "https://www.facebook.com/profile.php?id=61550000000000")).toBe("https://m.me/61550000000000");
+    expect(socialMessageUrl("facebook", "https://www.facebook.com/pages/Leila/123456789")).toBe("https://m.me/123456789");
+  });
+
+  it("falls back to the page when it names no account", () => {
+    expect(socialMessageUrl("facebook", "not a url")).toBe("not a url");
   });
 });
 
