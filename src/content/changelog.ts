@@ -9,6 +9,18 @@ export type ChangelogEntry = {
 /** What shipped, newest first. Dates come from the commit history. */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: "2026-12-25",
+    title: "Merry Christmas from Scout",
+    summary: "A light Christmas look until January 6, then Scout goes back to normal on its own.",
+    changes: [
+      "Gentle falling snow on the home page and your dashboard, with a snowflake in the header to turn it off",
+      "A Santa hat on the S in the logo and the browser tab",
+      "A short Christmas message at the top of the site and the app that you can dismiss",
+      "Festive touches in empty screens and a Christmas welcome when you buy a plan",
+      "No snow for anyone who asks their device for less motion",
+    ],
+  },
+  {
     date: "2026-12-24",
     title: "A proper welcome to your plan",
     summary: "Buying a plan or a top up now ends with a welcome: what you get, and where to start.",
