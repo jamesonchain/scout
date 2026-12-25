@@ -6,10 +6,12 @@ import type { ContactDraft } from "@/lib/contacts/build";
 
 /**
  * Replaces a business's saved contacts with a fresh set and stamps when it
- * was enriched, so other workspaces reuse it for 14 days. In one
- * transaction: readers never see a half-written list.
+ * was enriched, so other workspaces reuse it. In one transaction: readers
+ * never see a half-written list. `complete: false` (a lookup failed and no
+ * email or phone was found) saves what was found without the stamp, so the
+ * next visit looks again.
  */
-export async function saveBusinessContacts(businessId: string, contacts: ContactDraft[]): Promise<void> {
+export async function saveBusinessContacts(businessId: string, contacts: ContactDraft[], { complete = true } = {}): Promise<void> {
   await db.transaction(async (tx) => {
     await tx.delete(businessContacts).where(eq(businessContacts.businessId, businessId));
     if (contacts.length > 0) {
@@ -18,7 +20,7 @@ export async function saveBusinessContacts(businessId: string, contacts: Contact
         .values(contacts.map((c) => ({ ...c, businessId })))
         .onConflictDoNothing();
     }
-    await tx.update(businesses).set({ enrichedAt: new Date() }).where(eq(businesses.id, businessId));
+    if (complete) await tx.update(businesses).set({ enrichedAt: new Date() }).where(eq(businesses.id, businessId));
   });
 }
 

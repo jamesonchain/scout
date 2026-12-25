@@ -5,7 +5,7 @@ import { directoryContacts, type LookupBusiness, mapsContacts, type PaidResult }
 /**
  * Where Scout looks for a way to reach a business, in order. Free sources
  * first: the listing it came from and the business's own website. Then,
- * only while nothing reachable is known: its Google Maps listing, then
+ * only while no email or phone is known: its Google Maps listing, then
  * public directory listings. Its Facebook and Instagram pages count as a way
  * to reach it (by message) wherever they turn up, and a phone in
  * international form adds WhatsApp; neither needs a lookup of its own, and
@@ -25,12 +25,16 @@ export type WaterfallDeps = EnrichDeps & {
   lookupMaps: ((business: LookupBusiness) => Promise<PaidResult>) | null;
   /** Directory results for the business; null when Context.dev is not set up. */
   searchDirectories: ((business: LookupBusiness) => Promise<PaidResult>) | null;
+  /** Told about a paid lookup that failed, so it is never lost silently. */
+  onError?: (step: WaterfallStep, error: unknown) => void;
 };
 
 export type WaterfallResult = {
   contacts: ContactDraft[];
-  /** The steps that ran, in order; the last one found the first reachable contact, if any did. */
+  /** The steps that ran, in order; the last one found the first email or phone, if any did. */
   steps: WaterfallStep[];
+  /** Paid steps that failed, so their lookups can be tried again. */
+  failed: WaterfallStep[];
   reachable: boolean;
 };
 
@@ -50,6 +54,17 @@ export function hasReachableContact(contacts: ContactDraft[]): boolean {
   );
 }
 
+/**
+ * Whether the contacts include a direct line: an email, a phone or
+ * WhatsApp. A social page or a contact form is a way in, but the search
+ * goes on past it for something better.
+ */
+export function hasDirectContact(contacts: ContactDraft[]): boolean {
+  return contacts.some(
+    (c) => c.kind === "email" || c.kind === "whatsapp" || (c.kind === "phone" && c.value.replace(/\D/g, "").length >= 7),
+  );
+}
+
 const key = (c: ContactDraft) =>
   `${c.kind}:${c.kind === "phone" || c.kind === "whatsapp" ? c.value.replace(/\D/g, "").slice(-9) : c.value.toLowerCase()}`;
 
@@ -61,9 +76,10 @@ function merge(into: ContactDraft[], more: ContactDraft[]): ContactDraft[] {
 
 /**
  * Runs the contact waterfall for one business and stops at the first step
- * that leaves it with a reachable contact. Every paid call is its own step,
- * so a retried job never pays twice, and reports its cost with the step's
- * name (contacts_maps, contacts_directory). A step that fails is skipped.
+ * that leaves it with an email or phone; a social page alone doesn't stop
+ * it. Every paid call is its own step, so a retried job never pays twice,
+ * and reports its cost with the step's name (contacts_maps,
+ * contacts_directory). A step that fails is reported and skipped.
  */
 export async function runContactWaterfall(
   input: { business: WaterfallBusiness; homepage: { url: string; html: string } | null },
@@ -71,6 +87,8 @@ export async function runContactWaterfall(
 ): Promise<WaterfallResult> {
   const { business } = input;
   const steps: WaterfallStep[] = ["listing"];
+  const failed: WaterfallStep[] = [];
+  const done = (contacts: ContactDraft[]): WaterfallResult => ({ contacts, steps, failed, reachable: hasReachableContact(contacts) });
 
   // Free: the home page (from the scan, or a plain download), up to two more of its pages, and the listing.
   let homepage = input.homepage;
@@ -91,7 +109,7 @@ export async function runContactWaterfall(
   }
   // Page HTML stays out of step history; it is read again on a retry, which is free.
   let contacts = await enrichContacts({ siteDomain: business.domain, homepage, listing: business.listing }, deps);
-  if (hasReachableContact(contacts)) return { contacts, steps, reachable: true };
+  if (hasDirectContact(contacts)) return done(contacts);
 
   const paid: [WaterfallStep, WaterfallDeps["lookupMaps"], (data: unknown, b: LookupBusiness) => ContactDraft[]][] = [
     ["maps", deps.lookupMaps, mapsContacts],
@@ -104,13 +122,15 @@ export async function runContactWaterfall(
       try {
         const result = await lookup(business);
         await deps.onCost(`contacts_${name}`, result.credits);
-        return read(result.data, business);
-      } catch {
-        return [];
+        return { contacts: read(result.data, business), ok: true };
+      } catch (error) {
+        deps.onError?.(name, error);
+        return { contacts: [] as ContactDraft[], ok: false };
       }
     });
-    contacts = merge(contacts, found);
-    if (hasReachableContact(contacts)) return { contacts, steps, reachable: true };
+    if (!found.ok) failed.push(name);
+    contacts = merge(contacts, found.contacts);
+    if (hasDirectContact(contacts)) return done(contacts);
   }
-  return { contacts, steps, reachable: false };
+  return done(contacts);
 }
