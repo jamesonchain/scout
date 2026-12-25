@@ -4,6 +4,7 @@ import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { businessContacts, businesses, leads, searchResults } from "@/db/schema";
 import { CONTACT_RULES_AT, NO_DIRECT_CONTACT_TTL_MS } from "@/lib/contacts/freshness";
+import { chainBrand } from "@/lib/leads/chains";
 import { capForDev } from "@/config/dev-cap";
 import type { StepRunner } from "@/server/discovery/pipeline";
 import { checkBusinessContacts } from "./from-scan";
@@ -21,15 +22,23 @@ export const CONTACT_CHECKS_PER_SEARCH = 25;
  * businesses whose listing has no email or phone, with or without a
  * website or social page, so most leads show a phone or email before anyone
  * opens them and "Has a way to reach them" is right. Each business's steps
- * are named for it, so a retry pays for nothing twice. Never fails the
- * search.
+ * are named for it, so a retry pays for nothing twice. Chain and franchise
+ * branches are skipped: they are hidden by default and not worth paying for.
+ * Never fails the search.
  */
 export async function checkSearchContacts(searchId: string, workspaceId: string, step: StepRunner): Promise<number> {
   // An earlier search that found no email or phone counts as not looked at once it is stale.
   const staleBefore = new Date(Math.max(CONTACT_RULES_AT, Date.now() - NO_DIRECT_CONTACT_TTL_MS));
   const picked = await step("contacts-pick", () =>
     db
-      .select({ businessId: businesses.id, leadId: leads.id })
+      .select({
+        businessId: businesses.id,
+        leadId: leads.id,
+        name: businesses.name,
+        domain: businesses.domain,
+        city: businesses.city,
+        brand: sql<string | null>`${businesses.raw} ->> 'brand'`,
+      })
       .from(searchResults)
       .innerJoin(leads, eq(leads.id, searchResults.leadId))
       .innerJoin(businesses, eq(businesses.id, leads.businessId))
@@ -44,7 +53,14 @@ export async function checkSearchContacts(searchId: string, workspaceId: string,
         ),
       )
       .orderBy(searchResults.rank)
-      .limit(capForDev(CONTACT_CHECKS_PER_SEARCH)),
+      // Room for the chains left out below.
+      .limit(CONTACT_CHECKS_PER_SEARCH * 4)
+      .then((rows) =>
+        rows
+          .filter((row) => chainBrand(row) === null)
+          .slice(0, capForDev(CONTACT_CHECKS_PER_SEARCH))
+          .map(({ businessId, leadId }) => ({ businessId, leadId })),
+      ),
   );
   let checked = 0;
   for (const { businessId, leadId } of picked) {
