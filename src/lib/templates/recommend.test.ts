@@ -29,6 +29,10 @@ describe("recommendTemplate", () => {
     expect(recommendTemplate("social", lead)).toBe("social_dm");
   });
 
+  it("uses the contact form message for forms", () => {
+    expect(recommendTemplate("form", lead)).toBe("form_message");
+  });
+
   it("uses the walk in script for visits", () => {
     expect(recommendTemplate("visit", lead)).toBe("walk_in");
   });

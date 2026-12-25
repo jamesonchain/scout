@@ -26,6 +26,7 @@ export function recommendTemplate(channel: TemplateChannel, input: RecommendInpu
   if (channel === "call") return "call_script";
   if (channel === "social") return "social_dm";
   if (channel === "visit") return "walk_in";
+  if (channel === "form") return "form_message";
   if (channel === "message") return input.sentOnChannel > 0 ? "message_follow_up" : "message_opener";
   if (input.sentOnChannel === 0) return firstEmail(input);
   return EMAIL_SEQUENCE[Math.min(input.sentOnChannel, EMAIL_SEQUENCE.length) - 1]!;

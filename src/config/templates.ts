@@ -6,7 +6,7 @@
  * one small offer and one easy question. First emails stay under 120 words.
  */
 
-export type TemplateChannel = "email" | "message" | "social" | "call" | "visit";
+export type TemplateChannel = "email" | "message" | "call" | "social" | "form" | "visit";
 
 export const TEMPLATE_IDS = [
   "no_website",
@@ -19,6 +19,7 @@ export const TEMPLATE_IDS = [
   "message_opener",
   "message_follow_up",
   "social_dm",
+  "form_message",
   "call_script",
   "walk_in",
 ] as const;
@@ -37,11 +38,13 @@ export type OutreachTemplate = {
   followUpDays: number | null;
 };
 
+/** Each channel's tab, in the order Scout prefers them. */
 export const TEMPLATE_CHANNELS: Record<TemplateChannel, string> = {
   email: "Email",
   message: "WhatsApp or SMS",
-  social: "Instagram or Facebook",
   call: "Call script",
+  social: "Instagram or Facebook",
+  form: "Contact form",
   visit: "In person",
 };
 
@@ -199,6 +202,26 @@ All the best to you and the team.`,
     subject: null,
     body: `Hi {business}, I'm {sender_name} from {studio_name}. I found you looking for {niche} in {city}. {message_offer} Open to a chat? If not, I won't message again.`,
     followUpDays: 3,
+  },
+  {
+    id: "form_message",
+    channel: "form",
+    name: "Contact form message",
+    description: "For the contact form on their website: no subject line, short and polite.",
+    subject: null,
+    body: `Hello {business} team,
+
+I'm {sender_name} from {studio_name}. I {service}, and I came across you while looking at {niche} in {city}.
+
+{offer_line}
+
+Would you be open to a short chat this week?
+
+{sender_name}
+{portfolio_link}
+
+If you would rather not hear from me, just say so and I will not write again.`,
+    followUpDays: 5,
   },
   {
     id: "call_script",
