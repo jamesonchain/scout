@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { Snowfall } from "@/components/seasonal/snowfall";
@@ -13,8 +13,12 @@ export function HomeHero() {
     <div className="relative isolate overflow-hidden">
       <Snowfall />
       <Container className="flex flex-col items-center gap-6 pt-16 pb-12 text-center sm:pt-24">
+        <p className="season-only inline-flex items-center gap-1.5 rounded-full border border-festive/25 bg-festive-subtle px-3 py-1 text-sm font-medium text-festive">
+          <Sparkles className="size-3.5" aria-hidden="true" />
+          Merry Christmas from Scout
+        </p>
         <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-          Website audits and branded reports that win you clients.
+          Website audits and branded reports that win you <span className="season-gradient-text">clients</span>.
         </h1>
         <p className="max-w-2xl text-lg text-muted-foreground text-pretty">
           Scout checks a business&apos;s website for speed, mobile, search, trust and more, then turns what it finds into a
