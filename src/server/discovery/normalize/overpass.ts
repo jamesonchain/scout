@@ -112,7 +112,8 @@ export function normalizeOverpassElements(data: unknown): DiscoveredBusiness[] {
       source: "osm",
       sourceId: `${type}/${id}`,
       via: "osm",
-      raw: { osmType: type, osmId: id },
+      // A brand tag with its own Wikidata entry marks a chain branch (see chainBrand).
+      raw: { osmType: type, osmId: id, ...(tags.brand && tags["brand:wikidata"] ? { brand: tags.brand } : {}) },
     });
   }
   return businesses;

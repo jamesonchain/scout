@@ -101,4 +101,14 @@ describe("normalizeOverpassElements", () => {
       { type: "whatsapp", url: "https://wa.me/2348012345678" },
     ]);
   });
+  it("keeps the brand tag of a chain branch, and only when Wikidata knows the brand", () => {
+    const [branch, local] = normalizeOverpassElements({
+      elements: [
+        { type: "node", id: 1, lat: 6.43, lon: 3.42, tags: { name: "KFC", brand: "KFC", "brand:wikidata": "Q524757", "addr:street": "Adeola Odeku Street" } },
+        { type: "node", id: 2, lat: 6.43, lon: 3.42, tags: { name: "Mama Put", brand: "Mama Put", "addr:street": "Adeola Odeku Street" } },
+      ],
+    });
+    expect(branch?.raw.brand).toBe("KFC");
+    expect(local?.raw).not.toHaveProperty("brand");
+  });
 });
