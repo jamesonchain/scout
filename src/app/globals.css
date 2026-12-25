@@ -253,6 +253,40 @@ html[data-snow="off"] .season-snow {
   display: none !important;
 }
 
+/*
+ * The banner's sparkle: a few tiny gold and white glints that twinkle in
+ * turn. Two painted layers, only their opacity animates, so it costs the
+ * compositor nothing.
+ */
+.season-sparkle::before,
+.season-sparkle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-size: 180px 100%;
+  animation: season-twinkle 2.8s ease-in-out infinite alternate;
+}
+.season-sparkle::before {
+  background-image:
+    radial-gradient(circle at 18px 30%, rgb(253 230 138 / 0.9) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 96px 72%, rgb(255 255 255 / 0.8) 0 1px, transparent 1.6px);
+}
+.season-sparkle::after {
+  background-image:
+    radial-gradient(circle at 58px 64%, rgb(255 255 255 / 0.85) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 140px 26%, rgb(253 230 138 / 0.9) 0 1.2px, transparent 1.8px);
+  animation-delay: -1.4s;
+}
+@keyframes season-twinkle {
+  from {
+    opacity: 0.15;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Respect users who ask for less motion. */
 @media (prefers-reduced-motion: reduce) {
   *,

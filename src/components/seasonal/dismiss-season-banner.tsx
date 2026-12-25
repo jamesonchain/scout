@@ -18,7 +18,7 @@ export function DismissSeasonBanner() {
       type="button"
       onClick={dismiss}
       aria-label="Dismiss the Christmas message"
-      className="absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-festive/10 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-white/80 hover:bg-white/15 hover:text-white focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
     >
       <X className="size-4" aria-hidden="true" />
     </button>
