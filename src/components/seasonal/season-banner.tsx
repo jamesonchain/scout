@@ -20,7 +20,7 @@ export function SeasonBanner({ className }: { className?: string }) {
         <Gift className="size-3.5 shrink-0 text-festive" aria-hidden="true" />
         <p className="text-pretty">
           Merry Christmas from Scout. Start 2027 with a full pipeline.{" "}
-          <Link href={routes.pricing} className="font-medium whitespace-nowrap underline underline-offset-2 hover:text-festive">
+          <Link href={routes.pricing} className="font-medium whitespace-nowrap underline underline-offset-2 hover:decoration-2">
             See pricing
           </Link>
         </p>
