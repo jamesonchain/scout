@@ -26,7 +26,8 @@ export function HowToReach({
   className?: string;
 }) {
   return (
-    <p className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-sm", className)} aria-label={`How to reach: ${status === "unchecked" ? "not checked yet" : describeReach(channels)}`}>
+    <p className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-sm", className)}>
+      <span className="sr-only">How to reach: {status === "unchecked" ? "not checked yet" : describeReach(channels)}</span>
       <span className="text-muted-foreground" aria-hidden="true">
         How to reach
       </span>
