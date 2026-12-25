@@ -258,6 +258,10 @@ html[data-snow="off"] .season-snow {
  * turn. Two painted layers, only their opacity animates, so it costs the
  * compositor nothing.
  */
+.season-sparkle {
+  /* Glints at the ends only, never behind the words. */
+  mask-image: linear-gradient(90deg, #000 0 24%, transparent 36% 64%, #000 76%);
+}
 .season-sparkle::before,
 .season-sparkle::after {
   content: "";
@@ -296,6 +300,11 @@ html[data-snow="off"] .season-snow {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* The banner's glints hold still. */
+  .season-sparkle::before,
+  .season-sparkle::after {
+    animation: none !important;
   }
   /* Sections that fade in are simply shown. */
   [data-reveal] {

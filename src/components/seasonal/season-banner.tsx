@@ -16,7 +16,7 @@ export function SeasonBanner({ className }: { className?: string }) {
       aria-label="Season's greetings"
       className={cn(
         // Deep red to deep green in both themes: white text stays above 8:1 on every part of it.
-        "season-only season-banner relative isolate overflow-hidden bg-linear-to-r from-[#7F1D1D] via-[#991B1B] to-[#14532D] text-white",
+        "season-only season-banner relative isolate overflow-hidden bg-[linear-gradient(90deg,#991B1B_0%,#7F1D1D_45%,#450A0A_64%,#0F3B21_78%,#166534_100%)] text-white",
         className,
       )}
     >
