@@ -1,3 +1,5 @@
+import type { ReachChannel, ReachStatus } from "./reach";
+
 export type ScanStatus = "queued" | "running" | "completed" | "failed";
 
 /** One row of the leads table: plain data, safe to send to the browser. */
@@ -23,8 +25,12 @@ export type LeadRow = {
   hasPhone: boolean;
   /** Any public social profile. */
   hasSocial: boolean;
-  /** Some way to reach the business: email, phone, WhatsApp or a contact form. */
+  /** Some way to reach the business: email, phone, WhatsApp, an Instagram or Facebook page, or a contact form. */
   contactFound: boolean;
+  /** Every channel found, in display order. */
+  reach: ReachChannel[];
+  /** Whether Scout found a channel, looked and found none, or hasn't looked yet. */
+  reachStatus: ReachStatus;
   opportunityScore: number | null;
   scanStatus: ScanStatus | null;
   searchId: string | null;

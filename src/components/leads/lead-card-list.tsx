@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { routes } from "@/config/routes";
 import { formatNumber } from "@/lib/format";
 import type { LeadRow } from "@/lib/leads/types";
+import { ReachIcons } from "./how-to-reach";
 import { LeadFlags } from "./lead-flags";
 import { OpportunityCell } from "./opportunity-cell";
 
@@ -41,7 +42,11 @@ export function LeadCardList({
                 </Link>
                 <LeadFlags noWebsite={!row.website} contactFound={row.contactFound} offNiche={row.offNiche} category={row.category} />
               </span>
-              <span className="truncate text-xs text-muted-foreground">{row.website ? row.domain : "No website"}</span>
+              <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                <span className="truncate">{row.website ? row.domain : "No website"}</span>
+                <span aria-hidden="true">·</span>
+                <ReachIcons channels={row.reach} status={row.reachStatus} />
+              </span>
             </div>
             <OpportunityCell leadId={row.id} name={row.name} hasWebsite={Boolean(row.website)} score={row.opportunityScore} status={row.scanStatus} />
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
