@@ -49,23 +49,30 @@ describe("seasonScript", () => {
   /** Runs the script against a stand in page: no DOM library is needed for a few attributes. */
   function run(setting: "on" | "off", stored: Record<string, string> = {}) {
     const dataset: Record<string, string> = {};
+    const icon = { href: "/icon.svg" };
     const document = {
       documentElement: { dataset },
-      addEventListener: () => {},
+      head: {},
+      querySelectorAll: () => [icon],
     };
     const localStorage = { getItem: (key: string) => stored[key] ?? null };
-    new Function("document", "localStorage", seasonScript(setting))(document, localStorage);
-    return { dataset };
+    class MutationObserver {
+      observe() {}
+    }
+    new Function("document", "localStorage", "MutationObserver", seasonScript(setting))(document, localStorage, MutationObserver);
+    return { dataset, icon };
   }
 
-  it("marks the page and remembers snow turned off", () => {
-    const { dataset } = run("on", { "scout-snow": "off" });
+  it("marks the page, swaps the favicon, and remembers snow turned off", () => {
+    const { dataset, icon } = run("on", { "scout-snow": "off" });
+    expect(icon.href).toBe("/seasonal/icon-christmas.svg");
     expect(dataset.season).toBe("christmas");
     expect(dataset.snow).toBe("off");
   });
 
   it("does nothing when off", () => {
-    const { dataset } = run("off");
+    const { dataset, icon } = run("off");
     expect(dataset.season).toBeUndefined();
+    expect(icon.href).toBe("/icon.svg");
   });
 });

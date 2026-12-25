@@ -56,8 +56,8 @@ export function AppSidebar({
           aria-label="Scout overview"
           className="flex h-8 items-center rounded-md px-2 focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
-          <Logo size={20} className="group-data-[collapsible=icon]:hidden" />
-          <Logo variant="mark" size={26} className="hidden group-data-[collapsible=icon]:inline-flex" />
+          <Logo size={20} festive className="group-data-[collapsible=icon]:hidden" />
+          <Logo variant="mark" size={26} festive className="hidden group-data-[collapsible=icon]:inline-flex" />
         </Link>
         <WorkspaceSwitcher workspaces={workspaces} currentId={currentWorkspaceId} />
       </SidebarHeader>

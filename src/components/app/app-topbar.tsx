@@ -29,7 +29,7 @@ export function AppTopbar({
         aria-label="Dashboard"
         className="inline-flex size-11 shrink-0 items-center justify-center rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none md:hidden"
       >
-        <Logo variant="mark" size={24} />
+        <Logo variant="mark" size={24} festive />
       </Link>
       <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-center" />
       <CommandMenuButton />
