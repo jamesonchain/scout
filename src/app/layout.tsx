@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { siteConfig } from "@/config/site";
+import { seasonalSetting, seasonScript } from "@/lib/season";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,6 +36,8 @@ export const viewport: Viewport = {
   ],
 };
 
+const seasonal = seasonalSetting();
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -43,6 +46,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
+        {/* Before anything is drawn: marks the page for the Christmas theme in season, so nothing shifts. */}
+        {seasonal === "off" ? null : <script dangerouslySetInnerHTML={{ __html: seasonScript(seasonal) }} />}
         <ThemeProvider>
           <TooltipProvider delayDuration={300}>
             {children}
