@@ -53,6 +53,16 @@ export const PROVIDER_FEES: Record<string, { basisPoints: number; fixedCents: nu
   lemonsqueezy: { basisPoints: 500, fixedCents: 50 },
 };
 
+/**
+ * Creem's payout fee: 1% of each bank payout or 7 USD, whichever is higher.
+ * Payouts go out on the 1st and 15th once the balance is at least 50 USD.
+ * Source: docs.creem.io, Finance, Payouts.
+ */
+export const CREEM_PAYOUT_FEE = { basisPoints: 100, minimumCents: 700, minimumPayoutCents: 5000 } as const;
+
+/** Creem's fee per chargeback, on top of the disputed amount (docs.creem.io, Refunds and chargebacks). */
+export const CREEM_CHARGEBACK_FEE_CENTS = 2500;
+
 /** The fee schedule for a provider; Polar's for one Scout doesn't know. */
 export function providerFee(provider: string): { basisPoints: number; fixedCents: number } {
   return PROVIDER_FEES[provider] ?? PROVIDER_FEE;

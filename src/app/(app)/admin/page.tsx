@@ -35,7 +35,7 @@ export default async function AdminProfitPage({ searchParams }: PageProps<"/admi
       />
       <ProfitSummary summary={report.summary} />
       <ProfitOrdersTable orders={report.orders} summary={report.summary} customWindow={custom} />
-      <ProfitCosts apiCosts={report.apiCosts} manualCosts={report.manualCosts} summary={report.summary} />
+      <ProfitCosts apiCosts={report.apiCosts} providerCosts={report.providerCosts} manualCosts={report.manualCosts} summary={report.summary} />
     </div>
   );
 }

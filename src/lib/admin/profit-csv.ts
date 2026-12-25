@@ -9,6 +9,7 @@ import {
   microToCents,
   orderNetCents,
 } from "./profit";
+import type { ProviderCost } from "./provider-costs";
 
 type Cell = string | number | null;
 
@@ -26,7 +27,8 @@ function line(cells: Cell[]): string {
  *
  * 1. ORDERS: order id, date, currency, gross amount, refunds, chargebacks,
  *    payment processing fees and net, one row per order.
- * 2. COSTS: in-app API spend per provider (from usage_costs) and costs
+ * 2. COSTS: in-app API spend per provider (from usage_costs), the payment
+ *    provider's payout and chargeback fees (Creem, estimated) and costs
  *    entered by hand in /admin.
  * 3. SUMMARY: totals and net profit for the window.
  *
@@ -38,6 +40,8 @@ export function buildProfitCsv(input: {
   generatedAt: Date;
   orders: readonly ProfitOrder[];
   apiCosts: readonly ApiCostTotal[];
+  /** Payout and chargeback fees outside each payment's fee (Creem). */
+  providerCosts?: readonly ProviderCost[];
   manualCosts: readonly ManualCostEntry[];
   summary: ProfitSummary;
 }): string {
@@ -83,6 +87,7 @@ export function buildProfitCsv(input: {
       "USD",
       dollars(microToCents(c.costMicroUsd)),
     ]),
+    ...(input.providerCosts ?? []).map((c) => [period, "payment_provider", c.label, c.detail, currency.toUpperCase(), dollars(c.amountCents)]),
     ...input.manualCosts.map((c) => [
       c.incurredOn,
       "manual",
@@ -101,6 +106,7 @@ export function buildProfitCsv(input: {
     ["payment_processing_fees", dollars(summary.feesCents)],
     ["net_revenue", dollars(summary.netRevenueCents)],
     ["api_costs", dollars(summary.apiCostsCents)],
+    ["payment_provider_costs", dollars(summary.providerCostsCents)],
     ["other_costs", dollars(summary.manualCostsCents)],
     ["net_profit", dollars(summary.netProfitCents)],
   ];

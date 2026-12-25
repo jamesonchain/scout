@@ -14,6 +14,8 @@ export type ProfitOrder = {
   refundedCents: number;
   chargebackCents: number;
   feeCents: number;
+  /** The payment provider that took it ("creem", "polar"); its other costs follow from this. */
+  provider?: string;
 };
 
 /** In-app API spend for one provider over the window. */
@@ -87,6 +89,8 @@ export type ProfitSummary = {
   /** Gross less refunds, chargebacks and fees. */
   netRevenueCents: number;
   apiCostsCents: number;
+  /** Payout and chargeback fees the provider takes outside each payment's fee (Creem). */
+  providerCostsCents: number;
   manualCostsCents: number;
   totalCostsCents: number;
   /** Net revenue less every cost. */
@@ -99,6 +103,8 @@ export function summarizeProfit(input: {
   orders: readonly ProfitOrder[];
   apiCosts: readonly ApiCostTotal[];
   manualCosts: readonly ManualCostEntry[];
+  /** From creemProviderCosts; none when left out. */
+  providerCosts?: readonly { amountCents: number }[];
 }): ProfitSummary {
   const sum = <T>(items: readonly T[], pick: (item: T) => number) => items.reduce((total, item) => total + pick(item), 0);
   const grossCents = sum(input.orders, (o) => o.grossCents);
@@ -109,7 +115,8 @@ export function summarizeProfit(input: {
   // Rounded per provider, so the report's cost rows add up to this total exactly.
   const apiCostsCents = sum(input.apiCosts, (c) => microToCents(c.costMicroUsd));
   const manualCostsCents = sum(input.manualCosts, (c) => c.amountCents);
-  const totalCostsCents = apiCostsCents + manualCostsCents;
+  const providerCostsCents = sum(input.providerCosts ?? [], (c) => c.amountCents);
+  const totalCostsCents = apiCostsCents + providerCostsCents + manualCostsCents;
   const currencies = [
     ...new Set([...input.orders.map((o) => o.currency), ...input.manualCosts.map((c) => c.currency)].map((c) => c.toLowerCase())),
   ].sort();
@@ -124,6 +131,7 @@ export function summarizeProfit(input: {
     feesCents,
     netRevenueCents,
     apiCostsCents,
+    providerCostsCents,
     manualCostsCents,
     totalCostsCents,
     netProfitCents: netRevenueCents - totalCostsCents,

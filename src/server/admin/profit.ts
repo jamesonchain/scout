@@ -13,6 +13,7 @@ import {
   type ProfitWindow,
   summarizeProfit,
 } from "@/lib/admin/profit";
+import { creemProviderCosts, type ProviderCost } from "@/lib/admin/provider-costs";
 
 /** Orders that took money: paid, and those later refunded in part or in full. */
 const MONEY_STATUSES = ["paid", "partially_refunded", "refunded"] as const;
@@ -33,6 +34,7 @@ export async function getProfitOrders(window: ProfitWindow): Promise<ProfitOrder
       refundedCents: orders.refundedCents,
       chargebackCents: orders.chargebackCents,
       feeCents: orders.feeCents,
+      provider: orders.provider,
     })
     .from(orders)
     .where(
@@ -87,6 +89,8 @@ export type ProfitReport = {
   window: ProfitWindow;
   orders: ProfitOrder[];
   apiCosts: ApiCostTotal[];
+  /** Payout and chargeback fees outside each payment's fee (Creem), estimated. */
+  providerCosts: ProviderCost[];
   manualCosts: ManualCostEntry[];
   summary: ProfitSummary;
 };
@@ -98,11 +102,13 @@ export async function getProfitReport(window: ProfitWindow): Promise<ProfitRepor
     getApiCostTotals(window),
     getManualCosts(window),
   ]);
+  const providerCosts = creemProviderCosts(orderRows);
   return {
     window,
     orders: orderRows,
     apiCosts,
+    providerCosts,
     manualCosts: manual,
-    summary: summarizeProfit({ orders: orderRows, apiCosts, manualCosts: manual }),
+    summary: summarizeProfit({ orders: orderRows, apiCosts, manualCosts: manual, providerCosts }),
   };
 }
