@@ -139,6 +139,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         leadId={lead.lead.id}
         emails={emails}
         phones={phones}
+        socials={channels.socials}
         locked={locked}
         unreachable={reachState === "none"}
         blocked={blocked?.value ?? null}

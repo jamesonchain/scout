@@ -66,6 +66,7 @@ export async function getLeadTemplates(input: {
     recommended: {
       email: recommendTemplate("email", { ...base, sentOnChannel: sent(["email"]) }),
       message: recommendTemplate("message", { ...base, sentOnChannel: sent(["whatsapp", "sms"]) }),
+      social: "social_dm",
       call: "call_script",
     },
     senderIncomplete: !sender.complete,

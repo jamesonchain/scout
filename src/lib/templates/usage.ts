@@ -6,6 +6,8 @@ export const TEMPLATE_ACTIONS = {
   email_copy: { channel: "email", label: "copied" },
   whatsapp: { channel: "whatsapp", label: "opened in WhatsApp" },
   sms_copy: { channel: "sms", label: "copied as a text message" },
+  instagram: { channel: "instagram", label: "copied and opened on Instagram" },
+  facebook: { channel: "facebook", label: "copied and opened on Facebook" },
 } as const;
 export type TemplateAction = keyof typeof TEMPLATE_ACTIONS;
 

@@ -160,6 +160,35 @@ test("a lead Scout can't reach unlocks without using a credit", async ({ page })
   }
 });
 
+test("a lead found only on Instagram gets a short direct message to paste there", async ({ page }) => {
+  const { pool } = createTestAuth();
+  const instagram = "https://www.instagram.com/hearthloafco/";
+  try {
+    await pool.query(
+      `update businesses set socials = $2::jsonb where id = (select business_id from leads where id = $1)`,
+      [unreachableLeadId, JSON.stringify([{ type: "instagram", url: instagram }])],
+    );
+    await page.goto(`/leads/${unreachableLeadId}`);
+    const panel = outreach(page);
+    await expect(panel.getByRole("button", { name: "Instagram or Facebook" })).toHaveAttribute("aria-pressed", "true");
+    await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Direct message · Recommended/);
+    const message = await panel.getByRole("textbox", { name: "Message" }).inputValue();
+    expect(message).toContain("Hearth Loaf Co");
+    expect(message.length).toBeLessThanOrEqual(300);
+    const button = panel.getByRole("link", { name: /Message on Instagram/ });
+    await expect(button).toHaveAttribute("href", instagram);
+    const popup = page.context().waitForEvent("page");
+    await button.click();
+    await (await popup).close();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(message);
+    await expect
+      .poll(async () => (await pool.query(`select channel from outreach_log where lead_id = $1`, [unreachableLeadId])).rows.map((r) => r.channel))
+      .toContain("instagram");
+  } finally {
+    await pool.end();
+  }
+});
+
 test("a template edited in settings is used on leads, and can be reset", async ({ page }) => {
   await page.goto("/settings/templates");
   await page.getByRole("button", { name: "Breakup email" }).click();

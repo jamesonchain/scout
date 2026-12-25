@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Lock, Mail, MessageCircle, Phone, RotateCcw, UserRound } from "lucide-react";
+import { Camera, Check, Copy, Lock, Mail, MessageCircle, MessagesSquare, Phone, RotateCcw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -21,6 +21,17 @@ import { cn } from "@/lib/utils";
 
 /** A phone number the lead can be reached on; international is null when Scout couldn't add a country code. */
 export type LeadPhone = { label: string; international: string | null };
+
+/** The business's own Instagram or Facebook page, to message it there. */
+export type LeadSocial = { network: "instagram" | "facebook"; url: string };
+
+const SOCIAL_BUTTONS = {
+  instagram: { label: "Message on Instagram", icon: Camera },
+  facebook: { label: "Message on Facebook", icon: MessagesSquare },
+} as const;
+
+/** Channels with a character limit: chat apps cut or bury longer openers. */
+const SHORT_CHANNELS: TemplateChannel[] = ["message", "social"];
 
 /** What a blank detail means, in words, for the "left out" note. */
 const MISSING_WORDS: Record<string, string> = {
@@ -67,6 +78,7 @@ export function TemplatesPanel({
   leadId,
   emails,
   phones,
+  socials = [],
   locked,
   unreachable = false,
   blocked,
@@ -76,6 +88,7 @@ export function TemplatesPanel({
   leadId: string;
   emails: string[];
   phones: LeadPhone[];
+  socials?: LeadSocial[];
   /** A business with no website that hasn't been unlocked with a credit yet. */
   locked: boolean;
   /** Scout looked and found no way to reach the business, so unlocking it costs nothing. */
@@ -85,7 +98,9 @@ export function TemplatesPanel({
   reportPending: boolean;
 }) {
   const drafts = useTemplateDrafts();
-  const [channel, setChannel] = useState<TemplateChannel>(emails.length > 0 || phones.length === 0 ? "email" : "message");
+  const [channel, setChannel] = useState<TemplateChannel>(
+    emails.length > 0 ? "email" : phones.length > 0 ? "message" : socials.length > 0 ? "social" : "email",
+  );
   const [to, setTo] = useState(emails[0] ?? "");
   const [phoneIndex, setPhoneIndex] = useState(0);
   const { copied, copy } = useCopied();
@@ -126,7 +141,7 @@ export function TemplatesPanel({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div role="group" aria-label="Channel" className="inline-flex w-fit rounded-md border p-0.5">
-          {(Object.keys(TEMPLATE_CHANNELS) as TemplateChannel[]).map((c) => (
+          {(Object.keys(TEMPLATE_CHANNELS) as TemplateChannel[]).filter((c) => c !== "social" || socials.length > 0).map((c) => (
             <button
               key={c}
               type="button"
@@ -218,7 +233,7 @@ export function TemplatesPanel({
           id={`${ids}-body`}
           value={draft.body}
           onChange={(e) => drafts.edit(selectedId, { body: e.target.value })}
-          rows={channel === "message" ? 5 : 14}
+          rows={SHORT_CHANNELS.includes(channel) ? 5 : 14}
           aria-describedby={`${ids}-body-note`}
           className="text-sm leading-6"
         />
@@ -230,7 +245,7 @@ export function TemplatesPanel({
                 ? "Creating the report link…"
                 : "Filled with this lead's details. Edit anything before you send."}
           </span>
-          {channel === "message" ? (
+          {SHORT_CHANNELS.includes(channel) ? (
             <span className={cn("num", draft.body.length > MESSAGE_LIMIT && "text-warning")}>
               {draft.body.length}/{MESSAGE_LIMIT}
             </span>
@@ -286,6 +301,32 @@ export function TemplatesPanel({
               {copied === "sms" ? "Copied" : "Copy SMS text"}
             </Button>
           </>
+        ) : channel === "social" ? (
+          <>
+            {socials.map((social) => {
+              const { label, icon: Icon } = SOCIAL_BUTTONS[social.network];
+              return (
+                <Button key={social.url} asChild>
+                  <a
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      void copy(social.network, draft.body).then((ok) => ok && drafts.logUse(selectedId, social.network));
+                    }}
+                  >
+                    <Icon aria-hidden="true" />
+                    {label}
+                    <span className="sr-only"> (copies the message and opens the page in a new tab)</span>
+                  </a>
+                </Button>
+              );
+            })}
+            <Button variant="outline" onClick={() => void copy("dm", draft.body)}>
+              {copied === "dm" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "dm" ? "Copied" : "Copy message"}
+            </Button>
+          </>
         ) : (
           <>
             {phones.map((p) => (
@@ -306,6 +347,8 @@ export function TemplatesPanel({
       <p className="text-xs text-muted-foreground">
         {channel === "call"
           ? "After the call, log how it went in the outreach log below."
+          : channel === "social"
+            ? "Instagram and Facebook don't let a message be typed in for you, so Scout copies it: open the chat on their page and paste it."
           : phones.length === 0 && channel === "message"
             ? "Scout found no phone number for this business, so copy the text and send it however you reach them."
             : channel === "message" && phone && !phone.international

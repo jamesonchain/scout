@@ -138,7 +138,7 @@ function TemplateForm({ template }: { template: WorkspaceTemplate }) {
             name="body"
             defaultValue={template.body}
             maxLength={TEMPLATE_LIMITS.body}
-            rows={template.channel === "message" ? 6 : 16}
+            rows={template.channel === "message" || template.channel === "social" ? 6 : 16}
             onFocus={() => (lastFocused.current = "body")}
             aria-invalid={errors.body ? true : undefined}
             aria-describedby={`${fieldId("body")}-hint ${fieldId("body")}-error`}

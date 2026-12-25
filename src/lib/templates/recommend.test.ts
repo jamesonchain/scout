@@ -25,6 +25,10 @@ describe("recommendTemplate", () => {
     expect(recommendTemplate("message", { ...lead, sentOnChannel: 1 })).toBe("message_follow_up");
   });
 
+  it("uses the direct message on Instagram and Facebook", () => {
+    expect(recommendTemplate("social", lead)).toBe("social_dm");
+  });
+
   it("always uses the call script for calls", () => {
     expect(recommendTemplate("call", { ...lead, sentOnChannel: 4 })).toBe("call_script");
   });

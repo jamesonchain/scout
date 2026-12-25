@@ -6,7 +6,7 @@
  * one small offer and one easy question. First emails stay under 120 words.
  */
 
-export type TemplateChannel = "email" | "message" | "call";
+export type TemplateChannel = "email" | "message" | "social" | "call";
 
 export const TEMPLATE_IDS = [
   "no_website",
@@ -18,6 +18,7 @@ export const TEMPLATE_IDS = [
   "breakup",
   "message_opener",
   "message_follow_up",
+  "social_dm",
   "call_script",
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
@@ -38,6 +39,7 @@ export type OutreachTemplate = {
 export const TEMPLATE_CHANNELS: Record<TemplateChannel, string> = {
   email: "Email",
   message: "WhatsApp or SMS",
+  social: "Instagram or Facebook",
   call: "Call script",
 };
 
@@ -186,6 +188,15 @@ All the best to you and the team.`,
     subject: null,
     body: `Hi {business}, just following up on my message about your website. Happy to send more detail or answer any questions. Reply STOP and I won't message again. {sender_name}`,
     followUpDays: null,
+  },
+  {
+    id: "social_dm",
+    channel: "social",
+    name: "Direct message",
+    description: "A first message on the business's Instagram or Facebook page, under 300 characters.",
+    subject: null,
+    body: `Hi {business}, I'm {sender_name} from {studio_name}. I found you looking for {niche} in {city}. {message_offer} Open to a chat? If not, I won't message again.`,
+    followUpDays: 3,
   },
   {
     id: "call_script",
