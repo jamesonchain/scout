@@ -14,7 +14,7 @@ export const HOME_FAQ: readonly FaqItem[] = [
   {
     question: "Does Scout find contact details?",
     answer:
-      "Yes, the ones a business publishes. Scout starts with its listing and its website (the homepage and contact, about and team pages) for emails, phones, WhatsApp, contact forms, social pages and owner names. If that finds no way in, it checks the business's Google Maps listing, then public directory listings. It checks each email's domain can receive mail and never collects anything behind a login or personal home details. Leads with no way to reach them are hidden by default and never use a credit.",
+      "Yes, the ones a business publishes. Scout starts with its listing and its website (the homepage and contact, about and team pages) for emails, phones, WhatsApp, contact forms, social pages and owner names. If that finds no email or phone number, it checks the business's Google Maps listing, then public directory listings. It checks each email's domain can receive mail and never collects anything behind a login or personal home details. Leads with no way to reach them are hidden by default and never use a credit, and so are branches of big chains and franchises.",
   },
   {
     question: "What does a scan check?",
