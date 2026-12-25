@@ -1,4 +1,4 @@
-import { REFUND_WINDOW_DAYS } from "@/config/billing";
+import { MERCHANT_OF_RECORD, REFUND_WINDOW_DAYS } from "@/config/billing";
 import { getPlan } from "@/config/plans";
 import { SEARCH_LIMITS } from "@/config/search";
 import { formatNumber } from "@/lib/format";
@@ -49,7 +49,7 @@ export const PRICING_FAQ: readonly FaqItem[] = [
   {
     question: "Who processes payments?",
     answer:
-      "Polar, our merchant of record. Polar handles the checkout, sales tax and VAT, and sends your receipts and invoices. Scout never sees your card details.",
+      `${MERCHANT_OF_RECORD}, our merchant of record. ${MERCHANT_OF_RECORD} handles the checkout, sales tax and VAT, and sends your receipts and invoices. Scout never sees your card details.`,
   },
   {
     question: "What if I run out of leads?",

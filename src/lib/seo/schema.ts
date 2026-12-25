@@ -34,7 +34,7 @@ const BILLING_DURATION: Record<PlanDefinition["interval"], string | null> = {
   yearly: "P1Y",
 };
 
-/** One Offer per plan, priced from the same config the app and Polar use. */
+/** One Offer per plan, priced from the same config the app and the payment provider use. */
 export function planOffer(plan: PlanDefinition): SchemaNode {
   const price = (plan.priceCents / 100).toFixed(2);
   const duration = BILLING_DURATION[plan.interval];

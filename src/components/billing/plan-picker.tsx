@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 import { BuyButton } from "@/components/billing/buy-button";
 import { Badge } from "@/components/ui/badge";
-import { PLAN_HIGHLIGHTS, type PaidPlanId } from "@/config/billing";
+import { MERCHANT_OF_RECORD, type PaidPlanId, PLAN_HIGHLIGHTS } from "@/config/billing";
 import { getPlan } from "@/config/plans";
 import { formatMoney } from "@/lib/format";
 import { proYearlySavingsLabel } from "@/lib/pricing";
@@ -124,7 +124,7 @@ export function PlanPicker({ currentPlanId, hasActiveSubscription, canManage, bi
           {!billingEnabled
             ? "Checkout is not available right now."
             : canManage
-              ? "Pay securely with Polar. Credits arrive as soon as the payment clears."
+              ? `Pay securely with ${MERCHANT_OF_RECORD}. Credits arrive as soon as the payment clears.`
               : "Only workspace owners and admins can buy plans."}
         </p>
       </div>

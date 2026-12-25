@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { HelpArticle } from "@/components/help/help-article";
-import { REFUND_WINDOW_DAYS } from "@/config/billing";
+import { MERCHANT_OF_RECORD, REFUND_WINDOW_DAYS } from "@/config/billing";
 import { getPlan } from "@/config/plans";
 import { routes } from "@/config/routes";
 import { SCAN_CACHE_DAYS } from "@/config/scan";
@@ -75,7 +75,7 @@ export default function CreditsArticle() {
         </li>
       </ul>
       <p>
-        Credits arrive as soon as Polar confirms the payment. See{" "}
+        Credits arrive as soon as {MERCHANT_OF_RECORD} confirms the payment. See{" "}
         <Link href={routes.pricing}>pricing</Link> for what each plan includes.
       </p>
 

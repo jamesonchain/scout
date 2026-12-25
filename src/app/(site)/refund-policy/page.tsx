@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/legal/legal-page";
-import { REFUND_WINDOW_DAYS } from "@/config/billing";
+import { MERCHANT_OF_RECORD, REFUND_WINDOW_DAYS } from "@/config/billing";
 import { getPlan } from "@/config/plans";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 export const metadata = pageMetadata({
   title: "Refund policy",
   description:
-    "How refunds work at Scout: 14 days on one time credit plans and Pro payments, credits from a refunded purchase are removed, and Polar processes every refund.",
+    `How refunds work at Scout: 14 days on one time credit plans and Pro payments, credits from a refunded purchase are removed, and ${MERCHANT_OF_RECORD} processes every refund.`,
   path: routes.refundPolicy,
 });
 
@@ -29,8 +29,8 @@ export default function RefundPolicyPage() {
     >
       <h2>Who processes refunds</h2>
       <p>
-        Scout sells through Polar, our merchant of record. Polar runs the checkout, charges your card, handles sales
-        tax and VAT, and sends your receipts. Every refund is issued through Polar to the card or account you paid with.
+        Scout sells through {MERCHANT_OF_RECORD}, our merchant of record. {MERCHANT_OF_RECORD} runs the checkout, charges your card, handles sales
+        tax and VAT, and sends your receipts. Every refund is issued through {MERCHANT_OF_RECORD} to the card or account you paid with.
         Depending on your bank, it can take 5 to 10 business days to appear.
       </p>
 

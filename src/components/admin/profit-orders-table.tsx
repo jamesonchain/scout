@@ -44,7 +44,7 @@ export function ProfitOrdersTable({
         <EmptyState
           icon={Receipt}
           title="No paid orders in this window"
-          description="Orders appear here as soon as Polar confirms a payment."
+          description="Orders appear here as soon as the payment provider confirms a payment."
           action={
             <Button asChild size="sm" variant="outline">
               {customWindow ? (

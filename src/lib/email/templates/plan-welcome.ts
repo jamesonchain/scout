@@ -1,3 +1,4 @@
+import { MERCHANT_OF_RECORD } from "@/config/billing";
 import type { PlanWelcome } from "@/content/plan-welcome";
 import { escapeHtml } from "@/lib/html";
 import { emailButton, emailLayout, type EmailContent } from "../layout";
@@ -60,7 +61,7 @@ ${benefits}
 <p style="margin:0 0 4px 0;font-size:14px;line-height:22px;font-weight:600;color:#18181b;">Where to start</p>
 <p style="margin:0;font-size:14px;line-height:22px;color:#52525b;">Search a niche in any city, open the best leads and send your first pitch today. Then <a href="${escapeHtml(stepUrls[1])}" style="color:#18181b;">${escapeHtml(lowerFirst(welcome.steps[1].label))}</a>.</p>
 ${emailButton(stepUrls[0], welcome.steps[0].label)}
-<p style="margin:0;padding:16px 0 0 0;border-top:1px solid #e4e4e7;font-size:12px;line-height:18px;color:#71717a;">Polar, our merchant of record, emails your receipt separately. Your invoices are always in <a href="${escapeHtml(billingUrl)}" style="color:#71717a;">Settings, Billing</a>.</p>`,
+<p style="margin:0;padding:16px 0 0 0;border-top:1px solid #e4e4e7;font-size:12px;line-height:18px;color:#71717a;">${MERCHANT_OF_RECORD}, our merchant of record, emails your receipt separately. Your invoices are always in <a href="${escapeHtml(billingUrl)}" style="color:#71717a;">Settings, Billing</a>.</p>`,
     footer: "You received this email because you bought a Scout plan.",
   });
 
@@ -79,6 +80,6 @@ Where to start
 ${welcome.steps[0].label}: ${stepUrls[0]}
 ${welcome.steps[1].label}: ${stepUrls[1]}
 
-Polar, our merchant of record, emails your receipt separately. Your invoices are always in Settings, Billing: ${billingUrl}`;
+${MERCHANT_OF_RECORD}, our merchant of record, emails your receipt separately. Your invoices are always in Settings, Billing: ${billingUrl}`;
   return { subject, html, text };
 }

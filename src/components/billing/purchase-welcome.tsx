@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ConfettiBurst } from "@/components/billing/confetti-burst";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { MERCHANT_OF_RECORD } from "@/config/billing";
 import type { PlanWelcome } from "@/content/plan-welcome";
 
 /**
@@ -60,7 +61,7 @@ export function PurchaseWelcome({ welcome, credits, balance }: { welcome: PlanWe
           ))}
         </ul>
         <p className="-mt-2 text-center text-xs text-muted-foreground">
-          We&apos;ve emailed you a welcome. Polar sends your receipt, and invoices are on this page.
+          We&apos;ve emailed you a welcome. {MERCHANT_OF_RECORD} emails your receipt, and receipts are on this page too.
         </p>
         <DialogFooter className="gap-2 sm:justify-between">
           <Button asChild variant="outline">

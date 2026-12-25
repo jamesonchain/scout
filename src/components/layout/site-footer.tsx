@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/layout/container";
+import { MERCHANT_OF_RECORD } from "@/config/billing";
 import { FOOTER_NAV } from "@/config/marketing";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
@@ -45,7 +46,7 @@ export function SiteFooter() {
       </Container>
       <Container>
         <div className="flex flex-col gap-2 border-t py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
-          <p>Payments are processed by Polar, our merchant of record.</p>
+          <p>Payments are processed by {MERCHANT_OF_RECORD}, our merchant of record.</p>
           <p>Built for freelancers and small agencies.</p>
         </div>
       </Container>

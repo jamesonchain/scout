@@ -651,3 +651,4 @@ pushed immediately.
 - **Fees.** Creem doesn't report its fee per payment, so orders store the published 3.9% + 40¢ as an estimate (`PROVIDER_FEES`), like Polar's.
 - **Invoices.** Creem's API has no per order invoice link, so a receipt link opens the buyer's Creem billing portal, which lists them all; Creem also emails each receipt.
 - **Product check.** `pnpm creem:check` compares the five product ids with `src/config/plans.ts` (price, USD, one time or recurring, month or year) and prints no keys.
+- **One name for the merchant of record.** The privacy policy, terms, refund policy, help, pricing FAQ, guide, footer, billing screens and the welcome email name the merchant from `MERCHANT_OF_RECORD` (now "Creem"). It is a constant rather than read from PAYMENTS_PROVIDER so server and browser always render the same words; change both together. The changelog keeps "Polar" in its old entries, since that was true when they shipped.

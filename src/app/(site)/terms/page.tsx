@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { LegalPage } from "@/components/legal/legal-page";
-import { REFUND_WINDOW_DAYS } from "@/config/billing";
+import { MERCHANT_OF_RECORD, REFUND_WINDOW_DAYS } from "@/config/billing";
 import { LEAD_EXPORT_DAILY_LIMIT } from "@/config/plans";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
@@ -9,7 +9,7 @@ import { pageMetadata } from "@/lib/seo/metadata";
 export const metadata = pageMetadata({
   title: "Terms of service",
   description:
-    "The terms for using Scout: accounts, credits and plans, Pro subscriptions, Polar as merchant of record, sending your own outreach, and our responsibilities.",
+    `The terms for using Scout: accounts, credits and plans, Pro subscriptions, ${MERCHANT_OF_RECORD} as merchant of record, sending your own outreach, and our responsibilities.`,
   path: routes.terms,
 });
 
@@ -19,7 +19,7 @@ export default function TermsPage() {
       title="Terms of service"
       path={routes.terms}
       updated="2026-12-24"
-      summary="Use Scout to find, audit and pitch businesses honestly. You send your own emails and follow the law where you and they are. Credits are paid for up front and never expire; Pro renews until you cancel. Polar processes payments. Scout's scores are automated estimates, not guarantees."
+      summary={`Use Scout to find, audit and pitch businesses honestly. You send your own emails and follow the law where you and they are. Credits are paid for up front and never expire; Pro renews until you cancel. ${MERCHANT_OF_RECORD} processes payments. Scout's scores are automated estimates, not guarantees.`}
     >
       <h2>1. Agreement</h2>
       <p>
@@ -66,8 +66,8 @@ export default function TermsPage() {
 
       <h2>4. Payments</h2>
       <p>
-        Polar is our merchant of record. When you buy, you buy from Polar, which charges you, collects any sales tax or
-        VAT, and issues receipts and invoices; Polar&apos;s own terms apply to the checkout. We never receive your card
+        {MERCHANT_OF_RECORD} is our merchant of record. When you buy, you buy from {MERCHANT_OF_RECORD}, which charges you, collects any sales tax or
+        VAT, and issues receipts and invoices; {MERCHANT_OF_RECORD}&apos;s own terms apply to the checkout. We never receive your card
         details. You can manage or cancel Pro from your billing page.
       </p>
 

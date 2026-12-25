@@ -14,6 +14,14 @@ export const PLAN_PRODUCT_ENV = {
   topup: "POLAR_PRODUCT_TOPUP",
 } as const satisfies Record<PaidPlanId, string>;
 
+/**
+ * The merchant of record named in the legal pages, emails and billing
+ * screens. Keep it in step with PAYMENTS_PROVIDER in production: it is a
+ * constant, not read from the environment, so the server and the browser
+ * always render the same words.
+ */
+export const MERCHANT_OF_RECORD = "Creem";
+
 /** The env variable holding each paid plan's Creem product id. */
 export const CREEM_PRODUCT_ENV = {
   starter: "CREEM_PRODUCT_STARTER",

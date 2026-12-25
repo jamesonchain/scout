@@ -1,4 +1,4 @@
-import { REFUND_WINDOW_DAYS } from "@/config/billing";
+import { MERCHANT_OF_RECORD, REFUND_WINDOW_DAYS } from "@/config/billing";
 import { getPlan, LEAD_EXPORT_DAILY_LIMIT } from "@/config/plans";
 import { REPORT_TOP_ISSUES } from "@/config/reports";
 import { routes } from "@/config/routes";
@@ -202,7 +202,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     body: [
       "One credit unlocks one lead: the first scan of a business with a website, or the first pitch for one without. Searching, rescans, contacts, reports, templates and follow ups are free. Credits never expire.",
       `The free trial has ${formatNumber(trial.credits)} leads and a small Scout watermark on reports. Starter is ${formatNumber(starter.credits)} leads for ${price(starter)}, paid once. Pro is ${formatNumber(pro.credits)} leads a month for ${price(pro)} a month or ${price(proYearly)} a year, with white label and proposals. Agency is ${formatNumber(agency.credits)} leads, ${agency.seats} seats and white label for ${price(agency)}, paid once. A top up adds ${formatNumber(topup.credits)} leads for ${price(topup)} on any plan.`,
-      `Ask within ${REFUND_WINDOW_DAYS} days of a payment and we refund the leads you haven't used; refunded credits are removed. Polar, our merchant of record, handles payments, tax and invoices.`,
+      `Ask within ${REFUND_WINDOW_DAYS} days of a payment and we refund the leads you haven't used; refunded credits are removed. ${MERCHANT_OF_RECORD}, our merchant of record, handles payments, tax and invoices.`,
     ],
     when: "When the credits meter runs low, or you need white label, proposals or more seats.",
     visual: { kind: "shot", screen: "billing", alt: "Billing settings with the credit balance, plans and purchase history" },

@@ -2,11 +2,12 @@ import { LegalPage } from "@/components/legal/legal-page";
 import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { MERCHANT_OF_RECORD } from "@/config/billing";
 
 export const metadata = pageMetadata({
   title: "Privacy policy",
   description:
-    "What Scout collects, why, who processes it (Polar for payments, Neon in the US for data, Google for sign in and site speed), how long we keep it and how to delete it.",
+    `What Scout collects, why, who processes it (${MERCHANT_OF_RECORD} for payments, Neon in the US for data, Google for sign in and site speed), how long we keep it and how to delete it.`,
   path: routes.privacy,
 });
 
@@ -14,7 +15,7 @@ const PROCESSORS: { name: string; purpose: string }[] = [
   { name: "Netlify", purpose: "Hosts the app. Our servers run in Ohio, United States." },
   { name: "Neon", purpose: "Our Postgres database, in Ohio, United States." },
   { name: "Cloudflare", purpose: "Stores screenshots and generated images." },
-  { name: "Polar", purpose: "Merchant of record: checkout, payments, tax, receipts and invoices." },
+  { name: MERCHANT_OF_RECORD, purpose: "Merchant of record: checkout, payments, tax, receipts and invoices." },
   { name: "Resend", purpose: "Sends sign in links, report and proposal notifications and reminders." },
   { name: "Google", purpose: "Google sign in; PageSpeed Insights, which measures site speed; and, only when AI writing is on, the Gemini API." },
   { name: "Context.dev", purpose: "Finds businesses and fetches the public websites Scout audits." },
@@ -30,7 +31,7 @@ export default function PrivacyPage() {
       title="Privacy policy"
       path={routes.privacy}
       updated="2026-12-24"
-      summary="We collect what we need to run Scout: your account, your workspace and your billing records. Polar handles your card, we never see it. We audit public business websites, never private data. We do not sell data, and you can ask us to delete yours at any time."
+      summary={`We collect what we need to run Scout: your account, your workspace and your billing records. ${MERCHANT_OF_RECORD} handles your card, we never see it. We audit public business websites, never private data. We do not sell data, and you can ask us to delete yours at any time.`}
     >
       <h2>Who we are</h2>
       <p>
@@ -53,7 +54,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Billing:</strong> your plan, order numbers, amounts, refund and dispute status, and your customer id at
-          Polar. Polar collects your payment details; we never receive card numbers.
+          {MERCHANT_OF_RECORD}. {MERCHANT_OF_RECORD} collects your payment details; we never receive card numbers.
         </li>
         <li>
           <strong>Usage:</strong> pages and features you use, collected with PostHog, and error reports collected with

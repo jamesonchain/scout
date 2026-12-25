@@ -112,7 +112,7 @@ function PlanCard({
 /**
  * Scout's plans for the marketing site. Every price, lead count and feature
  * comes from src/config/plans.ts and billing.ts, the same config the app's
- * billing page and the Polar products are built from.
+ * billing page and the payment provider's products are built from.
  */
 export function PricingPlans() {
   const [interval, setProInterval] = useState<Interval>("monthly");
