@@ -13,6 +13,7 @@ import { RecentActivityWidget } from "@/components/overview/widgets/recent-activ
 import { ReportsViewedWidget } from "@/components/overview/widgets/reports-viewed-widget";
 import { RevenueWonWidget } from "@/components/overview/widgets/revenue-won-widget";
 import { TopOpportunitiesWidget } from "@/components/overview/widgets/top-opportunities-widget";
+import { Snowfall } from "@/components/seasonal/snowfall";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { planDisplayName } from "@/config/plans";
@@ -65,7 +66,10 @@ export default async function OverviewPage() {
 
   return (
     <Container className="flex flex-col gap-8 py-8">
-      <PageHeader help="dashboard" title={firstName ? `Welcome back, ${firstName}` : "Dashboard"} description={workspace.name} />
+      <div className="relative isolate">
+        <Snowfall className="-inset-x-4 -inset-y-8 h-auto w-auto" />
+        <PageHeader help="dashboard" title={firstName ? `Welcome back, ${firstName}` : "Dashboard"} description={workspace.name} />
+      </div>
 
       {stats.leads === 0 ? (
         <EmptyState

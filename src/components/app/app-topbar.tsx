@@ -5,6 +5,7 @@ import { CreditsMeter } from "@/components/app/credits-meter";
 import { UserMenu } from "@/components/app/user-menu";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { SnowToggle } from "@/components/seasonal/snow-toggle";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { routes } from "@/config/routes";
@@ -35,6 +36,7 @@ export function AppTopbar({
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         <CreditsMeter balance={credits.balance} granted={credits.granted} />
         <NotificationBell initial={inbox} />
+        <SnowToggle />
         <ThemeToggle />
         <UserMenu user={user} />
       </div>

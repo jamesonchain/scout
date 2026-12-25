@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/layout/container";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { SnowToggle } from "@/components/seasonal/snow-toggle";
 import { MobileNav } from "@/components/marketing/mobile-nav";
 import { NavLinks } from "@/components/marketing/nav-links";
 import { SiteAccount } from "@/components/marketing/site-account";
@@ -33,6 +34,7 @@ export function SiteHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-1">
+          <SnowToggle />
           <ThemeToggle />
           <SiteAccount variant="header" />
           <MobileNav links={MAIN_NAV} />
