@@ -44,7 +44,10 @@ export function LeadsSummary({
   onChange: (next: LeadsViewState) => void;
 }) {
   const counted = rows.filter(
-    (r) => (state.showOffNiche || !r.offNiche) && (!state.reachableOnly || r.reachStatus !== "none"),
+    (r) =>
+      (state.showOffNiche || !r.offNiche) &&
+      (state.showChains || !r.chain) &&
+      (!state.reachableOnly || r.reachStatus !== "none"),
   );
   const pressed: Record<QuickFilter, boolean> = {
     all: !isHot(state) && state.minScore === null && state.maxScore === null && state.website === "all" && !state.has.includes("contact"),

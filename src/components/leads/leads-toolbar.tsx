@@ -106,6 +106,13 @@ export function LeadsToolbar({
           >
             Has a way to reach them
           </DropdownMenuCheckboxItem>
+          <DropdownMenuCheckboxItem
+            checked={state.showChains}
+            onSelect={(e) => e.preventDefault()}
+            onCheckedChange={(checked) => set({ showChains: checked === true })}
+          >
+            Show chains
+          </DropdownMenuCheckboxItem>
           {(Object.entries(CONTACT_FILTERS) as [ContactFilter, string][]).map(([kind, label]) => (
             <DropdownMenuCheckboxItem
               key={kind}
