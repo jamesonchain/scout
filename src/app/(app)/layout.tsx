@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { AppShellSkeleton } from "@/components/app/app-shell-skeleton";
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { AppTopbar } from "@/components/app/app-topbar";
+import { SeasonBanner } from "@/components/seasonal/season-banner";
 import { CommandMenuProvider } from "@/components/app/command-menu";
 import { IdentifyUser } from "@/components/app/identify-user";
 import { FirstRunTour } from "@/components/guide/first-run-tour";
@@ -58,6 +59,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
         />
         {/* min-w-0 lets wide content such as the pipeline board scroll inside the page instead of widening it. */}
         <SidebarInset className="min-w-0">
+          <SeasonBanner />
           <AppTopbar
             user={{ name: user.name, email: user.email, image: user.image }}
             credits={{ balance: credits.balance, granted: credits.granted }}
