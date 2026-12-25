@@ -1,0 +1,85 @@
+{
+  "results": [
+    {
+      "place_id": "ChIJt5Drbcq0RIYRIYj8euPKCTU",
+      "name": "Clarke Kent Plumbing",
+      "rating": 4.5,
+      "number_of_reviews": 632,
+      "website": "https://www.clarkekentplumbing.com/?utm_source=gmb&utm_medium=organic&utm_campaign=website",
+      "google_maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJt5Drbcq0RIYRIYj8euPKCTU",
+      "about": "[{\"id\":\"service_options\",\"name\":\"Service options\",\"options\":[{\"name\":\"Online estimates\",\"enabled\":true},{\"name\":\"Onsite services\",\"enabled\":true},{\"name\":\"Language assistance\",\"enabled\":true}]},{\"id\":\"accessibility\",\"name\":\"Accessibility\",\"options\":[{\"name\":\"Wheelchair accessible restroom\",\"enabled\":true},{\"name\":\"Wheelchair accessible seating\",\"enabled\":true},{\"name\":\"Assistive hearing loop\",\"enabled\":true}]},{\"id\":\"offerings\",\"name\":\"Offerings\",\"options\":[{\"name\":\"Repair services\",\"enabled\":true}]},{\"id\":\"crowd\",\"name\":\"Crowd\",\"options\":[{\"name\":\"LGBTQ+ friendly\",\"enabled\":true},{\"name\":\"Transgender safespace\",\"enabled\":true}]},{\"id\":\"payments\",\"name\":\"Payments\",\"options\":[{\"name\":\"Credit cards\",\"enabled\":true},{\"name\":\"NFC mobile payments\",\"enabled\":true},{\"name\":\"Credit cards\",\"enabled\":true}]},{\"id\":\"parking\",\"name\":\"Parking\",\"options\":[{\"name\":\"Free parking lot\",\"enabled\":true},{\"name\":\"On-site parking\",\"enabled\":true}]}]",
+      "cid": "3821808837170333729",
+      "google_category": [
+        "Plumber",
+        "Drainage service",
+        "Utility contractor"
+      ],
+      "google_description": null,
+      "google_hours": [
+        {
+          "day": "Friday",
+          "times": [
+            "Open 24 hours"
+          ]
+        },
+        {
+          "day": "Saturday",
+          "times": [
+            "Open 24 hours"
+          ]
+        },
+        {
+          "day": "Sunday",
+          "times": [
+            "Open 24 hours"
+          ]
+        },
+        {
+          "day": "Monday",
+          "times": [
+            "Open 24 hours"
+          ]
+        },
+        {
+          "day": "Tuesday",
+          "times": [
+            "Open 24 hours"
+          ]
+        },
+        {
+          "day": "Wednesday",
+          "times": [
+            "Open 24 hours"
+          ]
+        },
+        {
+          "day": "Thursday",
+          "times": [
+            "Open 24 hours"
+          ]
+        }
+      ],
+      "google_image": "https://lh3.googleusercontent.com/grass-cs/AL4_8Wj2CJ7LDrrMbTX_kS2YtBXpVdn66-YKC-SI54lruohAhDoziPj9Ymngnx0Ck3hjT9GD0sEPW5KUZk2mX4O1qrvBrgtar_ZEZDzgLQAv1TUzFfSs6Cz3XTArxrUDwz_8fdykmeZW=w408-h374-k-no",
+      "google_phone": "(512) 477-2200",
+      "google_price_range_dollar_sign": null,
+      "google_reviews_url": "https://search.google.com/local/reviews?placeid=ChIJt5Drbcq0RIYRIYj8euPKCTU&q=Clarke+Kent+Plumbing,+1408+W+Ben+White+Blvd,+Austin,+TX+78704&authuser=0&hl=en&gl=US",
+      "claimed": true,
+      "latitude": 30.228482999999997,
+      "longitude": -97.78124059999999,
+      "google_orders_urls": [],
+      "order_online_url": null,
+      "borough": "South Lamar",
+      "street_addr": "1408 W Ben White Blvd",
+      "street_addr_supplement": "1408 W Ben White Blvd",
+      "city": "Austin",
+      "postal_code": "78704",
+      "state": "Texas",
+      "country": "US",
+      "address": "Clarke Kent Plumbing, 1408 W Ben White Blvd, Austin, TX 78704",
+      "primary_tags": [
+        "Plumber"
+      ],
+      "open_status": null
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import { fetchHtml } from "./checks/fetch-html";
 import { checkLinks } from "./checks/links";
 import { isPublicHost } from "./checks/public-host";
 import { checkSecurity } from "./checks/security";
+import { contactLookups } from "@/server/enrichment/lookups";
 import { enrichBusiness } from "@/server/enrichment/run";
 import { runPageSpeed } from "./pagespeed/client";
 import { scrapeHtmlOnly } from "./providers/context-dev";
@@ -113,6 +114,7 @@ export async function runScan(
           step,
           fetchHtml: services.fetchHtml,
           scrapeHtml: services.contextDev ? (url) => scrapeHtmlOnly(services.contextDev!, url) : null,
+          ...contactLookups(services.contextDev ?? null),
           isPublicHost: services.isPublicHost,
           onCost: (operation, credits) =>
             recordContextDevCost({

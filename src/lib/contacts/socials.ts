@@ -19,6 +19,8 @@ const NOT_A_PROFILE =
 
 /** Profiles worth listing: LinkedIn companies and people, any other network's named page. */
 function isProfilePath(type: SocialNetwork, path: string): boolean {
+  // Facebook's newer page links: /p/Clarke-Kent-Plumbing-100063674103366/ (on Instagram, /p/ is a post).
+  if (type === "facebook" && /^\/p\/[\w.%-]+-\d{6,}\/?$/i.test(path)) return true;
   if (path.length <= 1 || NOT_A_PROFILE.test(path)) return false;
   if (type === "linkedin") return /^\/(company|in|school)\/[^/]+/i.test(path);
   if (type === "youtube") return /^\/(@[^/]+|c\/[^/]+|channel\/[^/]+|user\/[^/]+)/i.test(path);

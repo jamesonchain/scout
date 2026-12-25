@@ -5,6 +5,7 @@ import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageTrail } from "@/components/navigation/page-trail";
 import { ActivityTimeline } from "@/components/leads/activity-timeline";
+import { AutoContactCheck } from "@/components/leads/auto-contact-check";
 import { AutoScan } from "@/components/leads/auto-scan";
 import { BrandKitPanel } from "@/components/leads/brand-kit-panel";
 import { ContactFoundBadge } from "@/components/leads/contact-found-badge";
@@ -253,7 +254,12 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
             ) : null
           }
         />
-        <HowToReach channels={reach} status={reachState} />
+        {/* A business with a website is looked up when it is scanned; one without is looked up now. */}
+        {reachState === "unchecked" && !business.website ? (
+          <AutoContactCheck leadId={lead.lead.id} />
+        ) : (
+          <HowToReach channels={reach} status={reachState} />
+        )}
       </div>
 
       <TemplateDraftsProvider
