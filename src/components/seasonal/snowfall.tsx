@@ -7,22 +7,22 @@ import { cn } from "@/lib/utils";
 /** Fired on window when the snow toggle changes, so a canvas on the page starts or stops. */
 export const SNOW_EVENT = "scout:snow";
 
-type Flake = { x: number; y: number; r: number; speed: number; drift: number; phase: number; alpha: number };
+type Flake = { x: number; y: number; r: number; speed: number; drift: number; phase: number; alpha: number; sprite: HTMLCanvasElement | null };
 
 /**
- * Few, slow flakes, drawn 15 times a second at half resolution (soft dots
+ * Few, slow flakes, drawn 12 times a second at half resolution (soft dots
  * need no more): a light touch that keeps the main thread under 2% busy.
- * Each flake is one copy of a glowing dot painted once, so the glow costs
- * nothing per frame.
+ * Each flake is a small glowing dot painted once at its own size and
+ * opacity, then copied pixel for pixel each frame: no scaling, no blending
+ * settings, so the glow costs nothing per frame.
  */
 const SCALE = 0.5;
-const FLAKES_PER_100K_PX = 3;
+const FLAKES_PER_100K_PX = 2.5;
 const MIN_FLAKES = 10;
-const MAX_FLAKES = 40;
-const FRAME_MS = 1000 / 15;
+const MAX_FLAKES = 32;
+const FRAME_MS = 1000 / 12;
 /** The glow reaches this many times a flake's radius. */
 const GLOW = 2.4;
-const SPRITE_PX = 48;
 
 function snowAllowed(): boolean {
   if (!seasonOnPage()) return false;
@@ -52,33 +52,40 @@ export function Snowfall({ className }: { className?: string }) {
     let frame = 0;
     let last = 0;
     let visible = true;
-    let sprite: HTMLCanvasElement | null = null;
+    let paintColor = { rgb: "255, 255, 255", glow: 0.4 };
     let width = 0;
     let height = 0;
 
-    // A bright core in a soft halo, painted once per theme: white on dark
-    // pages, a cool silver on light ones, where white would vanish. Every
-    // stop shares the core's color, so the edge fades out without darkening.
-    const readColor = () => {
-      const style = getComputedStyle(canvas);
-      const glow = Number.parseFloat(style.getPropertyValue("--snow-glow")) || 0.4;
-      sprite = document.createElement("canvas");
-      sprite.width = sprite.height = SPRITE_PX;
+    // A bright core in a soft halo: white on dark pages, a cool silver on
+    // light ones, where white would vanish. Every stop shares the core's
+    // color, so the edge fades out without darkening.
+    const paintSprite = (flake: Flake): HTMLCanvasElement | null => {
+      const px = Math.max(2, Math.ceil(flake.r * GLOW * 2 * SCALE));
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = px;
       const paint = sprite.getContext("2d");
-      if (!paint) return;
-      paint.fillStyle = style.color;
-      paint.fillRect(0, 0, 1, 1);
-      const [r, g, b] = paint.getImageData(0, 0, 1, 1).data;
-      const rgba = (alpha: number) => `rgba(${r}, ${g}, ${b}, ${alpha})`;
-      const half = SPRITE_PX / 2;
+      if (!paint) return null;
+      const { rgb, glow } = paintColor;
+      const rgba = (alpha: number) => `rgba(${rgb}, ${alpha * flake.alpha})`;
+      const half = px / 2;
       const gradient = paint.createRadialGradient(half, half, 0, half, half, half);
       gradient.addColorStop(0, rgba(1));
       gradient.addColorStop(0.3, rgba(1));
       gradient.addColorStop(0.45, rgba(glow));
       gradient.addColorStop(1, rgba(0));
-      paint.clearRect(0, 0, SPRITE_PX, SPRITE_PX);
       paint.fillStyle = gradient;
-      paint.fillRect(0, 0, SPRITE_PX, SPRITE_PX);
+      paint.fillRect(0, 0, px, px);
+      return sprite;
+    };
+    const readColor = () => {
+      const style = getComputedStyle(canvas);
+      const probe = document.createElement("canvas").getContext("2d");
+      if (!probe) return;
+      probe.fillStyle = style.color;
+      probe.fillRect(0, 0, 1, 1);
+      const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+      paintColor = { rgb: `${r}, ${g}, ${b}`, glow: Number.parseFloat(style.getPropertyValue("--snow-glow")) || 0.4 };
+      for (const flake of flakes) flake.sprite = paintSprite(flake);
     };
     const resize = () => {
       width = canvas.clientWidth;
@@ -86,12 +93,11 @@ export function Snowfall({ className }: { className?: string }) {
       // Half resolution: a quarter of the pixels to paint, and soft dots look the same scaled up.
       canvas.width = Math.ceil(width * SCALE);
       canvas.height = Math.ceil(height * SCALE);
-      context.setTransform(SCALE, 0, 0, SCALE, 0, 0);
       const count = Math.min(MAX_FLAKES, Math.max(MIN_FLAKES, Math.round(((width * height) / 100_000) * FLAKES_PER_100K_PX)));
       flakes = Array.from({ length: count }, () => {
         // Mostly small flakes, a few large ones; larger ones fall faster, like they're nearer.
         const r = 1.6 + Math.random() ** 2.2 * 3.4;
-        return {
+        const flake: Flake = {
           x: Math.random() * width,
           y: Math.random() * height,
           r,
@@ -99,17 +105,26 @@ export function Snowfall({ className }: { className?: string }) {
           drift: 4 + Math.random() * 12,
           phase: Math.random() * Math.PI * 2,
           alpha: 0.6 + (r / 5) * 0.4,
+          sprite: null,
         };
+        flake.sprite = paintSprite(flake);
+        return flake;
       });
     };
 
+    // One wake up per drawn frame: a timer spaces frames out, and each draws
+    // in the next animation frame, so the page isn't woken 60 times a second.
+    let timer = 0;
+    const schedule = () => {
+      timer = window.setTimeout(() => {
+        frame = requestAnimationFrame(draw);
+      }, FRAME_MS);
+    };
     const draw = (time: number) => {
-      frame = requestAnimationFrame(draw);
-      if (time - last < FRAME_MS) return;
-      const seconds = last ? Math.min(time - last, 100) / 1000 : 0;
+      schedule();
+      const seconds = last ? Math.min(time - last, 200) / 1000 : 0;
       last = time;
-      context.clearRect(0, 0, width, height);
-      if (!sprite) return;
+      context.clearRect(0, 0, canvas.width, canvas.height);
       for (const flake of flakes) {
         const size = flake.r * GLOW * 2;
         flake.y += flake.speed * seconds;
@@ -118,11 +133,11 @@ export function Snowfall({ className }: { className?: string }) {
           flake.y = -size;
           flake.x = Math.random() * width;
         }
+        if (!flake.sprite) continue;
         const x = flake.x + Math.sin(flake.phase) * flake.drift;
-        context.globalAlpha = flake.alpha;
-        context.drawImage(sprite, x - size / 2, flake.y - size / 2, size, size);
+        // Whole canvas pixels: a straight copy, with no filtering.
+        context.drawImage(flake.sprite, Math.round((x - size / 2) * SCALE), Math.round((flake.y - size / 2) * SCALE));
       }
-      context.globalAlpha = 1;
     };
 
     const start = () => {
@@ -131,6 +146,7 @@ export function Snowfall({ className }: { className?: string }) {
       frame = requestAnimationFrame(draw);
     };
     const stop = () => {
+      window.clearTimeout(timer);
       cancelAnimationFrame(frame);
       frame = 0;
     };
@@ -138,7 +154,7 @@ export function Snowfall({ className }: { className?: string }) {
       if (visible && !document.hidden && snowAllowed()) start();
       else {
         stop();
-        context.clearRect(0, 0, width, height);
+        context.clearRect(0, 0, canvas.width, canvas.height);
       }
     };
 
