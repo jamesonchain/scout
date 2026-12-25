@@ -18,6 +18,7 @@ test.use({ storageState: STATE, permissions: ["clipboard-read", "clipboard-write
 
 let scannedLeadId = "";
 let noWebsiteLeadId = "";
+let unreachableLeadId = "";
 let workspaceId = "";
 
 test.beforeAll(async ({ browser }) => {
@@ -30,7 +31,7 @@ test.beforeAll(async ({ browser }) => {
   try {
     workspaceId = await workspaceIdFor(pool, user.id);
     const seeded = await seedCompletedSearchWithLeads(pool, workspaceId, user.id);
-    [scannedLeadId, noWebsiteLeadId] = seeded.leadIds;
+    [scannedLeadId, noWebsiteLeadId, unreachableLeadId] = seeded.leadIds;
     await pool.query(
       `update businesses set email = $2, phone = $3, country_code = 'GB', city = 'Portland'
        where id = (select business_id from leads where id = $1)`,
@@ -42,6 +43,12 @@ test.beforeAll(async ({ browser }) => {
       `update businesses set website = null, domain = null, phone = $2, country_code = 'GB', city = 'Portland'
        where id = (select business_id from leads where id = $1)`,
       [noWebsiteLeadId, PHONE],
+    );
+    // Looked up, and nothing found: no website, phone, email or social page.
+    await pool.query(
+      `update businesses set website = null, domain = null, enriched_at = now(), city = 'Portland'
+       where id = (select business_id from leads where id = $1)`,
+      [unreachableLeadId],
     );
   } finally {
     await pool.end();
@@ -131,6 +138,23 @@ test("a lead with no website is unlocked with one credit before templates", asyn
     await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/No website · Recommended/);
     await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/found your business with strong reviews, but no website/);
     expect(await creditBalance(pool, workspaceId)).toBe(before - 1);
+  } finally {
+    await pool.end();
+  }
+});
+
+test("a lead Scout can't reach unlocks without using a credit", async ({ page }) => {
+  const { pool } = createTestAuth();
+  try {
+    const before = await creditBalance(pool, workspaceId);
+    await page.goto(`/leads/${unreachableLeadId}`);
+    await expect(page.getByText("No contact found").first()).toBeVisible();
+    const panel = outreach(page);
+    await panel.getByRole("button", { name: "Unlock at no cost" }).click();
+    await expect(panel.getByRole("button", { name: "Unlock at no cost" })).toBeHidden();
+    expect(await creditBalance(pool, workspaceId)).toBe(before);
+    const { rows } = await pool.query(`select count(*)::int n from credit_ledger where lead_id = $1`, [unreachableLeadId]);
+    expect(rows[0].n).toBe(0);
   } finally {
     await pool.end();
   }

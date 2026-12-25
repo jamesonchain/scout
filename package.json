@@ -26,7 +26,8 @@
     "lighthouse": "node scripts/lighthouse.mts",
     "brand:icons": "node scripts/generate-icons.mts",
     "leads:rescore": "node --env-file=.env.local --conditions react-server --import tsx scripts/rescore-leads.ts",
-    "creem:check": "tsx scripts/creem-check.ts"
+    "creem:check": "tsx scripts/creem-check.ts",
+    "credits:refund-unreachable": "node --env-file=.env.local --conditions react-server --import tsx scripts/refund-unreachable.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",

@@ -1,6 +1,7 @@
 import "server-only";
-import { sql } from "drizzle-orm";
-import { brandKits, businessContacts, businesses, scans } from "@/db/schema";
+import { eq, inArray, sql } from "drizzle-orm";
+import { db, type Database, type Transaction } from "@/db";
+import { brandKits, businessContacts, businesses, leads, scans } from "@/db/schema";
 import { collectContacts, type SavedContact } from "@/lib/leads/contacts";
 import { type ReachChannel, reachChannels, type ReachStatus, reachStatus } from "@/lib/leads/reach";
 
@@ -63,4 +64,20 @@ export function reachOf(input: ReachInput): { reach: ReachChannel[]; reachStatus
   });
   const reach = reachChannels(contacts, input.countryCode);
   return { reach, reachStatus: reachStatus(reach, input.enrichedAt !== null), hasSocial: contacts.some((c) => c.type === "social") };
+}
+
+/**
+ * Leads among these whose business Scout has looked up and found no way to
+ * reach (status "none"). Such a lead never costs a credit.
+ */
+export async function unreachableLeadIds(leadIds: string[], executor: Database | Transaction = db): Promise<Set<string>> {
+  if (leadIds.length === 0) return new Set();
+  const rows = await executor
+    .select({ id: leads.id, contact: reachColumns })
+    .from(leads)
+    .innerJoin(businesses, eq(businesses.id, leads.businessId))
+    .leftJoin(scans, eq(scans.id, leads.latestScanId))
+    .leftJoin(brandKits, eq(brandKits.businessId, businesses.id))
+    .where(inArray(leads.id, leadIds));
+  return new Set(rows.filter((r) => reachOf(r.contact).reachStatus === "none").map((r) => r.id));
 }

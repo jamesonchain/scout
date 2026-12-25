@@ -68,6 +68,7 @@ export function TemplatesPanel({
   emails,
   phones,
   locked,
+  unreachable = false,
   blocked,
   senderIncomplete,
   reportPending,
@@ -77,6 +78,8 @@ export function TemplatesPanel({
   phones: LeadPhone[];
   /** A business with no website that hasn't been unlocked with a credit yet. */
   locked: boolean;
+  /** Scout looked and found no way to reach the business, so unlocking it costs nothing. */
+  unreachable?: boolean;
   blocked: string | null;
   senderIncomplete: boolean;
   reportPending: boolean;
@@ -96,7 +99,7 @@ export function TemplatesPanel({
       </p>
     );
   }
-  if (locked) return <UnlockLead leadId={leadId} />;
+  if (locked) return <UnlockLead leadId={leadId} free={unreachable} />;
   if (!drafts) return null;
 
   const options = drafts.templates.filter((t) => t.channel === channel);
@@ -318,8 +321,11 @@ export function TemplatesPanel({
   );
 }
 
-/** A business with no website has nothing to scan, so outreach is what unlocks it. */
-function UnlockLead({ leadId }: { leadId: string }) {
+/**
+ * A business with no website has nothing to scan, so outreach is what
+ * unlocks it. One Scout found no way to reach unlocks for free.
+ */
+function UnlockLead({ leadId, free }: { leadId: string; free: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [noCredits, setNoCredits] = useState(false);
@@ -330,8 +336,9 @@ function UnlockLead({ leadId }: { leadId: string }) {
         <div className="flex flex-col gap-1">
           <p className="text-sm font-medium">Unlock this lead to use templates</p>
           <p className="text-sm text-muted-foreground">
-            This business has no website, so there is nothing to scan. Unlocking it for outreach uses 1 credit, once; templates,
-            contacts and follow ups are free after that.
+            {free
+              ? "Scout found no email, phone or social page for this business, so unlocking it is free. You can still visit them in person."
+              : "This business has no website, so there is nothing to scan. Unlocking it for outreach uses 1 credit, once; templates, contacts and follow ups are free after that."}
           </p>
         </div>
       </div>
@@ -350,7 +357,7 @@ function UnlockLead({ leadId }: { leadId: string }) {
             })
           }
         >
-          {pending ? "Unlocking…" : "Unlock for 1 credit"}
+          {pending ? "Unlocking…" : free ? "Unlock at no cost" : "Unlock for 1 credit"}
         </Button>
         {noCredits ? (
           <Button variant="outline" asChild>

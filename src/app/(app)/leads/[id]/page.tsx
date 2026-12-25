@@ -140,6 +140,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         emails={emails}
         phones={phones}
         locked={locked}
+        unreachable={reachState === "none"}
         blocked={blocked?.value ?? null}
         senderIncomplete={leadTemplates.senderIncomplete}
         reportPending={reportPending}

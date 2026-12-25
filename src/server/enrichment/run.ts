@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { businesses } from "@/db/schema";
 import type { ListingContacts } from "@/lib/contacts/build";
 import type { StepRunner } from "@/server/discovery/pipeline";
+import { refundUnreachableLeads } from "@/server/credits/unreachable";
 import { rescoreBusinessLeads } from "@/server/leads/rescore";
 import { getStorage } from "@/server/storage";
 import { ENRICH_TTL_MS } from "./enrich";
@@ -88,5 +89,7 @@ export async function enrichBusiness(
   await deps.step("contacts-save", () => saveBusinessContacts(input.businessId, contacts));
   // An email or phone changes how reachable the business is, which counts toward its leads' scores.
   await deps.step("contacts-rescore", async () => (await rescoreBusinessLeads([input.businessId])).size);
+  // A lead that turns out to have no way in gets its credit back.
+  if (!reachable) await deps.step("contacts-refund", () => refundUnreachableLeads(input.businessId));
   return { contacts: contacts.length, reachable };
 }

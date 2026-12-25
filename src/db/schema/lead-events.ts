@@ -17,7 +17,8 @@ export type LeadEventType =
   | "proposal_viewed"
   | "proposal_accepted"
   | "deal_won"
-  | "deal_lost";
+  | "deal_lost"
+  | "credit_refunded";
 
 /** Activity timeline for a lead. */
 export const leadEvents = pgTable(
