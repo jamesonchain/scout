@@ -89,6 +89,7 @@ export function TemplatesPanel({
   visit = null,
   locked,
   unreachable = false,
+  chain = null,
   blocked,
   senderIncomplete,
   reportPending,
@@ -105,6 +106,8 @@ export function TemplatesPanel({
   locked: boolean;
   /** Scout looked and found no way to reach the business, so unlocking it costs nothing. */
   unreachable?: boolean;
+  /** The chain or franchise this business is a branch of: unlocking it costs nothing either. */
+  chain?: string | null;
   blocked: string | null;
   senderIncomplete: boolean;
   reportPending: boolean;
@@ -128,7 +131,7 @@ export function TemplatesPanel({
       </p>
     );
   }
-  if (locked) return <UnlockLead leadId={leadId} free={unreachable} />;
+  if (locked) return <UnlockLead leadId={leadId} free={unreachable ? "unreachable" : chain ? "chain" : null} chain={chain} />;
   if (!drafts) return null;
   const channel = picked && available.includes(picked) ? picked : best;
   if (!channel) {
@@ -436,9 +439,17 @@ export function TemplatesPanel({
 
 /**
  * A business with no website has nothing to scan, so outreach is what
- * unlocks it. One Scout found no way to reach unlocks for free.
+ * unlocks it. One Scout found no way to reach, or a chain branch, unlocks for free.
  */
-function UnlockLead({ leadId, free }: { leadId: string; free: boolean }) {
+function UnlockLead({
+  leadId,
+  free,
+  chain,
+}: {
+  leadId: string;
+  free: "unreachable" | "chain" | null;
+  chain: string | null;
+}) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [noCredits, setNoCredits] = useState(false);
@@ -449,9 +460,11 @@ function UnlockLead({ leadId, free }: { leadId: string; free: boolean }) {
         <div className="flex flex-col gap-1">
           <p className="text-sm font-medium">Unlock this lead to use templates</p>
           <p className="text-sm text-muted-foreground">
-            {free
+            {free === "unreachable"
               ? "Scout found no email, phone or social page for this business, so unlocking it is free. You can still visit them in person."
-              : "This business has no website, so there is nothing to scan. Unlocking it for outreach uses 1 credit, once; templates, contacts and follow ups are free after that."}
+              : free === "chain"
+                ? `This is a branch of ${chain}, a chain with its own marketing team, so unlocking it is free. Pitches rarely reach anyone who can say yes.`
+                : "This business has no website, so there is nothing to scan. Unlocking it for outreach uses 1 credit, once; templates, contacts and follow ups are free after that."}
           </p>
         </div>
       </div>

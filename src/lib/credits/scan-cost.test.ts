@@ -9,6 +9,7 @@ describe("scanCreditCost", () => {
         { unlocked: false, website: "https://b.com" },
         { unlocked: true, website: "https://c.com" },
         { unlocked: false, website: null },
+        { unlocked: false, website: "https://kfc.ng", chain: "KFC" },
       ]),
     ).toBe(2);
   });

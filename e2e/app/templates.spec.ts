@@ -253,3 +253,42 @@ test("templates sign with the sender profile", async ({ page }) => {
   await expect(panel.getByText("Templates sign with your sender profile.")).toHaveCount(0);
   await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/Erin Tester\nNorthlight Studio · https:\/\/northlight\.example/);
 });
+
+test("a chain branch is hidden from leads until asked for, and unlocks without a credit", async ({ page }) => {
+  const { pool } = createTestAuth();
+  const suffix = Math.random().toString(36).slice(2, 10);
+  const businessId = `biz_e2echain${suffix}`;
+  const leadId = `lead_e2echain${suffix}`;
+  try {
+    // No website and a phone: on its own it would cost a credit to unlock.
+    await pool.query(
+      `insert into businesses (id, name, phone, category, city, country_code, enriched_at, source, source_id)
+       values ($1, 'KFC Adeola Odeku', '+234 809 222 2268', 'Fast food', 'Lagos', 'NG', now(), 'osm', $2)`,
+      [businessId, `e2e:chain:${suffix}`],
+    );
+    await pool.query(`insert into leads (id, workspace_id, business_id) values ($1, $2, $3)`, [leadId, workspaceId, businessId]);
+
+    await page.goto("/leads");
+    await expect(page.getByText("Hidden 1 chain or franchise branch, which have their own marketing teams.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "KFC Adeola Odeku" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Show chains" }).click();
+    await expect(page.getByRole("link", { name: "KFC Adeola Odeku" }).first()).toBeVisible();
+    await expect(page).toHaveURL(/chains=show/);
+
+    const before = await creditBalance(pool, workspaceId);
+    await page.goto(`/leads/${leadId}`);
+    await expect(page.getByText("KFC branch", { exact: true })).toBeVisible();
+    const panel = outreach(page);
+    await expect(panel.getByText(/This is a branch of KFC/)).toBeVisible();
+    await panel.getByRole("button", { name: "Unlock at no cost" }).click();
+    await expect(panel.getByRole("button", { name: "Unlock at no cost" })).toBeHidden();
+    expect(await creditBalance(pool, workspaceId)).toBe(before);
+    const { rows } = await pool.query(`select count(*)::int n from credit_ledger where lead_id = $1`, [leadId]);
+    expect(rows[0].n).toBe(0);
+    await expect(page.getByText("Unlocked at no cost: a chain or franchise branch")).toBeVisible();
+  } finally {
+    await pool.query(`delete from leads where id = $1`, [leadId]);
+    await pool.query(`delete from businesses where id = $1`, [businessId]);
+    await pool.end();
+  }
+});

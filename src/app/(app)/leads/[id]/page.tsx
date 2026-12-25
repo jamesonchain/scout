@@ -1,8 +1,9 @@
-import { AlertTriangle, ExternalLink, Globe, Star } from "lucide-react";
+import { AlertTriangle, ExternalLink, Globe, Star, Store } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
+import { Badge } from "@/components/ui/badge";
 import { PageTrail } from "@/components/navigation/page-trail";
 import { ActivityTimeline } from "@/components/leads/activity-timeline";
 import { AutoContactCheck } from "@/components/leads/auto-contact-check";
@@ -38,6 +39,7 @@ import { brandKitHasContent, needsBrandKit } from "@/lib/brand/freshness";
 import { contactsChecked } from "@/lib/contacts/freshness";
 import { collectContacts, type FoundContact } from "@/lib/leads/contacts";
 import { bestReach, NO_WEBSITE_NEED, opportunityParts } from "@/lib/leads/opportunity";
+import { chainBrand } from "@/lib/leads/chains";
 import { reachChannels, reachStatus } from "@/lib/leads/reach";
 import { toInternational } from "@/lib/outreach/phone";
 import { env } from "@/env";
@@ -130,6 +132,13 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
       : [],
   );
   const locked = !business.website && !lead.lead.unlockedAt;
+  const raw = business.raw as { brand?: unknown } | null;
+  const chain = chainBrand({
+    name: business.name,
+    domain: business.domain,
+    city: business.city,
+    brand: typeof raw?.brand === "string" ? raw.brand : null,
+  });
   // A scanned site gets its report link made on the first visit, so templates can include it.
   const reportPending = completed && Boolean(business.website) && (!report || report.scanId !== scan.id);
   // Brand kits are looked up here, for scanned leads someone opens, not during scans; the report waits for it.
@@ -148,6 +157,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         visit={business.address ? { name: business.name, address: business.address } : null}
         locked={locked}
         unreachable={reachState === "none"}
+        chain={chain}
         blocked={blocked?.value ?? null}
         senderIncomplete={leadTemplates.senderIncomplete}
         reportPending={reportPending}
@@ -242,6 +252,12 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                 <NoWebsiteBadge />
               )}
               {reach.length > 0 ? <ContactFoundBadge /> : null}
+              {chain ? (
+                <Badge variant="outline" className="gap-1 font-normal text-foreground">
+                  <Store className="size-3" aria-hidden="true" />
+                  {chain} branch
+                </Badge>
+              ) : null}
               {[business.category, business.city].filter(Boolean).join(" · ") || null}
               {business.rating !== null ? (
                 <span className="inline-flex items-center gap-1">

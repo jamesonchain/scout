@@ -18,6 +18,7 @@ describe("describeLeadEvent", () => {
   it("says when a lead cost nothing because no one can reach it", () => {
     expect(describeLeadEvent("unlocked", { free: true })).toMatch(/no cost/);
     expect(describeLeadEvent("unlocked", null)).toBe("Unlocked for 1 credit");
+    expect(describeLeadEvent("unlocked", { free: true, reason: "chain" })).toBe("Unlocked at no cost: a chain or franchise branch");
     expect(describeLeadEvent("credit_refunded", null)).toMatch(/refunded/);
   });
 
