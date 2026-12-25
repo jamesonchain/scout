@@ -67,7 +67,7 @@ export default async function OverviewPage() {
   return (
     <Container className="flex flex-col gap-8 py-8">
       <div className="relative isolate">
-        <Snowfall className="-inset-x-4 -inset-y-8 h-auto w-auto" />
+        <Snowfall className="-top-8 -left-4 h-[calc(100%+3rem)] w-[calc(100%+2rem)]" />
         <PageHeader help="dashboard" title={firstName ? `Welcome back, ${firstName}` : "Dashboard"} description={workspace.name} />
       </div>
 
