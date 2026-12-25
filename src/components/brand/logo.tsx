@@ -49,9 +49,9 @@ export const HAT = {
 } as const;
 
 const TRIM: Record<LogoTheme, string> = {
-  // A hairline keeps the white trim visible on a white page.
-  auto: "fill-white stroke-zinc-300 dark:fill-[#FAFAFA] dark:stroke-transparent",
-  light: "fill-white stroke-zinc-300",
+  // On light surfaces the white fur is a soft grey with a hairline, or it would vanish into the page.
+  auto: "fill-zinc-100 stroke-zinc-400 dark:fill-[#FAFAFA] dark:stroke-transparent",
+  light: "fill-zinc-100 stroke-zinc-400",
   dark: "fill-[#FAFAFA] stroke-transparent",
 };
 
@@ -66,8 +66,9 @@ function SantaHat({ theme }: { theme: LogoTheme }) {
   return (
     <g transform={HAT.transform} className="season-only">
       <path d={HAT.cap} className={HAT_RED[theme]} />
-      <rect {...HAT.band} strokeWidth="1" className={TRIM[theme]} />
-      <circle {...HAT.pompom} strokeWidth="1" className={TRIM[theme]} />
+      {/* A screen pixel wide at any logo size. */}
+      <rect {...HAT.band} strokeWidth="0.75" vectorEffect="non-scaling-stroke" className={TRIM[theme]} />
+      <circle {...HAT.pompom} strokeWidth="0.75" vectorEffect="non-scaling-stroke" className={TRIM[theme]} />
     </g>
   );
 }
