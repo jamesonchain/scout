@@ -139,6 +139,43 @@ organization, products, token and webhook. Nothing carries over.
 5. On Netlify set `POLAR_SERVER=production`, the token, the secret and the
    five product ids, then redeploy.
 
+## 3b. Creem (live billing)
+
+Creem replaced Polar as merchant of record on 25 Dec 2026
+(`PAYMENTS_PROVIDER=creem`). Polar's steps above stay for going back.
+
+1. **Products.** One per plan in Creem (live mode), priced as in
+   `src/config/plans.ts`: Starter $29 one time, Pro $49 every month, Pro
+   $390 every year, Agency $149 one time, Top up $19 one time.
+2. **Keys on Netlify**, typed in hidden so nothing shows on screen. Run each
+   line, paste the value when asked, press Enter:
+   ```bash
+   read -s "V?CREEM_API_KEY: " && echo && netlify env:set CREEM_API_KEY "$V" --context production --secret; unset V
+   read -s "V?CREEM_PRODUCT_STARTER: " && echo && netlify env:set CREEM_PRODUCT_STARTER "$V" --context production; unset V
+   read -s "V?CREEM_PRODUCT_PRO_MONTHLY: " && echo && netlify env:set CREEM_PRODUCT_PRO_MONTHLY "$V" --context production; unset V
+   read -s "V?CREEM_PRODUCT_PRO_YEARLY: " && echo && netlify env:set CREEM_PRODUCT_PRO_YEARLY "$V" --context production; unset V
+   read -s "V?CREEM_PRODUCT_AGENCY: " && echo && netlify env:set CREEM_PRODUCT_AGENCY "$V" --context production; unset V
+   read -s "V?CREEM_PRODUCT_TOPUP: " && echo && netlify env:set CREEM_PRODUCT_TOPUP "$V" --context production; unset V
+   ```
+3. **Webhook.** In Creem: Developers, Webhooks, add an endpoint:
+   - URL: `https://tryscout.website/api/webhooks/creem`
+   - Events: `checkout.completed`, `subscription.active`, `subscription.paid`,
+     `subscription.scheduled_cancel`, `subscription.canceled`,
+     `subscription.expired`, `subscription.past_due`, `subscription.unpaid`,
+     `subscription.paused`, `subscription.trialing`, `subscription.update`,
+     `refund.created`, `dispute.created`
+
+   Then store its secret the same way:
+   ```bash
+   read -s "V?CREEM_WEBHOOK_SECRET: " && echo && netlify env:set CREEM_WEBHOOK_SECRET "$V" --context production --secret; unset V
+   ```
+4. **Redeploy** so the new values apply:
+   `netlify api createSiteBuild --data '{"site_id":"e7718edb-ca14-4427-8ff9-18f149a8754e"}'`
+5. **Check.** Billing shows the plans with "Pay securely with Creem"; a
+   purchase returns to `/app/billing`, the welcome opens once the webhook
+   lands, and `/admin` lists the order with its estimated Creem fee. An
+   unsigned POST to the webhook answers 403.
+
 ## 4. Verify the Resend domain
 
 Magic links, report-opened alerts, deal reminders and invites are sent by
