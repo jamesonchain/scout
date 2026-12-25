@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { LeadRow } from "./types";
 import {
   hiddenOffNicheCount,
+  hiddenUnreachableCount,
   activeFilterCount,
   clearFilters,
   DEFAULT_VIEW,
@@ -31,6 +32,8 @@ const row = (overrides: Partial<LeadRow>): LeadRow => ({
   hasPhone: true,
   hasSocial: false,
   contactFound: true,
+  reach: ["phone", "whatsapp"],
+  reachStatus: "reachable",
   opportunityScore: null,
   scanStatus: null,
   searchId: "srch_1",
@@ -117,6 +120,25 @@ describe("filterLeads", () => {
     expect(filterLeads(withOff, shown).map((r) => r.id)).toContain("f");
     expect(hiddenOffNicheCount(withOff, shown)).toBe(0);
   });
+
+  it("hides leads Scout found no way to reach, keeps ones not checked yet, and counts the hidden", () => {
+    const withReach = [
+      ...rows,
+      row({ id: "none", reachStatus: "none", reach: [], contactFound: false }),
+      row({ id: "later", reachStatus: "unchecked", reach: [], contactFound: false }),
+    ];
+    const shownIds = filterLeads(withReach, DEFAULT_VIEW).map((r) => r.id);
+    expect(shownIds).toContain("later");
+    expect(shownIds).not.toContain("none");
+    expect(hiddenUnreachableCount(withReach, DEFAULT_VIEW)).toBe(1);
+    const all = { ...DEFAULT_VIEW, reachableOnly: false };
+    expect(filterLeads(withReach, all).map((r) => r.id)).toContain("none");
+    expect(hiddenUnreachableCount(withReach, all)).toBe(0);
+  });
+
+  it("keeps the reach filter on when filters are cleared", () => {
+    expect(clearFilters({ ...DEFAULT_VIEW, reachableOnly: false }).reachableOnly).toBe(true);
+  });
 });
 
 describe("parseViewState", () => {
@@ -172,6 +194,7 @@ describe("view search params", () => {
       category: "Dentist",
       searchId: "srch_1",
       showOffNiche: true,
+      reachableOnly: false,
       sorting: [
         { id: "rating", desc: false },
         { id: "name", desc: true },

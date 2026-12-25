@@ -36,17 +36,55 @@ const INK: Record<LogoTheme, { dot: string; text: string }> = {
   dark: { dot: "fill-[#FAFAFA]", text: "text-[#FAFAFA]" },
 };
 
-function SMark({ theme, style }: { theme: LogoTheme; style?: CSSProperties }) {
+/**
+ * A Santa hat for the top of the S, in the S's own units: a red cap, a
+ * white band and pom-pom, tipped to the right. It overflows the S's box
+ * upward, so wearing it changes no layout.
+ */
+export const HAT = {
+  transform: "rotate(-12 47 8)",
+  cap: "M31 6 C34 -6 44 -16 56 -18 C62 -19 68 -16 72 -10 C66 -12 62 -10 61 -4 L62 6 Z",
+  band: { x: 28, y: 2, width: 38, height: 10, rx: 5 },
+  pompom: { cx: 72, cy: -9, r: 5.5 },
+} as const;
+
+const TRIM: Record<LogoTheme, string> = {
+  // On light surfaces the white fur is a soft grey with a hairline, or it would vanish into the page.
+  auto: "fill-zinc-100 stroke-zinc-400 dark:fill-[#FAFAFA] dark:stroke-transparent",
+  light: "fill-zinc-100 stroke-zinc-400",
+  dark: "fill-[#FAFAFA] stroke-transparent",
+};
+
+/** A true Christmas red; brighter on dark surfaces so it doesn't sink into them. */
+const HAT_RED: Record<LogoTheme, string> = {
+  auto: "fill-[#DC2626] dark:fill-[#EF4444]",
+  light: "fill-[#DC2626]",
+  dark: "fill-[#EF4444]",
+};
+
+function SantaHat({ theme }: { theme: LogoTheme }) {
+  return (
+    <g transform={HAT.transform} className="season-only">
+      <path d={HAT.cap} className={HAT_RED[theme]} />
+      {/* A screen pixel wide at any logo size. */}
+      <rect {...HAT.band} strokeWidth="0.75" vectorEffect="non-scaling-stroke" className={TRIM[theme]} />
+      <circle {...HAT.pompom} strokeWidth="0.75" vectorEffect="non-scaling-stroke" className={TRIM[theme]} />
+    </g>
+  );
+}
+
+function SMark({ theme, festive, style }: { theme: LogoTheme; festive: boolean; style?: CSSProperties }) {
   return (
     <svg
       viewBox={S_VIEWBOX}
       aria-hidden="true"
       focusable="false"
       className="inline-block shrink-0"
-      style={{ ...S_STYLE, ...style }}
+      style={{ ...S_STYLE, ...(festive ? { overflow: "visible" } : null), ...style }}
     >
       <path d={S_PATH} fill="none" stroke={BRAND_ORANGE} strokeWidth="14" strokeLinecap="round" />
       <circle cx="31" cy="70" r="10" className={INK[theme].dot} />
+      {festive ? <SantaHat theme={theme} /> : null}
     </svg>
   );
 }
@@ -55,24 +93,27 @@ function SMark({ theme, style }: { theme: LogoTheme; style?: CSSProperties }) {
  * The Scout logo. "full" is the S mark followed by "cout" in Geist Bold;
  * the word is real text, and the whole logo is named "Scout" for screen
  * readers. "mark" is the S alone, the same size it has in the full logo.
- * `size` is the font size in pixels (or a preset).
+ * `size` is the font size in pixels (or a preset). `festive` puts a Santa
+ * hat on the S during the Christmas season; out of season it is hidden.
  */
 export function Logo({
   variant = "full",
   size = "md",
   theme = "auto",
+  festive = false,
   className,
 }: {
   variant?: "full" | "mark";
   size?: LogoSize;
   theme?: LogoTheme;
+  festive?: boolean;
   className?: string;
 }) {
   const fontSize = typeof size === "number" ? size : SIZES[size];
   if (variant === "mark") {
     return (
       <span role="img" aria-label="Scout" className={cn("inline-flex shrink-0", className)} style={{ fontSize }}>
-        <SMark theme={theme} style={{ verticalAlign: "top" }} />
+        <SMark theme={theme} festive={festive} style={{ verticalAlign: "top" }} />
       </span>
     );
   }
@@ -95,7 +136,7 @@ export function Logo({
       <span className="text-transparent" style={{ letterSpacing: "-0.681em" }}>
         S
       </span>
-      <SMark theme={theme} style={{ marginRight: "0.002em" }} />
+      <SMark theme={theme} festive={festive} style={{ marginRight: "0.002em" }} />
       cout
     </span>
   );

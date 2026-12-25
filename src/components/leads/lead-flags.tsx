@@ -41,7 +41,7 @@ export function LeadFlags({
         <Flag icon={GlobeOff} label="No website" hint="Pitch a first website, not a redesign." className="text-brand" />
       ) : null}
       {contactFound ? (
-        <Flag icon={Contact} label="Contact found" hint="Scout found a public email, phone or contact form." className="text-success" />
+        <Flag icon={Contact} label="Contact found" hint="Scout found a public email, phone, WhatsApp, Instagram or Facebook page, or contact form." className="text-success" />
       ) : null}
       {offNiche ? (
         <Flag

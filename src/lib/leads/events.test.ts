@@ -15,6 +15,12 @@ describe("describeLeadEvent", () => {
     expect(describeLeadEvent("stage_changed", {})).toBe("Pipeline stage changed");
   });
 
+  it("says when a lead cost nothing because no one can reach it", () => {
+    expect(describeLeadEvent("unlocked", { free: true })).toMatch(/no cost/);
+    expect(describeLeadEvent("unlocked", null)).toBe("Unlocked for 1 credit");
+    expect(describeLeadEvent("credit_refunded", null)).toMatch(/refunded/);
+  });
+
   it("has a line for every event type", () => {
     for (const type of ["created", "unlocked", "note_added", "report_viewed", "deal_won"] as const) {
       expect(describeLeadEvent(type, null).length).toBeGreaterThan(5);

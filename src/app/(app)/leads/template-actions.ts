@@ -1,11 +1,16 @@
 "use server";
 
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { db } from "@/db";
+import { businesses, leads } from "@/db/schema";
 import { routes } from "@/config/routes";
 import { TEMPLATE_IDS } from "@/config/templates";
 import { TEMPLATE_ACTIONS, type TemplateAction } from "@/lib/templates/usage";
 import { unlockLeads } from "@/server/credits/ledger";
+import { inlineSteps } from "@/server/discovery/run";
+import { checkBusinessContacts } from "@/server/enrichment/from-scan";
 import { logTemplateUse } from "@/server/outreach/template-use";
 import { requireWorkspace } from "@/server/workspaces/current";
 
@@ -36,11 +41,23 @@ export async function logTemplateUseAction(input: z.input<typeof useSchema>): Pr
 
 export type UnlockLeadActionResult = { ok: true } | { ok: false; error: string; noCredits?: boolean };
 
-/** Spends one credit to unlock a business with no website for outreach, once. */
+/**
+ * Spends one credit to unlock a business with no website for outreach,
+ * once. Looks for a way to reach it first if no one has yet: a business
+ * Scout can't reach unlocks for free.
+ */
 export async function unlockLeadAction(leadId: string): Promise<UnlockLeadActionResult> {
   const id = z.string().min(1).max(64).safeParse(leadId);
   if (!id.success) return { ok: false, error: "This lead no longer exists." };
   const { user, workspace } = await requireWorkspace();
+  const [lead] = await db
+    .select({ businessId: leads.businessId, enrichedAt: businesses.enrichedAt })
+    .from(leads)
+    .innerJoin(businesses, eq(businesses.id, leads.businessId))
+    .where(and(eq(leads.id, id.data), eq(leads.workspaceId, workspace.id)))
+    .limit(1);
+  if (!lead) return { ok: false, error: "This lead no longer exists." };
+  if (!lead.enrichedAt) await checkBusinessContacts(lead.businessId, inlineSteps, { workspaceId: workspace.id, leadId: id.data });
   const result = await unlockLeads({ workspaceId: workspace.id, leadIds: [id.data], actorId: user.id });
   if (!result.ok) return { ok: false, error: "You're out of credits. Buy more to unlock this lead.", noCredits: true };
   revalidatePath(routes.lead(id.data));

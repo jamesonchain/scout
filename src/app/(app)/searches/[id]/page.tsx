@@ -29,7 +29,10 @@ export const metadata: Metadata = { title: "Search" };
 
 export default async function SearchPage({ params, searchParams }: PageProps<"/searches/[id]">) {
   const { id } = await params;
-  const showOffNiche = (await searchParams).offniche === "1";
+  const query = await searchParams;
+  const showOffNiche = query.offniche === "1";
+  // "Has a way to reach them" is on unless the URL asks for every result.
+  const reachableOnly = query.reach !== "all";
   const { workspace } = await requireWorkspace();
   const found = await getSearch(workspace.id, id);
   if (!found) notFound();
@@ -40,8 +43,17 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
   const stalled = isStalled(search);
   const allResults = search.status === "completed" ? await listSearchResults(workspace.id, search.id) : [];
   // Listings under another trade are kept but hidden until asked for.
-  const results = showOffNiche ? allResults : allResults.filter((r) => !r.offNiche);
+  const inNiche = showOffNiche ? allResults : allResults.filter((r) => !r.offNiche);
+  const results = reachableOnly ? inNiche.filter((r) => r.reachStatus !== "none") : inNiche;
   const offNiche = allResults.length - allResults.filter((r) => !r.offNiche).length;
+  const unreachable = inNiche.filter((r) => r.reachStatus === "none").length;
+  const resultsHref = (next: { offniche: boolean; reachAll: boolean }) => {
+    const params = new URLSearchParams();
+    if (next.offniche) params.set("offniche", "1");
+    if (next.reachAll) params.set("reach", "all");
+    const q = params.toString();
+    return q ? `${routes.search(id)}?${q}` : routes.search(id);
+  };
   const scanning = results.filter((r) => r.scanStatus === "queued" || r.scanStatus === "running");
   // Run a scan the job runner never picked up; the claim checks its age. One
   // per render keeps Context.dev calls serial.
@@ -167,11 +179,32 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
                 </>
               )}
               <Link
-                href={showOffNiche ? routes.search(search.id) : `${routes.search(search.id)}?offniche=1`}
+                href={resultsHref({ offniche: !showOffNiche, reachAll: !reachableOnly })}
                 scroll={false}
                 className="font-medium text-foreground underline underline-offset-2 hover:text-brand"
               >
                 {showOffNiche ? "Hide them" : "Show anyway"}
+              </Link>
+            </p>
+          ) : null}
+          {unreachable > 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {reachableOnly ? (
+                <>
+                  Hidden <span className="tabular-nums">{unreachable}</span>{" "}
+                  {unreachable === 1 ? "business" : "businesses"} with no way to reach them.{" "}
+                </>
+              ) : (
+                <>
+                  Showing <span className="tabular-nums">{unreachable}</span> with no way to reach them.{" "}
+                </>
+              )}
+              <Link
+                href={resultsHref({ offniche: showOffNiche, reachAll: reachableOnly })}
+                scroll={false}
+                className="font-medium text-foreground underline underline-offset-2 hover:text-brand"
+              >
+                {reachableOnly ? "Show anyway" : "Hide them"}
               </Link>
             </p>
           ) : null}

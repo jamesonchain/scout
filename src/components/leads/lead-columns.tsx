@@ -13,6 +13,7 @@ import {
 } from "@tanstack/react-table";
 import { Star } from "lucide-react";
 import Link from "next/link";
+import { ReachIcons } from "@/components/leads/how-to-reach";
 import { LeadFlags } from "@/components/leads/lead-flags";
 import { OpportunityCell } from "@/components/leads/opportunity-cell";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -90,7 +91,11 @@ export const leadColumns = helper.columns([
             category={row.original.category}
           />
         </span>
-        <span className="truncate text-xs text-muted-foreground">{row.original.website ? row.original.domain : "No website"}</span>
+        <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+          <span className="truncate">{row.original.website ? row.original.domain : "No website"}</span>
+          <span aria-hidden="true">·</span>
+          <ReachIcons channels={row.original.reach} status={row.original.reachStatus} />
+        </span>
       </div>
     ),
   }),

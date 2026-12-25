@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
+import { Snowfall } from "@/components/seasonal/snowfall";
 import { Button } from "@/components/ui/button";
 import { getPlan } from "@/config/plans";
 import { routes } from "@/config/routes";
@@ -9,28 +10,31 @@ import { routes } from "@/config/routes";
 export function HomeHero() {
   const trialLeads = getPlan("trial").credits;
   return (
-    <Container className="flex flex-col items-center gap-6 pt-16 pb-12 text-center sm:pt-24">
-      <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-        Website audits and branded reports that win you clients.
-      </h1>
-      <p className="max-w-2xl text-lg text-muted-foreground text-pretty">
-        Scout checks a business&apos;s website for speed, mobile, search, trust and more, then turns what it finds into a
-        report in their own colors, with a redesign preview and a pitch you send yourself. It can also find businesses
-        in any city that need the work. Built for freelancers and small agencies.
-      </p>
-      <div className="flex flex-col items-center gap-3 sm:flex-row">
-        <Button asChild size="lg" variant="brand" className="h-11 px-5 text-base">
-          <Link href={routes.signup}>
-            Start free <ArrowRight data-icon="inline-end" aria-hidden="true" />
-          </Link>
-        </Button>
-        <Button asChild size="lg" variant="outline" className="h-11 px-5 text-base">
-          <a href="#demo">Try the demo</a>
-        </Button>
-      </div>
-      <p className="text-sm text-muted-foreground">
-        <span className="num">{trialLeads}</span> free leads. No card needed.
-      </p>
-    </Container>
+    <div className="relative isolate overflow-hidden">
+      <Snowfall />
+      <Container className="flex flex-col items-center gap-6 pt-16 pb-12 text-center sm:pt-24">
+        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+          Website audits and branded reports that win you clients.
+        </h1>
+        <p className="max-w-2xl text-lg text-muted-foreground text-pretty">
+          Scout checks a business&apos;s website for speed, mobile, search, trust and more, then turns what it finds into a
+          report in their own colors, with a redesign preview and a pitch you send yourself. It can also find businesses
+          in any city that need the work. Built for freelancers and small agencies.
+        </p>
+        <div className="flex flex-col items-center gap-3 sm:flex-row">
+          <Button asChild size="lg" variant="brand" className="h-11 px-5 text-base">
+            <Link href={routes.signup}>
+              Start free <ArrowRight data-icon="inline-end" aria-hidden="true" />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="h-11 px-5 text-base">
+            <a href="#demo">Try the demo</a>
+          </Button>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          <span className="num">{trialLeads}</span> free leads. No card needed.
+        </p>
+      </Container>
+    </div>
   );
 }

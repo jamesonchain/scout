@@ -4,6 +4,7 @@ import { db, type Database, type Transaction } from "@/db";
 import { creditLedger, type CreditReason } from "@/db/schema/credit-ledger";
 import { leadEvents } from "@/db/schema/lead-events";
 import { leads } from "@/db/schema/leads";
+import { unreachableLeadIds } from "@/server/leads/reach";
 
 type Executor = Database | Transaction;
 
@@ -95,7 +96,8 @@ export type UnlockResult =
  * those leads unlocked. All or nothing: if the workspace cannot pay for
  * every lead, nothing is charged. A per-workspace lock stops two requests
  * from spending the same credit, and a key per lead means a lead is never
- * charged twice.
+ * charged twice. A lead Scout has already found no way to reach unlocks
+ * for free and is left out of `charged`.
  */
 export async function unlockLeads(input: {
   workspaceId: string;
@@ -111,10 +113,27 @@ export async function unlockLeads(input: {
       .where(and(eq(leads.workspaceId, input.workspaceId), inArray(leads.id, input.leadIds), isNull(leads.unlockedAt)));
     if (locked.length === 0) return { ok: true as const, charged: [] };
 
-    const balance = await getCreditBalance(input.workspaceId, tx);
-    if (balance < locked.length) return { ok: false as const, needed: locked.length, balance };
+    // Scout already looked and found no way to reach these: they open for free.
+    const free = await unreachableLeadIds(locked.map((l) => l.id), tx);
+    if (free.size > 0) {
+      const freeIds = [...free];
+      await tx.update(leads).set({ unlockedAt: new Date() }).where(inArray(leads.id, freeIds));
+      await tx.insert(leadEvents).values(
+        freeIds.map((leadId) => ({
+          workspaceId: input.workspaceId,
+          leadId,
+          actorId: input.actorId ?? null,
+          type: "unlocked" as const,
+          data: { free: true },
+        })),
+      );
+    }
+    const ids = locked.map((l) => l.id).filter((id) => !free.has(id));
+    if (ids.length === 0) return { ok: true as const, charged: [] };
 
-    const ids = locked.map((l) => l.id);
+    const balance = await getCreditBalance(input.workspaceId, tx);
+    if (balance < ids.length) return { ok: false as const, needed: ids.length, balance };
+
     await tx
       .insert(creditLedger)
       .values(

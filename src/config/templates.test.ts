@@ -44,7 +44,7 @@ describe("default templates", () => {
     for (const t of DEFAULT_TEMPLATES) expect(`${t.subject ?? ""} ${t.body}`, t.id).not.toMatch(SPAM_WORDS);
   });
 
-  it("keeps the opener under 300 characters for a long business name and report link", () => {
+  it("keeps the openers under 300 characters for a long business name and report link", () => {
     const name = "Shedevr Dessert Elegance Cafe-Patisserie";
     const values = templateValues({
       lead: { name, city: "Portland", category: "Bakery", hasWebsite: true, rating: null, reviewCount: null },
@@ -54,9 +54,15 @@ describe("default templates", () => {
       senderAddress: null,
       sender: { name: "Alexandra Johnson", studioName: "Northside Web Studio", service: null, portfolioUrl: null, startingPrice: null, signature: null },
     });
-    const opener = DEFAULT_TEMPLATES.find((t) => t.id === "message_opener")!;
-    const { text, missing } = fillTemplate(opener.body, values);
-    expect(missing).toEqual([]);
-    expect(text.length).toBeLessThanOrEqual(300);
+    for (const id of ["message_opener", "social_dm"]) {
+      const opener = DEFAULT_TEMPLATES.find((t) => t.id === id)!;
+      const { text, missing } = fillTemplate(opener.body, values);
+      expect(missing, id).toEqual([]);
+      expect(text.length, id).toBeLessThanOrEqual(300);
+    }
+  });
+
+  it("lets every direct message opt out", () => {
+    for (const t of DEFAULT_TEMPLATES.filter((x) => x.channel === "social")) expect(t.body).toContain("I won't message again");
   });
 });

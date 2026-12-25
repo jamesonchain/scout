@@ -10,6 +10,10 @@ describe("socialProfile", () => {
     ["https://twitter.com/smilestudio", { type: "x", url: "https://twitter.com/smilestudio" }],
     ["https://www.tiktok.com/@smilestudio", { type: "tiktok", url: "https://www.tiktok.com/@smilestudio" }],
     ["https://www.youtube.com/@smilestudio", { type: "youtube", url: "https://www.youtube.com/@smilestudio" }],
+    [
+      "https://www.facebook.com/p/Clarke-Kent-Plumbing-100063674103366/",
+      { type: "facebook", url: "https://www.facebook.com/p/Clarke-Kent-Plumbing-100063674103366" },
+    ],
   ])("reads %s", (link, profile) => {
     expect(socialProfile(link)).toEqual(profile);
   });

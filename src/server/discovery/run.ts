@@ -6,6 +6,7 @@ import { searches } from "@/db/schema/searches";
 import { capForDev } from "@/config/dev-cap";
 import { isOfflineE2e } from "@/lib/offline-e2e";
 import { fixtureDiscoveryServices } from "@/server/e2e/fixture-services";
+import { checkSearchContacts } from "@/server/enrichment/search-checks";
 import { failSearch, markSearchRunning, updateSearchProgress } from "@/server/searches/progress";
 import { DiscoveryError, MAX_RESULTS, type StepRunner, discoverBusinesses } from "./pipeline";
 import { liveDiscoveryServices, recordDiscoveryCost } from "./services";
@@ -84,6 +85,8 @@ export async function runSearch(
         rankOffset: search.resultCount,
       });
     });
+    // The results are showing by now; this fills in how to reach the new businesses that list nothing.
+    await checkSearchContacts(searchId, search.workspaceId, step);
   } catch (error) {
     if (error instanceof DiscoveryError) {
       await step("fail-search", () => failSearch(searchId, error.message));

@@ -4,10 +4,12 @@ import { db } from "@/db";
 import { businesses } from "@/db/schema";
 import type { ListingContacts } from "@/lib/contacts/build";
 import type { StepRunner } from "@/server/discovery/pipeline";
+import { refundUnreachableLeads } from "@/server/credits/unreachable";
 import { rescoreBusinessLeads } from "@/server/leads/rescore";
 import { getStorage } from "@/server/storage";
-import { ENRICH_TTL_MS, type EnrichDeps, enrichContacts } from "./enrich";
+import { ENRICH_TTL_MS } from "./enrich";
 import { saveBusinessContacts } from "./store";
+import { runContactWaterfall, type WaterfallDeps } from "./waterfall";
 
 const LISTING_NAMES: Record<string, string> = {
   context_dev: "Google Maps",
@@ -19,17 +21,28 @@ const LISTING_NAMES: Record<string, string> = {
 const decoder = new TextDecoder();
 
 /**
- * Finds and saves a business's public contacts after a scan, reading the
- * home page the scan already stored, then rescores its leads. Skipped when another workspace's run
- * found them in the last 14 days. Never fails the scan: contacts are extra.
+ * Finds and saves a business's public contacts with the contact waterfall
+ * (its listing and website, then its Maps listing and directory listings
+ * while nothing reachable is known), then rescores its leads. After a scan
+ * it reads the home page the scan stored; without one it downloads the home
+ * page itself, if there is a website. Skipped when any workspace's run
+ * looked in the last 14 days. Never fails the caller: contacts are extra.
  */
 export async function enrichBusiness(
   input: { businessId: string; homepage: { url: string; key: string | null } | null },
-  deps: Omit<EnrichDeps, "step"> & { step: StepRunner; now?: () => Date },
-): Promise<{ contacts: number } | null> {
+  deps: Omit<WaterfallDeps, "step" | "lookupMaps" | "searchDirectories"> &
+    Partial<Pick<WaterfallDeps, "lookupMaps" | "searchDirectories">> & { step: StepRunner; now?: () => Date },
+): Promise<{ contacts: number; reachable: boolean } | null> {
   const business = await deps.step("contacts-load", async () => {
     const [row] = await db
       .select({
+        name: businesses.name,
+        address: businesses.address,
+        city: businesses.city,
+        countryCode: businesses.countryCode,
+        latitude: businesses.latitude,
+        longitude: businesses.longitude,
+        website: businesses.website,
         domain: businesses.domain,
         phone: businesses.phone,
         email: businesses.email,
@@ -56,9 +69,27 @@ export async function enrichBusiness(
     socials: business.socials ?? [],
   };
 
-  const contacts = await enrichContacts({ siteDomain: business.domain, homepage, listing }, deps);
+  const { contacts, reachable } = await runContactWaterfall(
+    {
+      business: {
+        name: business.name,
+        address: business.address,
+        city: business.city,
+        countryCode: business.countryCode,
+        latitude: business.latitude,
+        longitude: business.longitude,
+        domain: business.domain,
+        website: business.website,
+        listing,
+      },
+      homepage,
+    },
+    { ...deps, lookupMaps: deps.lookupMaps ?? null, searchDirectories: deps.searchDirectories ?? null },
+  );
   await deps.step("contacts-save", () => saveBusinessContacts(input.businessId, contacts));
   // An email or phone changes how reachable the business is, which counts toward its leads' scores.
   await deps.step("contacts-rescore", async () => (await rescoreBusinessLeads([input.businessId])).size);
-  return { contacts: contacts.length };
+  // A lead that turns out to have no way in gets its credit back.
+  if (!reachable) await deps.step("contacts-refund", () => refundUnreachableLeads(input.businessId));
+  return { contacts: contacts.length, reachable };
 }

@@ -5,10 +5,12 @@ import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageTrail } from "@/components/navigation/page-trail";
 import { ActivityTimeline } from "@/components/leads/activity-timeline";
+import { AutoContactCheck } from "@/components/leads/auto-contact-check";
 import { AutoScan } from "@/components/leads/auto-scan";
 import { BrandKitPanel } from "@/components/leads/brand-kit-panel";
 import { ContactFoundBadge } from "@/components/leads/contact-found-badge";
 import { ContactsPanel } from "@/components/leads/contacts-panel";
+import { HowToReach } from "@/components/leads/how-to-reach";
 import { NoWebsiteBadge } from "@/components/leads/no-website-badge";
 import { NoWebsiteSummary } from "@/components/leads/no-website-summary";
 import { OpportunityBreakdown } from "@/components/leads/opportunity-breakdown";
@@ -35,6 +37,7 @@ import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { brandKitHasContent, needsBrandKit } from "@/lib/brand/freshness";
 import { collectContacts, type FoundContact } from "@/lib/leads/contacts";
 import { bestReach, NO_WEBSITE_NEED, opportunityParts } from "@/lib/leads/opportunity";
+import { reachChannels, reachStatus } from "@/lib/leads/reach";
 import { toInternational } from "@/lib/outreach/phone";
 import { env } from "@/env";
 import { getAi, isAiEnabled } from "@/server/ai";
@@ -88,9 +91,11 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     brand: brandKit ? { socials: brandKit.socials } : null,
     saved: lead.contacts,
   });
+  const reach = reachChannels(contacts, business.countryCode);
+  const reachState = reachStatus(reach, business.enrichedAt !== null);
   const recipient = contacts.find((c) => c.type === "email")?.value ?? null;
   // The same inputs the stored score uses, so the breakdown adds up to the table's number.
-  const reach = bestReach({
+  const bestChannel = bestReach({
     email: business.email,
     phone: business.phone,
     contacts: lead.contacts,
@@ -98,7 +103,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   });
   const siteNeed = !business.website ? NO_WEBSITE_NEED : completed ? scan.opportunityScore : null;
   const scoreParts =
-    siteNeed === null ? null : opportunityParts({ siteNeed, rating: business.rating, reviewCount: business.reviewCount, reach });
+    siteNeed === null ? null : opportunityParts({ siteNeed, rating: business.rating, reviewCount: business.reviewCount, reach: bestChannel });
   // wa.me numbers are always international; other phones may be written the local way.
   const international = (c: FoundContact) =>
     c.type === "whatsapp" ? toInternational(`+${c.value.replace(/\D/g, "")}`, null) : toInternational(c.value, business.countryCode);
@@ -134,7 +139,10 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         leadId={lead.lead.id}
         emails={emails}
         phones={phones}
+        socials={channels.socials}
+        visit={business.address ? { name: business.name, address: business.address } : null}
         locked={locked}
+        unreachable={reachState === "none"}
         blocked={blocked?.value ?? null}
         senderIncomplete={leadTemplates.senderIncomplete}
         reportPending={reportPending}
@@ -228,7 +236,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               ) : (
                 <NoWebsiteBadge />
               )}
-              {contacts.some((c) => c.type !== "address" && c.type !== "person") ? <ContactFoundBadge /> : null}
+              {reach.length > 0 ? <ContactFoundBadge /> : null}
               {[business.category, business.city].filter(Boolean).join(" · ") || null}
               {business.rating !== null ? (
                 <span className="inline-flex items-center gap-1">
@@ -249,6 +257,12 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
             ) : null
           }
         />
+        {/* A business with a website is looked up when it is scanned; one without is looked up now. */}
+        {reachState === "unchecked" && !business.website ? (
+          <AutoContactCheck leadId={lead.lead.id} />
+        ) : (
+          <HowToReach channels={reach} status={reachState} />
+        )}
       </div>
 
       <TemplateDraftsProvider
@@ -354,7 +368,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               <CardContent>
                 <OpportunityBreakdown
                   parts={scoreParts}
-                  reach={reach}
+                  reach={bestChannel}
                   hasWebsite={Boolean(business.website)}
                   rating={business.rating}
                   reviewCount={business.reviewCount}
@@ -415,7 +429,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               <CardTitle>Contacts found</CardTitle>
             </CardHeader>
             <CardContent>
-              <ContactsPanel contacts={contacts} countryCode={business.countryCode} />
+              <ContactsPanel contacts={contacts} countryCode={business.countryCode} businessName={business.name} />
             </CardContent>
           </Card>
           {brandKit && brandKitHasContent(brandKit) ? (

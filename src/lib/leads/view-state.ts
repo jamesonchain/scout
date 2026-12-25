@@ -67,6 +67,11 @@ export const leadsViewSchema = z.object({
   searchId: z.string().max(60).nullable().default(null),
   /** Show leads whose category doesn't fit their search's niche; hidden by default. */
   showOffNiche: z.boolean().default(false),
+  /**
+   * "Has a way to reach them", on by default: hides businesses Scout looked
+   * up and found no channel for. Ones it hasn't looked up yet stay, marked.
+   */
+  reachableOnly: z.boolean().default(true),
   sorting: z
     .array(z.object({ id: z.enum(LEAD_COLUMNS), desc: z.boolean() }))
     .max(3)
@@ -118,6 +123,7 @@ export function clearFilters(state: LeadsViewState): LeadsViewState {
     category: null,
     searchId: null,
     showOffNiche: false,
+    reachableOnly: true,
   };
 }
 
@@ -149,8 +155,15 @@ export function filterLeads(rows: LeadRow[], state: LeadsViewState): LeadRow[] {
     if (state.category !== null && row.category !== state.category) return false;
     if (state.searchId !== null && row.searchId !== state.searchId) return false;
     if (row.offNiche && !state.showOffNiche) return false;
+    if (state.reachableOnly && row.reachStatus === "none") return false;
     return true;
   });
+}
+
+/** How many leads the current filters would show but are hidden for having no way to reach them. */
+export function hiddenUnreachableCount(rows: LeadRow[], state: LeadsViewState): number {
+  if (!state.reachableOnly) return 0;
+  return filterLeads(rows, { ...state, reachableOnly: false }).filter((row) => row.reachStatus === "none").length;
 }
 
 /** How many leads the current filters would show but are hidden for being off niche. */
@@ -182,6 +195,7 @@ export function viewToSearchParams(state: LeadsViewState, viewId: string | null 
   if (state.category !== null) params.set("category", state.category);
   if (state.searchId !== null) params.set("search", state.searchId);
   if (state.showOffNiche) params.set("offniche", "1");
+  if (!state.reachableOnly) params.set("reach", "all");
   const sort = state.sorting.map((s) => `${s.id}.${s.desc ? "desc" : "asc"}`).join(",");
   if (sort !== DEFAULT_VIEW.sorting.map((s) => `${s.id}.${s.desc ? "desc" : "asc"}`).join(",")) params.set("sort", sort);
   const hidden = [...state.hidden].sort().join(",");
@@ -209,6 +223,7 @@ export function viewFromSearchParams(params: URLSearchParams): { state: LeadsVie
     category: params.get("category") ?? undefined,
     searchId: params.get("search") ?? undefined,
     showOffNiche: params.get("offniche") === "1" ? true : undefined,
+    reachableOnly: params.get("reach") === "all" ? false : undefined,
     sorting: sort
       ? sort
           .split(",")

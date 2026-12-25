@@ -7,8 +7,10 @@ import { members } from "@/db/schema/members";
 import { searchResults } from "@/db/schema/search-results";
 import { scans } from "@/db/schema/scans";
 import { searches } from "@/db/schema/searches";
+import { brandKits } from "@/db/schema/brand-kits";
 import type { SearchSnapshot } from "@/lib/search-progress";
 import { isRelevantToNiche } from "@/server/discovery/relevance";
+import { reachColumns, reachOf } from "@/server/leads/reach";
 
 /** One search, scoped to the workspace so ids from other workspaces 404. */
 export async function getSearch(workspaceId: string, searchId: string) {
@@ -77,16 +79,19 @@ export async function listSearchResults(workspaceId: string, searchId: string) {
       unlocked: isNotNull(leads.unlockedAt).mapWith(Boolean),
       scanId: scans.id,
       scanStatus: scans.status,
+      contact: reachColumns,
     })
     .from(searchResults)
     .innerJoin(leads, eq(leads.id, searchResults.leadId))
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
     .innerJoin(searches, eq(searches.id, searchResults.searchId))
     .leftJoin(scans, eq(scans.id, leads.latestScanId))
+    .leftJoin(brandKits, eq(brandKits.businessId, businesses.id))
     .where(and(eq(searchResults.searchId, searchId), eq(leads.workspaceId, workspaceId)))
     .orderBy(asc(searchResults.rank));
-  return rows.map(({ niche, categories, ...row }) => ({
+  return rows.map(({ niche, categories, contact, ...row }) => ({
     ...row,
+    ...reachOf(contact),
     offNiche: !isRelevantToNiche({ name: row.name, category: row.category, via: row.via, raw: { categories } }, niche),
   }));
 }

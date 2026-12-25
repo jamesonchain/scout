@@ -44,6 +44,8 @@ export function PurchaseWelcome({ welcome, credits, balance }: { welcome: PlanWe
             <PartyPopper className="size-6" aria-hidden="true" />
           </span>
           <p className="text-xs font-semibold uppercase tracking-wider text-brand-text">Payment confirmed</p>
+          {/* In the Christmas season only; the page script shows it before the first paint. */}
+          <p className="season-only -mt-1 text-sm font-medium text-festive">Merry Christmas, and thank you</p>
           <DialogTitle className="text-xl font-semibold tracking-tight text-balance">{welcome.title}</DialogTitle>
           <DialogDescription className="text-pretty">
             {welcome.intro} {n(credits)} lead credits just arrived, so you have <span className="num font-medium text-foreground">{n(balance)}</span> to use.

@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { seasonOnPage } from "@/lib/season";
 
 const COLORS = ["#F97316", "#FB923C", "#FDBA74", "#FAFAFA", "#A1A1AA"];
+/** In the Christmas season: Scout orange with Christmas red, pine green, gold and snow. */
+const CHRISTMAS_COLORS = ["#F97316", "#DC2626", "#15803D", "#FACC15", "#FAFAFA"];
 const PIECES = 48;
 
 /**
  * A short burst of confetti from the top of the screen, once, for a
  * purchase. Animates only transform and opacity with the Web Animations
  * API, never blocks clicks, and draws nothing when reduced motion is on.
+ * In the Christmas season it is a gentler burst in Christmas colors.
  */
 export function ConfettiBurst() {
   const root = useRef<HTMLDivElement>(null);
@@ -16,11 +20,14 @@ export function ConfettiBurst() {
   useEffect(() => {
     const host = root.current;
     if (!host || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const festive = seasonOnPage();
+    const colors = festive ? CHRISTMAS_COLORS : COLORS;
+    const pieces = festive ? 36 : PIECES;
     const animations: Animation[] = [];
-    for (let i = 0; i < PIECES; i++) {
+    for (let i = 0; i < pieces; i++) {
       const piece = document.createElement("span");
       const size = 6 + Math.random() * 6;
-      piece.style.cssText = `position:absolute;left:50%;top:18%;width:${size}px;height:${size * 0.45}px;border-radius:1px;background:${COLORS[i % COLORS.length]};opacity:0;will-change:transform,opacity;`;
+      piece.style.cssText = `position:absolute;left:50%;top:18%;width:${size}px;height:${size * 0.45}px;border-radius:1px;background:${colors[i % colors.length]};opacity:0;will-change:transform,opacity;`;
       host.appendChild(piece);
       const angle = (Math.random() - 0.5) * Math.PI * 0.9;
       const distance = 180 + Math.random() * 260;

@@ -1,11 +1,9 @@
 import "server-only";
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   brandKits,
-  businessContacts,
   businesses,
-  type ContactKind,
   leadEvents,
   leads,
   scans,
@@ -16,10 +14,7 @@ import {
 import type { LeadRow } from "@/lib/leads/types";
 import { isRelevantToNiche } from "@/server/discovery/relevance";
 import { listBusinessContacts } from "@/server/enrichment/store";
-
-/** Whether the lead's business has a saved contact of one of these kinds. */
-const hasContact = (kinds: ContactKind[]) =>
-  sql<boolean>`exists (select 1 from ${businessContacts} where ${businessContacts.businessId} = ${businesses.id} and ${inArray(businessContacts.kind, kinds)})`;
+import { reachColumns, reachOf } from "./reach";
 
 /** Most leads the table loads at once; filtering and sorting run in the browser. */
 export const LEADS_TABLE_LIMIT = 2_000;
@@ -43,10 +38,7 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
       distanceKm: searchResults.distanceKm,
       via: searchResults.via,
       categories: sql<unknown>`${businesses.raw} -> 'categories'`,
-      siteEmail: hasContact(["email"]),
-      sitePhone: hasContact(["phone", "whatsapp"]),
-      siteForm: hasContact(["form"]),
-      socials: businesses.socials,
+      contact: reachColumns,
       opportunityScore: leads.opportunityScore,
       scanStatus: scans.status,
       searchId: leads.searchId,
@@ -58,25 +50,31 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     .from(leads)
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
     .leftJoin(scans, eq(scans.id, leads.latestScanId))
+    .leftJoin(brandKits, eq(brandKits.businessId, businesses.id))
     .leftJoin(searches, eq(searches.id, leads.searchId))
     .leftJoin(searchResults, and(eq(searchResults.searchId, leads.searchId), eq(searchResults.leadId, leads.id)))
     .where(and(eq(leads.workspaceId, workspaceId), isNull(leads.archivedAt)))
     .orderBy(desc(leads.createdAt))
     .limit(LEADS_TABLE_LIMIT);
 
-  return rows.map(({ niche, location, via, categories, createdAt, unlockedAt, siteEmail, sitePhone, siteForm, socials, ...row }) => ({
+  return rows.map(({ niche, location, via, categories, createdAt, unlockedAt, contact, ...row }) => {
+    const { reach, reachStatus, hasSocial } = reachOf(contact);
+    return {
     ...row,
-    hasEmail: Boolean(row.email) || siteEmail,
-    hasPhone: Boolean(row.phone) || sitePhone,
-    hasSocial: (socials?.length ?? 0) > 0,
-    contactFound: Boolean(row.email || row.phone) || siteEmail || sitePhone || siteForm,
+    hasEmail: reach.includes("email"),
+    hasPhone: reach.includes("phone") || reach.includes("whatsapp"),
+    hasSocial,
+    contactFound: reach.length > 0,
+    reach,
+    reachStatus,
     searchLabel: niche && location ? `${niche} in ${location}` : null,
     createdAt: createdAt.toISOString(),
     unlocked: unlockedAt !== null,
     // Judged against the search that found the lead; added by hand or by OpenStreetMap tags, it always fits.
     offNiche:
       niche !== null && via !== null && !isRelevantToNiche({ name: row.name, category: row.category, via, raw: { categories } }, niche),
-  }));
+    };
+  });
 }
 
 /** Everything the lead profile shows, or null when the lead is not in this workspace. */

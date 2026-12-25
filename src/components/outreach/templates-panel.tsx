@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Lock, Mail, MessageCircle, Phone, RotateCcw, UserRound } from "lucide-react";
+import { Camera, Check, Copy, Lock, Mail, MessageCircle, MessagesSquare, Navigation, Phone, RotateCcw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -15,12 +15,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { routes } from "@/config/routes";
 import { TEMPLATE_CHANNELS, type TemplateChannel, type TemplateId } from "@/config/templates";
-import { telUrl, whatsappUrl } from "@/lib/outreach/links";
+import { directionsUrl, telUrl, whatsappUrl } from "@/lib/outreach/links";
 import { buildMailto } from "@/lib/outreach/mailto";
 import { cn } from "@/lib/utils";
 
 /** A phone number the lead can be reached on; international is null when Scout couldn't add a country code. */
 export type LeadPhone = { label: string; international: string | null };
+
+/** The business's own Instagram or Facebook page, to message it there. */
+export type LeadSocial = { network: "instagram" | "facebook"; url: string };
+
+const SOCIAL_BUTTONS = {
+  instagram: { label: "Message on Instagram", icon: Camera },
+  facebook: { label: "Message on Facebook", icon: MessagesSquare },
+} as const;
+
+/** Channels read aloud, not sent. */
+const SCRIPT_CHANNELS: TemplateChannel[] = ["call", "visit"];
+
+/** Channels with a character limit: chat apps cut or bury longer openers. */
+const SHORT_CHANNELS: TemplateChannel[] = ["message", "social"];
 
 /** What a blank detail means, in words, for the "left out" note. */
 const MISSING_WORDS: Record<string, string> = {
@@ -67,7 +81,10 @@ export function TemplatesPanel({
   leadId,
   emails,
   phones,
+  socials = [],
+  visit = null,
   locked,
+  unreachable = false,
   blocked,
   senderIncomplete,
   reportPending,
@@ -75,14 +92,21 @@ export function TemplatesPanel({
   leadId: string;
   emails: string[];
   phones: LeadPhone[];
+  socials?: LeadSocial[];
+  /** Where the business is, for directions and a walk in visit; null without an address. */
+  visit?: { name: string; address: string } | null;
   /** A business with no website that hasn't been unlocked with a credit yet. */
   locked: boolean;
+  /** Scout looked and found no way to reach the business, so unlocking it costs nothing. */
+  unreachable?: boolean;
   blocked: string | null;
   senderIncomplete: boolean;
   reportPending: boolean;
 }) {
   const drafts = useTemplateDrafts();
-  const [channel, setChannel] = useState<TemplateChannel>(emails.length > 0 || phones.length === 0 ? "email" : "message");
+  const [channel, setChannel] = useState<TemplateChannel>(
+    emails.length > 0 ? "email" : phones.length > 0 ? "message" : socials.length > 0 ? "social" : "email",
+  );
   const [to, setTo] = useState(emails[0] ?? "");
   const [phoneIndex, setPhoneIndex] = useState(0);
   const { copied, copy } = useCopied();
@@ -96,7 +120,7 @@ export function TemplatesPanel({
       </p>
     );
   }
-  if (locked) return <UnlockLead leadId={leadId} />;
+  if (locked) return <UnlockLead leadId={leadId} free={unreachable} />;
   if (!drafts) return null;
 
   const options = drafts.templates.filter((t) => t.channel === channel);
@@ -123,7 +147,7 @@ export function TemplatesPanel({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div role="group" aria-label="Channel" className="inline-flex w-fit rounded-md border p-0.5">
-          {(Object.keys(TEMPLATE_CHANNELS) as TemplateChannel[]).map((c) => (
+          {(Object.keys(TEMPLATE_CHANNELS) as TemplateChannel[]).filter((c) => (c === "social" ? socials.length > 0 : c === "visit" ? visit !== null : true)).map((c) => (
             <button
               key={c}
               type="button"
@@ -203,7 +227,7 @@ export function TemplatesPanel({
       ) : null}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
-          <Label htmlFor={`${ids}-body`}>{channel === "call" ? "Script" : "Message"}</Label>
+          <Label htmlFor={`${ids}-body`}>{SCRIPT_CHANNELS.includes(channel) ? "Script" : "Message"}</Label>
           {draft.edited ? (
             <Button type="button" variant="ghost" size="xs" onClick={() => drafts.discardEdits(selectedId)}>
               <RotateCcw aria-hidden="true" />
@@ -215,7 +239,7 @@ export function TemplatesPanel({
           id={`${ids}-body`}
           value={draft.body}
           onChange={(e) => drafts.edit(selectedId, { body: e.target.value })}
-          rows={channel === "message" ? 5 : 14}
+          rows={SHORT_CHANNELS.includes(channel) ? 5 : 14}
           aria-describedby={`${ids}-body-note`}
           className="text-sm leading-6"
         />
@@ -223,11 +247,11 @@ export function TemplatesPanel({
           <span>
             {missing.length > 0
               ? `Left out a paragraph that needs ${missing.join(" and ")}, which Scout doesn't have for this lead.`
-              : reportPending && channel !== "call"
+              : reportPending && !SCRIPT_CHANNELS.includes(channel)
                 ? "Creating the report link…"
                 : "Filled with this lead's details. Edit anything before you send."}
           </span>
-          {channel === "message" ? (
+          {SHORT_CHANNELS.includes(channel) ? (
             <span className={cn("num", draft.body.length > MESSAGE_LIMIT && "text-warning")}>
               {draft.body.length}/{MESSAGE_LIMIT}
             </span>
@@ -283,6 +307,46 @@ export function TemplatesPanel({
               {copied === "sms" ? "Copied" : "Copy SMS text"}
             </Button>
           </>
+        ) : channel === "social" ? (
+          <>
+            {socials.map((social) => {
+              const { label, icon: Icon } = SOCIAL_BUTTONS[social.network];
+              return (
+                <Button key={social.url} asChild>
+                  <a
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => {
+                      void copy(social.network, draft.body).then((ok) => ok && drafts.logUse(selectedId, social.network));
+                    }}
+                  >
+                    <Icon aria-hidden="true" />
+                    {label}
+                    <span className="sr-only"> (copies the message and opens the page in a new tab)</span>
+                  </a>
+                </Button>
+              );
+            })}
+            <Button variant="outline" onClick={() => void copy("dm", draft.body)}>
+              {copied === "dm" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "dm" ? "Copied" : "Copy message"}
+            </Button>
+          </>
+        ) : channel === "visit" && visit ? (
+          <>
+            <Button asChild>
+              <a href={directionsUrl(visit)} target="_blank" rel="noopener noreferrer">
+                <Navigation aria-hidden="true" />
+                Get directions
+                <span className="sr-only"> (opens Google Maps in a new tab)</span>
+              </a>
+            </Button>
+            <Button variant="outline" onClick={() => void copy("visit", draft.body)}>
+              {copied === "visit" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "visit" ? "Copied" : "Copy script"}
+            </Button>
+          </>
         ) : (
           <>
             {phones.map((p) => (
@@ -303,6 +367,10 @@ export function TemplatesPanel({
       <p className="text-xs text-muted-foreground">
         {channel === "call"
           ? "After the call, log how it went in the outreach log below."
+          : channel === "visit"
+            ? "After the visit, log how it went in the outreach log below."
+          : channel === "social"
+            ? "Instagram and Facebook don't let a message be typed in for you, so Scout copies it: open the chat on their page and paste it."
           : phones.length === 0 && channel === "message"
             ? "Scout found no phone number for this business, so copy the text and send it however you reach them."
             : channel === "message" && phone && !phone.international
@@ -318,8 +386,11 @@ export function TemplatesPanel({
   );
 }
 
-/** A business with no website has nothing to scan, so outreach is what unlocks it. */
-function UnlockLead({ leadId }: { leadId: string }) {
+/**
+ * A business with no website has nothing to scan, so outreach is what
+ * unlocks it. One Scout found no way to reach unlocks for free.
+ */
+function UnlockLead({ leadId, free }: { leadId: string; free: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [noCredits, setNoCredits] = useState(false);
@@ -330,8 +401,9 @@ function UnlockLead({ leadId }: { leadId: string }) {
         <div className="flex flex-col gap-1">
           <p className="text-sm font-medium">Unlock this lead to use templates</p>
           <p className="text-sm text-muted-foreground">
-            This business has no website, so there is nothing to scan. Unlocking it for outreach uses 1 credit, once; templates,
-            contacts and follow ups are free after that.
+            {free
+              ? "Scout found no email, phone or social page for this business, so unlocking it is free. You can still visit them in person."
+              : "This business has no website, so there is nothing to scan. Unlocking it for outreach uses 1 credit, once; templates, contacts and follow ups are free after that."}
           </p>
         </div>
       </div>
@@ -350,7 +422,7 @@ function UnlockLead({ leadId }: { leadId: string }) {
             })
           }
         >
-          {pending ? "Unlocking…" : "Unlock for 1 credit"}
+          {pending ? "Unlocking…" : free ? "Unlock at no cost" : "Unlock for 1 credit"}
         </Button>
         {noCredits ? (
           <Button variant="outline" asChild>

@@ -34,6 +34,10 @@ export default async function SearchesPage() {
         <EmptyState
           icon={Radar}
           title="No searches yet"
+          festive={{
+            title: "No searches yet this season",
+            description: "Run your first search to find local businesses by niche and city, and start the new year with leads.",
+          }}
           description="Searches find local businesses by niche and city. They show up here with their progress and results."
           action={
             <Button asChild variant="outline">

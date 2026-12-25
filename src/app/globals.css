@@ -45,6 +45,8 @@
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
   --color-danger-foreground: var(--danger-foreground);
+  --color-festive: var(--festive);
+  --color-festive-subtle: var(--festive-subtle);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -106,6 +108,9 @@
   --danger: oklch(0.505 0.213 27.518);
   --danger-subtle: oklch(0.971 0.013 17.38);
   --danger-foreground: oklch(0.985 0 0);
+  /* Christmas red, a quiet second accent in season only. AA as text on white. */
+  --festive: oklch(0.52 0.2 29);
+  --festive-subtle: oklch(0.97 0.014 20);
 
   --chart-1: oklch(0.705 0.213 47.604);
   --chart-2: oklch(0.552 0.016 285.938);
@@ -156,6 +161,9 @@
   --danger-subtle: oklch(0.74 0.165 22.216 / 12%);
   /* Dark text: white on the light dark-theme red is under 3:1. */
   --danger-foreground: oklch(0.141 0.005 285.823);
+  /* AA as text on the dark background and on its own tint. */
+  --festive: oklch(0.74 0.16 25);
+  --festive-subtle: oklch(0.74 0.16 25 / 12%);
 
   --chart-1: oklch(0.75 0.183 55.934);
   --chart-2: oklch(0.705 0.015 286.067);
@@ -231,6 +239,18 @@
 .faq-answer {
   min-height: 0;
   overflow: hidden;
+}
+
+/*
+ * Seasonal parts. The script at the top of <body> marks <html> with
+ * data-season in season, before the first paint: .season-only shows then,
+ * .season-off hides. Each keeps its own display, so nothing jumps.
+ */
+html:not([data-season="christmas"]) .season-only,
+html[data-season="christmas"] .season-off,
+html[data-season-banner="dismissed"] .season-banner,
+html[data-snow="off"] .season-snow {
+  display: none !important;
 }
 
 /* Respect users who ask for less motion. */

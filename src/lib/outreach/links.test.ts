@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatMessage, gmailComposeUrl, outlookComposeUrl, telUrl, whatsappChatUrl } from "./links";
+import { chatMessage, directionsUrl, gmailComposeUrl, outlookComposeUrl, telUrl, whatsappChatUrl } from "./links";
 
 const email = { to: "hello@acme.com", subject: "Your site on phones", body: "Hi there,\n\nLine one & two.\n\nErin" };
 
@@ -37,6 +37,14 @@ describe("chatMessage", () => {
   it("drops the email footer and opt out", () => {
     const body = "Hi there,\n\nYour site is slow.\n\nThanks,\nErin Lee\nPixel Studio\n12 Mill Lane\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.";
     expect(chatMessage(body, "Erin Lee")).toBe("Hi there,\n\nYour site is slow.\n\nThanks,\nErin Lee");
+  });
+});
+
+describe("directionsUrl", () => {
+  it("asks Google Maps for directions to the business by name and address", () => {
+    const url = new URL(directionsUrl({ name: "Hearth & Loaf", address: "12 King St, Manchester M2 4WU" }));
+    expect(url.origin + url.pathname).toBe("https://www.google.com/maps/dir/");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ api: "1", destination: "Hearth & Loaf, 12 King St, Manchester M2 4WU" });
   });
 });
 

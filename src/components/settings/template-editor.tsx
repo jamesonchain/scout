@@ -128,7 +128,7 @@ function TemplateForm({ template }: { template: WorkspaceTemplate }) {
 
         <FormField
           id={fieldId("body")}
-          label={template.channel === "call" ? "Script" : "Message"}
+          label={template.channel === "call" || template.channel === "visit" ? "Script" : "Message"}
           hint="Blank details are left out: a paragraph that needs a missing detail, like a scan issue, is skipped."
           error={errors.body}
         >
@@ -138,7 +138,7 @@ function TemplateForm({ template }: { template: WorkspaceTemplate }) {
             name="body"
             defaultValue={template.body}
             maxLength={TEMPLATE_LIMITS.body}
-            rows={template.channel === "message" ? 6 : 16}
+            rows={template.channel === "message" || template.channel === "social" ? 6 : 16}
             onFocus={() => (lastFocused.current = "body")}
             aria-invalid={errors.body ? true : undefined}
             aria-describedby={`${fieldId("body")}-hint ${fieldId("body")}-error`}

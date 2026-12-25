@@ -18,6 +18,7 @@ test.use({ storageState: STATE, permissions: ["clipboard-read", "clipboard-write
 
 let scannedLeadId = "";
 let noWebsiteLeadId = "";
+let unreachableLeadId = "";
 let workspaceId = "";
 
 test.beforeAll(async ({ browser }) => {
@@ -30,7 +31,7 @@ test.beforeAll(async ({ browser }) => {
   try {
     workspaceId = await workspaceIdFor(pool, user.id);
     const seeded = await seedCompletedSearchWithLeads(pool, workspaceId, user.id);
-    [scannedLeadId, noWebsiteLeadId] = seeded.leadIds;
+    [scannedLeadId, noWebsiteLeadId, unreachableLeadId] = seeded.leadIds;
     await pool.query(
       `update businesses set email = $2, phone = $3, country_code = 'GB', city = 'Portland'
        where id = (select business_id from leads where id = $1)`,
@@ -42,6 +43,12 @@ test.beforeAll(async ({ browser }) => {
       `update businesses set website = null, domain = null, phone = $2, country_code = 'GB', city = 'Portland'
        where id = (select business_id from leads where id = $1)`,
       [noWebsiteLeadId, PHONE],
+    );
+    // Looked up, and nothing found: no website, phone, email or social page.
+    await pool.query(
+      `update businesses set website = null, domain = null, enriched_at = now(), city = 'Portland'
+       where id = (select business_id from leads where id = $1)`,
+      [unreachableLeadId],
     );
   } finally {
     await pool.end();
@@ -134,6 +141,74 @@ test("a lead with no website is unlocked with one credit before templates", asyn
   } finally {
     await pool.end();
   }
+});
+
+test("a lead Scout can't reach unlocks without using a credit", async ({ page }) => {
+  const { pool } = createTestAuth();
+  try {
+    const before = await creditBalance(pool, workspaceId);
+    await page.goto(`/leads/${unreachableLeadId}`);
+    await expect(page.getByText("No contact found").first()).toBeVisible();
+    const panel = outreach(page);
+    await panel.getByRole("button", { name: "Unlock at no cost" }).click();
+    await expect(panel.getByRole("button", { name: "Unlock at no cost" })).toBeHidden();
+    expect(await creditBalance(pool, workspaceId)).toBe(before);
+    const { rows } = await pool.query(`select count(*)::int n from credit_ledger where lead_id = $1`, [unreachableLeadId]);
+    expect(rows[0].n).toBe(0);
+  } finally {
+    await pool.end();
+  }
+});
+
+test("a lead found only on Instagram gets a short direct message to paste there", async ({ page }) => {
+  const { pool } = createTestAuth();
+  const instagram = "https://www.instagram.com/hearthloafco/";
+  try {
+    await pool.query(
+      `update businesses set socials = $2::jsonb where id = (select business_id from leads where id = $1)`,
+      [unreachableLeadId, JSON.stringify([{ type: "instagram", url: instagram }])],
+    );
+    await page.goto(`/leads/${unreachableLeadId}`);
+    const panel = outreach(page);
+    await expect(panel.getByRole("button", { name: "Instagram or Facebook" })).toHaveAttribute("aria-pressed", "true");
+    await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Direct message · Recommended/);
+    const message = await panel.getByRole("textbox", { name: "Message" }).inputValue();
+    expect(message).toContain("Hearth Loaf Co");
+    expect(message.length).toBeLessThanOrEqual(300);
+    const button = panel.getByRole("link", { name: /Message on Instagram/ });
+    await expect(button).toHaveAttribute("href", instagram);
+    const popup = page.context().waitForEvent("page");
+    await button.click();
+    await (await popup).close();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(message);
+    await expect
+      .poll(async () => (await pool.query(`select channel from outreach_log where lead_id = $1`, [unreachableLeadId])).rows.map((r) => r.channel))
+      .toContain("instagram");
+  } finally {
+    await pool.end();
+  }
+});
+
+test("a lead with an address gets directions and a walk in script", async ({ page }) => {
+  const { pool } = createTestAuth();
+  try {
+    await pool.query(
+      `update businesses set address = '41 Alder St, Portland, OR 97204' where id = (select business_id from leads where id = $1)`,
+      [unreachableLeadId],
+    );
+  } finally {
+    await pool.end();
+  }
+  await page.goto(`/leads/${unreachableLeadId}`);
+  const panel = outreach(page);
+  await panel.getByRole("button", { name: "In person" }).click();
+  await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Walk in script · Recommended/);
+  await expect(panel.getByRole("textbox", { name: "Script" })).toHaveValue(/thirty seconds[\s\S]*If they ask how much it costs/);
+  const directions = panel.getByRole("link", { name: /Get directions/ });
+  const href = new URL((await directions.getAttribute("href"))!);
+  expect(href.searchParams.get("destination")).toBe("Hearth Loaf Co, 41 Alder St, Portland, OR 97204");
+  await panel.getByRole("button", { name: "Copy script" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Opening\nHi, is the owner or manager in\?/);
 });
 
 test("a template edited in settings is used on leads, and can be reset", async ({ page }) => {

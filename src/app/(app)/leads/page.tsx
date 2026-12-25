@@ -35,6 +35,10 @@ export default async function LeadsPage() {
         <EmptyState
           icon={Users}
           title="No leads yet"
+          festive={{
+            title: "Nothing under the tree yet",
+            description: "Run your first search. Every business it finds becomes a lead here.",
+          }}
           description="Run a search to find local businesses. Every business it finds becomes a lead here."
           action={
             <Button asChild variant="outline">

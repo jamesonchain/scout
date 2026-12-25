@@ -43,6 +43,10 @@ export default async function PipelinePage() {
         <EmptyState
           icon={Kanban}
           title="No deals yet"
+          festive={{
+            title: "Your pipeline's stocking is empty",
+            description: "Open a lead and add it here. Start 2027 with deals already moving.",
+          }}
           description="Open a lead and add it to the pipeline, or email it from Scout and it moves to Contacted for you."
           action={
             <Button asChild>

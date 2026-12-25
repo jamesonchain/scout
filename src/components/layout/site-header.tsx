@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/layout/container";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { SnowToggle } from "@/components/seasonal/snow-toggle";
 import { MobileNav } from "@/components/marketing/mobile-nav";
 import { NavLinks } from "@/components/marketing/nav-links";
 import { SiteAccount } from "@/components/marketing/site-account";
@@ -25,14 +26,15 @@ export function SiteHeader() {
             aria-label="Scout home"
             className="inline-flex min-h-11 min-w-11 items-center rounded-md md:min-h-0 md:min-w-0 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <Logo size={22} className="hidden sm:inline-block" />
-            <Logo variant="mark" size={30} className="sm:hidden" />
+            <Logo size={22} festive className="hidden sm:inline-block" />
+            <Logo variant="mark" size={30} festive className="sm:hidden" />
           </Link>
           <nav aria-label="Main" className="hidden md:block">
             <NavLinks links={MAIN_NAV} />
           </nav>
         </div>
         <div className="flex items-center gap-1">
+          <SnowToggle />
           <ThemeToggle />
           <SiteAccount variant="header" />
           <MobileNav links={MAIN_NAV} />

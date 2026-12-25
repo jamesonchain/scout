@@ -17,6 +17,7 @@ import {
   DEFAULT_VIEW,
   filterLeads,
   hiddenOffNicheCount,
+  hiddenUnreachableCount,
   type LeadColumnId,
   type LeadsViewState,
   type SavedLeadsView,
@@ -60,6 +61,8 @@ export function LeadsTable({
   const data = useMemo(() => filterLeads(rows, state), [rows, state]);
   const hiddenOffNiche = useMemo(() => hiddenOffNicheCount(rows, state), [rows, state]);
   const shownOffNiche = state.showOffNiche ? data.filter((r) => r.offNiche).length : 0;
+  const hiddenUnreachable = useMemo(() => hiddenUnreachableCount(rows, state), [rows, state]);
+  const shownUnreachable = state.reachableOnly ? 0 : data.filter((r) => r.reachStatus === "none").length;
   const categories = useMemo(
     () => [...new Set(rows.map((r) => r.category).filter((c): c is string => Boolean(c)))].sort(),
     [rows],
@@ -257,6 +260,27 @@ export function LeadsTable({
               className="font-medium text-foreground underline underline-offset-2 hover:text-brand focus-visible:outline-2 focus-visible:outline-ring"
             >
               {state.showOffNiche ? "Hide them" : "Show anyway"}
+            </button>
+          </p>
+        ) : null}
+        {hiddenUnreachable > 0 || (!state.reachableOnly && shownUnreachable > 0) ? (
+          <p>
+            {state.reachableOnly ? (
+              <>
+                Hidden <span className="tabular-nums">{hiddenUnreachable}</span>{" "}
+                {hiddenUnreachable === 1 ? "business" : "businesses"} with no way to reach them.{" "}
+              </>
+            ) : (
+              <>
+                Showing <span className="tabular-nums">{shownUnreachable}</span> with no way to reach them.{" "}
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => changeState({ ...state, reachableOnly: !state.reachableOnly })}
+              className="font-medium text-foreground underline underline-offset-2 hover:text-brand focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {state.reachableOnly ? "Show anyway" : "Hide them"}
             </button>
           </p>
         ) : null}

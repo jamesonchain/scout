@@ -6,7 +6,7 @@
  * one small offer and one easy question. First emails stay under 120 words.
  */
 
-export type TemplateChannel = "email" | "message" | "call";
+export type TemplateChannel = "email" | "message" | "social" | "call" | "visit";
 
 export const TEMPLATE_IDS = [
   "no_website",
@@ -18,7 +18,9 @@ export const TEMPLATE_IDS = [
   "breakup",
   "message_opener",
   "message_follow_up",
+  "social_dm",
   "call_script",
+  "walk_in",
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
@@ -38,7 +40,9 @@ export type OutreachTemplate = {
 export const TEMPLATE_CHANNELS: Record<TemplateChannel, string> = {
   email: "Email",
   message: "WhatsApp or SMS",
+  social: "Instagram or Facebook",
   call: "Call script",
+  visit: "In person",
 };
 
 /**
@@ -188,6 +192,15 @@ All the best to you and the team.`,
     followUpDays: null,
   },
   {
+    id: "social_dm",
+    channel: "social",
+    name: "Direct message",
+    description: "A first message on the business's Instagram or Facebook page, under 300 characters.",
+    subject: null,
+    body: `Hi {business}, I'm {sender_name} from {studio_name}. I found you looking for {niche} in {city}. {message_offer} Open to a chat? If not, I won't message again.`,
+    followUpDays: 3,
+  },
+  {
     id: "call_script",
     channel: "call",
     name: "Call script",
@@ -204,6 +217,25 @@ It depends on what you need. {price_sentence} I would send you a fixed quote fir
 
 If they say they are not interested
 No problem at all, thank you for your time. Would it be all right if I emailed you the free review anyway, in case it is useful later?`,
+    followUpDays: 2,
+  },
+  {
+    id: "walk_in",
+    channel: "visit",
+    name: "Walk in script",
+    description: "30 seconds at the counter: who you are, the offer and two common answers. Go when it's quiet.",
+    subject: null,
+    body: `Opening
+Hi, is the owner or manager in? I'm {sender_name}, I work with {niche} here in {city}. I won't keep you, it's thirty seconds.
+
+The offer
+{call_offer}
+
+If they ask how much it costs
+It depends on what you need. {price_sentence} I would send you a fixed quote first, so there are no surprises.
+
+If they say they are not interested
+No problem at all, thanks for your time. Can I leave my details in case it's useful later?`,
     followUpDays: 2,
   },
 ];

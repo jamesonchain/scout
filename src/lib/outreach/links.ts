@@ -48,3 +48,14 @@ export function telUrl(number: string): string {
   const trimmed = number.trim();
   return `tel:${trimmed.startsWith("+") ? "+" : ""}${trimmed.replace(/\D/g, "")}`;
 }
+
+/**
+ * Directions to the business in Google Maps, from wherever the person is:
+ * opens the Maps app on phones and the website elsewhere. Searches the
+ * name with the address, which lands on the business itself rather than
+ * the building.
+ */
+export function directionsUrl({ name, address }: { name: string; address: string }): string {
+  const destination = [name.trim(), address.trim()].filter(Boolean).join(", ");
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destination)}`;
+}

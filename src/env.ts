@@ -79,6 +79,8 @@ const envSchema = z.object({
   TURNSTILE_SECRET_KEY: optional(str()),
   NEXT_PUBLIC_POSTHOG_KEY: optional(str()),
   NEXT_PUBLIC_POSTHOG_HOST: optional(z.url()),
+  // Christmas theme: "auto" shows it Dec 20 to Jan 6 (Lagos time), "on" always, "off" never.
+  NEXT_PUBLIC_SEASONAL_THEME: optional(z.enum(["auto", "on", "off"])),
   SENTRY_DSN: optional(z.url()),
   SENTRY_AUTH_TOKEN: optional(str()),
   ADMIN_EMAILS: optional(str()),

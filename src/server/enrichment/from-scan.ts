@@ -7,6 +7,8 @@ import { getContextDev, recordContextDevCost } from "@/server/providers/context-
 import { fetchHtml } from "@/server/scan/checks/fetch-html";
 import { isPublicHost } from "@/server/scan/checks/public-host";
 import { scrapeHtmlOnly } from "@/server/scan/providers/context-dev";
+import { isOfflineE2e } from "@/lib/offline-e2e";
+import { contactLookups } from "./lookups";
 import { enrichBusiness } from "./run";
 
 /**
@@ -36,9 +38,43 @@ export async function enrichFromScan(
       step,
       fetchHtml: (url) => fetchHtml(url),
       scrapeHtml: contextDev ? (url) => scrapeHtmlOnly(contextDev, url) : null,
+      ...contactLookups(contextDev),
       isPublicHost: (host) => isPublicHost(host),
       onCost: (operation, credits) =>
         recordContextDevCost({ operation, credits, workspaceId: options.workspaceId, referenceType: "scan", referenceId: scanId }),
+    },
+  );
+}
+
+/**
+ * Runs the contact waterfall for a business no scan has read, such as one
+ * with no website: its listing, its home page if it has one, then its Maps
+ * listing and directory listings. Costs are recorded against the lead.
+ * Skipped inside enrichBusiness when contacts are fresh.
+ */
+export async function checkBusinessContacts(
+  businessId: string,
+  step: StepRunner,
+  options: { workspaceId?: string | null; leadId?: string } = {},
+): Promise<{ contacts: number; reachable: boolean } | null> {
+  // The offline e2e build makes no live calls.
+  if (isOfflineE2e()) return null;
+  const contextDev = getContextDev();
+  return enrichBusiness(
+    { businessId, homepage: null },
+    {
+      step,
+      fetchHtml: (url) => fetchHtml(url),
+      scrapeHtml: contextDev ? (url) => scrapeHtmlOnly(contextDev, url) : null,
+      ...contactLookups(contextDev),
+      isPublicHost: (host) => isPublicHost(host),
+      onCost: (operation, credits) =>
+        recordContextDevCost({
+          operation,
+          credits,
+          workspaceId: options.workspaceId,
+          ...(options.leadId ? { referenceType: "lead", referenceId: options.leadId } : {}),
+        }),
     },
   );
 }

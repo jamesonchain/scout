@@ -10,7 +10,7 @@ export function describeLeadEvent(type: LeadEventType, data: EventData): string 
     case "created":
       return "Found by a search";
     case "unlocked":
-      return "Unlocked for 1 credit";
+      return data?.free === true ? "Unlocked at no cost: Scout found no way to reach them" : "Unlocked for 1 credit";
     case "scanned": {
       const score = num(data?.opportunityScore);
       const cached = data?.cached === true;
@@ -37,5 +37,7 @@ export function describeLeadEvent(type: LeadEventType, data: EventData): string 
       return "Deal won";
     case "deal_lost":
       return "Deal lost";
+    case "credit_refunded":
+      return "1 credit refunded: Scout found no way to reach them";
   }
 }
