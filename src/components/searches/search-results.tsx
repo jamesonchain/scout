@@ -1,5 +1,6 @@
 import { ExternalLink, Star } from "lucide-react";
 import Link from "next/link";
+import { ReachIcons } from "@/components/leads/how-to-reach";
 import { NoWebsiteBadge } from "@/components/leads/no-website-badge";
 import { ScanStatusCell } from "@/components/scans/scan-status-cell";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +20,7 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
   return (
     <div className="overflow-hidden rounded-lg border">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[48rem] text-sm">
+        <table className="w-full min-w-[54rem] text-sm">
           <caption className="sr-only">Businesses found, nearest first</caption>
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
             <tr>
@@ -31,6 +32,9 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
               </th>
               <th scope="col" className="px-4 py-2.5 font-medium">
                 Category
+              </th>
+              <th scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">
+                How to reach
               </th>
               <th scope="col" className="px-4 py-2.5 text-right font-medium">
                 Rating
@@ -75,6 +79,9 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
                   />
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">{row.category ?? "—"}</td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <ReachIcons channels={row.reach} status={row.reachStatus} />
+                </td>
                 <td className="px-4 py-3 text-right whitespace-nowrap">
                   {row.rating !== null ? (
                     <span className="inline-flex items-center gap-1">

@@ -3,7 +3,6 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   brandKits,
-  businessContacts,
   businesses,
   leadEvents,
   leads,
@@ -12,24 +11,10 @@ import {
   searches,
   users,
 } from "@/db/schema";
-import { collectContacts, type SavedContact } from "@/lib/leads/contacts";
-import { reachChannels, reachStatus } from "@/lib/leads/reach";
 import type { LeadRow } from "@/lib/leads/types";
 import { isRelevantToNiche } from "@/server/discovery/relevance";
 import { listBusinessContacts } from "@/server/enrichment/store";
-
-/** The business's saved contacts, as the lead page reads them. */
-const savedContacts = sql<SavedContact[]>`(select coalesce(json_agg(json_build_object(
-  'kind', ${businessContacts.kind}, 'value', ${businessContacts.value}, 'label', ${businessContacts.label},
-  'source', ${businessContacts.source}, 'sourceUrl', ${businessContacts.sourceUrl},
-  'confidence', ${businessContacts.confidence}, 'emailKind', ${businessContacts.emailKind})), '[]'::json)
-  from ${businessContacts} where ${businessContacts.businessId} = ${businesses.id})`;
-
-/** The contact links the latest scan read from the home page, without the rest of its signals. */
-const siteLinks = sql<{ phoneLinks: string[] | null; emailLinks: string[] | null; socials: { type: string; url: string }[] | null } | null>`
-  case when ${scans.signals} -> 'html' is null or jsonb_typeof(${scans.signals} -> 'html') <> 'object' then null
-  else jsonb_build_object('phoneLinks', ${scans.signals} -> 'html' -> 'phoneLinks', 'emailLinks', ${scans.signals} -> 'html' -> 'emailLinks',
-    'socials', ${scans.signals} -> 'html' -> 'socials') end`;
+import { reachColumns, reachOf } from "./reach";
 
 /** Most leads the table loads at once; filtering and sorting run in the browser. */
 export const LEADS_TABLE_LIMIT = 2_000;
@@ -53,12 +38,7 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
       distanceKm: searchResults.distanceKm,
       via: searchResults.via,
       categories: sql<unknown>`${businesses.raw} -> 'categories'`,
-      address: businesses.address,
-      socials: businesses.socials,
-      enrichedAt: businesses.enrichedAt,
-      saved: savedContacts,
-      site: siteLinks,
-      brandSocials: brandKits.socials,
+      contact: reachColumns,
       opportunityScore: leads.opportunityScore,
       scanStatus: scans.status,
       searchId: leads.searchId,
@@ -77,23 +57,16 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     .orderBy(desc(leads.createdAt))
     .limit(LEADS_TABLE_LIMIT);
 
-  return rows.map(({ niche, location, via, categories, createdAt, unlockedAt, address, socials, enrichedAt, saved, site, brandSocials, ...row }) => {
-    // The same contacts, by the same rules, as the lead page: the badge and the table always agree.
-    const contacts = collectContacts({
-      business: { phone: row.phone, email: row.email, address, website: row.website, socials },
-      site: site ? { phoneLinks: site.phoneLinks ?? [], emailLinks: site.emailLinks ?? [], socials: site.socials ?? [] } : null,
-      brand: brandSocials ? { socials: brandSocials } : null,
-      saved,
-    });
-    const reach = reachChannels(contacts, row.countryCode);
+  return rows.map(({ niche, location, via, categories, createdAt, unlockedAt, contact, ...row }) => {
+    const { reach, reachStatus, hasSocial } = reachOf(contact);
     return {
     ...row,
     hasEmail: reach.includes("email"),
     hasPhone: reach.includes("phone") || reach.includes("whatsapp"),
-    hasSocial: contacts.some((c) => c.type === "social"),
+    hasSocial,
     contactFound: reach.length > 0,
     reach,
-    reachStatus: reachStatus(reach, enrichedAt !== null),
+    reachStatus,
     searchLabel: niche && location ? `${niche} in ${location}` : null,
     createdAt: createdAt.toISOString(),
     unlocked: unlockedAt !== null,

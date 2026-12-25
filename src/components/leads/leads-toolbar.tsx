@@ -99,6 +99,13 @@ export function LeadsToolbar({
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
           <DropdownMenuLabel>Contact</DropdownMenuLabel>
+          <DropdownMenuCheckboxItem
+            checked={state.reachableOnly}
+            onSelect={(e) => e.preventDefault()}
+            onCheckedChange={(checked) => set({ reachableOnly: checked === true })}
+          >
+            Has a way to reach them
+          </DropdownMenuCheckboxItem>
           {(Object.entries(CONTACT_FILTERS) as [ContactFilter, string][]).map(([kind, label]) => (
             <DropdownMenuCheckboxItem
               key={kind}
