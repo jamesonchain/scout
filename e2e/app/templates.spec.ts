@@ -134,9 +134,12 @@ test("a lead with no website is unlocked with one credit before templates", asyn
     // A phone and no email: messages first, offering a mock up instead of a report.
     await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Short opener · Recommended/);
     await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/free mock up of a website/);
-    await panel.getByRole("button", { name: "Email", exact: true }).click();
-    await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/No website · Recommended/);
-    await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/found your business with strong reviews, but no website/);
+    // No email: no Email tab, and a note naming the channel Scout found instead.
+    await expect(panel.getByText("No email found for this business. Message them on WhatsApp instead.")).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Email", exact: true })).toHaveCount(0);
+    await panel.getByRole("button", { name: "Call script" }).click();
+    await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Call script · Recommended/);
+    await expect(panel.getByRole("textbox", { name: "Script" })).toHaveValue(/doesn't have a website yet/);
     expect(await creditBalance(pool, workspaceId)).toBe(before - 1);
   } finally {
     await pool.end();
@@ -175,8 +178,9 @@ test("a lead found only on Instagram gets a short direct message to paste there"
     const message = await panel.getByRole("textbox", { name: "Message" }).inputValue();
     expect(message).toContain("Hearth Loaf Co");
     expect(message.length).toBeLessThanOrEqual(300);
+    await expect(panel.getByText("No email found for this business. Message them on Instagram instead.")).toBeVisible();
     const button = panel.getByRole("link", { name: /Message on Instagram/ });
-    await expect(button).toHaveAttribute("href", instagram);
+    await expect(button).toHaveAttribute("href", "https://ig.me/m/hearthloafco");
     const popup = page.context().waitForEvent("page");
     await button.click();
     await (await popup).close();

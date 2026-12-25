@@ -144,6 +144,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         emails={emails}
         phones={phones}
         socials={channels.socials}
+        forms={contacts.filter((c) => c.type === "form").map((c) => c.value)}
         visit={business.address ? { name: business.name, address: business.address } : null}
         locked={locked}
         unreachable={reachState === "none"}

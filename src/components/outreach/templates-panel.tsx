@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Check, Copy, Lock, Mail, MessageCircle, MessagesSquare, Navigation, Phone, RotateCcw, UserRound } from "lucide-react";
+import { Camera, Check, Copy, FileText, Info, Lock, Mail, MessageCircle, MessagesSquare, Navigation, Phone, RotateCcw, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
@@ -15,7 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { routes } from "@/config/routes";
 import { TEMPLATE_CHANNELS, type TemplateChannel, type TemplateId } from "@/config/templates";
-import { directionsUrl, telUrl, whatsappUrl } from "@/lib/outreach/links";
+import { availableChannels, bestChannel, noEmailNote } from "@/lib/outreach/channels";
+import { directionsUrl, socialMessageUrl, telUrl, whatsappUrl } from "@/lib/outreach/links";
 import { buildMailto } from "@/lib/outreach/mailto";
 import { cn } from "@/lib/utils";
 
@@ -72,16 +73,19 @@ function useCopied() {
 }
 
 /**
- * The lead's outreach, written from Scout's templates: pick a channel and a
+ * The lead's outreach, written from Scout's templates. Only the channels
+ * Scout found are offered, and it opens on the best one: email, WhatsApp, a
+ * call, an Instagram or Facebook message, the contact form, a visit. Pick a
  * template (the one that fits this lead is marked), edit the filled text,
- * then open it in an email app or WhatsApp, or copy it. Each send is logged
- * with a suggested follow up. Scout never sends anything itself.
+ * then open it in the right app, or copy it. Each send is logged with a
+ * suggested follow up. Scout never sends anything itself.
  */
 export function TemplatesPanel({
   leadId,
   emails,
   phones,
   socials = [],
+  forms = [],
   visit = null,
   locked,
   unreachable = false,
@@ -93,6 +97,8 @@ export function TemplatesPanel({
   emails: string[];
   phones: LeadPhone[];
   socials?: LeadSocial[];
+  /** The business's own contact form pages. */
+  forms?: string[];
   /** Where the business is, for directions and a walk in visit; null without an address. */
   visit?: { name: string; address: string } | null;
   /** A business with no website that hasn't been unlocked with a credit yet. */
@@ -104,9 +110,11 @@ export function TemplatesPanel({
   reportPending: boolean;
 }) {
   const drafts = useTemplateDrafts();
-  const [channel, setChannel] = useState<TemplateChannel>(
-    emails.length > 0 ? "email" : phones.length > 0 ? "message" : socials.length > 0 ? "social" : "email",
-  );
+  const facts = { emails: emails.length, phones, socials, forms: forms.length, hasAddress: visit !== null };
+  const available = availableChannels(facts);
+  const best = bestChannel(facts);
+  const note = noEmailNote(facts);
+  const [picked, setChannel] = useState<TemplateChannel | null>(best);
   const [to, setTo] = useState(emails[0] ?? "");
   const [phoneIndex, setPhoneIndex] = useState(0);
   const { copied, copy } = useCopied();
@@ -122,6 +130,14 @@ export function TemplatesPanel({
   }
   if (locked) return <UnlockLead leadId={leadId} free={unreachable} />;
   if (!drafts) return null;
+  const channel = picked && available.includes(picked) ? picked : best;
+  if (!channel) {
+    return (
+      <p role="status" className="rounded-lg border px-4 py-6 text-sm text-muted-foreground">
+        Scout found no email, phone, social page, contact form or address for this business, so there is nothing to send yet.
+      </p>
+    );
+  }
 
   const options = drafts.templates.filter((t) => t.channel === channel);
   const selectedId = drafts.selected[channel];
@@ -145,9 +161,16 @@ export function TemplatesPanel({
         </p>
       ) : null}
 
+      {note ? (
+        <p className="flex items-start gap-2 text-sm text-muted-foreground">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          {note}
+        </p>
+      ) : null}
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div role="group" aria-label="Channel" className="inline-flex w-fit rounded-md border p-0.5">
-          {(Object.keys(TEMPLATE_CHANNELS) as TemplateChannel[]).filter((c) => (c === "social" ? socials.length > 0 : c === "visit" ? visit !== null : true)).map((c) => (
+          {available.map((c) => (
             <button
               key={c}
               type="button"
@@ -314,7 +337,7 @@ export function TemplatesPanel({
               return (
                 <Button key={social.url} asChild>
                   <a
-                    href={social.url}
+                    href={socialMessageUrl(social.network, social.url)}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => {
@@ -323,7 +346,7 @@ export function TemplatesPanel({
                   >
                     <Icon aria-hidden="true" />
                     {label}
-                    <span className="sr-only"> (copies the message and opens the page in a new tab)</span>
+                    <span className="sr-only"> (copies the message and opens the chat in a new tab)</span>
                   </a>
                 </Button>
               );
@@ -331,6 +354,29 @@ export function TemplatesPanel({
             <Button variant="outline" onClick={() => void copy("dm", draft.body)}>
               {copied === "dm" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
               {copied === "dm" ? "Copied" : "Copy message"}
+            </Button>
+          </>
+        ) : channel === "form" ? (
+          <>
+            {forms.map((form) => (
+              <Button key={form} asChild>
+                <a
+                  href={form}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    void copy("form", draft.body).then((ok) => ok && drafts.logUse(selectedId, "form"));
+                  }}
+                >
+                  <FileText aria-hidden="true" />
+                  Open contact form
+                  <span className="sr-only"> (copies the message and opens their form in a new tab)</span>
+                </a>
+              </Button>
+            ))}
+            <Button variant="outline" onClick={() => void copy("form-copy", draft.body)}>
+              {copied === "form-copy" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "form-copy" ? "Copied" : "Copy message"}
             </Button>
           </>
         ) : channel === "visit" && visit ? (
@@ -370,7 +416,9 @@ export function TemplatesPanel({
           : channel === "visit"
             ? "After the visit, log how it went in the outreach log below."
           : channel === "social"
-            ? "Instagram and Facebook don't let a message be typed in for you, so Scout copies it: open the chat on their page and paste it."
+            ? "Instagram and Facebook don't let a message be typed in for you, so Scout copies it and opens the chat: paste it and send."
+            : channel === "form"
+              ? "A website form can't be filled in from here, so Scout copies the message and opens the form: paste it and send."
           : phones.length === 0 && channel === "message"
             ? "Scout found no phone number for this business, so copy the text and send it however you reach them."
             : channel === "message" && phone && !phone.international
