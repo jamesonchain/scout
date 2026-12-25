@@ -2,6 +2,7 @@ import "server-only";
 import { eq, inArray, sql } from "drizzle-orm";
 import { db, type Database, type Transaction } from "@/db";
 import { brandKits, businessContacts, businesses, leads, scans } from "@/db/schema";
+import { contactsChecked } from "@/lib/contacts/freshness";
 import { collectContacts, type SavedContact } from "@/lib/leads/contacts";
 import { type ReachChannel, reachChannels, type ReachStatus, reachStatus } from "@/lib/leads/reach";
 
@@ -63,7 +64,12 @@ export function reachOf(input: ReachInput): { reach: ReachChannel[]; reachStatus
     saved: input.saved,
   });
   const reach = reachChannels(contacts, input.countryCode);
-  return { reach, reachStatus: reachStatus(reach, input.enrichedAt !== null), hasSocial: contacts.some((c) => c.type === "social") };
+  const direct = reach.some((c) => c === "email" || c === "phone" || c === "whatsapp");
+  return {
+    reach,
+    reachStatus: reachStatus(reach, contactsChecked(input.enrichedAt, direct)),
+    hasSocial: contacts.some((c) => c.type === "social"),
+  };
 }
 
 /**

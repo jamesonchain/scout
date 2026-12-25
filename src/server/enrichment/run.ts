@@ -1,14 +1,14 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { businesses } from "@/db/schema";
+import { businessContacts, businesses } from "@/db/schema";
+import { contactsChecked } from "@/lib/contacts/freshness";
 import type { ListingContacts } from "@/lib/contacts/build";
 import type { StepRunner } from "@/server/discovery/pipeline";
 import { refundUnreachableLeads } from "@/server/credits/unreachable";
 import { rescoreBusinessLeads } from "@/server/leads/rescore";
 import { getStorage } from "@/server/storage";
-import { ENRICH_TTL_MS } from "./enrich";
 import { saveBusinessContacts } from "./store";
 import { hasDirectContact, runContactWaterfall, type WaterfallDeps, type WaterfallStep } from "./waterfall";
 
@@ -34,8 +34,8 @@ function reportLookupError(businessId: string) {
  * (its listing and website, then its Maps listing and directory listings
  * while nothing reachable is known), then rescores its leads. After a scan
  * it reads the home page the scan stored; without one it downloads the home
- * page itself, if there is a website. Skipped when any workspace's run
- * looked in the last 14 days. Never fails the caller: contacts are extra.
+ * page itself, if there is a website. Skipped while the last search still
+ * stands (see contactsChecked). Never fails the caller: contacts are extra.
  */
 export async function enrichBusiness(
   input: { businessId: string; homepage: { url: string; key: string | null } | null },
@@ -58,6 +58,8 @@ export async function enrichBusiness(
         socials: businesses.socials,
         source: businesses.source,
         enrichedAt: businesses.enrichedAt,
+        savedDirect: sql<boolean>`exists (select 1 from ${businessContacts} where ${businessContacts.businessId} = ${businesses.id}
+          and ${businessContacts.kind} in ('email', 'phone', 'whatsapp'))`,
       })
       .from(businesses)
       .where(eq(businesses.id, input.businessId))
@@ -66,7 +68,8 @@ export async function enrichBusiness(
   });
   if (!business) return null;
   const now = deps.now?.() ?? new Date();
-  if (business.enrichedAt && now.getTime() - new Date(business.enrichedAt).getTime() < ENRICH_TTL_MS) return null;
+  // Fresh results are shared for 14 days; one with no email or phone is looked at again after 3.
+  if (contactsChecked(business.enrichedAt, Boolean(business.phone || business.email || business.savedDirect), now)) return null;
 
   // Read outside a step: page HTML is too large to keep in the job's step history.
   const stored = input.homepage?.key ? await getStorage().get(input.homepage.key).catch(() => null) : null;

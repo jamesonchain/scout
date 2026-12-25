@@ -1,12 +1,13 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
-import { businesses, leads } from "@/db/schema";
+import { businessContacts, businesses, leads } from "@/db/schema";
 import { routes } from "@/config/routes";
 import { TEMPLATE_IDS } from "@/config/templates";
+import { contactsChecked } from "@/lib/contacts/freshness";
 import { TEMPLATE_ACTIONS, type TemplateAction } from "@/lib/templates/usage";
 import { unlockLeads } from "@/server/credits/ledger";
 import { inlineSteps } from "@/server/discovery/run";
@@ -51,13 +52,18 @@ export async function unlockLeadAction(leadId: string): Promise<UnlockLeadAction
   if (!id.success) return { ok: false, error: "This lead no longer exists." };
   const { user, workspace } = await requireWorkspace();
   const [lead] = await db
-    .select({ businessId: leads.businessId, enrichedAt: businesses.enrichedAt })
+    .select({
+      businessId: leads.businessId,
+      enrichedAt: businesses.enrichedAt,
+      direct: sql<boolean>`${businesses.phone} is not null or ${businesses.email} is not null or exists (select 1 from ${businessContacts}
+        where ${businessContacts.businessId} = ${businesses.id} and ${businessContacts.kind} in ('email', 'phone', 'whatsapp'))`,
+    })
     .from(leads)
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
     .where(and(eq(leads.id, id.data), eq(leads.workspaceId, workspace.id)))
     .limit(1);
   if (!lead) return { ok: false, error: "This lead no longer exists." };
-  if (!lead.enrichedAt) await checkBusinessContacts(lead.businessId, inlineSteps, { workspaceId: workspace.id, leadId: id.data });
+  if (!contactsChecked(lead.enrichedAt, lead.direct)) await checkBusinessContacts(lead.businessId, inlineSteps, { workspaceId: workspace.id, leadId: id.data });
   const result = await unlockLeads({ workspaceId: workspace.id, leadIds: [id.data], actorId: user.id });
   if (!result.ok) return { ok: false, error: "You're out of credits. Buy more to unlock this lead.", noCredits: true };
   revalidatePath(routes.lead(id.data));

@@ -1,8 +1,9 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { businesses, leads, searchResults } from "@/db/schema";
+import { businessContacts, businesses, leads, searchResults } from "@/db/schema";
+import { CONTACT_RULES_AT, NO_DIRECT_CONTACT_TTL_MS } from "@/lib/contacts/freshness";
 import { capForDev } from "@/config/dev-cap";
 import type { StepRunner } from "@/server/discovery/pipeline";
 import { checkBusinessContacts } from "./from-scan";
@@ -23,6 +24,8 @@ export const CONTACT_CHECKS_PER_SEARCH = 25;
  * Never fails the search.
  */
 export async function checkSearchContacts(searchId: string, workspaceId: string, step: StepRunner): Promise<number> {
+  // An earlier search that found no email or phone counts as not looked at once it is stale.
+  const staleBefore = new Date(Math.max(CONTACT_RULES_AT, Date.now() - NO_DIRECT_CONTACT_TTL_MS));
   const picked = await step("contacts-pick", () =>
     db
       .select({ businessId: businesses.id, leadId: leads.id })
@@ -33,9 +36,11 @@ export async function checkSearchContacts(searchId: string, workspaceId: string,
         and(
           eq(searchResults.searchId, searchId),
           isNull(businesses.website),
-          isNull(businesses.enrichedAt),
+          or(isNull(businesses.enrichedAt), lt(businesses.enrichedAt, staleBefore)),
           isNull(businesses.phone),
           isNull(businesses.email),
+          sql`not exists (select 1 from ${businessContacts} where ${businessContacts.businessId} = ${businesses.id}
+            and ${businessContacts.kind} in ('email', 'phone', 'whatsapp'))`,
           sql`coalesce(jsonb_array_length(${businesses.socials}), 0) = 0`,
         ),
       )

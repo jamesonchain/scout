@@ -35,6 +35,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { routes } from "@/config/routes";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { brandKitHasContent, needsBrandKit } from "@/lib/brand/freshness";
+import { contactsChecked } from "@/lib/contacts/freshness";
 import { collectContacts, type FoundContact } from "@/lib/leads/contacts";
 import { bestReach, NO_WEBSITE_NEED, opportunityParts } from "@/lib/leads/opportunity";
 import { reachChannels, reachStatus } from "@/lib/leads/reach";
@@ -92,7 +93,10 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     saved: lead.contacts,
   });
   const reach = reachChannels(contacts, business.countryCode);
-  const reachState = reachStatus(reach, business.enrichedAt !== null);
+  const reachState = reachStatus(
+    reach,
+    contactsChecked(business.enrichedAt, reach.some((c) => c === "email" || c === "phone" || c === "whatsapp"), now),
+  );
   const recipient = contacts.find((c) => c.type === "email")?.value ?? null;
   // The same inputs the stored score uses, so the breakdown adds up to the table's number.
   const bestChannel = bestReach({
