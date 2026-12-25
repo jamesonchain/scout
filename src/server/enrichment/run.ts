@@ -68,8 +68,10 @@ export async function enrichBusiness(
   });
   if (!business) return null;
   const now = deps.now?.() ?? new Date();
-  // Fresh results are shared for 14 days; one with no email or phone is looked at again after 3.
-  if (contactsChecked(business.enrichedAt, Boolean(business.phone || business.email || business.savedDirect), now)) return null;
+  // Fresh results are shared for 14 days; one with no email or phone is looked at again after 3, or
+  // straight away when a scan brings the rendered home page, which may show what a plain download missed.
+  const hasDirect = Boolean(business.phone || business.email || business.savedDirect);
+  if (contactsChecked(business.enrichedAt, hasDirect, now) && (hasDirect || !input.homepage?.key)) return null;
 
   // Read outside a step: page HTML is too large to keep in the job's step history.
   const stored = input.homepage?.key ? await getStorage().get(input.homepage.key).catch(() => null) : null;
