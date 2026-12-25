@@ -9,11 +9,15 @@ export const SNOW_EVENT = "scout:snow";
 
 type Flake = { x: number; y: number; r: number; speed: number; drift: number; phase: number };
 
-/** Few, slow flakes, drawn at most 30 times a second: a light touch that costs well under 2% CPU. */
-const FLAKES_PER_100K_PX = 4;
+/**
+ * Few, slow flakes, drawn 15 times a second at half resolution (soft dots
+ * need no more): a light touch that keeps the main thread under 2% busy.
+ */
+const SCALE = 0.5;
+const FLAKES_PER_100K_PX = 3;
 const MIN_FLAKES = 10;
-const MAX_FLAKES = 60;
-const FRAME_MS = 1000 / 30;
+const MAX_FLAKES = 40;
+const FRAME_MS = 1000 / 15;
 
 function snowAllowed(): boolean {
   if (!seasonOnPage()) return false;
@@ -51,17 +55,17 @@ export function Snowfall({ className }: { className?: string }) {
       color = getComputedStyle(canvas).color;
     };
     const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      // Half resolution: a quarter of the pixels to paint, and soft dots look the same scaled up.
+      canvas.width = Math.ceil(width * SCALE);
+      canvas.height = Math.ceil(height * SCALE);
+      context.setTransform(SCALE, 0, 0, SCALE, 0, 0);
       const count = Math.min(MAX_FLAKES, Math.max(MIN_FLAKES, Math.round(((width * height) / 100_000) * FLAKES_PER_100K_PX)));
       flakes = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        r: 1 + Math.random() * 1.8,
+        r: 1.4 + Math.random() * 1.6,
         speed: 12 + Math.random() * 18,
         drift: 6 + Math.random() * 10,
         phase: Math.random() * Math.PI * 2,
