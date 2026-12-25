@@ -52,6 +52,11 @@ export default function CreditsArticle() {
         When you scan several leads at once, Scout checks your balance first. If you do not have enough credits for
         all of them, nothing is charged and you are asked to top up.
       </p>
+      <p>
+        A lead Scout finds no way to reach (no email, phone, WhatsApp, social page or contact form, after checking its
+        listing, website, Google Maps listing and public directories) never uses a credit. If it was already charged, for
+        example by a scan before its contacts were checked, the credit comes back on its own.
+      </p>
 
       <h2 id="getting-credits">Where credits come from</h2>
       <ul>
