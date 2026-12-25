@@ -69,6 +69,7 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
                   ) : (
                     <NoWebsiteBadge className="mt-0.5" />
                   )}
+                  {row.chain ? <p className="text-xs text-muted-foreground">{row.chain} branch, unlocks free</p> : null}
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">
                   <ScanStatusCell

@@ -31,6 +31,8 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
   const { id } = await params;
   const query = await searchParams;
   const showOffNiche = query.offniche === "1";
+  // Chains and franchises have their own marketing teams: hidden unless asked for.
+  const showChains = query.chains === "show";
   // "Has a way to reach them" is on unless the URL asks for every result.
   const reachableOnly = query.reach !== "all";
   const { workspace } = await requireWorkspace();
@@ -44,13 +46,16 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
   const allResults = search.status === "completed" ? await listSearchResults(workspace.id, search.id) : [];
   // Listings under another trade are kept but hidden until asked for.
   const inNiche = showOffNiche ? allResults : allResults.filter((r) => !r.offNiche);
-  const results = reachableOnly ? inNiche.filter((r) => r.reachStatus !== "none") : inNiche;
+  const independent = showChains ? inNiche : inNiche.filter((r) => !r.chain);
+  const results = reachableOnly ? independent.filter((r) => r.reachStatus !== "none") : independent;
   const offNiche = allResults.length - allResults.filter((r) => !r.offNiche).length;
-  const unreachable = inNiche.filter((r) => r.reachStatus === "none").length;
-  const resultsHref = (next: { offniche: boolean; reachAll: boolean }) => {
+  const chains = inNiche.filter((r) => r.chain).length;
+  const unreachable = independent.filter((r) => r.reachStatus === "none").length;
+  const resultsHref = (next: { offniche: boolean; reachAll: boolean; chains: boolean }) => {
     const params = new URLSearchParams();
     if (next.offniche) params.set("offniche", "1");
     if (next.reachAll) params.set("reach", "all");
+    if (next.chains) params.set("chains", "show");
     const q = params.toString();
     return q ? `${routes.search(id)}?${q}` : routes.search(id);
   };
@@ -126,12 +131,21 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
           icon={Radar}
           title="No businesses found"
           description={
-            offNiche > 0
-              ? `Nothing in this niche turned up here, only ${offNiche} ${offNiche === 1 ? "business" : "businesses"} listed under another trade.`
-              : "Nothing in this niche turned up here. Try the whole area, a nearby city or a broader niche."
+            chains > 0 && !showChains
+              ? `Only ${chains} ${chains === 1 ? "chain or franchise branch" : "chain and franchise branches"} turned up here. They have their own marketing teams, so Scout hides them.`
+              : offNiche > 0
+                ? `Nothing in this niche turned up here, only ${offNiche} ${offNiche === 1 ? "business" : "businesses"} listed under another trade.`
+                : "Nothing in this niche turned up here. Try the whole area, a nearby city or a broader niche."
           }
           action={
             <div className="flex flex-wrap justify-center gap-2">
+              {chains > 0 && !showChains ? (
+                <Button asChild variant="outline">
+                  <Link href={resultsHref({ offniche: showOffNiche, reachAll: !reachableOnly, chains: true })} scroll={false}>
+                    Show chains
+                  </Link>
+                </Button>
+              ) : null}
               {offNiche > 0 ? (
                 <Button asChild variant="outline">
                   <Link href={`${routes.search(search.id)}?offniche=1`} scroll={false}>
@@ -179,11 +193,34 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
                 </>
               )}
               <Link
-                href={resultsHref({ offniche: !showOffNiche, reachAll: !reachableOnly })}
+                href={resultsHref({ offniche: !showOffNiche, reachAll: !reachableOnly, chains: showChains })}
                 scroll={false}
                 className="font-medium text-foreground underline underline-offset-2 hover:text-brand"
               >
                 {showOffNiche ? "Hide them" : "Show anyway"}
+              </Link>
+            </p>
+          ) : null}
+          {chains > 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {showChains ? (
+                <>
+                  Showing <span className="tabular-nums">{chains}</span> chain{" "}
+                  {chains === 1 ? "branch" : "branches"}.{" "}
+                </>
+              ) : (
+                <>
+                  Hidden <span className="tabular-nums">{chains}</span>{" "}
+                  {chains === 1 ? "chain or franchise branch" : "chain and franchise branches"}, which have their own
+                  marketing teams.{" "}
+                </>
+              )}
+              <Link
+                href={resultsHref({ offniche: showOffNiche, reachAll: !reachableOnly, chains: !showChains })}
+                scroll={false}
+                className="font-medium text-foreground underline underline-offset-2 hover:text-brand"
+              >
+                {showChains ? "Hide them" : "Show chains"}
               </Link>
             </p>
           ) : null}
@@ -200,7 +237,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
                 </>
               )}
               <Link
-                href={resultsHref({ offniche: showOffNiche, reachAll: reachableOnly })}
+                href={resultsHref({ offniche: showOffNiche, reachAll: reachableOnly, chains: showChains })}
                 scroll={false}
                 className="font-medium text-foreground underline underline-offset-2 hover:text-brand"
               >
