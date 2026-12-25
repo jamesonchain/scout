@@ -1,0 +1,84 @@
+{
+  "results": [
+    {
+      "place_id": "ChIJ3X4MHb_1OxAR4zGhA88TOlQ",
+      "name": "Kentucky Fried Chicken",
+      "rating": 4.2,
+      "number_of_reviews": 946,
+      "website": null,
+      "google_maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ3X4MHb_1OxAR4zGhA88TOlQ",
+      "about": "[{\"id\":\"accessibility\",\"name\":\"Accessibility\",\"options\":[{\"name\":\"Wheelchair accessible entrance\",\"enabled\":true},{\"name\":\"Wheelchair accessible parking lot\",\"enabled\":true},{\"name\":\"Wheelchair accessible restroom\",\"enabled\":true}]}]",
+      "cid": "6069185227675218403",
+      "google_category": [
+        "Fast food restaurant",
+        "Restaurant"
+      ],
+      "google_description": "Restaurant chain known for its buckets of fried chicken, plus combo meals & sides.",
+      "google_hours": [
+        {
+          "day": "Friday",
+          "times": [
+            "10 AM–10 PM"
+          ]
+        },
+        {
+          "day": "Saturday",
+          "times": [
+            "10 AM–10 PM"
+          ]
+        },
+        {
+          "day": "Sunday",
+          "times": [
+            "10 AM–10 PM"
+          ]
+        },
+        {
+          "day": "Monday",
+          "times": [
+            "9 AM–9 PM"
+          ]
+        },
+        {
+          "day": "Tuesday",
+          "times": [
+            "9 AM–9 PM"
+          ]
+        },
+        {
+          "day": "Wednesday",
+          "times": [
+            "9 AM–9 PM"
+          ]
+        },
+        {
+          "day": "Thursday",
+          "times": [
+            "9 AM–9 PM"
+          ]
+        }
+      ],
+      "google_image": "https://lh3.googleusercontent.com/grass-cs/AL4_8Wg824PKntykyGADNwfSv611yG6Np1kaktb_6sHIFzAfWLkg3IN1h6OkGqXgT7P5je5sxLyx6pmFl2F5eq2t1tMfuxo0Crk7HLzxfC8UzojQlZcMS9kBTSl_wY3HAR89ha0niTZn=w426-h240-k-no",
+      "google_phone": "+234 809 222 2268",
+      "google_price_range_dollar_sign": null,
+      "google_reviews_url": "https://search.google.com/local/reviews?placeid=ChIJ3X4MHb_1OxAR4zGhA88TOlQ&q=KFC,+307+Adeola+Odeku+Street&authuser=0&hl=en&gl=US",
+      "claimed": true,
+      "latitude": 6.429405399999999,
+      "longitude": 3.4227621999999998,
+      "google_orders_urls": [],
+      "order_online_url": null,
+      "borough": "Victoria Island",
+      "street_addr": "Plaza, 69 Adeola Odeku St",
+      "street_addr_supplement": "Plaza, 69 Adeola Odeku St",
+      "city": "Lagos",
+      "postal_code": null,
+      "state": "Lagos",
+      "country": "NG",
+      "address": "Kentucky Fried Chicken, Plaza, 69 Adeola Odeku St, Victoria Island, Lagos 106104, Lagos, Nigeria",
+      "primary_tags": [
+        "Fast food restaurant"
+      ],
+      "open_status": null
+    }
+  ]
+}

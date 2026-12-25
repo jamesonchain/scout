@@ -28,6 +28,22 @@ export type LookupBusiness = {
 export const DIRECTORY_RESULTS = 10;
 /** A Maps place this far from where the business is listed is another branch, or another business. */
 const MAPS_MATCH_KM = 0.5;
+/**
+ * A Maps place this close, with a related name, is the business under the
+ * name Google knows it by: "Kentucky Fried Chicken" for an OpenStreetMap
+ * "KFC", "Leila min Lebnen - Lagos" for "Leila Restaurant".
+ */
+const MAPS_NEAR_KM = 0.1;
+
+/** Words too common to tie two names together on their own. */
+const COMMON_NAME_WORDS = new Set(
+  ("restaurant restaurants cafe coffee bar grill kitchen lounge eatery food foods hotel suites shop store stores mart " +
+    "supermarket services service solutions group company centre center clinic dental medical pharmacy hospital salon " +
+    "spa beauty hair barber barbers bakery plumbing plumbers electrical electric auto motors garage repairs repair " +
+    "cleaning school church house place home homes estate estates international global enterprises ventures nigeria " +
+    "lagos london manchester and the of").split(" "),
+);
+const NAME_JOINERS = new Set(["and", "the", "of", "&"]);
 
 /** "Clarke Kent Plumbing, 1408 W Ben White Blvd, Austin": the name and where it is, for a lookup. */
 export function lookupQuery(business: LookupBusiness): string {
@@ -69,6 +85,24 @@ function sameName(a: string, b: string): boolean {
   return shorter === longer || (shorter.split(" ").length >= 2 && longer.includes(shorter));
 }
 
+/**
+ * Two names for the same business, as they differ between listings: one is
+ * the other's initials ("kfc" and "kentucky fried chicken"), or they share
+ * a distinctive word that isn't common in business names or the place's
+ * own city ("leila" in "leila restaurant" and "leila min lebnen lagos").
+ */
+function relatedName(a: string, b: string, city: string | null): boolean {
+  const words = (name: string) => nameKey(name).split(" ").filter(Boolean);
+  const [wa, wb] = [words(a), words(b)];
+  const initials = (w: string[]) => w.filter((x) => !NAME_JOINERS.has(x)).map((x) => x[0]).join("");
+  for (const [short, long] of [[wa, wb], [wb, wa]] as const) {
+    if (short.length === 1 && short[0]!.length >= 2 && long.length >= 2 && short[0] === initials(long)) return true;
+  }
+  const local = new Set(city ? words(city) : []);
+  const distinctive = (w: string) => w.length >= 4 && !COMMON_NAME_WORDS.has(w) && !local.has(w) && !/^\d+$/.test(w);
+  return wa.some((w) => distinctive(w) && wb.includes(w));
+}
+
 const draft = (fields: Pick<ContactDraft, "kind" | "value" | "confidence" | "sourceUrl"> & Partial<ContactDraft>): ContactDraft => ({
   label: null,
   source: "listing",
@@ -79,8 +113,10 @@ const draft = (fields: Pick<ContactDraft, "kind" | "value" | "confidence" | "sou
 
 /**
  * Contacts from the business's own Maps listing: the place with the same
- * name, close to where it is listed when both have coordinates. Its phone,
- * and its website when that is really a Facebook or Instagram page. Pure.
+ * name, close to where it is listed when both have coordinates, or a place
+ * within 100 m whose name is clearly related (initials, a shared
+ * distinctive word). Its phone, and its website when that is really a
+ * Facebook or Instagram page. Pure.
  */
 export function mapsContacts(data: unknown, business: LookupBusiness): ContactDraft[] {
   const parsed = googleMapsResultsSchema.safeParse(data);
@@ -93,9 +129,9 @@ export function mapsContacts(data: unknown, business: LookupBusiness): ContactDr
       return item.success ? [item.data] : [];
     })
     .find((p) => {
-      if (!sameName(p.name, business.name)) return false;
-      if (!here || p.latitude == null || p.longitude == null) return true;
-      return distanceKm(here, { lat: p.latitude, lng: p.longitude }) <= MAPS_MATCH_KM;
+      const km = here && p.latitude != null && p.longitude != null ? distanceKm(here, { lat: p.latitude, lng: p.longitude }) : null;
+      if (sameName(p.name, business.name)) return km === null || km <= MAPS_MATCH_KM;
+      return km !== null && km <= MAPS_NEAR_KM && relatedName(p.name, business.name, business.city);
     });
   if (!place) return [];
 
