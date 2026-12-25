@@ -75,6 +75,10 @@ export default async function OverviewPage() {
         <EmptyState
           icon={Radar}
           title="Find your first leads"
+          festive={{
+            title: "Your pipeline's stocking is empty",
+            description: "Run your first search. Pick a niche and a place anywhere in the world, and Scout finds the businesses that need you.",
+          }}
           description="Pick a niche and a place anywhere in the world. Scout finds local businesses, with or without a website, then audits them so you know who to pitch."
           action={
             <Button asChild>

@@ -56,5 +56,7 @@ export default defineConfig({
     // Never reuse a server that is already running: it may be on Neon.
     reuseExistingServer: false,
     timeout: 240_000,
+    // The Christmas theme swaps copy by date; tests build with it off so they read the same all year.
+    env: { ...(process.env as Record<string, string>), NEXT_PUBLIC_SEASONAL_THEME: "off" },
   },
 });
