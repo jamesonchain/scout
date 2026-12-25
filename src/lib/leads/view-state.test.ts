@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { LeadRow } from "./types";
 import {
+  hiddenChainCount,
   hiddenOffNicheCount,
   hiddenUnreachableCount,
   activeFilterCount,
@@ -41,6 +42,7 @@ const row = (overrides: Partial<LeadRow>): LeadRow => ({
   createdAt: "2026-06-01T00:00:00.000Z",
   unlocked: false,
   offNiche: false,
+  chain: null,
   ...overrides,
 });
 
@@ -121,6 +123,19 @@ describe("filterLeads", () => {
     expect(hiddenOffNicheCount(withOff, shown)).toBe(0);
   });
 
+  it("hides chain branches until asked, counts them, and keeps the choice in the link", () => {
+    const withChain = [...rows, row({ id: "kfc", name: "KFC Adeola Odeku", chain: "KFC" })];
+    expect(filterLeads(withChain, DEFAULT_VIEW).map((r) => r.id)).not.toContain("kfc");
+    expect(hiddenChainCount(withChain, DEFAULT_VIEW)).toBe(1);
+    const shown = { ...DEFAULT_VIEW, showChains: true };
+    expect(filterLeads(withChain, shown).map((r) => r.id)).toContain("kfc");
+    expect(hiddenChainCount(withChain, shown)).toBe(0);
+    expect(viewToSearchParams(shown).get("chains")).toBe("show");
+    expect(viewFromSearchParams(new URLSearchParams("chains=show")).state.showChains).toBe(true);
+    expect(viewFromSearchParams(new URLSearchParams("")).state.showChains).toBe(false);
+    expect(clearFilters(shown).showChains).toBe(false);
+  });
+
   it("hides leads Scout found no way to reach, keeps ones not checked yet, and counts the hidden", () => {
     const withReach = [
       ...rows,
@@ -194,6 +209,7 @@ describe("view search params", () => {
       category: "Dentist",
       searchId: "srch_1",
       showOffNiche: true,
+      showChains: true,
       reachableOnly: false,
       sorting: [
         { id: "rating", desc: false },
