@@ -304,6 +304,8 @@ test("mark all read clears the count and stays cleared", async ({ page }) => {
   await page.getByRole("button", { name: "Mark all read" }).click();
   await expect(bell(page)).toHaveAccessibleName("Notifications");
   await expect(page.getByRole("button", { name: "Mark all read" })).toBeDisabled();
+  // The bell clears at once; wait until the server has saved it before reloading.
+  await expect(page.getByTestId("notification-inbox")).toHaveAttribute("aria-busy", "false");
   await page.reload();
   await expect(bell(page)).toHaveAccessibleName("Notifications");
 });

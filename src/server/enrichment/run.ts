@@ -1,15 +1,16 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import * as Sentry from "@sentry/nextjs";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { businesses } from "@/db/schema";
+import { businessContacts, businesses } from "@/db/schema";
+import { contactsChecked } from "@/lib/contacts/freshness";
 import type { ListingContacts } from "@/lib/contacts/build";
 import type { StepRunner } from "@/server/discovery/pipeline";
 import { refundUnreachableLeads } from "@/server/credits/unreachable";
 import { rescoreBusinessLeads } from "@/server/leads/rescore";
 import { getStorage } from "@/server/storage";
-import { ENRICH_TTL_MS } from "./enrich";
 import { saveBusinessContacts } from "./store";
-import { runContactWaterfall, type WaterfallDeps } from "./waterfall";
+import { hasDirectContact, runContactWaterfall, type WaterfallDeps, type WaterfallStep } from "./waterfall";
 
 const LISTING_NAMES: Record<string, string> = {
   context_dev: "Google Maps",
@@ -20,13 +21,21 @@ const LISTING_NAMES: Record<string, string> = {
 
 const decoder = new TextDecoder();
 
+/** A paid contact lookup that failed: logged and sent to Sentry, never dropped silently. */
+function reportLookupError(businessId: string) {
+  return (step: WaterfallStep, error: unknown) => {
+    console.warn(`Contact lookup "${step}" failed for ${businessId}:`, error);
+    Sentry.captureException(error, { tags: { area: "contacts", step }, extra: { businessId } });
+  };
+}
+
 /**
  * Finds and saves a business's public contacts with the contact waterfall
  * (its listing and website, then its Maps listing and directory listings
  * while nothing reachable is known), then rescores its leads. After a scan
  * it reads the home page the scan stored; without one it downloads the home
- * page itself, if there is a website. Skipped when any workspace's run
- * looked in the last 14 days. Never fails the caller: contacts are extra.
+ * page itself, if there is a website. Skipped while the last search still
+ * stands (see contactsChecked). Never fails the caller: contacts are extra.
  */
 export async function enrichBusiness(
   input: { businessId: string; homepage: { url: string; key: string | null } | null },
@@ -49,6 +58,8 @@ export async function enrichBusiness(
         socials: businesses.socials,
         source: businesses.source,
         enrichedAt: businesses.enrichedAt,
+        savedDirect: sql<boolean>`exists (select 1 from ${businessContacts} where ${businessContacts.businessId} = ${businesses.id}
+          and ${businessContacts.kind} in ('email', 'phone', 'whatsapp'))`,
       })
       .from(businesses)
       .where(eq(businesses.id, input.businessId))
@@ -57,7 +68,10 @@ export async function enrichBusiness(
   });
   if (!business) return null;
   const now = deps.now?.() ?? new Date();
-  if (business.enrichedAt && now.getTime() - new Date(business.enrichedAt).getTime() < ENRICH_TTL_MS) return null;
+  // Fresh results are shared for 14 days; one with no email or phone is looked at again after 3, or
+  // straight away when a scan brings the rendered home page, which may show what a plain download missed.
+  const hasDirect = Boolean(business.phone || business.email || business.savedDirect);
+  if (contactsChecked(business.enrichedAt, hasDirect, now) && (hasDirect || !input.homepage?.key)) return null;
 
   // Read outside a step: page HTML is too large to keep in the job's step history.
   const stored = input.homepage?.key ? await getStorage().get(input.homepage.key).catch(() => null) : null;
@@ -69,7 +83,7 @@ export async function enrichBusiness(
     socials: business.socials ?? [],
   };
 
-  const { contacts, reachable } = await runContactWaterfall(
+  const { contacts, reachable, failed } = await runContactWaterfall(
     {
       business: {
         name: business.name,
@@ -84,12 +98,19 @@ export async function enrichBusiness(
       },
       homepage,
     },
-    { ...deps, lookupMaps: deps.lookupMaps ?? null, searchDirectories: deps.searchDirectories ?? null },
+    {
+      ...deps,
+      lookupMaps: deps.lookupMaps ?? null,
+      searchDirectories: deps.searchDirectories ?? null,
+      onError: deps.onError ?? reportLookupError(input.businessId),
+    },
   );
-  await deps.step("contacts-save", () => saveBusinessContacts(input.businessId, contacts));
+  // A failed lookup that might have found a phone: keep what was found, but don't call the search done.
+  const complete = failed.length === 0 || hasDirectContact(contacts);
+  await deps.step("contacts-save", () => saveBusinessContacts(input.businessId, contacts, { complete }));
   // An email or phone changes how reachable the business is, which counts toward its leads' scores.
   await deps.step("contacts-rescore", async () => (await rescoreBusinessLeads([input.businessId])).size);
   // A lead that turns out to have no way in gets its credit back.
-  if (!reachable) await deps.step("contacts-refund", () => refundUnreachableLeads(input.businessId));
+  if (!reachable && complete) await deps.step("contacts-refund", () => refundUnreachableLeads(input.businessId));
   return { contacts: contacts.length, reachable };
 }

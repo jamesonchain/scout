@@ -5,7 +5,7 @@ import type { StepRunner } from "@/server/discovery/pipeline";
 import { checkMxForDomains, type MxResolver } from "./mx";
 
 /** Contacts are refreshed after this long, like scans. */
-export const ENRICH_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+export { CONTACTS_TTL_MS as ENRICH_TTL_MS } from "@/lib/contacts/freshness";
 /** Pages read beyond the home page: the best contact, team or about pages it links to. */
 export const MAX_EXTRA_PAGES = 2;
 

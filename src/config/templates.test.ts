@@ -62,6 +62,13 @@ describe("default templates", () => {
     }
   });
 
+  it("keeps the contact form message short, with an opt out and no subject", () => {
+    const form = DEFAULT_TEMPLATES.find((t) => t.id === "form_message")!;
+    expect(form.subject).toBeNull();
+    expect(form.body).toContain("I will not write again");
+    expect(form.body.split(/\s+/).filter(Boolean).length).toBeLessThan(90);
+  });
+
   it("lets every direct message opt out", () => {
     for (const t of DEFAULT_TEMPLATES.filter((x) => x.channel === "social")) expect(t.body).toContain("I won't message again");
   });

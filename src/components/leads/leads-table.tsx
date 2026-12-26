@@ -16,6 +16,7 @@ import {
   clearFilters,
   DEFAULT_VIEW,
   filterLeads,
+  hiddenChainCount,
   hiddenOffNicheCount,
   hiddenUnreachableCount,
   type LeadColumnId,
@@ -61,6 +62,8 @@ export function LeadsTable({
   const data = useMemo(() => filterLeads(rows, state), [rows, state]);
   const hiddenOffNiche = useMemo(() => hiddenOffNicheCount(rows, state), [rows, state]);
   const shownOffNiche = state.showOffNiche ? data.filter((r) => r.offNiche).length : 0;
+  const hiddenChains = useMemo(() => hiddenChainCount(rows, state), [rows, state]);
+  const shownChains = state.showChains ? data.filter((r) => r.chain).length : 0;
   const hiddenUnreachable = useMemo(() => hiddenUnreachableCount(rows, state), [rows, state]);
   const shownUnreachable = state.reachableOnly ? 0 : data.filter((r) => r.reachStatus === "none").length;
   const categories = useMemo(
@@ -260,6 +263,29 @@ export function LeadsTable({
               className="font-medium text-foreground underline underline-offset-2 hover:text-brand focus-visible:outline-2 focus-visible:outline-ring"
             >
               {state.showOffNiche ? "Hide them" : "Show anyway"}
+            </button>
+          </p>
+        ) : null}
+        {hiddenChains > 0 || (state.showChains && shownChains > 0) ? (
+          <p>
+            {state.showChains ? (
+              <>
+                Showing <span className="tabular-nums">{shownChains}</span> chain{" "}
+                {shownChains === 1 ? "branch" : "branches"}.{" "}
+              </>
+            ) : (
+              <>
+                Hidden <span className="tabular-nums">{hiddenChains}</span>{" "}
+                {hiddenChains === 1 ? "chain or franchise branch" : "chain and franchise branches"}, which have their own
+                marketing teams.{" "}
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => changeState({ ...state, showChains: !state.showChains })}
+              className="font-medium text-foreground underline underline-offset-2 hover:text-brand focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {state.showChains ? "Hide them" : "Show chains"}
             </button>
           </p>
         ) : null}

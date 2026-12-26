@@ -74,6 +74,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
       "Type a niche, like dentists or plumbers, and a place. Scout looks them up on OpenStreetMap and adds map listings where OpenStreetMap is thin. Large areas are searched piece by piece, and Load more goes further out.",
       `Searching never uses credits. To keep the free map sources working for everyone, a workspace can run ${SEARCH_LIMITS.activePerWorkspace} searches at once and start ${SEARCH_LIMITS.perDay} a day.`,
       "Businesses listed under another trade are hidden from the results, with a link to show them anyway.",
+      "Branches of big chains and franchises, like KFC, Domino's, Shoprite, banks and phone network shops, are hidden too: they have corporate websites and their own marketing teams. Show chains brings them back, and unlocking one never uses a credit.",
     ],
     when: "Whenever you want new prospects: a new niche, a new town, or a bigger area around one you already searched.",
     visual: { kind: "shot", screen: "searches", alt: "A finished search with the businesses Scout found" },
@@ -123,7 +124,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     title: "Contacts",
     summary: "The public emails, phone numbers and social pages Scout found for a business.",
     body: [
-      "Scout looks in order and stops once it finds a way to reach the business: its map listing, its own website (the home page and up to two contact or team pages), its Google Maps listing, then public directory listings that name it. Facebook and Instagram pages it finds along the way count too, and its brand profile adds social pages. Each contact shows where it came from and how sure Scout is that it reaches the business.",
+      "Scout looks in order and stops once it finds an email, phone or WhatsApp number: its map listing, its own website (the home page and up to two contact or team pages), its Google Maps listing, then public directory listings that name it. Facebook and Instagram pages it finds along the way are kept, but Scout keeps looking for a direct line, and its brand profile adds social pages. Each contact shows where it came from and how sure Scout is that it reaches the business.",
       "Every lead has a How to reach line: email, phone, WhatsApp, Instagram DM, Facebook message or contact form, or No contact found. The leads table and search results show only businesses with a way to reach them; untick Has a way to reach them to see the rest. A lead Scout can't reach never uses a credit.",
       "Scout only collects public business details. It never guesses or tests email addresses, and never reads anything behind a login, including Facebook and Instagram pages themselves.",
       "Each email has Open in email app and Copy email; each phone has Call, Open in WhatsApp and Copy SMS text, filled with the template you chose.",
@@ -151,6 +152,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     summary: "Ready emails, WhatsApp and SMS messages, direct messages and call and walk in scripts, filled with the lead's real details and signed by you.",
     body: [
       "Emails: No website, Weak or outdated website, Slow or broken on mobile, Not showing on Google, two follow ups and a breakup email. Messages: a short opener under 300 characters and a follow up. Instagram or Facebook: a direct message under 300 characters, for businesses found only on social pages. Call script: the opening line, the offer, and answers to how much it costs and not interested. In person: a 30 second walk in script, with Get directions to the address.",
+      "The panel opens on the best way in that Scout actually found, in this order: email, WhatsApp, a phone call, an Instagram or Facebook message, the contact form, then a visit in person. A call comes before WhatsApp when Scout can't tell which country the number is in. Channels Scout didn't find are left out: with no email there is no Email tab, and a note names the channel to use instead, such as Message them on Facebook instead.",
       "Scout marks the template that fits each lead and fills it with the business name, city, niche, the top issues from the scan, the report link and your sender profile. Edit anything before you send.",
       "Open in email app or WhatsApp, or copy the text. Message on Instagram or Facebook copies the message and opens their page, so you paste it into the chat. Scout never sends anything for you: every message goes from your own email or phone. Save your own version of any template in Settings, Templates.",
     ],
@@ -202,7 +204,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     summary: "What uses a credit, what each plan includes and how refunds work.",
     body: [
       "One credit unlocks one lead: the first scan of a business with a website, or the first pitch for one without. Searching, rescans, contacts, reports, templates and follow ups are free. Credits never expire.",
-      "A lead Scout finds no way to reach is free. If it was already unlocked, for example by a scan before its contacts were checked, the credit comes back on its own as soon as Scout finds nothing.",
+      "A lead Scout finds no way to reach is free, and so is a branch of a chain or franchise. If an unreachable lead was already unlocked, for example by a scan before its contacts were checked, the credit comes back on its own as soon as Scout finds nothing.",
       `The free trial has ${formatNumber(trial.credits)} leads and a small Scout watermark on reports. Starter is ${formatNumber(starter.credits)} leads for ${price(starter)}, paid once. Pro is ${formatNumber(pro.credits)} leads a month for ${price(pro)} a month or ${price(proYearly)} a year, with white label and proposals. Agency is ${formatNumber(agency.credits)} leads, ${agency.seats} seats and white label for ${price(agency)}, paid once. A top up adds ${formatNumber(topup.credits)} leads for ${price(topup)} on any plan.`,
       `Ask within ${REFUND_WINDOW_DAYS} days of a payment and we refund the leads you haven't used; refunded credits are removed. ${MERCHANT_OF_RECORD}, our merchant of record, handles payments, tax and invoices.`,
     ],
@@ -279,7 +281,7 @@ export const GUIDE_FAQ: readonly { question: string; answer: string }[] = [
   {
     question: "Where does Scout's data come from?",
     answer:
-      "Businesses come from OpenStreetMap and public map listings. Website details come from scanning each business's public website, with speed measured by Google PageSpeed Insights. Logos, colors and social pages come from the business's public brand profile. Contacts come from the business's listing, its website, its Google Maps listing and public directory listings, in that order, stopping once one works. Scout never reads anything behind a login.",
+      "Businesses come from OpenStreetMap and public map listings. Website details come from scanning each business's public website, with speed measured by Google PageSpeed Insights. Logos, colors and social pages come from the business's public brand profile. Contacts come from the business's listing, its website, its Google Maps listing and public directory listings, in that order, stopping once one gives an email or phone number. Scout never reads anything behind a login.",
   },
   {
     question: "Is it okay to contact these businesses?",
@@ -289,7 +291,7 @@ export const GUIDE_FAQ: readonly { question: string; answer: string }[] = [
   {
     question: "What uses a credit?",
     answer:
-      "Unlocking a lead: the first scan of a business with a website, or the first pitch for one without. Everything after that for the same lead is free, and so is searching. A lead Scout can't find any way to reach is free too, and if it was charged first, the credit comes back automatically.",
+      "Unlocking a lead: the first scan of a business with a website, or the first pitch for one without. Everything after that for the same lead is free, and so is searching. A lead Scout can't find any way to reach is free too, and if it was charged first, the credit comes back automatically. Branches of chains and franchises are always free.",
   },
   {
     question: "Can I get a refund?",

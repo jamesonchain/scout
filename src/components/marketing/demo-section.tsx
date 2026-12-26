@@ -13,7 +13,12 @@ export function DemoSection() {
           Interactive demo
         </h2>
         <Reveal>
-          <DemoLead leads={SAMPLES.map(toDemoLead)} />
+          <div className="relative isolate">
+            {/* In season: a soft red and green glow behind the card, and a thin gradient edge on it. */}
+            <span aria-hidden="true" className="season-only season-demo-glow pointer-events-none absolute inset-0 -z-10 rounded-[10px]" />
+            <DemoLead leads={SAMPLES.map(toDemoLead)} />
+            <span aria-hidden="true" className="season-only season-demo-edge pointer-events-none absolute inset-0 rounded-[10px]" />
+          </div>
           <p className="mt-3 text-center text-xs text-muted-foreground">
             Real businesses, scanned by Scout. Click a lead, then step through what you would see in the app.
           </p>

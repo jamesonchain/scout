@@ -40,7 +40,7 @@ export function LeadCardList({
                 <Link href={routes.lead(row.id)} className="truncate font-medium hover:underline focus-visible:underline">
                   {row.name}
                 </Link>
-                <LeadFlags noWebsite={!row.website} contactFound={row.contactFound} offNiche={row.offNiche} category={row.category} />
+                <LeadFlags noWebsite={!row.website} contactFound={row.contactFound} offNiche={row.offNiche} chain={row.chain} category={row.category} />
               </span>
               <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
                 <span className="truncate">{row.website ? row.domain : "No website"}</span>

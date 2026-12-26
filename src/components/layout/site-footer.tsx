@@ -1,3 +1,4 @@
+import { Snowflake } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/layout/container";
@@ -47,7 +48,11 @@ export function SiteFooter() {
       <Container>
         <div className="flex flex-col gap-2 border-t py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
           <p>Payments are processed by {MERCHANT_OF_RECORD}, our merchant of record.</p>
-          <p>Built for freelancers and small agencies.</p>
+          <p className="season-off">Built for freelancers and small agencies.</p>
+          <p className="season-only inline-flex items-center gap-1.5">
+            <Snowflake className="size-3.5 text-sky-600 dark:text-sky-300" aria-hidden="true" />
+            Happy holidays from Lagos
+          </p>
         </div>
       </Container>
     </footer>

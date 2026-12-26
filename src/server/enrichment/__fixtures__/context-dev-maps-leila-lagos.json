@@ -1,0 +1,83 @@
+{
+  "results": [
+    {
+      "place_id": "ChIJq-FD0vX1OxARhRmAZZtSkP0",
+      "name": "Leila min Lebnen - Lagos",
+      "rating": 4.7,
+      "number_of_reviews": 155,
+      "website": "https://www.leilarestaurant.com/",
+      "google_maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJq-FD0vX1OxARhRmAZZtSkP0",
+      "about": "[{\"id\":\"accessibility\",\"name\":\"Accessibility\",\"options\":[{\"name\":\"Assistive hearing loop\",\"enabled\":true},{\"name\":\"Wheelchair accessible entrance\",\"enabled\":true},{\"name\":\"Wheelchair accessible parking lot\",\"enabled\":true},{\"name\":\"Wheelchair accessible restroom\",\"enabled\":true},{\"name\":\"Wheelchair accessible seating\",\"enabled\":true}]}]",
+      "cid": "18271194515618404741",
+      "google_category": [
+        "Lebanese restaurant"
+      ],
+      "google_description": null,
+      "google_hours": [
+        {
+          "day": "Friday",
+          "times": [
+            "9 AM–11 PM"
+          ]
+        },
+        {
+          "day": "Saturday",
+          "times": [
+            "9 AM–11 PM"
+          ]
+        },
+        {
+          "day": "Sunday",
+          "times": [
+            "9 AM–11 PM"
+          ]
+        },
+        {
+          "day": "Monday",
+          "times": [
+            "9 AM–11 PM"
+          ]
+        },
+        {
+          "day": "Tuesday",
+          "times": [
+            "9 AM–11 PM"
+          ]
+        },
+        {
+          "day": "Wednesday",
+          "times": [
+            "9 AM–11 PM"
+          ]
+        },
+        {
+          "day": "Thursday",
+          "times": [
+            "9 AM–11 PM"
+          ]
+        }
+      ],
+      "google_image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WjXrHj0gGSYxnNvi0xrJJKXYRozo6_mhS9qDaiK73cNkv8cwxu29QkTIIXK_QC8Y6_mCDgnGs5t7psFYWo0CG-m715aS5ai_IVLVqfCXv31MgUb3d1y4VH5lCMSGArnt9859l57BS4GZwRB=w408-h306-k-no",
+      "google_phone": "+234 807 446 1720",
+      "google_price_range_dollar_sign": null,
+      "google_reviews_url": "https://search.google.com/local/reviews?placeid=ChIJq-FD0vX1OxARhRmAZZtSkP0",
+      "claimed": true,
+      "latitude": 6.4340268,
+      "longitude": 3.4316722,
+      "google_orders_urls": [],
+      "order_online_url": null,
+      "borough": "Victoria Island",
+      "street_addr": "864a Bishop Aboyade Cole St",
+      "street_addr_supplement": "864a Bishop Aboyade Cole St",
+      "city": "Lagos",
+      "postal_code": "106104",
+      "state": "Lagos",
+      "country": "NG",
+      "address": "Leila min Lebnen - Lagos, 864a Bishop Aboyade Cole St, Victoria Island, Lagos 106104, Lagos, Nigeria",
+      "primary_tags": [
+        "Lebanese restaurant"
+      ],
+      "open_status": null
+    }
+  ]
+}

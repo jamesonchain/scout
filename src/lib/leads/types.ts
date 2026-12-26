@@ -44,4 +44,6 @@ export type LeadRow = {
    * found it (a travel agency in a real estate search). Hidden unless asked for.
    */
   offNiche: boolean;
+  /** The chain or franchise this business is a branch of, or null when it is independent. */
+  chain: string | null;
 };

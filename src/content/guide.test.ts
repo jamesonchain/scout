@@ -41,6 +41,13 @@ describe("guide", () => {
     expect(text("pipeline")).toContain("New, Contacted, Replied, Meeting, Proposal, Won and Lost");
   });
 
+  it("explains the outreach channel order and that chains are hidden and free", () => {
+    expect(text("templates")).toContain("email, WhatsApp, a phone call, an Instagram or Facebook message, the contact form, then a visit in person");
+    expect(text("templates")).toContain("with no email there is no Email tab");
+    expect(text("searches")).toContain("Show chains");
+    expect(text("credits")).toContain("a branch of a chain or franchise");
+  });
+
   it("answers the questions people ask before paying", () => {
     expect(GUIDE_FAQ.map((f) => f.question)).toEqual([
       "Where does Scout's data come from?",

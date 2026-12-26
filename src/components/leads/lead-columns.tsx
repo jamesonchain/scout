@@ -88,6 +88,7 @@ export const leadColumns = helper.columns([
             noWebsite={!row.original.website}
             contactFound={row.original.contactFound}
             offNiche={row.original.offNiche}
+            chain={row.original.chain}
             category={row.original.category}
           />
         </span>

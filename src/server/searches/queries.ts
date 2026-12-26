@@ -8,6 +8,7 @@ import { searchResults } from "@/db/schema/search-results";
 import { scans } from "@/db/schema/scans";
 import { searches } from "@/db/schema/searches";
 import { brandKits } from "@/db/schema/brand-kits";
+import { chainBrand } from "@/lib/leads/chains";
 import type { SearchSnapshot } from "@/lib/search-progress";
 import { isRelevantToNiche } from "@/server/discovery/relevance";
 import { reachColumns, reachOf } from "@/server/leads/reach";
@@ -64,6 +65,7 @@ export async function listSearchResults(workspaceId: string, searchId: string) {
     .select({
       niche: searches.niche,
       categories: sql<unknown>`${businesses.raw} -> 'categories'`,
+      brand: sql<string | null>`${businesses.raw} ->> 'brand'`,
       leadId: leads.id,
       name: businesses.name,
       domain: businesses.domain,
@@ -89,10 +91,11 @@ export async function listSearchResults(workspaceId: string, searchId: string) {
     .leftJoin(brandKits, eq(brandKits.businessId, businesses.id))
     .where(and(eq(searchResults.searchId, searchId), eq(leads.workspaceId, workspaceId)))
     .orderBy(asc(searchResults.rank));
-  return rows.map(({ niche, categories, contact, ...row }) => ({
+  return rows.map(({ niche, categories, brand, contact, ...row }) => ({
     ...row,
     ...reachOf(contact),
     offNiche: !isRelevantToNiche({ name: row.name, category: row.category, via: row.via, raw: { categories } }, niche),
+    chain: chainBrand({ name: row.name, domain: row.domain, city: row.city, brand }),
   }));
 }
 

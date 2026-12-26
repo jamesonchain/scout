@@ -12,6 +12,7 @@ import {
   users,
 } from "@/db/schema";
 import type { LeadRow } from "@/lib/leads/types";
+import { chainBrand } from "@/lib/leads/chains";
 import { isRelevantToNiche } from "@/server/discovery/relevance";
 import { listBusinessContacts } from "@/server/enrichment/store";
 import { reachColumns, reachOf } from "./reach";
@@ -38,6 +39,7 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
       distanceKm: searchResults.distanceKm,
       via: searchResults.via,
       categories: sql<unknown>`${businesses.raw} -> 'categories'`,
+      brand: sql<string | null>`${businesses.raw} ->> 'brand'`,
       contact: reachColumns,
       opportunityScore: leads.opportunityScore,
       scanStatus: scans.status,
@@ -57,7 +59,7 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     .orderBy(desc(leads.createdAt))
     .limit(LEADS_TABLE_LIMIT);
 
-  return rows.map(({ niche, location, via, categories, createdAt, unlockedAt, contact, ...row }) => {
+  return rows.map(({ niche, location, via, categories, brand, createdAt, unlockedAt, contact, ...row }) => {
     const { reach, reachStatus, hasSocial } = reachOf(contact);
     return {
     ...row,
@@ -73,6 +75,7 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     // Judged against the search that found the lead; added by hand or by OpenStreetMap tags, it always fits.
     offNiche:
       niche !== null && via !== null && !isRelevantToNiche({ name: row.name, category: row.category, via, raw: { categories } }, niche),
+    chain: chainBrand({ name: row.name, domain: row.domain, city: row.city, brand }),
     };
   });
 }

@@ -5,6 +5,7 @@ import { CreditsMeter } from "@/components/app/credits-meter";
 import { UserMenu } from "@/components/app/user-menu";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { ChristmasLights } from "@/components/seasonal/christmas-lights";
 import { SnowToggle } from "@/components/seasonal/snow-toggle";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -22,6 +23,7 @@ export function AppTopbar({
 }) {
   return (
     <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <ChristmasLights />
       <SidebarTrigger aria-label="Toggle sidebar" />
       {/* On phones the sidebar is hidden, so the dashboard stays one tap away. */}
       <Link

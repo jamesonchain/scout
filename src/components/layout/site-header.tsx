@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Container } from "@/components/layout/container";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { ChristmasLights } from "@/components/seasonal/christmas-lights";
 import { SnowToggle } from "@/components/seasonal/snow-toggle";
 import { MobileNav } from "@/components/marketing/mobile-nav";
 import { NavLinks } from "@/components/marketing/nav-links";
@@ -19,6 +20,7 @@ export function SiteHeader() {
       >
         Skip to content
       </a>
+      <ChristmasLights />
       <Container className="relative flex h-14 items-center justify-between gap-4">
         <div className="flex items-center gap-6">
           <Link

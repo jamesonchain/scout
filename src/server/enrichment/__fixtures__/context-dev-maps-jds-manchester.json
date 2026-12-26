@@ -1,0 +1,83 @@
+{
+  "results": [
+    {
+      "place_id": "ChIJ1-q6cEGze0gRqjCqkWQ1IwM",
+      "name": "JDS Electrical & Plumbing",
+      "rating": 5,
+      "number_of_reviews": 1,
+      "website": null,
+      "google_maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ1-q6cEGze0gRqjCqkWQ1IwM",
+      "about": null,
+      "cid": "226083112355508394",
+      "google_category": [
+        "Contractor"
+      ],
+      "google_description": null,
+      "google_hours": [
+        {
+          "day": "Friday",
+          "times": [
+            "9 AM–6 PM"
+          ]
+        },
+        {
+          "day": "Saturday",
+          "times": [
+            "9 AM–6 PM"
+          ]
+        },
+        {
+          "day": "Sunday",
+          "times": [
+            "10 AM–5 PM"
+          ]
+        },
+        {
+          "day": "Monday",
+          "times": [
+            "9 AM–6 PM"
+          ]
+        },
+        {
+          "day": "Tuesday",
+          "times": [
+            "9 AM–6 PM"
+          ]
+        },
+        {
+          "day": "Wednesday",
+          "times": [
+            "9 AM–6 PM"
+          ]
+        },
+        {
+          "day": "Thursday",
+          "times": [
+            "9 AM–6 PM"
+          ]
+        }
+      ],
+      "google_image": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=kD5IJcQguHKwBdK2AY9X5g&cb_client=search.gws-prod.grass&w=408&h=240&yaw=204.39308&pitch=0&thumbfov=100",
+      "google_phone": "+44 161 879 7097",
+      "google_price_range_dollar_sign": null,
+      "google_reviews_url": "https://search.google.com/local/reviews?placeid=ChIJ1-q6cEGze0gRqjCqkWQ1IwM",
+      "claimed": true,
+      "latitude": 53.433901399999996,
+      "longitude": -2.230345,
+      "google_orders_urls": [],
+      "order_online_url": null,
+      "borough": "Withington",
+      "street_addr": "Copson St",
+      "street_addr_supplement": "Copson St",
+      "city": "Manchester",
+      "postal_code": "M20 3HE",
+      "state": null,
+      "country": "GB",
+      "address": "JDS Electrical & Plumbing, Copson St, Withington, Manchester M20 3HE, United Kingdom",
+      "primary_tags": [
+        "Contractor"
+      ],
+      "open_status": null
+    }
+  ]
+}

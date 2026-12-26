@@ -10,7 +10,10 @@ export function describeLeadEvent(type: LeadEventType, data: EventData): string 
     case "created":
       return "Found by a search";
     case "unlocked":
-      return data?.free === true ? "Unlocked at no cost: Scout found no way to reach them" : "Unlocked for 1 credit";
+      if (data?.free !== true) return "Unlocked for 1 credit";
+      return data.reason === "chain"
+        ? "Unlocked at no cost: a chain or franchise branch"
+        : "Unlocked at no cost: Scout found no way to reach them";
     case "scanned": {
       const score = num(data?.opportunityScore);
       const cached = data?.cached === true;

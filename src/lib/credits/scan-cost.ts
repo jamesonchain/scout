@@ -1,9 +1,10 @@
 /**
  * Credits a bulk scan will take: the first scan of a lead unlocks it for one
- * credit, later scans of it are free, and leads with no website are skipped.
+ * credit, later scans of it are free, chain and franchise branches unlock
+ * free, and leads with no website are skipped.
  */
-export function scanCreditCost(rows: { unlocked: boolean; website: string | null }[]): number {
-  return rows.filter((r) => r.website && !r.unlocked).length;
+export function scanCreditCost(rows: { unlocked: boolean; website: string | null; chain?: string | null }[]): number {
+  return rows.filter((r) => r.website && !r.unlocked && !r.chain).length;
 }
 
 /** What a bulk action will cost, said before the user commits to it. */

@@ -4,6 +4,7 @@ import { db, type Database, type Transaction } from "@/db";
 import { creditLedger, type CreditReason } from "@/db/schema/credit-ledger";
 import { leadEvents } from "@/db/schema/lead-events";
 import { leads } from "@/db/schema/leads";
+import { chainLeadIds } from "@/server/leads/chains";
 import { unreachableLeadIds } from "@/server/leads/reach";
 
 type Executor = Database | Transaction;
@@ -96,8 +97,9 @@ export type UnlockResult =
  * those leads unlocked. All or nothing: if the workspace cannot pay for
  * every lead, nothing is charged. A per-workspace lock stops two requests
  * from spending the same credit, and a key per lead means a lead is never
- * charged twice. A lead Scout has already found no way to reach unlocks
- * for free and is left out of `charged`.
+ * charged twice. A lead Scout has already found no way to reach, and a
+ * branch of a chain or franchise, unlock for free and are left out of
+ * `charged`.
  */
 export async function unlockLeads(input: {
   workspaceId: string;
@@ -113,8 +115,11 @@ export async function unlockLeads(input: {
       .where(and(eq(leads.workspaceId, input.workspaceId), inArray(leads.id, input.leadIds), isNull(leads.unlockedAt)));
     if (locked.length === 0) return { ok: true as const, charged: [] };
 
-    // Scout already looked and found no way to reach these: they open for free.
-    const free = await unreachableLeadIds(locked.map((l) => l.id), tx);
+    // Scout already looked and found no way to reach these, or they are
+    // branches of a chain with its own marketing team: they open for free.
+    const lockedIds = locked.map((l) => l.id);
+    const [unreachable, chains] = await Promise.all([unreachableLeadIds(lockedIds, tx), chainLeadIds(lockedIds, tx)]);
+    const free = new Set([...unreachable, ...chains]);
     if (free.size > 0) {
       const freeIds = [...free];
       await tx.update(leads).set({ unlockedAt: new Date() }).where(inArray(leads.id, freeIds));
@@ -124,7 +129,7 @@ export async function unlockLeads(input: {
           leadId,
           actorId: input.actorId ?? null,
           type: "unlocked" as const,
-          data: { free: true },
+          data: chains.has(leadId) ? { free: true, reason: "chain" } : { free: true },
         })),
       );
     }
