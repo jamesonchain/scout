@@ -22,7 +22,9 @@ export async function refundUnreachableLeads(businessId: string): Promise<number
       and(
         eq(leads.businessId, businessId),
         eq(creditLedger.reason, "lead_unlock"),
-        sql`not exists (select 1 from ${creditLedger} r where r.idempotency_key = 'unreachable:' || ${creditLedger.leadId})`,
+        // Refunded before, as unreachable or as a chain lead: never twice.
+        sql`not exists (select 1 from ${creditLedger} r
+          where r.idempotency_key in ('unreachable:' || ${creditLedger.leadId}, 'chain:' || ${creditLedger.leadId}))`,
       ),
     );
   // The same rule as the lead's badge: a social page or a site link still counts as a way in.
