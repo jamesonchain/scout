@@ -29,14 +29,19 @@ const REFRESH_MS = 60_000;
 export function NotificationBell({ initial }: { initial: Inbox }) {
   const [inbox, setInbox] = useState(initial);
   const [open, setOpen] = useState(false);
-  const [, startTransition] = useTransition();
+  const [saving, startTransition] = useTransition();
   const refreshing = useRef(false);
+  // Bumped by every local change and when it is saved: a refresh that started
+  // before then would bring back what was just marked read, so it is dropped.
+  const version = useRef(0);
 
   const refresh = useCallback(async () => {
     if (refreshing.current) return;
     refreshing.current = true;
+    const started = version.current;
     try {
-      setInbox(await getInboxAction());
+      const next = await getInboxAction();
+      if (started === version.current) setInbox(next);
     } catch {
       // Offline or signed out: keep what is shown.
     } finally {
@@ -59,16 +64,20 @@ export function NotificationBell({ initial }: { initial: Inbox }) {
   }, [refresh]);
 
   const markRead = (id: string) => {
+    version.current++;
     setInbox((current) => withItemRead(current, id));
     startTransition(async () => {
       await markNotificationReadAction(id).catch(() => undefined);
+      version.current++;
     });
   };
 
   const markAllRead = () => {
+    version.current++;
     setInbox((current) => withAllRead(current));
     startTransition(async () => {
       const result = await markAllNotificationsReadAction().catch(() => null);
+      version.current++;
       if (!result) void refresh();
     });
   };
@@ -97,7 +106,12 @@ export function NotificationBell({ initial }: { initial: Inbox }) {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[min(380px,calc(100vw-16px))] gap-0 p-0">
+      <PopoverContent
+        align="end"
+        className="w-[min(380px,calc(100vw-16px))] gap-0 p-0"
+        aria-busy={saving}
+        data-testid="notification-inbox"
+      >
         <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
           <h2 className="text-sm font-medium">Notifications</h2>
           <Button variant="ghost" size="xs" onClick={markAllRead} disabled={inbox.unread === 0}>
