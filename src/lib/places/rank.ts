@@ -1,4 +1,4 @@
-import { COUNTRY_ALIASES, type PlaceQuery } from "./normalize";
+import { COUNTRY_ALIASES, type PlaceQuery, REGION_CODES } from "./normalize";
 
 /** A city as the autocomplete shows it and a search uses it. */
 export type Place = {
@@ -39,9 +39,17 @@ export function countryFlag(countryCode: string): string {
   return String.fromCodePoint(...[...countryCode.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 }
 
+/**
+ * An alternate name counts as an exact match from this many letters, so
+ * "bombay" finds Mumbai first but "man" or "lon" don't put a village whose
+ * other name happens to be "Man" above Manchester.
+ */
+export const EXACT_ALTERNATE_MIN = 4;
+
 /** 0: a name is exactly what was typed. 1: its own name starts with it. 2: only an alternate name does. */
 export function matchTier(candidate: PlaceCandidate, name: string): 0 | 1 | 2 {
-  if (candidate.matchedKeys.includes(name) || candidate.nameKeys.includes(name)) return 0;
+  if (candidate.nameKeys.includes(name)) return 0;
+  if (name.length >= EXACT_ALTERNATE_MIN && candidate.matchedKeys.includes(name)) return 0;
   if (candidate.nameKeys.some((key) => key.startsWith(name))) return 1;
   return 2;
 }
@@ -50,6 +58,7 @@ export function matchTier(candidate: PlaceCandidate, name: string): 0 | 1 | 2 {
 function fitsHint(candidate: PlaceCandidate, hint: string): boolean {
   const code = candidate.countryCode.toLowerCase();
   if (hint === code || COUNTRY_ALIASES[hint] === candidate.countryCode) return true;
+  if (REGION_CODES[candidate.countryCode]?.[hint] === candidate.regionKey) return true;
   if (candidate.countryKey.startsWith(hint)) return true;
   return candidate.regionKey !== null && candidate.regionKey.startsWith(hint);
 }
