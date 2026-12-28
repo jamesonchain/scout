@@ -885,3 +885,89 @@ html.dark[data-season="christmas"] .hero-shimmer {
     border-color: var(--c1);
   }
 }
+
+/*
+ * Sample report deck: three report pages fanned like cards. They spread on
+ * hover and, where the browser has scroll-driven animations, as the deck
+ * scrolls into view. A soft reflection sits under them. Transform only.
+ */
+.deck {
+  perspective: 1400px;
+  -webkit-box-reflect: below 2px linear-gradient(transparent 80%, rgb(0 0 0 / 0.1));
+}
+.deck-card {
+  grid-area: 1 / 1;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.deck-card > article {
+  transition: transform 0.3s ease;
+}
+.deck-card:hover > article,
+.deck-card:focus-within > article {
+  transform: translateY(-8px);
+}
+.deck-card[data-index="0"] {
+  z-index: 2;
+  transform: translateY(-3%);
+}
+.deck-card[data-index="-1"] {
+  transform: translateX(-14%) rotate(-7deg) rotateY(14deg);
+}
+.deck-card[data-index="1"] {
+  transform: translateX(14%) rotate(7deg) rotateY(-14deg);
+}
+.deck:hover .deck-card[data-index="-1"],
+.deck:focus-within .deck-card[data-index="-1"] {
+  transform: translateX(-72%) rotate(-4deg) rotateY(16deg);
+}
+.deck:hover .deck-card[data-index="1"],
+.deck:focus-within .deck-card[data-index="1"] {
+  transform: translateX(72%) rotate(4deg) rotateY(-16deg);
+}
+@supports (animation-timeline: view()) {
+  .deck-card[data-index="-1"] {
+    animation: deck-left linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+  .deck-card[data-index="1"] {
+    animation: deck-right linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+}
+@keyframes deck-left {
+  to {
+    transform: translateX(-72%) rotate(-4deg) rotateY(16deg);
+  }
+}
+@keyframes deck-right {
+  to {
+    transform: translateX(72%) rotate(4deg) rotateY(-16deg);
+  }
+}
+@media (max-width: 639px) {
+  .deck:hover .deck-card[data-index="-1"],
+  .deck:focus-within .deck-card[data-index="-1"] {
+    transform: translateX(-30%) rotate(-6deg);
+  }
+  .deck:hover .deck-card[data-index="1"],
+  .deck:focus-within .deck-card[data-index="1"] {
+    transform: translateX(30%) rotate(6deg);
+  }
+  @keyframes deck-left {
+    to {
+      transform: translateX(-30%) rotate(-6deg);
+    }
+  }
+  @keyframes deck-right {
+    to {
+      transform: translateX(30%) rotate(6deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-card {
+    animation: none !important;
+  }
+}

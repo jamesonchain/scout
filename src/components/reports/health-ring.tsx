@@ -28,7 +28,9 @@ export function HealthRing({
   const value = clampScore(score);
   const drawn = display === undefined ? value : clampScore(display);
   const tone = healthTone(value);
-  const stroke = size >= 140 ? 10 : 8;
+  // Small rings (cards, chips) show only the number; the words stay spoken.
+  const compact = size < 96;
+  const stroke = size >= 140 ? 10 : compact ? 4 : 8;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
 
@@ -55,13 +57,21 @@ export function HealthRing({
         />
       </svg>
       <figcaption className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={cn("num font-semibold tracking-tight", size >= 140 ? "text-4xl" : "text-3xl")} aria-hidden="true">
-          {drawn}
-          <span className="text-base text-muted-foreground">/100</span>
-        </span>
-        <span className="text-xs text-muted-foreground" aria-hidden="true">
-          {healthLabel(value)}
-        </span>
+        {compact ? (
+          <span className="num text-sm font-semibold" aria-hidden="true">
+            {drawn}
+          </span>
+        ) : (
+          <>
+            <span className={cn("num font-semibold tracking-tight", size >= 140 ? "text-4xl" : "text-3xl")} aria-hidden="true">
+              {drawn}
+              <span className="text-base text-muted-foreground">/100</span>
+            </span>
+            <span className="text-xs text-muted-foreground" aria-hidden="true">
+              {healthLabel(value)}
+            </span>
+          </>
+        )}
         <span className="sr-only">
           {WEBSITE_HEALTH_LABEL} {value} out of 100, {healthLabel(value).toLowerCase()}
         </span>
