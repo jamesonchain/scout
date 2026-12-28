@@ -12,6 +12,7 @@ import { writeAudit } from "@/server/audit/log";
 import { createSearch } from "@/server/searches/create";
 import { enqueueSearch } from "@/server/searches/enqueue";
 import { searchLimitReason } from "@/server/searches/limits";
+import { resolveSearchPlace } from "@/server/searches/place";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 export type OnboardingState = {
@@ -35,9 +36,13 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
   }
 
   const { user, workspace, role } = await requireWorkspace();
-  const { serviceType, niche, city } = parsed.data;
+  const { serviceType, niche } = parsed.data;
   // Onboarding runs once. Posting it again must not start more free searches.
   if (user.onboardingCompletedAt) redirect(routes.overview);
+
+  // A picked or matched city is saved by its full name, so later searches start from it too.
+  const resolved = await resolveSearchPlace(parsed.data.city, parsed.data.placeId);
+  const city = resolved.location;
 
   if (role === "owner" || role === "admin") {
     await db
@@ -58,8 +63,8 @@ export async function completeOnboarding(input: OnboardingInput): Promise<Onboar
     workspaceId: workspace.id,
     userId: user.id,
     niche,
-    location: city,
     radiusKm: DEFAULT_RADIUS_KM,
+    ...resolved,
   });
   await enqueueSearch(search);
 
