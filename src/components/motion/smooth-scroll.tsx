@@ -114,6 +114,11 @@ export function SmoothScroll() {
         const section = id ? document.getElementById(id) : null;
         const to = section ? topOf(section) : window.scrollY;
         if (Math.abs(to - from) < 2) return;
+        if (lenis) {
+          lenis.scrollTo(from, { immediate: true, force: true });
+          lenis.scrollTo(to, { duration: 1.1, force: true });
+          return;
+        }
         window.scrollTo({ top: from, behavior: "instant" });
         window.scrollTo({ top: to, behavior: "smooth" });
       });

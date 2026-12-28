@@ -20,8 +20,8 @@ const SECTIONS = [
   ["faq", "#faq"],
 ] as const;
 
-/** The sticky header would otherwise be painted over tall sections mid-screenshot. */
-const HIDE_HEADER = "[data-site-header] { visibility: hidden !important; }";
+/** Hides the sticky header, which would otherwise be painted over tall sections mid-screenshot. */
+const SNAPSHOT_CSS = "e2e/support/visual-snapshot.css";
 
 async function settle(page: Page, section: Locator) {
   await section.scrollIntoViewIfNeeded();
@@ -62,7 +62,7 @@ for (const mode of ["motion", "reduced"] as const) {
           animations: "disabled",
           caret: "hide",
           mask: [page.locator("canvas")],
-          style: HIDE_HEADER,
+          stylePath: SNAPSHOT_CSS,
           maxDiffPixelRatio: 0.01,
         });
       });
