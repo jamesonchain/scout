@@ -9,7 +9,8 @@ import { scoreSecurity } from "./security";
 import { scoreSeo } from "./seo";
 import { scoreSpeed } from "./speed";
 import { scoreTrust } from "./trust";
-import { CATEGORY_WEIGHTS, clampScore, opportunityFromQuality, SEVERITY_ORDER } from "./weights";
+import { websiteHealth, websiteNeed } from "@/lib/scores/website-health";
+import { CATEGORY_WEIGHTS, SEVERITY_ORDER } from "./weights";
 
 const SCORERS: Record<IssueCategory, (input: ScanInput) => CategoryResult> = {
   speed: scoreSpeed,
@@ -41,29 +42,26 @@ export function sortIssues(issues: IssueDraft[]): IssueDraft[] {
 
 /**
  * Scores a scanned site. Each category scores quality 0–100; categories
- * without data are left out and the remaining weights rescaled. The
- * Opportunity Score runs the other way from weighted quality, so a weak site
- * is a strong lead. Pure: the same input always gives the same result.
+ * without data are left out. Overall quality is the site's website health
+ * (websiteHealth, the same function every surface shows), and the scan's
+ * Opportunity Score is the website need that follows from it, so a weak
+ * site is a strong lead. Pure: the same input always gives the same result.
  */
 export function scoreScan(input: ScanInput): ScoreResult {
   const categoryScores: ScoreResult["categoryScores"] = {};
   const issues: IssueDraft[] = [];
-  let weighted = 0;
-  let totalWeight = 0;
 
   for (const [category, scorer] of Object.entries(SCORERS) as [IssueCategory, (i: ScanInput) => CategoryResult][]) {
     const result = scorer(input);
     issues.push(...result.issues);
     if (result.score === null) continue;
     categoryScores[category] = result.score;
-    weighted += result.score * CATEGORY_WEIGHTS[category];
-    totalWeight += CATEGORY_WEIGHTS[category];
   }
-  if (totalWeight === 0) throw new ScoringError("There was no data to score this site.");
+  const qualityScore = websiteHealth(categoryScores);
+  if (qualityScore === null) throw new ScoringError("There was no data to score this site.");
 
-  const qualityScore = clampScore(weighted / totalWeight);
   return {
-    opportunityScore: opportunityFromQuality(qualityScore),
+    opportunityScore: websiteNeed(qualityScore),
     qualityScore,
     categoryScores,
     issues: sortIssues(issues),
