@@ -56,6 +56,24 @@ const rows = [
 ];
 const ids = (state: Partial<typeof DEFAULT_VIEW>) => filterLeads(rows, { ...DEFAULT_VIEW, ...state }).map((r) => r.id);
 
+describe("group by search", () => {
+  it("is on by default and survives a round trip through the link when off", () => {
+    expect(DEFAULT_VIEW.groupBySearch).toBe(true);
+    expect(viewToSearchParams(DEFAULT_VIEW).has("group")).toBe(false);
+    const flat = { ...DEFAULT_VIEW, groupBySearch: false };
+    const params = viewToSearchParams(flat);
+    expect(params.get("group")).toBe("off");
+    expect(viewFromSearchParams(params).state.groupBySearch).toBe(false);
+  });
+
+  it("stays on for saved views made before it existed, and clearing filters keeps it", () => {
+    const old: Partial<LeadsViewState> = { ...DEFAULT_VIEW };
+    delete old.groupBySearch;
+    expect(parseViewState(old).groupBySearch).toBe(true);
+    expect(clearFilters({ ...DEFAULT_VIEW, groupBySearch: false }).groupBySearch).toBe(false);
+  });
+});
+
 describe("filterLeads", () => {
   it("keeps everything by default", () => {
     expect(ids({})).toEqual(["a", "b", "c", "d", "e"]);
@@ -221,6 +239,7 @@ describe("view search params", () => {
       showOffNiche: true,
       showChains: true,
       reachableOnly: false,
+      groupBySearch: false,
       sorting: [
         { id: "rating", desc: false },
         { id: "name", desc: true },
