@@ -281,7 +281,7 @@ export const GUIDE_FAQ: readonly { question: string; answer: string }[] = [
   {
     question: "Where does Scout's data come from?",
     answer:
-      "Businesses come from OpenStreetMap and public map listings. Website details come from scanning each business's public website, with speed measured by Google PageSpeed Insights. Logos, colors and social pages come from the business's public brand profile. Contacts come from the business's listing, its website, its Google Maps listing and public directory listings, in that order, stopping once one gives an email or phone number. Scout never reads anything behind a login.",
+      "Businesses come from OpenStreetMap and public map listings. City suggestions in the location field come from GeoNames, kept in Scout's own database. Website details come from scanning each business's public website, with speed measured by Google PageSpeed Insights. Logos, colors and social pages come from the business's public brand profile. Contacts come from the business's listing, its website, its Google Maps listing and public directory listings, in that order, stopping once one gives an email or phone number. Scout never reads anything behind a login.",
   },
   {
     question: "Is it okay to contact these businesses?",
