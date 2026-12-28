@@ -25,6 +25,14 @@ describe("searchSchema", () => {
     expect(result.error?.issues[0]?.message).toBe("Choose a radius from the list.");
   });
 
+  it("reads a picked city id and treats an empty one as typed text", () => {
+    const base = { niche: "Plumbers", location: "Manchester, England, United Kingdom" };
+    expect(searchSchema.parse({ ...base, placeId: "2643123" }).placeId).toBe(2643123);
+    expect(searchSchema.parse({ ...base, placeId: "" }).placeId).toBeUndefined();
+    expect(searchSchema.parse({ ...base, placeId: null }).placeId).toBeUndefined();
+    expect(searchSchema.safeParse({ ...base, placeId: "abc" }).success).toBe(false);
+  });
+
   it("names the field in length errors", () => {
     const result = searchSchema.safeParse({ niche: "D", location: "" });
     expect(result.error?.issues.map((i) => i.message)).toEqual([

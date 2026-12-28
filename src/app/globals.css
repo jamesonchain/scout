@@ -393,3 +393,786 @@ html.dark[data-season="christmas"] .season-gradient-text {
     transform: none !important;
   }
 }
+
+/*
+ * The home page hero. The headline's words rise in one after another
+ * (starting almost visible, so the largest paint is not held back), and
+ * "clients" carries a slow orange and gold shimmer, red and gold in
+ * season. Large text: 3:1 or better at every point of the gradient.
+ */
+.hero-word {
+  display: inline-block;
+  animation: hero-word 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 55ms) both;
+}
+@keyframes hero-word {
+  from {
+    opacity: 0.08;
+    transform: translateY(0.35em);
+  }
+}
+.hero-shimmer {
+  background-image: linear-gradient(100deg, #c2410c 0%, #ea580c 30%, #d97706 50%, #ea580c 70%, #c2410c 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    hero-word 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 55ms) both,
+    hero-shimmer 6s linear 1s infinite;
+}
+.dark .hero-shimmer {
+  background-image: linear-gradient(100deg, #fb923c 0%, #f97316 30%, #fbbf24 50%, #f97316 70%, #fb923c 100%);
+}
+html[data-season="christmas"] .hero-shimmer {
+  background-image: linear-gradient(100deg, #dc2626 0%, #ea580c 30%, #d97706 50%, #ea580c 70%, #dc2626 100%);
+}
+html.dark[data-season="christmas"] .hero-shimmer {
+  background-image: linear-gradient(100deg, #f87171 0%, #fb923c 30%, #fbbf24 50%, #fb923c 70%, #f87171 100%);
+}
+@keyframes hero-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* A soft aurora behind the hero only: two blurred glows that drift, transform only. */
+.hero-aurora {
+  position: absolute;
+  inset: -20% -10% 30%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.dark .hero-aurora {
+  opacity: 0.35;
+}
+.hero-aurora::before,
+.hero-aurora::after {
+  content: "";
+  position: absolute;
+  width: 55%;
+  height: 70%;
+  border-radius: 9999px;
+  filter: blur(60px);
+  will-change: transform;
+  animation: hero-aurora 18s ease-in-out infinite alternate;
+}
+.hero-aurora::before {
+  left: 8%;
+  top: 10%;
+  background: radial-gradient(closest-side, rgb(249 115 22 / 0.35), transparent);
+}
+.hero-aurora::after {
+  right: 6%;
+  top: 20%;
+  background: radial-gradient(closest-side, rgb(251 191 36 / 0.28), transparent);
+  animation-duration: 23s;
+  animation-direction: alternate-reverse;
+}
+@keyframes hero-aurora {
+  from {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6%, 4%, 0) scale(1.15);
+  }
+}
+
+/*
+ * The hero's example scan. Streets fade in, pins drop one by one and pulse,
+ * the business worth pitching lights up and its card flies out with its
+ * health ring filling and counting up. Runs on CSS from the first paint;
+ * [data-paused] holds it while it is off screen.
+ */
+@property --scene-n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.scene[data-paused] *,
+.scene[data-paused] *::after {
+  animation-play-state: paused !important;
+}
+.scene-fade {
+  animation: scene-fade 0.6s ease both;
+}
+@keyframes scene-fade {
+  from {
+    opacity: 0;
+  }
+}
+.scene-pin {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 9999px;
+  background: rgb(228 228 231);
+  box-shadow: 0 0 0 2px rgb(9 9 11);
+  animation: scene-pin-drop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) var(--pin-delay) both;
+}
+.scene-pin::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 1.5px solid rgb(228 228 231 / 0.7);
+  opacity: 0;
+  animation: scene-pulse 1.4s ease-out calc(var(--pin-delay) + 0.45s) 2;
+}
+.scene-pin-found {
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  background: #f97316;
+  animation:
+    scene-pin-drop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) var(--pin-delay) both,
+    scene-found 0.5s ease-out 1.25s both;
+}
+.scene-pin-found::after {
+  border-color: rgb(249 115 22 / 0.9);
+  animation: scene-pulse 1.2s ease-out 1.3s 3;
+}
+@keyframes scene-pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.6);
+  }
+}
+@keyframes scene-pulse {
+  from {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes scene-found {
+  50% {
+    transform: scale(1.5);
+  }
+}
+.scene-card {
+  transform-origin: 0% 100%;
+  animation: scene-card-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) 1.35s both;
+}
+@keyframes scene-card-in {
+  from {
+    opacity: 0;
+    transform: translate(-70px, 50px) scale(0.55);
+  }
+}
+.scene-ring {
+  stroke-dashoffset: var(--ring-to);
+  animation: scene-ring 0.9s ease-out 1.65s both;
+}
+@keyframes scene-ring {
+  from {
+    stroke-dashoffset: var(--ring-from);
+  }
+}
+.scene-count {
+  --scene-n: var(--count-to);
+  counter-reset: scene-n var(--scene-n);
+  animation: scene-count 0.9s ease-out 1.65s both;
+}
+.scene-count::after {
+  content: counter(scene-n);
+}
+@keyframes scene-count {
+  from {
+    --scene-n: 0;
+  }
+}
+.scene-dock {
+  animation: scene-dock 0.4s ease-out both;
+}
+@keyframes scene-dock {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/*
+ * How it works, told while scrolling. The script sets --p (0 to 1) and
+ * data-step on .story; each piece derives its own 0 to 1 value (--t) from
+ * --p in CSS. Without the script (data-ready missing) or with reduced
+ * motion, the three steps show finished, one after another.
+ */
+.story {
+  --p: 1;
+  position: relative;
+}
+.story[data-ready] {
+  height: 260vh;
+}
+.story[data-ready] .story-sticky {
+  position: sticky;
+  top: 3.5rem;
+}
+.story-visuals {
+  display: grid;
+}
+.story[data-ready] .story-visual {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+  pointer-events: none;
+}
+.story:not([data-ready]) .story-visuals {
+  gap: 1rem;
+}
+.story[data-ready][data-step="0"] .story-visual[data-index="0"],
+.story[data-ready][data-step="1"] .story-visual[data-index="1"],
+.story[data-ready][data-step="2"] .story-visual[data-index="2"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+/* Steps not yet reached are dimmed with the muted text color, not opacity, so they still pass AA contrast. */
+.story-step {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+.story[data-ready] .story-step,
+.story[data-ready] .story-step .num {
+  color: var(--muted-foreground);
+}
+.story[data-ready][data-step="0"] .story-step[data-index="0"],
+.story[data-ready][data-step="1"] .story-step[data-index="1"],
+.story[data-ready][data-step="2"] .story-step[data-index="2"] {
+  color: var(--foreground);
+  background-color: var(--muted);
+}
+.story[data-ready][data-step="0"] .story-step[data-index="0"] .num,
+.story[data-ready][data-step="1"] .story-step[data-index="1"] .num,
+.story[data-ready][data-step="2"] .story-step[data-index="2"] .num {
+  color: var(--brand-text);
+}
+/* On phones only the current step's words show in full; the others keep their titles. */
+@media (max-width: 1023px) {
+  .story[data-ready] .story-step p {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+  .story[data-ready][data-step="0"] .story-step[data-index="0"] p,
+  .story[data-ready][data-step="1"] .story-step[data-index="1"] p,
+  .story[data-ready][data-step="2"] .story-step[data-index="2"] p {
+    max-height: 12rem;
+  }
+}
+.story-type {
+  display: inline-block;
+  clip-path: inset(0 calc((1 - var(--t)) * 100%) 0 0);
+}
+.story-piece {
+  opacity: var(--t);
+  transform: translateY(calc((1 - var(--t)) * 14px));
+}
+.story-bar {
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(calc(var(--w) * var(--t)));
+}
+@media (prefers-reduced-motion: reduce) {
+  .story {
+    --p: 1 !important;
+  }
+}
+
+/*
+ * Feature bento. A spotlight follows the mouse (--mx, --my set by
+ * BentoGrid), cards lean toward it, and each card loops a small demo.
+ * Everything pauses while the grid is off screen ([data-paused]).
+ */
+.bento-card {
+  transition:
+    transform 0.25s ease-out,
+    border-color 0.25s ease;
+  transform-style: preserve-3d;
+}
+.bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(249 115 22 / 0.12), transparent 65%);
+}
+.bento-card:hover {
+  border-color: rgb(249 115 22 / 0.35);
+}
+.bento-card:hover::before {
+  opacity: 1;
+}
+.bento[data-paused] *,
+.bento[data-paused] *::after {
+  animation-play-state: paused !important;
+}
+.demo-pin {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 9999px;
+  background: rgb(228 228 231);
+  box-shadow: 0 0 0 2px rgb(9 9 11);
+  animation: demo-pin 4.2s cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--i) * 0.18s) infinite both;
+}
+.demo-pin-found {
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  background: #f97316;
+}
+@keyframes demo-pin {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.6);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+.demo-row {
+  animation: demo-row 5s ease-out calc(var(--i) * 0.35s) infinite both;
+}
+@keyframes demo-row {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  10%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.demo-bar {
+  transform-origin: left;
+  animation: demo-bar 4.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 0.15s) infinite both;
+}
+@keyframes demo-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  30%,
+  85% {
+    transform: scaleX(var(--w));
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+.demo-theme {
+  animation: demo-theme 7.5s ease-in-out infinite;
+}
+.demo-theme-ring {
+  background: transparent;
+  animation: demo-theme-ring 7.5s ease-in-out infinite;
+}
+@keyframes demo-theme {
+  0%,
+  28% {
+    background-color: var(--c1);
+  }
+  36%,
+  61% {
+    background-color: var(--c2);
+  }
+  69%,
+  94% {
+    background-color: var(--c3);
+  }
+  100% {
+    background-color: var(--c1);
+  }
+}
+@keyframes demo-theme-ring {
+  0%,
+  28% {
+    border-color: var(--c1);
+  }
+  36%,
+  61% {
+    border-color: var(--c2);
+  }
+  69%,
+  94% {
+    border-color: var(--c3);
+  }
+  100% {
+    border-color: var(--c1);
+  }
+}
+.demo-word {
+  animation: demo-word 6.5s ease-out calc(var(--i) * 0.11s) infinite both;
+}
+@keyframes demo-word {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.demo-deal {
+  animation: demo-deal 6s cubic-bezier(0.5, 0, 0.2, 1) infinite both;
+}
+.demo-deal-won {
+  animation: demo-deal-won 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  transform: translateX(calc(200% + 3rem));
+}
+@keyframes demo-deal {
+  0%,
+  22% {
+    transform: none;
+  }
+  34%,
+  56% {
+    transform: translateX(calc(100% + 1.5rem));
+  }
+  68%,
+  92% {
+    transform: translateX(calc(200% + 3rem));
+  }
+  100% {
+    transform: translateX(calc(200% + 3rem));
+    opacity: 0;
+  }
+}
+@keyframes demo-deal-won {
+  from {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento-card {
+    transform: none !important;
+  }
+  .demo-pin,
+  .demo-row,
+  .demo-bar,
+  .demo-word,
+  .demo-deal {
+    animation: none !important;
+    opacity: 1;
+    clip-path: none;
+  }
+  .demo-bar {
+    transform: scaleX(var(--w));
+  }
+  .demo-theme,
+  .demo-theme-ring {
+    animation: none !important;
+    background-color: var(--c1);
+  }
+  .demo-theme-ring {
+    background-color: transparent;
+    border-color: var(--c1);
+  }
+}
+
+/*
+ * Sample report deck: three report pages fanned like cards. They spread on
+ * hover and, where the browser has scroll-driven animations, as the deck
+ * scrolls into view. A soft reflection sits under them. Transform only.
+ */
+.deck {
+  perspective: 1400px;
+  -webkit-box-reflect: below 2px linear-gradient(transparent 80%, rgb(0 0 0 / 0.1));
+}
+.deck-card {
+  grid-area: 1 / 1;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.deck-card > article {
+  transition: transform 0.3s ease;
+}
+.deck-card:hover > article,
+.deck-card:focus-within > article {
+  transform: translateY(-8px);
+}
+.deck-card[data-index="0"] {
+  z-index: 2;
+  transform: translateY(-3%);
+}
+.deck-card[data-index="-1"] {
+  transform: translateX(-14%) rotate(-7deg) rotateY(14deg);
+}
+.deck-card[data-index="1"] {
+  transform: translateX(14%) rotate(7deg) rotateY(-14deg);
+}
+.deck:hover .deck-card[data-index="-1"],
+.deck:focus-within .deck-card[data-index="-1"] {
+  transform: translateX(-72%) rotate(-4deg) rotateY(16deg);
+}
+.deck:hover .deck-card[data-index="1"],
+.deck:focus-within .deck-card[data-index="1"] {
+  transform: translateX(72%) rotate(4deg) rotateY(-16deg);
+}
+@supports (animation-timeline: view()) {
+  .deck-card[data-index="-1"] {
+    animation: deck-left linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+  .deck-card[data-index="1"] {
+    animation: deck-right linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+}
+@keyframes deck-left {
+  to {
+    transform: translateX(-72%) rotate(-4deg) rotateY(16deg);
+  }
+}
+@keyframes deck-right {
+  to {
+    transform: translateX(72%) rotate(4deg) rotateY(-16deg);
+  }
+}
+@media (max-width: 639px) {
+  .deck:hover .deck-card[data-index="-1"],
+  .deck:focus-within .deck-card[data-index="-1"] {
+    transform: translateX(-30%) rotate(-6deg);
+  }
+  .deck:hover .deck-card[data-index="1"],
+  .deck:focus-within .deck-card[data-index="1"] {
+    transform: translateX(30%) rotate(6deg);
+  }
+  @keyframes deck-left {
+    to {
+      transform: translateX(-30%) rotate(-6deg);
+    }
+  }
+  @keyframes deck-right {
+    to {
+      transform: translateX(30%) rotate(6deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck-card {
+    animation: none !important;
+  }
+}
+
+/*
+ * Pricing. The price rolls like an odometer when Pro switches between
+ * monthly and yearly (NumberRoll). The featured plan has a slow light running
+ * round its border: a conic gradient rotated with transform, masked to a
+ * 2px ring. It pauses off screen and is gone for reduced motion.
+ */
+.roll-window {
+  display: inline-block;
+  height: 1.1em;
+  overflow: hidden;
+}
+.roll-strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--roll-digit) * -10%));
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.roll-char {
+  display: inline-block;
+  height: 1.1em;
+  line-height: 1.1em;
+}
+.roll-strip > .roll-char {
+  display: block;
+}
+.roll-char::before {
+  content: attr(data-char);
+}
+.pro-light {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.pro-light::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(transparent 0 64%, var(--brand) 82%, #fbbf24 89%, transparent 97%);
+  animation: pro-light 7s linear infinite;
+}
+@keyframes pro-light {
+  to {
+    rotate: 360deg;
+  }
+}
+.pricing[data-paused] .pro-light::before {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-strip {
+    transition: none;
+  }
+  .pro-light {
+    display: none;
+  }
+}
+
+/* Lenis smooth scrolling on the public site (rules from lenis/dist/lenis.css). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Roast my website: a spinning brand ring while it checks, then the issues slide in one by one. */
+.roast-spinner {
+  background: conic-gradient(from 0deg, var(--brand), #fbbf24 30%, transparent 70%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+  animation: roast-spin 1s linear infinite;
+}
+@keyframes roast-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.roast-issue {
+  animation: roast-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 120ms + 700ms);
+}
+@keyframes roast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roast-spinner {
+    animation: none;
+  }
+  .roast-issue {
+    animation: none;
+  }
+}
+
+/* 404: the lost pin bobs, looks left and right, and a question mark blinks over it. */
+.lost-pin-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lost-pin-look 3.2s ease-in-out infinite;
+}
+.lost-pin-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lost-pin-shadow 3.2s ease-in-out infinite;
+}
+.lost-pin-mark {
+  animation: lost-pin-mark 3.2s ease-in-out infinite;
+}
+@keyframes lost-pin-look {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-8px) rotate(-12deg);
+  }
+  45% {
+    transform: translateY(0) rotate(0deg);
+  }
+  65% {
+    transform: translateY(-8px) rotate(12deg);
+  }
+}
+@keyframes lost-pin-shadow {
+  20%,
+  65% {
+    transform: scaleX(0.7);
+    opacity: 0.6;
+  }
+}
+@keyframes lost-pin-mark {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  40%,
+  85% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lost-pin-body,
+  .lost-pin-shadow,
+  .lost-pin-mark {
+    animation: none;
+  }
+}
+
+/* Easter egg: type "scout" on the public site and map pins rain down. */
+.pin-drop {
+  opacity: 0;
+  animation-name: pin-drop;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.75, 1);
+  animation-fill-mode: both;
+}
+@keyframes pin-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10vh) rotate(0deg);
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(105vh) rotate(var(--spin, 0deg));
+  }
+}

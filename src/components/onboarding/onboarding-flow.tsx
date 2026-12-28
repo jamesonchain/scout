@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { completeOnboarding, type OnboardingState } from "@/app/onboarding/actions";
+import { LocationCombobox } from "@/components/places/location-combobox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +16,7 @@ import { onboardingSchema } from "@/lib/validation/onboarding";
 
 const STEPS = ["Service", "Niche", "City"] as const;
 
-type Answers = { serviceType: ServiceId | ""; niche: string; city: string };
+type Answers = { serviceType: ServiceId | ""; niche: string; city: string; placeId: number | null };
 
 /** Answers so far, kept for this tab so leaving for the home page and coming back loses nothing. */
 const DRAFT_KEY = "scout:onboarding-draft";
@@ -34,6 +35,7 @@ function readDraft(): { step: number; answers: Answers } | null {
         serviceType,
         niche: typeof a.niche === "string" ? a.niche.slice(0, 120) : "",
         city: typeof a.city === "string" ? a.city.slice(0, 120) : "",
+        placeId: typeof a.placeId === "number" && Number.isInteger(a.placeId) ? a.placeId : null,
       },
     };
   } catch {
@@ -47,6 +49,7 @@ export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
     serviceType: initial.serviceType ?? "",
     niche: initial.niche ?? "",
     city: initial.city ?? "",
+    placeId: null,
   });
   const [errors, setErrors] = useState<OnboardingState["fieldErrors"]>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -65,6 +68,7 @@ export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
         serviceType: draft.answers.serviceType || current.serviceType,
         niche: draft.answers.niche || current.niche,
         city: draft.answers.city || current.city,
+        placeId: draft.answers.city ? draft.answers.placeId : current.placeId,
       }));
       setStep(draft.step);
     }, 0);
@@ -106,6 +110,7 @@ export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
         serviceType: answers.serviceType as ServiceId,
         niche: answers.niche,
         city: answers.city,
+        placeId: answers.placeId,
       });
       // Only reached on failure; success redirects to the first search.
       if (result.fieldErrors) {
@@ -244,15 +249,16 @@ export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label htmlFor="city">City</Label>
-                  <Input
+                  <LocationCombobox
                     id="city"
+                    name="city"
                     autoFocus
-                    autoComplete="address-level2"
-                    placeholder="e.g. Austin, TX"
-                    value={answers.city}
-                    onChange={(e) => setAnswers({ ...answers, city: e.target.value })}
-                    aria-invalid={errors?.city ? true : undefined}
-                    className="h-9"
+                    placeholder="e.g. Austin, Texas"
+                    defaultValue={answers.city}
+                    defaultPlaceId={answers.placeId}
+                    onChange={(city, place) => setAnswers((current) => ({ ...current, city, placeId: place?.id ?? null }))}
+                    invalid={Boolean(errors?.city)}
+                    inputClassName="h-9"
                   />
                 </div>
               </div>

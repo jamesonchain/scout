@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { parseHex, readableTextOn } from "@/lib/color";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -92,8 +93,8 @@ export function BeforeAfterSlider({
         {beforeLabel}
       </span>
       <span
-        className="pointer-events-none absolute top-3 right-3 rounded-md px-2 py-1 text-xs font-medium text-white"
-        style={{ backgroundColor: accent }}
+        className="pointer-events-none absolute top-3 right-3 rounded-md px-2 py-1 text-xs font-medium"
+        style={{ backgroundColor: accent, color: readableTextOn(parseHex(accent) ?? { r: 24, g: 24, b: 27 }) }}
       >
         {afterLabel}
       </span>

@@ -1,24 +1,40 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
+import { HeroScene } from "@/components/marketing/hero/hero-scene";
+import { Magnetic } from "@/components/motion/magnetic";
 import { Snowfall } from "@/components/seasonal/snowfall";
 import { Button } from "@/components/ui/button";
 import { getPlan } from "@/config/plans";
 import { routes } from "@/config/routes";
 
+const HEADLINE = ["Website", "audits", "and", "branded", "reports", "that", "win", "you"] as const;
+
 /** The first screen of the home page: audits and branded reports first, finding businesses second, and two ways in. */
 export function HomeHero() {
   const trialLeads = getPlan("trial").credits;
   return (
-    <div className="relative isolate overflow-hidden">
+    <section id="hero" aria-labelledby="hero-heading" className="relative isolate overflow-hidden">
+      <div className="hero-aurora" aria-hidden="true" />
       <Snowfall />
       <Container className="flex flex-col items-center gap-6 pt-16 pb-12 text-center sm:pt-24">
         <p className="season-only inline-flex items-center gap-1.5 rounded-full border border-festive/25 bg-festive-subtle px-3 py-1 text-sm font-medium text-festive">
           <Sparkles className="size-3.5" aria-hidden="true" />
           Merry Christmas from Scout
         </p>
-        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-          Website audits and branded reports that win you <span className="season-gradient-text">clients</span>.
+        {/* Words rise in one by one; the sentence is still one heading to screen readers. */}
+        <h1 id="hero-heading" className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+          {HEADLINE.map((word, index) => (
+            <span key={word + index}>
+              <span className="hero-word" style={{ "--i": index } as React.CSSProperties}>
+                {word}
+              </span>{" "}
+            </span>
+          ))}
+          <span className="hero-shimmer inline-block" style={{ "--i": HEADLINE.length } as React.CSSProperties}>
+            clients
+          </span>
+          .
         </h1>
         <p className="max-w-2xl text-lg text-muted-foreground text-pretty">
           Scout checks a business&apos;s website for speed, mobile, search, trust and more, then turns what it finds into a
@@ -26,19 +42,22 @@ export function HomeHero() {
           in any city that need the work. Built for freelancers and small agencies.
         </p>
         <div className="flex flex-col items-center gap-3 sm:flex-row">
-          <Button asChild size="lg" variant="brand" className="h-11 px-5 text-base">
-            <Link href={routes.signup}>
-              Start free <ArrowRight data-icon="inline-end" aria-hidden="true" />
-            </Link>
-          </Button>
-          <Button asChild size="lg" variant="outline" className="h-11 px-5 text-base">
-            <a href="#demo">Try the demo</a>
+          <Magnetic>
+            <Button asChild size="lg" variant="brand" className="h-11 px-5 text-base transition-transform active:scale-[0.97]">
+              <Link href={routes.signup}>
+                Get your {trialLeads} free leads <ArrowRight data-icon="inline-end" aria-hidden="true" />
+              </Link>
+            </Button>
+          </Magnetic>
+          <Button asChild size="lg" variant="outline" className="h-11 px-5 text-base transition-transform active:scale-[0.97]">
+            <a href="#try">Try it now</a>
           </Button>
         </div>
-        <p className="text-sm text-muted-foreground">
-          <span className="num">{trialLeads}</span> free leads. No card needed.
-        </p>
+        <p className="text-sm text-muted-foreground">No card needed.</p>
+        <div className="mt-6 w-full max-w-5xl">
+          <HeroScene />
+        </div>
       </Container>
-    </div>
+    </section>
   );
 }

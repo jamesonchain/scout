@@ -39,6 +39,7 @@ const row = (overrides: Partial<LeadRow>): LeadRow => ({
   scanStatus: null,
   searchId: "srch_1",
   searchLabel: "Plumbers in Austin, TX",
+  foundBy: [],
   createdAt: "2026-06-01T00:00:00.000Z",
   unlocked: false,
   offNiche: false,
@@ -54,6 +55,24 @@ const rows = [
   row({ id: "e", name: "Echo Heating", opportunityScore: 35, scanStatus: "completed" }),
 ];
 const ids = (state: Partial<typeof DEFAULT_VIEW>) => filterLeads(rows, { ...DEFAULT_VIEW, ...state }).map((r) => r.id);
+
+describe("group by search", () => {
+  it("is on by default and survives a round trip through the link when off", () => {
+    expect(DEFAULT_VIEW.groupBySearch).toBe(true);
+    expect(viewToSearchParams(DEFAULT_VIEW).has("group")).toBe(false);
+    const flat = { ...DEFAULT_VIEW, groupBySearch: false };
+    const params = viewToSearchParams(flat);
+    expect(params.get("group")).toBe("off");
+    expect(viewFromSearchParams(params).state.groupBySearch).toBe(false);
+  });
+
+  it("stays on for saved views made before it existed, and clearing filters keeps it", () => {
+    const old: Partial<LeadsViewState> = { ...DEFAULT_VIEW };
+    delete old.groupBySearch;
+    expect(parseViewState(old).groupBySearch).toBe(true);
+    expect(clearFilters({ ...DEFAULT_VIEW, groupBySearch: false }).groupBySearch).toBe(false);
+  });
+});
 
 describe("filterLeads", () => {
   it("keeps everything by default", () => {
@@ -111,6 +130,15 @@ describe("filterLeads", () => {
   it("filters by category and search", () => {
     expect(ids({ category: "Bakery" })).toEqual(["b"]);
     expect(ids({ searchId: "srch_1" })).toEqual(["a", "c", "d", "e"]);
+  });
+
+  it("counts a lead as found by every search that found it, not only the first", () => {
+    const later = { searchId: "srch_9", niche: "Bakeries", location: "Dallas", searchedAt: "2026-12-20T10:00:00.000Z" };
+    const found = filterLeads(
+      [...rows, row({ id: "f", name: "Fresh Loaf", searchId: "srch_2", foundBy: [later] })],
+      { ...DEFAULT_VIEW, searchId: "srch_9" },
+    );
+    expect(found.map((r) => r.id)).toEqual(["f"]);
   });
 
   it("hides leads outside their search's niche until asked, and counts them", () => {
@@ -211,6 +239,7 @@ describe("view search params", () => {
       showOffNiche: true,
       showChains: true,
       reachableOnly: false,
+      groupBySearch: false,
       sorting: [
         { id: "rating", desc: false },
         { id: "name", desc: true },

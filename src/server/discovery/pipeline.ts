@@ -117,10 +117,12 @@ export async function discoverBusinesses(
   const maxResults = Math.min(deps.maxResults ?? MAX_RESULTS, MAX_RESULTS);
   const pageTarget = Math.min(PAGE_TARGET, maxResults);
 
-  const location = await step("geocode", async () => {
-    await deps.onProgress(5, `Finding ${query.location}`);
-    return deps.geocode(query.location);
-  });
+  const location =
+    query.place ??
+    (await step("geocode", async () => {
+      await deps.onProgress(5, `Finding ${query.location}`);
+      return deps.geocode(query.location);
+    }));
   if (!location) {
     throw new DiscoveryError(`We couldn't find "${query.location}". Try a city, region or country, like "Manchester, UK".`);
   }

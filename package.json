@@ -28,7 +28,9 @@
     "leads:rescore": "node --env-file=.env.local --conditions react-server --import tsx scripts/rescore-leads.ts",
     "creem:check": "tsx scripts/creem-check.ts",
     "credits:refund-unreachable": "node --env-file=.env.local --conditions react-server --import tsx scripts/refund-unreachable.ts",
-    "credits:refund-chains": "node --env-file=.env.local --conditions react-server --import tsx scripts/refund-chains.ts"
+    "credits:refund-chains": "node --env-file=.env.local --conditions react-server --import tsx scripts/refund-chains.ts",
+    "scores:backfill": "node --env-file=.env.local --conditions react-server --import tsx scripts/backfill-scores.ts",
+    "db:seed-cities": "tsx scripts/seed-cities.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
@@ -52,6 +54,7 @@
     "context.dev": "3.44.1",
     "drizzle-orm": "^0.45.4",
     "inngest": "4.28.1",
+    "lenis": "1.3.32",
     "libphonenumber-js": "^1.13.19",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",

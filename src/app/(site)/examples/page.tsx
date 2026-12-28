@@ -1,6 +1,7 @@
 import { Container } from "@/components/layout/container";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { SampleCard } from "@/components/marketing/sample-card";
+import { RedesignShowcase } from "@/components/marketing/samples-section";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { PageTrail } from "@/components/navigation/page-trail";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -41,6 +42,11 @@ export default function ExamplesPage() {
           ask for a sample to be taken down from the link at the foot of each report.
         </p>
       </Container>
+      <section aria-label="Redesign preview" className="border-t">
+        <Container className="py-16 sm:py-24">
+          <RedesignShowcase />
+        </Container>
+      </section>
       <CtaBand title="Make reports like these for your city" />
       <JsonLd
         data={breadcrumbSchema([

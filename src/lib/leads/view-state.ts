@@ -74,6 +74,11 @@ export const leadsViewSchema = z.object({
    * up and found no channel for. Ones it hasn't looked up yet stay, marked.
    */
   reachableOnly: z.boolean().default(true),
+  /**
+   * List leads under the day and search that found them, on by default.
+   * Sorting by a column turns it off for a flat list; the toggle brings it back.
+   */
+  groupBySearch: z.boolean().default(true),
   sorting: z
     .array(z.object({ id: z.enum(LEAD_COLUMNS), desc: z.boolean() }))
     .max(3)
@@ -156,7 +161,9 @@ export function filterLeads(rows: LeadRow[], state: LeadsViewState): LeadRow[] {
     if (state.country !== null && row.countryCode !== state.country) return false;
     if (state.maxDistanceKm !== null && (row.distanceKm === null || row.distanceKm > state.maxDistanceKm)) return false;
     if (state.category !== null && row.category !== state.category) return false;
-    if (state.searchId !== null && row.searchId !== state.searchId) return false;
+    if (state.searchId !== null && row.searchId !== state.searchId && !row.foundBy.some((s) => s.searchId === state.searchId)) {
+      return false;
+    }
     if (row.offNiche && !state.showOffNiche) return false;
     if (row.chain && !state.showChains) return false;
     if (state.reachableOnly && row.reachStatus === "none") return false;
@@ -207,6 +214,7 @@ export function viewToSearchParams(state: LeadsViewState, viewId: string | null 
   if (state.showOffNiche) params.set("offniche", "1");
   if (state.showChains) params.set("chains", "show");
   if (!state.reachableOnly) params.set("reach", "all");
+  if (!state.groupBySearch) params.set("group", "off");
   const sort = state.sorting.map((s) => `${s.id}.${s.desc ? "desc" : "asc"}`).join(",");
   if (sort !== DEFAULT_VIEW.sorting.map((s) => `${s.id}.${s.desc ? "desc" : "asc"}`).join(",")) params.set("sort", sort);
   const hidden = [...state.hidden].sort().join(",");
@@ -236,6 +244,7 @@ export function viewFromSearchParams(params: URLSearchParams): { state: LeadsVie
     showOffNiche: params.get("offniche") === "1" ? true : undefined,
     showChains: params.get("chains") === "show" ? true : undefined,
     reachableOnly: params.get("reach") === "all" ? false : undefined,
+    groupBySearch: params.get("group") === "off" ? false : undefined,
     sorting: sort
       ? sort
           .split(",")

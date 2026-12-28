@@ -58,6 +58,9 @@ const child = spawn("pnpm", ["exec", "next", "start", "--port", port], {
     R2_BUCKET: "",
     R2_PUBLIC_URL: "",
     SENTRY_DSN: "",
+    // The launch price depends on the date and on Creem; its unit tests cover
+    // it, and the e2e pricing specs see the list prices.
+    CREEM_LAUNCH_DISCOUNT_CODE: "",
   },
 });
 

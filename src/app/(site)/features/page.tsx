@@ -1,6 +1,7 @@
 import { Container } from "@/components/layout/container";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FeatureRow } from "@/components/marketing/feature-row";
+import { FeaturesSection } from "@/components/marketing/features-section";
 import { MoreFeatures } from "@/components/marketing/more-features";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { PageTrail } from "@/components/navigation/page-trail";
@@ -29,6 +30,11 @@ export default function FeaturesPage() {
           title="Find, audit, pitch and close in one place"
           description="Scout covers the whole job of winning web clients from businesses anywhere in the world. Every screenshot on this page is the real app."
         />
+      </Container>
+
+      <FeaturesSection headingId="features-overview-heading" linkToFeatures={false} />
+
+      <Container className="flex flex-col gap-16 border-t py-16 sm:gap-24 sm:py-24">
         {FEATURES.map((feature, index) => (
           <FeatureRow key={feature.id} feature={feature} flip={index % 2 === 1} />
         ))}

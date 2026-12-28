@@ -33,10 +33,11 @@ test.describe("leads table", () => {
   test("lists leads with the highest Opportunity Score first", async ({ page }) => {
     await page.goto("/leads");
     await expect(page.getByRole("heading", { name: "Leads", level: 1 })).toBeVisible();
-    const rows = page.getByRole("table").getByRole("row");
-    await expect(rows).toHaveCount(4);
-    await expect(rows.nth(1)).toContainText("Crust & Crumb Bakery");
-    await expect(rows.nth(1)).toContainText(String(SEEDED_SCORE));
+    // Lead rows only: the day and search headers are rows too.
+    const rows = page.getByRole("table").getByRole("row").filter({ has: page.locator('a[href^="/leads/"]') });
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first()).toContainText("Crust & Crumb Bakery");
+    await expect(rows.first()).toContainText(String(SEEDED_SCORE));
     await expect(page.getByText("3 of 3 leads")).toBeVisible();
   });
 
@@ -150,7 +151,8 @@ test.describe("lead profile", () => {
   test("shows the score, issues, brand kit and contacts", async ({ page }) => {
     await page.goto(`/leads/${scannedLeadId}`);
     await expect(page.getByRole("heading", { name: "Crust & Crumb Bakery", level: 1 })).toBeVisible();
-    await expect(page.getByText(`Opportunity Score ${SEEDED_SCORE} out of 100`)).toBeAttached();
+    // The seeded bars (speed 20, mobile 20, search 40) give a website health of 26.
+    await expect(page.getByText("Website health 26 out of 100, needs attention")).toBeAttached();
     await expect(page.getByRole("meter", { name: "Speed quality" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Not built for phones" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Phone number is not tappable" })).toBeVisible();

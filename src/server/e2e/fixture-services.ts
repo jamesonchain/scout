@@ -9,16 +9,18 @@ import type { ScanDeps } from "@/server/scan/pipeline";
  * Recorded responses that stand in for paid and public services on the
  * offline e2e server (see isOfflineE2e). They are the same fixtures the unit
  * tests use, loaded on demand so they never weigh on production bundles.
- * Discovery always finds the recorded Austin plumbers; every scan reads the
+ * Discovery finds the recorded Austin plumbers, or the recorded Manchester
+ * dentists when the search runs on Manchester; every scan reads the
  * recorded roofing site.
  */
 async function load() {
-  const [maps, search, nominatim, overpass, scrapeDesktop, scrapeMobile, brand, psiDesktop, psiMobile] =
+  const [maps, search, nominatim, overpass, overpassManchester, scrapeDesktop, scrapeMobile, brand, psiDesktop, psiMobile] =
     await Promise.all([
       import("@/server/discovery/__fixtures__/context-dev-google-maps.json"),
       import("@/server/discovery/__fixtures__/context-dev-search.json"),
       import("@/server/discovery/__fixtures__/nominatim-search.json"),
       import("@/server/discovery/__fixtures__/overpass.json"),
+      import("@/server/discovery/__fixtures__/overpass-manchester-dentists.json"),
       import("@/server/scan/__fixtures__/scrape-desktop.json"),
       import("@/server/scan/__fixtures__/scrape-mobile.json"),
       import("@/server/scan/__fixtures__/brand.json"),
@@ -30,6 +32,7 @@ async function load() {
     search: search.default,
     nominatim: nominatim.default,
     overpass: overpass.default,
+    overpassManchester: overpassManchester.default,
     scrapeDesktop: scrapeDesktop.default,
     scrapeMobile: scrapeMobile.default,
     brand: brand.default,
@@ -39,6 +42,14 @@ async function load() {
 }
 
 type Fixtures = Awaited<ReturnType<typeof load>>;
+
+/** Whether an Overpass query's first box is around Manchester, UK, rather than Austin. */
+function isManchesterQuery(query: string): boolean {
+  const match = /\((-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),/.exec(query);
+  if (!match) return false;
+  const [lat, lng] = [Number(match[1]), Number(match[2])];
+  return Math.abs(lat - 53.48) < 1 && Math.abs(lng + 2.24) < 1;
+}
 
 /** A Context.dev client that answers from the recordings. */
 function contextDev(f: Fixtures): ContextDevClient {
@@ -59,7 +70,7 @@ export async function fixtureDiscoveryServices(): Promise<
   const f = await load();
   return {
     geocode: async () => parseNominatim(f.nominatim),
-    overpass: async () => f.overpass,
+    overpass: async (query) => (isManchesterQuery(query) ? f.overpassManchester : f.overpass),
     // Every tile gets the same recorded listing; the pipeline keeps each place only in its own tile.
     mapsListing: async () => ({ data: f.maps.parsed.data, units: 1 }),
     webSearch: async () => ({ data: f.search, units: 2 }),

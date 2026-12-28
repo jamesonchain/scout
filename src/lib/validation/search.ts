@@ -21,6 +21,11 @@ export const searchSchema = z.object({
       .refine((v) => (RADIUS_OPTIONS_KM as readonly number[]).includes(v), "Choose a radius from the list.")
       .default(DEFAULT_RADIUS_KM),
   ),
+  /** The city picked from the suggestions (a GeoNames id); empty when the text was typed. */
+  placeId: z.preprocess(
+    (v) => (v === "" || v === null ? undefined : v),
+    z.coerce.number().int().positive().optional(),
+  ),
 });
 
 export type SearchInput = z.input<typeof searchSchema>;

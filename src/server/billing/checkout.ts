@@ -8,6 +8,7 @@ import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import { ACTIVE_SUBSCRIPTION_STATUSES } from "@/lib/billing/resolve-plan";
 import { writeAudit } from "@/server/audit/log";
+import { launchDiscountCode } from "@/server/billing/launch-offer";
 import { getPaymentProvider } from "@/server/payments";
 import { canManageWorkspace } from "@/server/workspaces/settings";
 
@@ -42,6 +43,8 @@ export async function startCheckout(input: { workspaceId: string; actor: Actor; 
     }
   }
 
+  // Starter's launch price, while it lasts (see src/config/launch-offer.ts).
+  const discountCode = launchDiscountCode(input.planId);
   const checkout = await provider.createCheckout({
     planId: input.planId,
     workspaceId: input.workspaceId,
@@ -53,6 +56,7 @@ export async function startCheckout(input: { workspaceId: string; actor: Actor; 
     successUrl: billingUrl("?checkout_id={CHECKOUT_ID}"),
     // The back link in checkout: says nothing was charged and offers a way home.
     returnUrl: billingUrl("?checkout=cancelled"),
+    discountCode,
   });
 
   await writeAudit({
@@ -61,7 +65,7 @@ export async function startCheckout(input: { workspaceId: string; actor: Actor; 
     actorId: input.actor.id,
     targetType: "checkout",
     targetId: checkout.id,
-    metadata: { planId: input.planId, provider: provider.name },
+    metadata: { planId: input.planId, provider: provider.name, launchPrice: Boolean(discountCode) },
   });
   return checkout.url;
 }

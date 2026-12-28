@@ -40,6 +40,9 @@ test.beforeAll(async ({ browser }) => {
 });
 
 const table = (page: import("@playwright/test").Page) => page.getByRole("table");
+/** Rows that are leads, not the day and search headers. */
+const leadRows = (page: import("@playwright/test").Page) =>
+  table(page).getByRole("row").filter({ has: page.locator('a[href^="/leads/"]') });
 
 test("hides off niche leads until asked, then flags them", async ({ page }) => {
   await page.goto("/leads");
@@ -63,11 +66,11 @@ test("quick filters show totals and filter the table", async ({ page }) => {
   await filters.getByRole("button", { name: /Contacts found/ }).click();
   await expect(filters.getByRole("button", { name: /Contacts found/ })).toHaveAttribute("aria-pressed", "true");
   await expect(all).toHaveAttribute("aria-pressed", "false");
-  await expect(table(page).getByRole("row")).toHaveCount(2);
+  await expect(leadRows(page)).toHaveCount(1);
   await expect(table(page)).toContainText("Rose City Rolls");
 
   await all.click();
-  await expect(table(page).getByRole("row")).toHaveCount(4);
+  await expect(leadRows(page)).toHaveCount(3);
 });
 
 test("an unscanned lead keeps the score's shape and offers a quiet scan button", async ({ page }) => {
@@ -82,7 +85,8 @@ test("phones get a card per lead instead of the table", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/leads");
   await expect(page.getByRole("table")).toBeHidden();
-  const cards = page.getByRole("list", { name: /Leads, 3 shown/ });
+  // Grouped by search: one list of cards per search.
+  const cards = page.getByRole("list", { name: "Leads from Bakeries in Portland, OR" });
   await expect(cards.getByRole("listitem")).toHaveCount(3);
   await expect(cards.getByRole("link", { name: "+1 503 555 0142" })).toHaveAttribute("href", "tel:+15035550142");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

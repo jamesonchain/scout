@@ -1,0 +1,4 @@
+/* Applied only while visual snapshots are taken (e2e/visual.spec.ts). */
+[data-site-header] {
+  visibility: hidden !important;
+}

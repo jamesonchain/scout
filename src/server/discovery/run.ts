@@ -7,6 +7,7 @@ import { capForDev } from "@/config/dev-cap";
 import { isOfflineE2e } from "@/lib/offline-e2e";
 import { fixtureDiscoveryServices } from "@/server/e2e/fixture-services";
 import { checkSearchContacts } from "@/server/enrichment/search-checks";
+import { getPlace, placeLocation } from "@/server/places/search";
 import { failSearch, markSearchRunning, updateSearchProgress } from "@/server/searches/progress";
 import { DiscoveryError, MAX_RESULTS, type StepRunner, discoverBusinesses } from "./pipeline";
 import { liveDiscoveryServices, recordDiscoveryCost } from "./services";
@@ -39,6 +40,7 @@ export async function runSearch(
         niche: searches.niche,
         location: searches.location,
         radiusKm: searches.radiusKm,
+        placeId: searches.placeId,
         status: searches.status,
         tilesDone: searches.tilesDone,
         tileKm: searches.tileKm,
@@ -59,8 +61,15 @@ export async function runSearch(
 
   try {
     const services = isOfflineE2e() ? await fixtureDiscoveryServices() : liveDiscoveryServices();
+    // A city picked or matched when the search started runs on its own coordinates.
+    const place = search.placeId
+      ? await step("load-place", async () => {
+          const found = await getPlace(search.placeId!);
+          return found ? placeLocation(found) : null;
+        })
+      : null;
     const result = await discoverBusinesses(
-      { niche: search.niche, location: search.location, radiusKm: search.radiusKm },
+      { niche: search.niche, location: search.location, radiusKm: search.radiusKm, place },
       {
         step,
         ...services,

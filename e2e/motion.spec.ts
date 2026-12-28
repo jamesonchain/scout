@@ -75,8 +75,31 @@ test.describe("marketing motion", () => {
   });
 });
 
+test.describe("surprises", () => {
+  test("typing scout drops a shower of map pins, but not while typing in a field", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Phones have no hardware keyboard.");
+    await page.goto("/pricing");
+    await page.getByRole("heading", { level: 1 }).click();
+    await page.keyboard.type("scout");
+    await expect(page.getByTestId("pin-shower")).toBeAttached();
+    await expect(page.getByTestId("pin-shower")).not.toBeAttached({ timeout: 8_000 });
+
+    await page.goto("/#roast");
+    await page.getByLabel("Website address").fill("scout");
+    await expect(page.getByTestId("pin-shower")).not.toBeAttached();
+  });
+});
+
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
+
+  test("never drops the pin shower", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Phones have no hardware keyboard.");
+    await page.goto("/pricing");
+    await page.keyboard.type("scout");
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId("pin-shower")).not.toBeAttached();
+  });
 
   test("shows every section at once", async ({ page }) => {
     await page.goto("/");

@@ -1,16 +1,19 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { AnimatePresence, m } from "motion/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { LaunchPrice, LaunchTag, useLaunchOffer } from "@/components/billing/launch-price";
+import { NumberRoll } from "@/components/motion/number-roll";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { PLAN_HIGHLIGHTS, TRIAL_HIGHLIGHTS } from "@/config/billing";
+import type { LaunchOfferView } from "@/config/launch-offer";
 import { getPlan, type PlanId } from "@/config/plans";
 import { routes } from "@/config/routes";
 import { formatNumber } from "@/lib/format";
 import { planPriceParts, proYearlySavingsLabel } from "@/lib/pricing";
+import { useSceneActive } from "@/hooks/use-scene-active";
 import { cn } from "@/lib/utils";
 
 type Interval = "monthly" | "yearly";
@@ -51,7 +54,9 @@ function PlanCard({
   cta,
   featured,
   toggle,
+  offer,
 }: {
+  offer?: LaunchOfferView | null;
   planId: PlanId;
   title: string;
   highlights: readonly string[];
@@ -67,31 +72,29 @@ function PlanCard({
       as="li"
       aria-label={`${title} plan`}
       className={cn(
-        "flex flex-col gap-6 rounded-[10px] border bg-card p-6",
+        "relative flex flex-col gap-6 rounded-[10px] border bg-card p-6",
         featured && "border-brand/60 ring-1 ring-brand/30",
       )}
     >
+      {/* A slow light runs around the featured plan's border. */}
+      {featured ? <span className="pro-light" aria-hidden="true" /> : null}
       <div className="flex min-h-7 items-center justify-between gap-2">
         <h3 className="font-medium">{title}</h3>
         {toggle}
       </div>
       <div className="flex flex-col gap-1">
-        {/* Switching the Pro billing period slides the old price up and out, the new one in. */}
-        <p className="relative flex items-baseline">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <m.span
-              key={plan.id}
-              className="flex items-baseline gap-1"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-            >
-              <span className="num text-4xl font-semibold tracking-tight">{price.amount}</span>
+        {/* Switching the Pro billing period rolls the price digits like an odometer. */}
+        <p className="flex items-baseline gap-1">
+          {offer ? (
+            <LaunchPrice offer={offer} listPriceCents={plan.priceCents} suffix={price.suffix} />
+          ) : (
+            <>
+              <NumberRoll value={price.amount} className="num text-4xl font-semibold tracking-tight" />
               <span className="text-sm text-muted-foreground">{plan.priceCents === 0 ? "free" : price.suffix}</span>
-            </m.span>
-          </AnimatePresence>
+            </>
+          )}
         </p>
+        {offer ? <LaunchTag offer={offer} /> : null}
         <p className="text-sm text-muted-foreground">{note}</p>
       </div>
       <ul className="flex flex-1 flex-col gap-2.5 text-sm">
@@ -114,13 +117,16 @@ function PlanCard({
  * comes from src/config/plans.ts and billing.ts, the same config the app's
  * billing page and the payment provider's products are built from.
  */
-export function PricingPlans() {
+export function PricingPlans({ launchOffer }: { launchOffer?: LaunchOfferView | null }) {
   const [interval, setProInterval] = useState<Interval>("monthly");
+  const offer = useLaunchOffer(launchOffer);
   const proPlanId = interval === "yearly" ? "pro_yearly" : "pro_monthly";
   const topup = getPlan("topup");
+  const ref = useRef<HTMLDivElement>(null);
+  const active = useSceneActive(ref);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={ref} className="pricing flex flex-col gap-4" data-paused={active ? undefined : ""}>
       <RevealGroup as="ul" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <PlanCard
           planId="trial"
@@ -132,6 +138,7 @@ export function PricingPlans() {
         <PlanCard
           planId="starter"
           title="Starter"
+          offer={offer}
           highlights={PLAN_HIGHLIGHTS.starter}
           note={`${formatNumber(getPlan("starter").credits)} leads, no subscription`}
           cta={{ label: "Get Starter", href: BILLING_LINK }}

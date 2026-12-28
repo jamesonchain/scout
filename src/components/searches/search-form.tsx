@@ -1,10 +1,11 @@
 "use client";
 
-import { MapPin, Radar } from "lucide-react";
+import { Radar } from "lucide-react";
 import { useActionState, useState } from "react";
 import { startSearchAction } from "@/app/(app)/searches/actions";
 import { FormField } from "@/components/forms/form-field";
 import { SubmitButton } from "@/components/forms/submit-button";
+import { LocationCombobox } from "@/components/places/location-combobox";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { NICHES, nicheHint } from "@/config/niches";
@@ -65,24 +66,18 @@ export function SearchForm({ defaults }: { defaults: { niche?: string | null; lo
       </div>
 
       <div className="grid gap-6 sm:grid-cols-[1fr_10rem]">
-        <FormField id="location" label="Location" hint="Anywhere in the world: a city, region or country, like Manchester, UK or Lagos, Nigeria." error={errors.location}>
-          <div className="relative">
-            <MapPin
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              id="location"
-              name="location"
-              defaultValue={defaults.location ?? ""}
-              maxLength={100}
-              autoComplete="address-level2"
-              placeholder="Austin, TX"
-              className="pl-8"
-              aria-invalid={errors.location ? true : undefined}
-              aria-describedby="location-hint location-error"
-            />
-          </div>
+        <FormField
+          id="location"
+          label="Location"
+          hint="Start typing a city anywhere in the world and pick it from the list. Regions and countries work too, like Texas or Nigeria."
+          error={errors.location}
+        >
+          <LocationCombobox
+            id="location"
+            defaultValue={defaults.location ?? ""}
+            invalid={Boolean(errors.location)}
+            describedBy="location-hint location-error"
+          />
         </FormField>
         <FormField id="radiusKm" label="Radius" error={errors.radiusKm}>
           <Select name="radiusKm" defaultValue={String(DEFAULT_RADIUS_KM)}>

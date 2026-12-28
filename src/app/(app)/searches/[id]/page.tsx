@@ -81,6 +81,11 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
               <MapPin className="size-3.5" aria-hidden="true" />
               {search.radiusKm === WHOLE_AREA_KM ? "Whole area" : <>Within <span className="num">{search.radiusKm}</span> km</>}
             </span>
+            {search.locationInput ? (
+              <span data-testid="search-place-note">
+                You typed “{search.locationInput}”, so Scout searched {search.location}.
+              </span>
+            ) : null}
             <span className="inline-flex items-center gap-1.5">
               <Clock className="size-3.5" aria-hidden="true" />
               Started {formatRelativeTime(search.createdAt)}

@@ -67,6 +67,8 @@ const envSchema = z.object({
   CREEM_PRODUCT_PRO_YEARLY: optional(str()),
   CREEM_PRODUCT_AGENCY: optional(str()),
   CREEM_PRODUCT_TOPUP: optional(str()),
+  /** Creem discount code for Starter's Hackmas launch price ($29 to $19 until 20 Jan 2027). The offer shows only when it is set. */
+  CREEM_LAUNCH_DISCOUNT_CODE: optional(str()),
   POLAR_ACCESS_TOKEN: optional(str()),
   POLAR_WEBHOOK_SECRET: optional(str()),
   POLAR_SERVER: optional(z.enum(["sandbox", "production"])),

@@ -50,7 +50,7 @@ test("a new user goes from sign up to a won client", async ({ page, browser, req
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("textbox", { name: "Niche" }).fill("Plumbers");
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("textbox", { name: "City" }).fill("Austin, TX");
+    await page.getByRole("combobox", { name: "City" }).fill("Austin, TX");
     await page.getByRole("button", { name: "Find my first leads" }).click();
     await expect(page).toHaveURL(/\/searches\/[\w-]+/);
     await expect(page.getByRole("heading", { name: "Plumbers in Austin, TX" })).toBeVisible();

@@ -61,6 +61,7 @@ export const TEMPLATE_VARIABLES = [
   { token: "issue_2", label: "Second issue from the scan", optional: false },
   { token: "mobile_issue", label: "Top phone or speed issue", optional: false },
   { token: "google_issue", label: "Top search issue", optional: false },
+  { token: "website_health", label: "Website health from the scan, like “85 out of 100”", optional: false },
   { token: "report_link", label: "Link to the free audit report", optional: false },
   { token: "with_reviews", label: "“ with strong reviews”, only when the listing has them", optional: true },
   { token: "offer_line", label: "The offer: the report link, or a free mock up when there is no website", optional: false },
@@ -114,6 +115,8 @@ Would you be open to a quick 10 minute call this week?`,
     "For a site with problems a visitor would notice.",
     "A quick note on the {business} website",
     `I was looking at {niche} in {city} and visited your website. One thing stood out: {issue_1}. You can check it yourself in a minute, and it is the kind of thing that quietly costs a business enquiries.
+
+A quick audit gives the site a website health of {website_health}.
 
 I {service}. I put together a short free review of your site with the details: {report_link}
 

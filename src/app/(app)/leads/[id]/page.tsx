@@ -30,7 +30,7 @@ import { SiteScreenshots } from "@/components/leads/site-screenshots";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { CategoryBars } from "@/components/scores/category-bars";
-import { ScoreRing } from "@/components/scores/score-ring";
+import { HealthRing } from "@/components/reports/health-ring";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { routes } from "@/config/routes";
@@ -38,8 +38,9 @@ import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { brandKitHasContent, needsBrandKit } from "@/lib/brand/freshness";
 import { contactsChecked } from "@/lib/contacts/freshness";
 import { collectContacts, type FoundContact } from "@/lib/leads/contacts";
-import { bestReach, NO_WEBSITE_NEED, opportunityParts } from "@/lib/leads/opportunity";
+import { bestReach, leadSiteNeed, opportunityParts } from "@/lib/leads/opportunity";
 import { chainBrand } from "@/lib/leads/chains";
+import { WEBSITE_HEALTH_LABEL, websiteHealth } from "@/lib/scores/website-health";
 import { reachChannels, reachStatus } from "@/lib/leads/reach";
 import { toInternational } from "@/lib/outreach/phone";
 import { env } from "@/env";
@@ -107,7 +108,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     contacts: lead.contacts,
     hasSocial: (business.socials?.length ?? 0) > 0,
   });
-  const siteNeed = !business.website ? NO_WEBSITE_NEED : completed ? scan.opportunityScore : null;
+  const siteNeed = leadSiteNeed({ hasWebsite: Boolean(business.website), categoryScores: completed ? scan.categoryScores : null });
   const scoreParts =
     siteNeed === null ? null : opportunityParts({ siteNeed, rating: business.rating, reviewCount: business.reviewCount, reach: bestChannel });
   // wa.me numbers are always international; other phones may be written the local way.
@@ -132,6 +133,8 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
       : [],
   );
   const locked = !business.website && !lead.lead.unlockedAt;
+  // The same number the report and PDF show, from the scan's stored bars.
+  const health = websiteHealth(scan?.categoryScores);
   const raw = business.raw as { brand?: unknown } | null;
   const chain = chainBrand({
     name: business.name,
@@ -343,10 +346,10 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
             <>
               <Card>
                 <CardHeader>
-                  <CardTitle>Website score</CardTitle>
+                  <CardTitle>{WEBSITE_HEALTH_LABEL}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                  <ScoreRing score={scan.opportunityScore as number} />
+                  {health !== null ? <HealthRing score={health} size={112} className="self-center" /> : null}
                   <div className="min-w-0 flex-1">
                     <CategoryBars scores={scan.categoryScores ?? {}} />
                   </div>
@@ -391,6 +394,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                   parts={scoreParts}
                   reach={bestChannel}
                   hasWebsite={Boolean(business.website)}
+                  health={completed ? health : null}
                   rating={business.rating}
                   reviewCount={business.reviewCount}
                 />

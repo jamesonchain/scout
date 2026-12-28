@@ -4,6 +4,7 @@ import { GuideSteps } from "@/components/guide/guide-steps";
 import { Container } from "@/components/layout/container";
 import { CtaBand } from "@/components/marketing/cta-band";
 import { FaqList } from "@/components/marketing/faq-list";
+import { HowItWorks } from "@/components/marketing/how-it-works";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { PageTrail } from "@/components/navigation/page-trail";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -38,7 +39,9 @@ export default function HowItWorksPage() {
         <GuideSteps />
       </Container>
 
-      <Container className="flex flex-col gap-20 pb-16 sm:gap-24 sm:pb-24">
+      <HowItWorks headingId="how-story-heading" />
+
+      <Container className="flex flex-col gap-20 border-t py-16 sm:gap-24 sm:py-24">
         {GUIDE_SECTIONS.map((section, index) => (
           <GuideSectionView key={section.id} section={section} priority={index === 0} />
         ))}

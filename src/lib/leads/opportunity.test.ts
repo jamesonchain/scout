@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { EL_PADRINO, NO_WEBSITE_LEAD } from "@/lib/scores/__fixtures__/score-cases";
+import { opportunityLabel, WARM_LEAD_SCORE } from "@/lib/score";
+import { websiteNeed } from "@/lib/scores/website-health";
 import {
   bestReach,
   leadOpportunity,
+  leadSiteNeed,
   NO_WEBSITE_NEED,
   type OpportunityInput,
   opportunityParts,
@@ -100,5 +104,26 @@ describe("bestReach", () => {
 
   it("ignores emails whose domain takes no mail", () => {
     expect(bestReach({ ...none, phone: "020 7946 0018", contacts: [{ kind: "email", emailKind: "named", mxValid: false }] })).toBe("phone");
+  });
+});
+
+describe("leadSiteNeed", () => {
+  it("comes from website health: El Padrino's 85 health is 32 need", () => {
+    expect(leadSiteNeed({ hasWebsite: true, categoryScores: EL_PADRINO.categoryScores })).toBe(EL_PADRINO.websiteNeed);
+  });
+
+  it("is near the most there is without a website, and unknown before a scan", () => {
+    expect(leadSiteNeed({ hasWebsite: false, categoryScores: NO_WEBSITE_LEAD.categoryScores })).toBe(NO_WEBSITE_NEED);
+    expect(leadSiteNeed({ hasWebsite: true, categoryScores: null })).toBeNull();
+  });
+});
+
+describe("health and opportunity never contradict", () => {
+  it("never calls a site with low health a low priority lead, whatever its reviews and reach", () => {
+    for (let health = 0; health < 50; health++) {
+      const score = leadOpportunity({ siteNeed: websiteNeed(health), rating: null, reviewCount: 0, reach: "none" });
+      expect(score, `health ${health}`).toBeGreaterThanOrEqual(WARM_LEAD_SCORE);
+      expect(opportunityLabel(score)).not.toBe("Low priority");
+    }
   });
 });

@@ -6,8 +6,10 @@ import { FeaturesSection } from "@/components/marketing/features-section";
 import { HomeHero } from "@/components/marketing/home-hero";
 import { HowItWorks } from "@/components/marketing/how-it-works";
 import { PricingSection } from "@/components/marketing/pricing-section";
+import { RoastSection } from "@/components/marketing/roast-section";
 import { SamplesSection } from "@/components/marketing/samples-section";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { TryItPlayground } from "@/components/marketing/try-it-playground";
 import { Reveal } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
@@ -27,10 +29,12 @@ export default function Home() {
   return (
     <>
       <HomeHero />
+      <TryItPlayground />
       <DemoSection />
       <HowItWorks />
       <FeaturesSection />
       <SamplesSection />
+      <RoastSection />
       <PricingSection />
       <section id="faq" aria-labelledby="home-faq-heading" className="border-t">
         <Container size="md" className="flex flex-col gap-8 py-16 sm:py-24">

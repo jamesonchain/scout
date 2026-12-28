@@ -100,10 +100,10 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     body: [
       "Opening a lead with a website starts its scan. Scout loads the site on desktop and mobile, runs Google PageSpeed, checks links, search basics, security and the things that turn visitors into customers, and takes screenshots.",
       "The first scan of a business uses 1 credit and unlocks the lead for good. Scans are reused for 14 days, and scanning the same lead again is free.",
-      "The result is a website score from 0 to 100 by category, and a list of issues, worst first, each with a plain English fix.",
+      "The result is a website health from 0 to 100 (higher is better), weighted from a score for each category, and a list of issues, worst first, each with a plain English fix. The lead's Opportunity Score is a separate number: higher means the business needs you more.",
     ],
     when: "When a lead looks promising. Scan in bulk from the leads table, which shows the credit cost before you confirm.",
-    visual: { kind: "shot", screen: "lead", alt: "A scanned lead with its website score, screenshots and issues" },
+    visual: { kind: "shot", screen: "lead", alt: "A scanned lead with its website health, screenshots and issues" },
     tryIt: { label: "Pick a lead to scan", href: routes.leads },
   },
   {
@@ -138,7 +138,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     title: "Reports and redesign previews",
     summary: "A shareable audit in the business's own colors, with a picture of what their site could look like.",
     body: [
-      `Scout makes the report when you open a scanned lead. It shows the website score, the top ${REPORT_TOP_ISSUES} issues with fixes, desktop and phone screenshots, and your name and booking link. Share the link or download a PDF.`,
+      `Scout makes the report when you open a scanned lead. It shows the website health, the top ${REPORT_TOP_ISSUES} issues with fixes, desktop and phone screenshots, and your name and booking link. Share the link or download a PDF.`,
       "The redesign preview draws a modern homepage with the business's logo, colors, name, niche and city, next to their current site on a before and after slider.",
       "You see when a report is opened and how often. Reports are free once a lead is unlocked, and every template links to it.",
     ],
@@ -281,7 +281,7 @@ export const GUIDE_FAQ: readonly { question: string; answer: string }[] = [
   {
     question: "Where does Scout's data come from?",
     answer:
-      "Businesses come from OpenStreetMap and public map listings. Website details come from scanning each business's public website, with speed measured by Google PageSpeed Insights. Logos, colors and social pages come from the business's public brand profile. Contacts come from the business's listing, its website, its Google Maps listing and public directory listings, in that order, stopping once one gives an email or phone number. Scout never reads anything behind a login.",
+      "Businesses come from OpenStreetMap and public map listings. City suggestions in the location field come from GeoNames, kept in Scout's own database. Website details come from scanning each business's public website, with speed measured by Google PageSpeed Insights. Logos, colors and social pages come from the business's public brand profile. Contacts come from the business's listing, its website, its Google Maps listing and public directory listings, in that order, stopping once one gives an email or phone number. Scout never reads anything behind a login.",
   },
   {
     question: "Is it okay to contact these businesses?",

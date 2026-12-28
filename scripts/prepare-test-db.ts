@@ -1,9 +1,12 @@
 /**
  * Brings the local e2e test database up to date: runs every migration and
- * seeds the plans. Reads DATABASE_URL_TEST and refuses anything that is not
+ * seeds the plans and the recorded cities the location field suggests, and
+ * empties the rate limit buckets so every run starts with fresh limits (all
+ * tests share one IP address). Reads DATABASE_URL_TEST and refuses anything that is not
  * a database on this machine, so it can never touch Neon.
  * Usage: pnpm db:test:prepare
  */
+import { readFileSync } from "node:fs";
 import { loadEnvConfig } from "@next/env";
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -11,7 +14,13 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 import { PLANS } from "../src/config/plans";
 import { plans } from "../src/db/schema/plans";
+import { rateLimitBuckets } from "../src/db/schema/rate-limits";
 import { isLocalDatabaseUrl } from "../src/lib/db-url";
+import type { CityRecord } from "../src/lib/places/geonames";
+import { loadCities } from "../src/server/places/load";
+
+/** Real GeoNames rows for the prefixes the tests type (man, lagos, sao, london...). */
+const CITIES_FIXTURE = "src/lib/places/__fixtures__/geonames-cities.json";
 
 loadEnvConfig(process.cwd());
 
@@ -38,7 +47,10 @@ async function main() {
           updatedAt: sql`now()`,
         },
       });
-    console.log(`Test database ready: migrations applied, ${PLANS.length} plans seeded.`);
+    await db.delete(rateLimitBuckets);
+    const cities = JSON.parse(readFileSync(CITIES_FIXTURE, "utf8")) as CityRecord[];
+    await loadCities(db, cities);
+    console.log(`Test database ready: migrations applied, ${PLANS.length} plans and ${cities.length} cities seeded.`);
   } finally {
     await pool.end();
   }

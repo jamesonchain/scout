@@ -8,6 +8,7 @@ import { resolveReportTheme, type ResolvedTheme } from "@/lib/reports/theme";
 import { absoluteUrl } from "@/lib/seo/absolute-url";
 import { fillTemplate } from "@/lib/templates/fill";
 import { recommendTemplate } from "@/lib/templates/recommend";
+import { websiteHealth } from "@/lib/scores/website-health";
 import { templateValues } from "@/lib/templates/variables";
 
 /** A sample as the report view shows it: the same top issues a shared link shows. */
@@ -87,6 +88,7 @@ function demoEmail(sample: SampleReport, reportUrl: string): DemoLead["email"] {
     lead: { name: sample.business.name.split(" - ")[0]!, city: sample.business.city, category: sample.business.category, rating: null, reviewCount: null, hasWebsite: true },
     searchedNiche: sample.search.niche,
     issues,
+    health: websiteHealth(sample.categoryScores),
     reportUrl,
     sender: DEMO_SENDER,
     senderAddress: null,

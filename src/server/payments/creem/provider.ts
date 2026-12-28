@@ -67,6 +67,7 @@ export function createCreemProvider(config: CreemProviderConfig): PaymentProvide
           customer: { email: input.customerEmail },
           success_url: creemSuccessUrl(input.successUrl),
           metadata: { workspace_id: input.workspaceId, user_id: input.userId, plan_id: input.planId },
+          ...(input.discountCode ? { discount_code: input.discountCode } : {}),
         }),
       });
       if (!checkout.checkout_url) throw new Error("Creem returned a checkout without a URL.");

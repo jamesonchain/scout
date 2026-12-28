@@ -3,8 +3,10 @@
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { BuyButton } from "@/components/billing/buy-button";
+import { LaunchPrice, LaunchTag, useLaunchOffer } from "@/components/billing/launch-price";
 import { Badge } from "@/components/ui/badge";
 import { MERCHANT_OF_RECORD, type PaidPlanId, PLAN_HIGHLIGHTS } from "@/config/billing";
+import type { LaunchOfferView } from "@/config/launch-offer";
 import { getPlan } from "@/config/plans";
 import { formatMoney } from "@/lib/format";
 import { proYearlySavingsLabel } from "@/lib/pricing";
@@ -13,6 +15,8 @@ import { cn } from "@/lib/utils";
 type Interval = "monthly" | "yearly";
 
 type Props = {
+  /** Starter's launch price, while checkout applies it. */
+  launchOffer?: LaunchOfferView | null;
   currentPlanId: string | null;
   hasActiveSubscription: boolean;
   canManage: boolean;
@@ -55,7 +59,9 @@ function PlanCard({
   action,
   toggle,
   note,
+  offer,
 }: {
+  offer?: LaunchOfferView | null;
   planId: PaidPlanId;
   highlights: readonly string[];
   featured?: boolean;
@@ -79,10 +85,16 @@ function PlanCard({
       </div>
       <div className="flex flex-col gap-1">
         <p className="flex items-baseline gap-1">
-          <span className="num text-3xl font-semibold tracking-tight">{formatMoney(plan.priceCents)}</span>
-          <span className="text-sm text-muted-foreground">{PRICE_SUFFIX[plan.interval]}</span>
+          {offer ? (
+            <LaunchPrice offer={offer} listPriceCents={plan.priceCents} suffix={PRICE_SUFFIX[plan.interval]} size="md" />
+          ) : (
+            <>
+              <span className="num text-3xl font-semibold tracking-tight">{formatMoney(plan.priceCents)}</span>
+              <span className="text-sm text-muted-foreground">{PRICE_SUFFIX[plan.interval]}</span>
+            </>
+          )}
         </p>
-        <p className="h-4 text-xs text-muted-foreground">{note}</p>
+        {offer ? <LaunchTag offer={offer} /> : <p className="h-4 text-xs text-muted-foreground">{note}</p>}
       </div>
       <ul className="flex flex-1 flex-col gap-2 text-sm">
         {highlights.map((item) => (
@@ -98,7 +110,8 @@ function PlanCard({
 }
 
 /** Plans to buy: Starter, Pro (monthly or yearly) and Agency, plus top ups. */
-export function PlanPicker({ currentPlanId, hasActiveSubscription, canManage, billingEnabled }: Props) {
+export function PlanPicker({ launchOffer, currentPlanId, hasActiveSubscription, canManage, billingEnabled }: Props) {
+  const offer = useLaunchOffer(launchOffer);
   const [interval, setProInterval] = useState<Interval>(currentPlanId === "pro_yearly" ? "yearly" : "monthly");
   const proPlanId: PaidPlanId = interval === "yearly" ? "pro_yearly" : "pro_monthly";
   const canBuy = canManage && billingEnabled;
@@ -132,6 +145,7 @@ export function PlanPicker({ currentPlanId, hasActiveSubscription, canManage, bi
       <ul className="grid gap-4 @2xl:grid-cols-3">
         <PlanCard
           planId="starter"
+          offer={offer}
           highlights={PLAN_HIGHLIGHTS.starter}
           current={currentPlanId === "starter"}
           action={buy("starter", "Buy Starter", currentPlanId === "starter")}

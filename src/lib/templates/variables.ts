@@ -20,6 +20,8 @@ export type TemplateInput = {
   searchedNiche: string | null;
   /** Issues to pitch, most important first (from pickPitchIssues). */
   issues: TemplateIssue[];
+  /** Website health from the scan (websiteHealth), the number the report shows; null without a scan or a website. */
+  health?: number | null;
   reportUrl: string | null;
   sender: SenderProfile;
   senderAddress: string | null;
@@ -94,6 +96,7 @@ export function templateValues(input: TemplateInput): TemplateValues {
     issue_2: clauses[1] ?? null,
     mobile_issue: firstIn(["mobile", "speed"]),
     google_issue: firstIn(["seo"]),
+    website_health: lead.hasWebsite && typeof input.health === "number" ? `${input.health} out of 100` : null,
     report_link: reportUrl,
     with_reviews: strong ? " with strong reviews" : null,
     offer_line: offerLine,
