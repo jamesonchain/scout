@@ -200,4 +200,25 @@ describe("discoverBusinesses", () => {
     const { deps: d } = deps({ geocode: vi.fn().mockResolvedValue(null) });
     await expect(discoverBusinesses(query, d)).rejects.toThrow(/couldn't find "Austin, TX"/);
   });
+
+  it("searches a picked city on its own coordinates without geocoding the text", async () => {
+    const geocode = vi.fn().mockResolvedValue(null);
+    const { deps: d, steps } = deps({ geocode, overpass: vi.fn().mockResolvedValue(manchesterPlumbers) });
+    const place = {
+      lat: 53.48095,
+      lng: -2.23743,
+      label: "Manchester, England, United Kingdom",
+      city: "Manchester",
+      region: "England",
+      country: "United Kingdom",
+      countryCode: "GB",
+      bbox: null,
+      kind: "place" as const,
+    };
+    const result = await discoverBusinesses({ niche: "Plumbers", location: "man", radiusKm: 10, place }, d);
+    expect(geocode).not.toHaveBeenCalled();
+    expect(steps).not.toContain("geocode");
+    expect(result.location).toEqual(place);
+    expect(result.businesses.length).toBeGreaterThan(0);
+  });
 });
