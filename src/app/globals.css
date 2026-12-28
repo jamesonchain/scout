@@ -594,3 +594,88 @@ html.dark[data-season="christmas"] .hero-shimmer {
     transform: translateY(8px);
   }
 }
+
+/*
+ * How it works, told while scrolling. The script sets --p (0 to 1) and
+ * data-step on .story; each piece derives its own 0 to 1 value (--t) from
+ * --p in CSS. Without the script (data-ready missing) or with reduced
+ * motion, the three steps show finished, one after another.
+ */
+.story {
+  --p: 1;
+  position: relative;
+}
+.story[data-ready] {
+  height: 260vh;
+}
+.story[data-ready] .story-sticky {
+  position: sticky;
+  top: 3.5rem;
+}
+.story-visuals {
+  display: grid;
+}
+.story[data-ready] .story-visual {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+  pointer-events: none;
+}
+.story:not([data-ready]) .story-visuals {
+  gap: 1rem;
+}
+.story[data-ready][data-step="0"] .story-visual[data-index="0"],
+.story[data-ready][data-step="1"] .story-visual[data-index="1"],
+.story[data-ready][data-step="2"] .story-visual[data-index="2"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.story-step {
+  transition:
+    background-color 0.3s ease,
+    opacity 0.3s ease;
+}
+.story[data-ready] .story-step {
+  opacity: 0.5;
+}
+.story[data-ready][data-step="0"] .story-step[data-index="0"],
+.story[data-ready][data-step="1"] .story-step[data-index="1"],
+.story[data-ready][data-step="2"] .story-step[data-index="2"] {
+  opacity: 1;
+  background-color: var(--muted);
+}
+/* On phones only the current step's words show in full; the others keep their titles. */
+@media (max-width: 1023px) {
+  .story[data-ready] .story-step p {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+  }
+  .story[data-ready][data-step="0"] .story-step[data-index="0"] p,
+  .story[data-ready][data-step="1"] .story-step[data-index="1"] p,
+  .story[data-ready][data-step="2"] .story-step[data-index="2"] p {
+    max-height: 12rem;
+  }
+}
+.story-type {
+  display: inline-block;
+  clip-path: inset(0 calc((1 - var(--t)) * 100%) 0 0);
+}
+.story-piece {
+  opacity: var(--t);
+  transform: translateY(calc((1 - var(--t)) * 14px));
+}
+.story-bar {
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(calc(var(--w) * var(--t)));
+}
+@media (prefers-reduced-motion: reduce) {
+  .story {
+    --p: 1 !important;
+  }
+}
