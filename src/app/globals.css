@@ -1145,3 +1145,27 @@ html.lenis body {
     animation: none;
   }
 }
+
+/* Easter egg: type "scout" on the public site and map pins rain down. */
+.pin-drop {
+  opacity: 0;
+  animation-name: pin-drop;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.75, 1);
+  animation-fill-mode: both;
+}
+@keyframes pin-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10vh) rotate(0deg);
+  }
+  10% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(105vh) rotate(var(--spin, 0deg));
+  }
+}
