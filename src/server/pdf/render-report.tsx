@@ -5,7 +5,7 @@ import { CATEGORY_ORDER, SCORE_CATEGORIES } from "@/config/score-categories";
 import { routes } from "@/config/routes";
 import { env } from "@/env";
 import { clampScore } from "@/lib/score";
-import { siteHealthScore } from "@/lib/reports/health";
+import { websiteHealth } from "@/lib/scores/website-health";
 import { resolveReportTheme } from "@/lib/reports/theme";
 import { fetchRemoteImage } from "@/server/images/remote-image";
 import type { PublicReport } from "@/server/reports/queries";
@@ -60,7 +60,7 @@ export async function renderReportPdf(report: PublicReport): Promise<Uint8Array>
       day: "numeric",
       year: "numeric",
     }),
-    health: siteHealthScore(scores),
+    health: websiteHealth(scores),
     categories: CATEGORY_ORDER.filter((c) => typeof scores[c] === "number").map((c) => ({
       label: SCORE_CATEGORIES[c].label,
       value: clampScore(scores[c] as number),
