@@ -28,12 +28,15 @@ export function OpportunityBreakdown({
   parts,
   reach,
   hasWebsite,
+  health = null,
   rating,
   reviewCount,
 }: {
   parts: OpportunityParts;
   reach: Reach;
   hasWebsite: boolean;
+  /** The site's website health, shown as the reason for the website part. */
+  health?: number | null;
   rating: number | null;
   reviewCount: number | null;
 }) {
@@ -52,7 +55,13 @@ export function OpportunityBreakdown({
       </p>
       <Part
         label="Website"
-        detail={hasWebsite ? "How much the site needs work, from its scan" : "No website of its own"}
+        detail={
+          !hasWebsite
+            ? "No website of its own"
+            : health !== null
+              ? `Website health ${health}/100: the lower it is, the more points`
+              : "How much the site needs work, from its scan"
+        }
         points={parts.site}
         max={OPPORTUNITY_WEIGHTS.site}
       />
