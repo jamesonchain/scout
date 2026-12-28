@@ -1,14 +1,13 @@
 import "server-only";
 import { Resvg } from "@resvg/resvg-js";
 import { renderToBuffer } from "@react-pdf/renderer";
-import { CATEGORY_ORDER, SCORE_CATEGORIES } from "@/config/score-categories";
+import { SCORE_CATEGORIES } from "@/config/score-categories";
 import { routes } from "@/config/routes";
 import { env } from "@/env";
-import { clampScore } from "@/lib/score";
-import { websiteHealth } from "@/lib/scores/website-health";
 import { resolveReportTheme } from "@/lib/reports/theme";
 import { fetchRemoteImage } from "@/server/images/remote-image";
 import type { PublicReport } from "@/server/reports/queries";
+import { reportPdfScores } from "./report-scores";
 import { getStorage } from "@/server/storage";
 import { registerPdfFonts } from "./fonts";
 import { ReportDocument, type ReportPdfData } from "./report-document";
@@ -60,11 +59,7 @@ export async function renderReportPdf(report: PublicReport): Promise<Uint8Array>
       day: "numeric",
       year: "numeric",
     }),
-    health: websiteHealth(scores),
-    categories: CATEGORY_ORDER.filter((c) => typeof scores[c] === "number").map((c) => ({
-      label: SCORE_CATEGORIES[c].label,
-      value: clampScore(scores[c] as number),
-    })),
+    ...reportPdfScores(scores),
     issues: report.issues.map((issue) => ({ ...issue, category: SCORE_CATEGORIES[issue.category].label })),
     issueCount: report.issueCount,
     theme,
