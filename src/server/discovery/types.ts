@@ -59,4 +59,6 @@ export type DiscoveryQuery = {
   niche: string;
   location: string;
   radiusKm: number;
+  /** The city, when it was already picked from Scout's own list: the geocoder is skipped. */
+  place?: GeocodedLocation | null;
 };
