@@ -9,7 +9,7 @@ import { businesses, issues, leadEvents, leads, reports, scans, users, workspace
 import { env } from "@/env";
 import { pickPitchIssues } from "@/lib/outreach/pick-issues";
 import type { OutreachPromptInput } from "@/lib/outreach/prompt";
-import { siteHealthScore } from "@/lib/reports/health";
+import { websiteHealth } from "@/lib/scores/website-health";
 import { AiError } from "@/server/ai";
 import { classifyAiFailure } from "@/server/ai/failure";
 import { unlockLeads } from "@/server/credits/ledger";
@@ -130,7 +130,7 @@ export async function loadOutreachContext(input: {
         reviewCount: base.business.reviewCount,
         hasWebsite: report !== null,
       },
-      healthScore: scan?.categoryScores ? siteHealthScore(scan.categoryScores) : null,
+      healthScore: websiteHealth(scan?.categoryScores),
       issues: pickPitchIssues(scanIssues, service),
     },
   };
