@@ -6,7 +6,7 @@ import { ReportIssues } from "@/components/reports/report-issues";
 import { CategoryBars } from "@/components/scores/category-bars";
 import type { CategoryScores, IssueCategory, IssueSeverity } from "@/db/schema";
 import { possessive } from "@/lib/possessive";
-import { siteHealthScore } from "@/lib/reports/health";
+import { websiteHealth } from "@/lib/scores/website-health";
 import type { ResolvedTheme } from "@/lib/reports/theme";
 
 export type ReportViewData = {
@@ -56,7 +56,7 @@ function Section({ id, label, title, children }: { id: string; label: string; ti
  * (/r/[slug]) and the sample reports on the marketing site.
  */
 export function ReportView({ data, theme, headerAction, cta, footer, notice }: Props) {
-  const health = siteHealthScore(data.categoryScores);
+  const health = websiteHealth(data.categoryScores);
   const pending = data.previewStatus === "pending";
   const hostname = data.website ? new URL(data.website).hostname.replace(/^www\./, "") : null;
   const auditedOn = data.auditedOn.toLocaleDateString("en-US", {
