@@ -1057,3 +1057,34 @@ html.lenis body {
 .lenis.lenis-smooth iframe {
   pointer-events: none;
 }
+
+/* Roast my website: a spinning brand ring while it checks, then the issues slide in one by one. */
+.roast-spinner {
+  background: conic-gradient(from 0deg, var(--brand), #fbbf24 30%, transparent 70%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 calc(100% - 7px));
+  animation: roast-spin 1s linear infinite;
+}
+@keyframes roast-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.roast-issue {
+  animation: roast-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 120ms + 700ms);
+}
+@keyframes roast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roast-spinner {
+    animation: none;
+  }
+  .roast-issue {
+    animation: none;
+  }
+}

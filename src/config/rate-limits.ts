@@ -6,6 +6,7 @@ export type RateLimitRule = {
 
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 
 /**
  * Limits on actions that cost money, send email or are open to the public.
@@ -42,6 +43,16 @@ export const RATE_LIMITS = {
    * pause, so typing a few city names stays far below it.
    */
   placeSearch: { limit: 120, windowSeconds: MINUTE },
+  /** Website roasts on the home page from one IP address. */
+  roastIp: { limit: 5, windowSeconds: DAY },
+  /** Website roasts across all visitors, so a script can't run up PageSpeed or function time. */
+  roastDaily: { limit: 300, windowSeconds: DAY },
+  /**
+   * Context.dev credits roasts may spend in a day, across all visitors. A
+   * roast only scrapes with Context.dev when the site blocks a direct fetch
+   * (1 credit, $0.002), so this caps roast spend at $0.20 a day.
+   */
+  roastContextDev: { limit: 100, windowSeconds: DAY },
   /** Report and proposal view pings from one IP address. */
   publicView: { limit: 120, windowSeconds: 10 * MINUTE },
 } as const satisfies Record<string, RateLimitRule>;
