@@ -634,19 +634,26 @@ html.dark[data-season="christmas"] .hero-shimmer {
   transform: none;
   pointer-events: auto;
 }
+/* Steps not yet reached are dimmed with the muted text color, not opacity, so they still pass AA contrast. */
 .story-step {
   transition:
     background-color 0.3s ease,
-    opacity 0.3s ease;
+    color 0.3s ease;
 }
-.story[data-ready] .story-step {
-  opacity: 0.5;
+.story[data-ready] .story-step,
+.story[data-ready] .story-step .num {
+  color: var(--muted-foreground);
 }
 .story[data-ready][data-step="0"] .story-step[data-index="0"],
 .story[data-ready][data-step="1"] .story-step[data-index="1"],
 .story[data-ready][data-step="2"] .story-step[data-index="2"] {
-  opacity: 1;
+  color: var(--foreground);
   background-color: var(--muted);
+}
+.story[data-ready][data-step="0"] .story-step[data-index="0"] .num,
+.story[data-ready][data-step="1"] .story-step[data-index="1"] .num,
+.story[data-ready][data-step="2"] .story-step[data-index="2"] .num {
+  color: var(--brand-text);
 }
 /* On phones only the current step's words show in full; the others keep their titles. */
 @media (max-width: 1023px) {
