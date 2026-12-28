@@ -252,6 +252,22 @@ export function LocationCombobox({
             No matching city. You can still search a region or country by name.
           </p>
         ) : null}
+        {places.length > 0 ? (
+          <p className="mt-1 border-t px-2 pt-1.5 pb-0.5 text-[11px] text-muted-foreground">
+            City data ©{" "}
+            <a
+              href="https://www.geonames.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={-1}
+              onMouseDown={(event) => event.preventDefault()}
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              GeoNames
+            </a>
+            , CC BY 4.0
+          </p>
+        ) : null}
         {status === "error" ? (
           <p className="px-2 py-1.5 text-sm text-muted-foreground">
             Suggestions are unavailable right now. You can still type the place and search.
