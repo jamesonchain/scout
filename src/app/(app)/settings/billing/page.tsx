@@ -8,6 +8,7 @@ import { PurchaseWelcome } from "@/components/billing/purchase-welcome";
 import { PLANS } from "@/config/plans";
 import { planWelcome, type PaidPlanWelcomeId } from "@/content/plan-welcome";
 import { ACTIVE_SUBSCRIPTION_STATUSES } from "@/lib/billing/resolve-plan";
+import { cachedLaunchOffer } from "@/server/billing/launch-offer";
 import { getBillingOverview, getCheckoutOrder } from "@/server/billing/queries";
 import { canManageWorkspace } from "@/server/workspaces/settings";
 import { requireWorkspace } from "@/server/workspaces/current";
@@ -19,7 +20,7 @@ const CHECKOUT_ID = /^[\w-]{1,100}$/;
 export default async function BillingSettingsPage({ searchParams }: PageProps<"/settings/billing">) {
   const params = await searchParams;
   const { workspace, role } = await requireWorkspace();
-  const billing = await getBillingOverview(workspace.id);
+  const [billing, launchOffer] = await Promise.all([getBillingOverview(workspace.id), cachedLaunchOffer()]);
   const canManage = canManageWorkspace(role);
 
   const checkoutId = typeof params.checkout_id === "string" && CHECKOUT_ID.test(params.checkout_id) ? params.checkout_id : null;
@@ -58,6 +59,7 @@ export default async function BillingSettingsPage({ searchParams }: PageProps<"/
         hasBillingAccount={billing.hasBillingAccount}
       />
       <PlanPicker
+        launchOffer={launchOffer}
         currentPlanId={billing.planId}
         hasActiveSubscription={hasActiveSubscription}
         canManage={canManage}

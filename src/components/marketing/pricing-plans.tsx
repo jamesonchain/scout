@@ -4,9 +4,11 @@ import { Check } from "lucide-react";
 import { AnimatePresence, m } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
+import { LaunchPrice, LaunchTag, useLaunchOffer } from "@/components/billing/launch-price";
 import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { PLAN_HIGHLIGHTS, TRIAL_HIGHLIGHTS } from "@/config/billing";
+import type { LaunchOfferView } from "@/config/launch-offer";
 import { getPlan, type PlanId } from "@/config/plans";
 import { routes } from "@/config/routes";
 import { formatNumber } from "@/lib/format";
@@ -51,7 +53,9 @@ function PlanCard({
   cta,
   featured,
   toggle,
+  offer,
 }: {
+  offer?: LaunchOfferView | null;
   planId: PlanId;
   title: string;
   highlights: readonly string[];
@@ -87,11 +91,18 @@ function PlanCard({
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
-              <span className="num text-4xl font-semibold tracking-tight">{price.amount}</span>
-              <span className="text-sm text-muted-foreground">{plan.priceCents === 0 ? "free" : price.suffix}</span>
+              {offer ? (
+                <LaunchPrice offer={offer} listPriceCents={plan.priceCents} suffix={price.suffix} />
+              ) : (
+                <>
+                  <span className="num text-4xl font-semibold tracking-tight">{price.amount}</span>
+                  <span className="text-sm text-muted-foreground">{plan.priceCents === 0 ? "free" : price.suffix}</span>
+                </>
+              )}
             </m.span>
           </AnimatePresence>
         </p>
+        {offer ? <LaunchTag offer={offer} /> : null}
         <p className="text-sm text-muted-foreground">{note}</p>
       </div>
       <ul className="flex flex-1 flex-col gap-2.5 text-sm">
@@ -114,8 +125,9 @@ function PlanCard({
  * comes from src/config/plans.ts and billing.ts, the same config the app's
  * billing page and the payment provider's products are built from.
  */
-export function PricingPlans() {
+export function PricingPlans({ launchOffer }: { launchOffer?: LaunchOfferView | null }) {
   const [interval, setProInterval] = useState<Interval>("monthly");
+  const offer = useLaunchOffer(launchOffer);
   const proPlanId = interval === "yearly" ? "pro_yearly" : "pro_monthly";
   const topup = getPlan("topup");
 
@@ -132,6 +144,7 @@ export function PricingPlans() {
         <PlanCard
           planId="starter"
           title="Starter"
+          offer={offer}
           highlights={PLAN_HIGHLIGHTS.starter}
           note={`${formatNumber(getPlan("starter").credits)} leads, no subscription`}
           cta={{ label: "Get Starter", href: BILLING_LINK }}
