@@ -29,7 +29,7 @@ import {
 } from "@/lib/leads/view-state";
 import { cn } from "@/lib/utils";
 import { leadColumns, leadFeatures } from "./lead-columns";
-import { LeadCardList } from "./lead-card-list";
+import { GroupedLeadCardList, LeadCardList } from "./lead-card-list";
 import { LeadsBulkBar } from "./leads-bulk-bar";
 import { LeadsSummary } from "./leads-summary";
 import { LeadsToolbar } from "./leads-toolbar";
@@ -130,6 +130,13 @@ export function LeadsTable({
   const visibleIds = table.getHeaderGroups()[0]?.headers.map((h) => h.column.id) ?? [];
   const tableRows = table.getRowModel().rows;
   const days = state.groupBySearch ? groupLeadsBySearch(tableRows, (row) => row.original, clock) : null;
+  const toggleRow = (id: string, value: boolean) =>
+    setRowSelection((current) => {
+      const next = { ...current };
+      if (value) next[id] = true;
+      else delete next[id];
+      return next;
+    });
   // Measured inside the frame's border, so this is exactly the room the columns have.
   const layout = layoutColumns(visibleIds, available);
 
@@ -176,18 +183,17 @@ export function LeadsTable({
       ) : (
         <>
         <div className="md:hidden">
-          <LeadCardList
-            rows={table.getRowModel().rows.map((row) => row.original)}
-            selected={rowSelection}
-            onToggle={(id, value) =>
-                setRowSelection((current) => {
-                  const next = { ...current };
-                  if (value) next[id] = true;
-                  else delete next[id];
-                  return next;
-                })
-              }
+          {days ? (
+            <GroupedLeadCardList
+              days={groupLeadsBySearch(tableRows.map((row) => row.original), (row) => row, clock)}
+              collapsed={collapsed}
+              onToggleGroup={toggleCollapsed}
+              selected={rowSelection}
+              onToggle={toggleRow}
             />
+          ) : (
+            <LeadCardList rows={tableRows.map((row) => row.original)} selected={rowSelection} onToggle={toggleRow} />
+          )}
         </div>
         {/* When the columns fit, nothing scrolls sideways and the header sticks under the top bar;
             when they don't, the table scrolls inside its frame and the header stays put. */}
