@@ -3,6 +3,7 @@ export * from "./plans";
 export * from "./workspaces";
 export * from "./members";
 export * from "./searches";
+export * from "./cities";
 export * from "./businesses";
 export * from "./business-contacts";
 export * from "./scans";
