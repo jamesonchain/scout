@@ -14,9 +14,15 @@ type Executor = Database | Transaction;
  * same number every surface shows, not from a stored score.
  * Leads with a website but no finished scan keep no score. Run after a scan
  * saves, after contacts are found and when a lead is found or reuses a scan.
- * Returns the new score of each lead it scored.
+ * Returns the new score of each lead it scored. With `write: false` it only
+ * reports, through `onChange`, the leads whose stored score would change.
  */
-export async function rescoreBusinessLeads(businessIds: string[], executor: Executor = db): Promise<Map<string, number>> {
+export async function rescoreBusinessLeads(
+  businessIds: string[],
+  executor: Executor = db,
+  options: { write?: boolean; onChange?: (change: { leadId: string; from: number | null; to: number }) => void } = {},
+): Promise<Map<string, number>> {
+  const { write = true, onChange } = options;
   const scores = new Map<string, number>();
   const ids = [...new Set(businessIds)];
   if (ids.length === 0) return scores;
@@ -61,7 +67,9 @@ export async function rescoreBusinessLeads(businessIds: string[], executor: Exec
     });
     const score = leadOpportunity({ siteNeed, rating: row.rating, reviewCount: row.reviewCount, reach });
     scores.set(row.leadId, score);
-    if (score !== row.current) await executor.update(leads).set({ opportunityScore: score }).where(eq(leads.id, row.leadId));
+    if (score === row.current) continue;
+    onChange?.({ leadId: row.leadId, from: row.current, to: score });
+    if (write) await executor.update(leads).set({ opportunityScore: score }).where(eq(leads.id, row.leadId));
   }
   return scores;
 }
