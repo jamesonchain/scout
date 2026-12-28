@@ -61,6 +61,7 @@ export const TEMPLATE_VARIABLES = [
   { token: "issue_2", label: "Second issue from the scan", optional: false },
   { token: "mobile_issue", label: "Top phone or speed issue", optional: false },
   { token: "google_issue", label: "Top search issue", optional: false },
+  { token: "website_health", label: "Website health from the scan, like “85 out of 100”", optional: false },
   { token: "report_link", label: "Link to the free audit report", optional: false },
   { token: "with_reviews", label: "“ with strong reviews”, only when the listing has them", optional: true },
   { token: "offer_line", label: "The offer: the report link, or a free mock up when there is no website", optional: false },
