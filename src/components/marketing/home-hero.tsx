@@ -14,7 +14,7 @@ const HEADLINE = ["Website", "audits", "and", "branded", "reports", "that", "win
 export function HomeHero() {
   const trialLeads = getPlan("trial").credits;
   return (
-    <div className="relative isolate overflow-hidden">
+    <section id="hero" aria-labelledby="hero-heading" className="relative isolate overflow-hidden">
       <div className="hero-aurora" aria-hidden="true" />
       <Snowfall />
       <Container className="flex flex-col items-center gap-6 pt-16 pb-12 text-center sm:pt-24">
@@ -23,7 +23,7 @@ export function HomeHero() {
           Merry Christmas from Scout
         </p>
         {/* Words rise in one by one; the sentence is still one heading to screen readers. */}
-        <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+        <h1 id="hero-heading" className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
           {HEADLINE.map((word, index) => (
             <span key={word + index}>
               <span className="hero-word" style={{ "--i": index } as React.CSSProperties}>
@@ -58,6 +58,6 @@ export function HomeHero() {
           <HeroScene />
         </div>
       </Container>
-    </div>
+    </section>
   );
 }
