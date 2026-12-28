@@ -1088,3 +1088,60 @@ html.lenis body {
     animation: none;
   }
 }
+
+/* 404: the lost pin bobs, looks left and right, and a question mark blinks over it. */
+.lost-pin-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lost-pin-look 3.2s ease-in-out infinite;
+}
+.lost-pin-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lost-pin-shadow 3.2s ease-in-out infinite;
+}
+.lost-pin-mark {
+  animation: lost-pin-mark 3.2s ease-in-out infinite;
+}
+@keyframes lost-pin-look {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-8px) rotate(-12deg);
+  }
+  45% {
+    transform: translateY(0) rotate(0deg);
+  }
+  65% {
+    transform: translateY(-8px) rotate(12deg);
+  }
+}
+@keyframes lost-pin-shadow {
+  20%,
+  65% {
+    transform: scaleX(0.7);
+    opacity: 0.6;
+  }
+}
+@keyframes lost-pin-mark {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  40%,
+  85% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lost-pin-body,
+  .lost-pin-shadow,
+  .lost-pin-mark {
+    animation: none;
+  }
+}
