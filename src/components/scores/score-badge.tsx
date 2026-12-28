@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { clampScore, opportunityTone, qualityTone, type ScoreTone } from "@/lib/score";
+import { OPPORTUNITY_LABEL, WEBSITE_HEALTH_LABEL } from "@/lib/scores/website-health";
 
 const toneClasses: Record<ScoreTone, string> = {
   good: "bg-success-subtle text-success",
@@ -45,6 +46,7 @@ export function ScoreBadge({
         className,
       )}
     >
+      <span className="sr-only">{kind === "opportunity" ? OPPORTUNITY_LABEL : WEBSITE_HEALTH_LABEL} </span>
       {value}
     </span>
   );
