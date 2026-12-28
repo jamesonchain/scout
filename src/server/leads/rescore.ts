@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { db, type Database, type Transaction } from "@/db";
 import { businessContacts, businesses, leads, scans } from "@/db/schema";
-import { bestReach, leadOpportunity, NO_WEBSITE_NEED } from "@/lib/leads/opportunity";
+import { bestReach, leadOpportunity, leadSiteNeed } from "@/lib/leads/opportunity";
 
 type Executor = Database | Transaction;
 
@@ -10,6 +10,8 @@ type Executor = Database | Transaction;
  * Recomputes the Opportunity Score of every lead of these businesses, in
  * every workspace, from what is known now: the latest finished scan (or no
  * website), the listing's rating and reviews, and the best contact found.
+ * The website part comes from the scan's website health (leadSiteNeed), the
+ * same number every surface shows, not from a stored score.
  * Leads with a website but no finished scan keep no score. Run after a scan
  * saves, after contacts are found and when a lead is found or reuses a scan.
  * Returns the new score of each lead it scored.
@@ -29,7 +31,7 @@ export async function rescoreBusinessLeads(businessIds: string[], executor: Exec
       email: businesses.email,
       phone: businesses.phone,
       socials: businesses.socials,
-      siteNeed: scans.opportunityScore,
+      categoryScores: scans.categoryScores,
       current: leads.opportunityScore,
     })
     .from(leads)
@@ -49,7 +51,7 @@ export async function rescoreBusinessLeads(businessIds: string[], executor: Exec
     .where(inArray(businessContacts.businessId, ids));
 
   for (const row of rows) {
-    const siteNeed = row.website ? row.siteNeed : NO_WEBSITE_NEED;
+    const siteNeed = leadSiteNeed({ hasWebsite: Boolean(row.website), categoryScores: row.categoryScores });
     if (siteNeed === null) continue;
     const reach = bestReach({
       email: row.email,
