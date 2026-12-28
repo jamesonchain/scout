@@ -393,3 +393,204 @@ html.dark[data-season="christmas"] .season-gradient-text {
     transform: none !important;
   }
 }
+
+/*
+ * The home page hero. The headline's words rise in one after another
+ * (starting almost visible, so the largest paint is not held back), and
+ * "clients" carries a slow orange and gold shimmer, red and gold in
+ * season. Large text: 3:1 or better at every point of the gradient.
+ */
+.hero-word {
+  display: inline-block;
+  animation: hero-word 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 55ms) both;
+}
+@keyframes hero-word {
+  from {
+    opacity: 0.08;
+    transform: translateY(0.35em);
+  }
+}
+.hero-shimmer {
+  background-image: linear-gradient(100deg, #c2410c 0%, #ea580c 30%, #d97706 50%, #ea580c 70%, #c2410c 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    hero-word 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 55ms) both,
+    hero-shimmer 6s linear 1s infinite;
+}
+.dark .hero-shimmer {
+  background-image: linear-gradient(100deg, #fb923c 0%, #f97316 30%, #fbbf24 50%, #f97316 70%, #fb923c 100%);
+}
+html[data-season="christmas"] .hero-shimmer {
+  background-image: linear-gradient(100deg, #dc2626 0%, #ea580c 30%, #d97706 50%, #ea580c 70%, #dc2626 100%);
+}
+html.dark[data-season="christmas"] .hero-shimmer {
+  background-image: linear-gradient(100deg, #f87171 0%, #fb923c 30%, #fbbf24 50%, #fb923c 70%, #f87171 100%);
+}
+@keyframes hero-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* A soft aurora behind the hero only: two blurred glows that drift, transform only. */
+.hero-aurora {
+  position: absolute;
+  inset: -20% -10% 30%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+}
+.dark .hero-aurora {
+  opacity: 0.35;
+}
+.hero-aurora::before,
+.hero-aurora::after {
+  content: "";
+  position: absolute;
+  width: 55%;
+  height: 70%;
+  border-radius: 9999px;
+  filter: blur(60px);
+  will-change: transform;
+  animation: hero-aurora 18s ease-in-out infinite alternate;
+}
+.hero-aurora::before {
+  left: 8%;
+  top: 10%;
+  background: radial-gradient(closest-side, rgb(249 115 22 / 0.35), transparent);
+}
+.hero-aurora::after {
+  right: 6%;
+  top: 20%;
+  background: radial-gradient(closest-side, rgb(251 191 36 / 0.28), transparent);
+  animation-duration: 23s;
+  animation-direction: alternate-reverse;
+}
+@keyframes hero-aurora {
+  from {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6%, 4%, 0) scale(1.15);
+  }
+}
+
+/*
+ * The hero's example scan. Streets fade in, pins drop one by one and pulse,
+ * the business worth pitching lights up and its card flies out with its
+ * health ring filling and counting up. Runs on CSS from the first paint;
+ * [data-paused] holds it while it is off screen.
+ */
+@property --scene-n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.scene[data-paused] *,
+.scene[data-paused] *::after {
+  animation-play-state: paused !important;
+}
+.scene-fade {
+  animation: scene-fade 0.6s ease both;
+}
+@keyframes scene-fade {
+  from {
+    opacity: 0;
+  }
+}
+.scene-pin {
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 9999px;
+  background: rgb(228 228 231);
+  box-shadow: 0 0 0 2px rgb(9 9 11);
+  animation: scene-pin-drop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) var(--pin-delay) both;
+}
+.scene-pin::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 1.5px solid rgb(228 228 231 / 0.7);
+  opacity: 0;
+  animation: scene-pulse 1.4s ease-out calc(var(--pin-delay) + 0.45s) 2;
+}
+.scene-pin-found {
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  background: #f97316;
+  animation:
+    scene-pin-drop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) var(--pin-delay) both,
+    scene-found 0.5s ease-out 1.25s both;
+}
+.scene-pin-found::after {
+  border-color: rgb(249 115 22 / 0.9);
+  animation: scene-pulse 1.2s ease-out 1.3s 3;
+}
+@keyframes scene-pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.6);
+  }
+}
+@keyframes scene-pulse {
+  from {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes scene-found {
+  50% {
+    transform: scale(1.5);
+  }
+}
+.scene-card {
+  transform-origin: 0% 100%;
+  animation: scene-card-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) 1.35s both;
+}
+@keyframes scene-card-in {
+  from {
+    opacity: 0;
+    transform: translate(-70px, 50px) scale(0.55);
+  }
+}
+.scene-ring {
+  stroke-dashoffset: var(--ring-to);
+  animation: scene-ring 0.9s ease-out 1.65s both;
+}
+@keyframes scene-ring {
+  from {
+    stroke-dashoffset: var(--ring-from);
+  }
+}
+.scene-count {
+  --scene-n: var(--count-to);
+  counter-reset: scene-n var(--scene-n);
+  animation: scene-count 0.9s ease-out 1.65s both;
+}
+.scene-count::after {
+  content: counter(scene-n);
+}
+@keyframes scene-count {
+  from {
+    --scene-n: 0;
+  }
+}
+.scene-dock {
+  animation: scene-dock 0.4s ease-out both;
+}
+@keyframes scene-dock {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
