@@ -42,6 +42,8 @@ export type LocationComboboxProps = {
   invalid?: boolean;
   describedBy?: string;
   className?: string;
+  /** Extra classes for the text input, e.g. its height. */
+  inputClassName?: string;
   /** Called on every change: the text, and the city when one was picked. */
   onChange?: (text: string, place: Place | null) => void;
 };
@@ -67,6 +69,7 @@ export function LocationCombobox({
   invalid,
   describedBy,
   className,
+  inputClassName,
   onChange,
 }: LocationComboboxProps) {
   const listId = useId();
@@ -192,7 +195,7 @@ export function LocationCombobox({
             aria-activedescendant={activeId}
             aria-invalid={invalid ? true : undefined}
             aria-describedby={describedBy}
-            className="h-9 pr-8 pl-8"
+            className={cn("pr-8 pl-8", inputClassName)}
           />
           {status === "loading" && searching ? (
             <Spinner className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground" />
