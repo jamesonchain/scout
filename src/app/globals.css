@@ -679,3 +679,209 @@ html.dark[data-season="christmas"] .hero-shimmer {
     --p: 1 !important;
   }
 }
+
+/*
+ * Feature bento. A spotlight follows the mouse (--mx, --my set by
+ * BentoGrid), cards lean toward it, and each card loops a small demo.
+ * Everything pauses while the grid is off screen ([data-paused]).
+ */
+.bento-card {
+  transition:
+    transform 0.25s ease-out,
+    border-color 0.25s ease;
+  transform-style: preserve-3d;
+}
+.bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgb(249 115 22 / 0.12), transparent 65%);
+}
+.bento-card:hover {
+  border-color: rgb(249 115 22 / 0.35);
+}
+.bento-card:hover::before {
+  opacity: 1;
+}
+.bento[data-paused] *,
+.bento[data-paused] *::after {
+  animation-play-state: paused !important;
+}
+.demo-pin {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 9999px;
+  background: rgb(228 228 231);
+  box-shadow: 0 0 0 2px rgb(9 9 11);
+  animation: demo-pin 4.2s cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--i) * 0.18s) infinite both;
+}
+.demo-pin-found {
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  background: #f97316;
+}
+@keyframes demo-pin {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.6);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+.demo-row {
+  animation: demo-row 5s ease-out calc(var(--i) * 0.35s) infinite both;
+}
+@keyframes demo-row {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  10%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.demo-bar {
+  transform-origin: left;
+  animation: demo-bar 4.5s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 0.15s) infinite both;
+}
+@keyframes demo-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  30%,
+  85% {
+    transform: scaleX(var(--w));
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+.demo-theme {
+  animation: demo-theme 7.5s ease-in-out infinite;
+}
+.demo-theme-ring {
+  background: transparent;
+  animation: demo-theme-ring 7.5s ease-in-out infinite;
+}
+@keyframes demo-theme {
+  0%,
+  28% {
+    background-color: var(--c1);
+  }
+  36%,
+  61% {
+    background-color: var(--c2);
+  }
+  69%,
+  94% {
+    background-color: var(--c3);
+  }
+  100% {
+    background-color: var(--c1);
+  }
+}
+@keyframes demo-theme-ring {
+  0%,
+  28% {
+    border-color: var(--c1);
+  }
+  36%,
+  61% {
+    border-color: var(--c2);
+  }
+  69%,
+  94% {
+    border-color: var(--c3);
+  }
+  100% {
+    border-color: var(--c1);
+  }
+}
+.demo-word {
+  animation: demo-word 6.5s ease-out calc(var(--i) * 0.11s) infinite both;
+}
+@keyframes demo-word {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.demo-deal {
+  animation: demo-deal 6s cubic-bezier(0.5, 0, 0.2, 1) infinite both;
+}
+.demo-deal-won {
+  animation: demo-deal-won 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+  transform: translateX(calc(200% + 3rem));
+}
+@keyframes demo-deal {
+  0%,
+  22% {
+    transform: none;
+  }
+  34%,
+  56% {
+    transform: translateX(calc(100% + 1.5rem));
+  }
+  68%,
+  92% {
+    transform: translateX(calc(200% + 3rem));
+  }
+  100% {
+    transform: translateX(calc(200% + 3rem));
+    opacity: 0;
+  }
+}
+@keyframes demo-deal-won {
+  from {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento-card {
+    transform: none !important;
+  }
+  .demo-pin,
+  .demo-row,
+  .demo-bar,
+  .demo-word,
+  .demo-deal {
+    animation: none !important;
+    opacity: 1;
+    clip-path: none;
+  }
+  .demo-bar {
+    transform: scaleX(var(--w));
+  }
+  .demo-theme,
+  .demo-theme-ring {
+    animation: none !important;
+    background-color: var(--c1);
+  }
+  .demo-theme-ring {
+    background-color: transparent;
+    border-color: var(--c1);
+  }
+}
