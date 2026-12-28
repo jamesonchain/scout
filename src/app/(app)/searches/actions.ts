@@ -10,17 +10,30 @@ import { writeAudit } from "@/server/audit/log";
 import { createSearch } from "@/server/searches/create";
 import { enqueueSearch } from "@/server/searches/enqueue";
 import { searchLimitReason } from "@/server/searches/limits";
+import { resolveSearchPlace } from "@/server/searches/place";
 import { requeueSearchForMore } from "@/server/searches/progress";
 import { getSearch } from "@/server/searches/queries";
 import { rateLimitError } from "@/server/rate-limit";
 import { requireWorkspace } from "@/server/workspaces/current";
 
-async function start(input: { niche: string; location: string; radiusKm: number }): Promise<string | ActionResult> {
+async function start(input: {
+  niche: string;
+  location: string;
+  radiusKm: number;
+  placeId?: number | null;
+}): Promise<string | ActionResult> {
   const { user, workspace } = await requireWorkspace();
   const limited = await searchLimitReason(workspace.id);
   if (limited) return fail(limited);
 
-  const search = await createSearch({ workspaceId: workspace.id, userId: user.id, ...input });
+  const resolved = await resolveSearchPlace(input.location, input.placeId);
+  const search = await createSearch({
+    workspaceId: workspace.id,
+    userId: user.id,
+    niche: input.niche,
+    radiusKm: input.radiusKm,
+    ...resolved,
+  });
   await enqueueSearch(search);
   await writeAudit({
     action: "search.started",
@@ -28,7 +41,7 @@ async function start(input: { niche: string; location: string; radiusKm: number 
     actorId: user.id,
     targetType: "search",
     targetId: search.id,
-    metadata: input,
+    metadata: { niche: input.niche, location: resolved.location, radiusKm: input.radiusKm, placeId: resolved.place?.id ?? null },
   });
   return search.id;
 }
@@ -39,6 +52,7 @@ export async function startSearchAction(_: ActionResult | null, formData: FormDa
     niche: formData.get("niche"),
     location: formData.get("location"),
     radiusKm: formData.get("radiusKm") ?? undefined,
+    placeId: formData.get("placeId"),
   });
   if (!parsed.success) return invalid(fieldErrors(parsed.error));
 
@@ -53,7 +67,12 @@ export async function rerunSearchAction(searchId: string): Promise<ActionResult>
   const previous = await getSearch(workspace.id, searchId);
   if (!previous) return fail("That search no longer exists.");
 
-  const started = await start({ niche: previous.niche, location: previous.location, radiusKm: previous.radiusKm });
+  const started = await start({
+    niche: previous.niche,
+    location: previous.location,
+    radiusKm: previous.radiusKm,
+    placeId: previous.placeId,
+  });
   if (typeof started !== "string") return started;
   redirect(routes.search(started));
 }
