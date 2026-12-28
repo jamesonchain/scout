@@ -33,10 +33,11 @@ test.describe("leads table", () => {
   test("lists leads with the highest Opportunity Score first", async ({ page }) => {
     await page.goto("/leads");
     await expect(page.getByRole("heading", { name: "Leads", level: 1 })).toBeVisible();
-    const rows = page.getByRole("table").getByRole("row");
-    await expect(rows).toHaveCount(4);
-    await expect(rows.nth(1)).toContainText("Crust & Crumb Bakery");
-    await expect(rows.nth(1)).toContainText(String(SEEDED_SCORE));
+    // Lead rows only: the day and search headers are rows too.
+    const rows = page.getByRole("table").getByRole("row").filter({ has: page.locator('a[href^="/leads/"]') });
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first()).toContainText("Crust & Crumb Bakery");
+    await expect(rows.first()).toContainText(String(SEEDED_SCORE));
     await expect(page.getByText("3 of 3 leads")).toBeVisible();
   });
 
