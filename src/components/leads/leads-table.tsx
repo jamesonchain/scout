@@ -1,16 +1,18 @@
 "use client";
 
-import { type RowSelectionState, type SortingState, useTable } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ChevronsUpDown, SearchX } from "lucide-react";
+import { FlexRender, type Row, type RowSelectionState, type SortingState, useTable } from "@tanstack/react-table";
+import { ArrowDown, ArrowUp, ChevronsUpDown, Rows3, SearchX } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { useElementWidth } from "@/hooks/use-element-width";
+import { useViewerClock } from "@/hooks/use-viewer-clock";
 import { MAX_BULK_SCAN } from "@/config/scan";
 import { scanCreditCost } from "@/lib/credits/scan-cost";
 import { layoutColumns } from "@/lib/leads/column-widths";
+import { groupLeadsBySearch } from "@/lib/leads/groups";
 import type { LeadRow } from "@/lib/leads/types";
 import {
   clearFilters,
@@ -31,12 +33,16 @@ import { LeadCardList } from "./lead-card-list";
 import { LeadsBulkBar } from "./leads-bulk-bar";
 import { LeadsSummary } from "./leads-summary";
 import { LeadsToolbar } from "./leads-toolbar";
+import { SearchGroupHeader } from "./search-group-header";
 import { SavedViewsMenu } from "./saved-views-menu";
 
 /**
  * The leads table: search, filters, sorting, column visibility, saved
  * views, bulk selection and bulk scan. Filtering runs on the
- * loaded rows so it is instant.
+ * loaded rows so it is instant. By default leads are listed under the day
+ * and the search that found them, each search folding away on its own;
+ * sorting by a column switches to one flat list, and "Group by search"
+ * brings the sections back.
  */
 export function LeadsTable({
   rows,
@@ -76,9 +82,15 @@ export function LeadsTable({
   );
   const searches = useMemo(() => {
     const seen = new Map<string, string>();
-    for (const r of rows) if (r.searchId && r.searchLabel) seen.set(r.searchId, r.searchLabel);
+    for (const r of rows) {
+      if (r.searchId && r.searchLabel) seen.set(r.searchId, r.searchLabel);
+      for (const s of r.foundBy) seen.set(s.searchId, `${s.niche} in ${s.location}`);
+    }
     return [...seen].map(([id, label]) => ({ id, label }));
   }, [rows]);
+  const clock = useViewerClock();
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const toggleCollapsed = (key: string) => setCollapsed((current) => ({ ...current, [key]: !current[key] }));
   const frameRef = useRef<HTMLDivElement>(null);
   const available = useElementWidth(frameRef);
   const columnVisibility = useMemo(
@@ -93,9 +105,11 @@ export function LeadsTable({
     getRowId: (row) => row.id,
     enableMultiSort: true,
     state: { sorting: state.sorting as SortingState, rowSelection, columnVisibility },
+    // Sorting by a column lists every lead in one flat list; "Group by search" brings the sections back.
     onSortingChange: (updater) =>
       setState((current) => ({
         ...current,
+        groupBySearch: false,
         sorting: (typeof updater === "function" ? updater(current.sorting as SortingState) : updater)
           .slice(0, 3)
           .map((s) => ({ id: s.id as LeadColumnId, desc: s.desc })),
@@ -114,6 +128,8 @@ export function LeadsTable({
   };
 
   const visibleIds = table.getHeaderGroups()[0]?.headers.map((h) => h.column.id) ?? [];
+  const tableRows = table.getRowModel().rows;
+  const days = state.groupBySearch ? groupLeadsBySearch(tableRows, (row) => row.original, clock) : null;
   // Measured inside the frame's border, so this is exactly the room the columns have.
   const layout = layoutColumns(visibleIds, available);
 
@@ -125,6 +141,15 @@ export function LeadsTable({
     <div className="flex flex-col gap-4">
       <LeadsSummary rows={rows} state={state} onChange={changeState} />
       <LeadsToolbar state={state} onChange={changeState} categories={categories} countries={countries} searches={searches}>
+        <Button
+          variant="outline"
+          aria-pressed={state.groupBySearch}
+          onClick={() => changeState({ ...state, groupBySearch: !state.groupBySearch })}
+          className="aria-pressed:bg-muted"
+        >
+          <Rows3 aria-hidden="true" />
+          Group by search
+        </Button>
         <SavedViewsMenu views={views} state={state} activeViewId={activeViewId} onApply={applyView} />
       </LeadsToolbar>
 
@@ -170,7 +195,8 @@ export function LeadsTable({
           <div className={cn("relative", !layout.fits && "overflow-x-auto")}>
             <table className="table-fixed text-sm" style={{ width: layout.total }}>
               <caption className="sr-only">
-                Leads, {data.length} shown. Column headers with buttons can be sorted.
+                Leads, {data.length} shown{days ? ", grouped by the day and search that found them" : ""}. Column headers
+                with buttons can be sorted.
               </caption>
               <colgroup>
                 {visibleIds.map((id) => (
@@ -217,24 +243,60 @@ export function LeadsTable({
                   </tr>
                 ))}
               </thead>
-              <tbody className="divide-y">
-                {table.getRowModel().rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    data-state={row.getIsSelected() ? "selected" : undefined}
-                    className="group transition-colors hover:bg-muted/40 data-[state=selected]:bg-brand/5"
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td
-                        key={cell.id}
-                        className={cn("h-14 overflow-hidden px-3 py-2", cell.column.id === "select" && "pr-0")}
-                      >
-                        <table.FlexRender cell={cell} />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
+              {days ? (
+                days.map((day) => (
+                  <Fragment key={day.key}>
+                    <tbody>
+                      <tr>
+                        <th
+                          colSpan={visibleIds.length}
+                          scope="colgroup"
+                          className={cn(
+                            "h-9 border-y bg-background px-3 text-left text-xs font-semibold tracking-wide text-foreground uppercase",
+                            layout.fits && "sticky top-[5.5rem] z-[5]",
+                          )}
+                        >
+                          {day.label}
+                          <span className="ml-2 font-normal tracking-normal text-muted-foreground normal-case">
+                            <span className="tabular-nums">{day.count}</span> {day.count === 1 ? "lead" : "leads"}
+                          </span>
+                        </th>
+                      </tr>
+                    </tbody>
+                    {day.searches.map((group) => {
+                      const bodyId = `leads-${group.key.replace(/[^\w-]/g, "-")}`;
+                      const folded = Boolean(collapsed[group.key]);
+                      return (
+                        <Fragment key={group.key}>
+                          <tbody>
+                            <tr className="border-b bg-muted/30">
+                              <th colSpan={visibleIds.length} scope="rowgroup" className="h-11 px-3 text-left text-sm font-normal">
+                                <SearchGroupHeader
+                                  group={group}
+                                  collapsed={folded}
+                                  onToggle={() => toggleCollapsed(group.key)}
+                                  controls={bodyId}
+                                />
+                              </th>
+                            </tr>
+                          </tbody>
+                          <tbody id={bodyId} hidden={folded} className="divide-y border-b">
+                            {group.items.map((row) => (
+                              <LeadTableRow key={row.id} row={row} />
+                            ))}
+                          </tbody>
+                        </Fragment>
+                      );
+                    })}
+                  </Fragment>
+                ))
+              ) : (
+                <tbody className="divide-y">
+                  {tableRows.map((row) => (
+                    <LeadTableRow key={row.id} row={row} />
+                  ))}
+                </tbody>
+              )}
             </table>
           </div>
         </div>
@@ -313,5 +375,21 @@ export function LeadsTable({
       </div>
       <ScanWatcher active={scanning} />
     </div>
+  );
+}
+
+/** One lead in the table, the same in a search's section and in the flat list. */
+function LeadTableRow({ row }: { row: Row<typeof leadFeatures, LeadRow> }) {
+  return (
+    <tr
+      data-state={row.getIsSelected() ? "selected" : undefined}
+      className="group transition-colors hover:bg-muted/40 data-[state=selected]:bg-brand/5"
+    >
+      {row.getVisibleCells().map((cell) => (
+        <td key={cell.id} className={cn("h-14 overflow-hidden px-3 py-2", cell.column.id === "select" && "pr-0")}>
+          <FlexRender cell={cell} />
+        </td>
+      ))}
+    </tr>
   );
 }
