@@ -37,6 +37,14 @@ export const searches = pgTable(
     longitude: doublePrecision(),
     /** ISO 3166-1 alpha-2 of the place searched, e.g. "NG". */
     countryCode: text(),
+    /**
+     * The city the search runs on (a GeoNames id in cities), picked from the
+     * suggestions or matched to what was typed. Null when the place was
+     * geocoded instead, for a region or country.
+     */
+    placeId: integer(),
+    /** What was typed when Scout chose the city itself, so the search can say which place it used. */
+    locationInput: text(),
     /** The box being searched: the circle's box, or the whole place for radius 0. */
     area: jsonb().$type<BBox>(),
     status: jobStatusEnum().notNull().default("queued"),
