@@ -14,6 +14,9 @@
  * scores 100. Pure, so the table, the profile and the tests agree.
  */
 
+import type { CategoryScores } from "@/db/schema";
+import { websiteHealth, websiteNeed } from "@/lib/scores/website-health";
+
 export const OPPORTUNITY_WEIGHTS = { site: 60, business: 25, reach: 15 } as const;
 
 /** How much a business with no website needs one, as a website score: close to the most there is. */
@@ -46,6 +49,17 @@ export const REACH_LABELS: Record<Reach, string> = {
   social: "Social pages only",
   none: "No contact found yet",
 };
+
+/**
+ * The website part's input for a lead: NO_WEBSITE_NEED without a website,
+ * otherwise the need that follows from its website health (the same number
+ * the lead page, report and PDF show), or null before a scan has scored it.
+ */
+export function leadSiteNeed(lead: { hasWebsite: boolean; categoryScores: CategoryScores | null | undefined }): number | null {
+  if (!lead.hasWebsite) return NO_WEBSITE_NEED;
+  const health = websiteHealth(lead.categoryScores);
+  return health === null ? null : websiteNeed(health);
+}
 
 export type OpportunityInput = {
   /** 0–100: the scan's website opportunity, or NO_WEBSITE_NEED without a site. */
