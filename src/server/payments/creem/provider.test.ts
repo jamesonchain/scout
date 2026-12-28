@@ -81,6 +81,25 @@ describe("Creem API calls", () => {
     });
   });
 
+  it("prefills a discount code only when checkout is given one", async () => {
+    const fetchMock = vi.fn(async () => Response.json({ id: "ch_2", checkout_url: "https://checkout.creem.io/ch_2" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const input = {
+      planId: "topup" as const,
+      workspaceId: "ws_1",
+      userId: "usr_1",
+      customerEmail: "buyer@example.com",
+      customerName: null,
+      successUrl: "https://tryscout.website/settings/billing",
+      returnUrl: "https://tryscout.website/settings/billing?checkout=cancelled",
+    };
+    await provider.createCheckout({ ...input, discountCode: "LAUNCH10" });
+    await provider.createCheckout(input);
+    const bodies = (fetchMock.mock.calls as unknown as [string, RequestInit][]).map(([, init]) => JSON.parse(init.body as string));
+    expect(bodies[0].discount_code).toBe("LAUNCH10");
+    expect(bodies[1]).not.toHaveProperty("discount_code");
+  });
+
   it("opens the customer portal for the saved customer and refunds by transaction", async () => {
     const fetchMock = vi.fn(async (url: string) =>
       url.endsWith("/customers/billing")

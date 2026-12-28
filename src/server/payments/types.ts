@@ -63,6 +63,8 @@ export type CheckoutInput = {
   successUrl: string;
   /** Where the provider's back link goes. */
   returnUrl: string;
+  /** A discount code to apply at checkout, such as the launch price's; providers without codes ignore it. */
+  discountCode?: string | null;
 };
 
 /** Thrown by verifyWebhook when a request was not signed by the provider. */
