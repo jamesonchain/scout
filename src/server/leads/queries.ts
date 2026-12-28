@@ -11,7 +11,7 @@ import {
   searches,
   users,
 } from "@/db/schema";
-import type { LeadRow } from "@/lib/leads/types";
+import type { LeadRow, LeadSearch } from "@/lib/leads/types";
 import { chainBrand } from "@/lib/leads/chains";
 import { isRelevantToNiche } from "@/server/discovery/relevance";
 import { listBusinessContacts } from "@/server/enrichment/store";
@@ -20,8 +20,32 @@ import { reachColumns, reachOf } from "./reach";
 /** Most leads the table loads at once; filtering and sorting run in the browser. */
 export const LEADS_TABLE_LIMIT = 2_000;
 
+/** Every search in the workspace that found each lead, latest first. */
+async function searchesByLead(workspaceId: string): Promise<Map<string, LeadSearch[]>> {
+  const links = await db
+    .select({
+      leadId: searchResults.leadId,
+      searchId: searches.id,
+      niche: searches.niche,
+      location: searches.location,
+      searchedAt: searches.createdAt,
+    })
+    .from(searchResults)
+    .innerJoin(searches, eq(searches.id, searchResults.searchId))
+    .where(eq(searches.workspaceId, workspaceId))
+    .orderBy(desc(searches.createdAt));
+  const byLead = new Map<string, LeadSearch[]>();
+  for (const { leadId, searchedAt, ...search } of links) {
+    const list = byLead.get(leadId) ?? [];
+    list.push({ ...search, searchedAt: searchedAt.toISOString() });
+    byLead.set(leadId, list);
+  }
+  return byLead;
+}
+
 /** Every active lead in the workspace, newest first, for the leads table. */
 export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
+  const foundBy = await searchesByLead(workspaceId);
   const rows = await db
     .select({
       id: leads.id,
@@ -70,6 +94,7 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     reach,
     reachStatus,
     searchLabel: niche && location ? `${niche} in ${location}` : null,
+    foundBy: foundBy.get(row.id) ?? [],
     createdAt: createdAt.toISOString(),
     unlocked: unlockedAt !== null,
     // Judged against the search that found the lead; added by hand or by OpenStreetMap tags, it always fits.

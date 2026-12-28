@@ -2,6 +2,15 @@ import type { ReachChannel, ReachStatus } from "./reach";
 
 export type ScanStatus = "queued" | "running" | "completed" | "failed";
 
+/** One search that found a lead. */
+export type LeadSearch = {
+  searchId: string;
+  niche: string;
+  location: string;
+  /** ISO timestamp the search was run. */
+  searchedAt: string;
+};
+
 /** One row of the leads table: plain data, safe to send to the browser. */
 export type LeadRow = {
   id: string;
@@ -36,6 +45,12 @@ export type LeadRow = {
   searchId: string | null;
   /** "Bakeries in Portland, OR" for the search that found the lead. */
   searchLabel: string | null;
+  /**
+   * Every search that found this business, latest first. A business is one
+   * lead however many searches find it; the Leads page lists it once, under
+   * the latest of them.
+   */
+  foundBy: LeadSearch[];
   /** ISO timestamp. */
   createdAt: string;
   unlocked: boolean;

@@ -39,6 +39,7 @@ const row = (overrides: Partial<LeadRow>): LeadRow => ({
   scanStatus: null,
   searchId: "srch_1",
   searchLabel: "Plumbers in Austin, TX",
+  foundBy: [],
   createdAt: "2026-06-01T00:00:00.000Z",
   unlocked: false,
   offNiche: false,
@@ -111,6 +112,15 @@ describe("filterLeads", () => {
   it("filters by category and search", () => {
     expect(ids({ category: "Bakery" })).toEqual(["b"]);
     expect(ids({ searchId: "srch_1" })).toEqual(["a", "c", "d", "e"]);
+  });
+
+  it("counts a lead as found by every search that found it, not only the first", () => {
+    const later = { searchId: "srch_9", niche: "Bakeries", location: "Dallas", searchedAt: "2026-12-20T10:00:00.000Z" };
+    const found = filterLeads(
+      [...rows, row({ id: "f", name: "Fresh Loaf", searchId: "srch_2", foundBy: [later] })],
+      { ...DEFAULT_VIEW, searchId: "srch_9" },
+    );
+    expect(found.map((r) => r.id)).toEqual(["f"]);
   });
 
   it("hides leads outside their search's niche until asked, and counts them", () => {

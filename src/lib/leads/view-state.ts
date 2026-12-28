@@ -156,7 +156,9 @@ export function filterLeads(rows: LeadRow[], state: LeadsViewState): LeadRow[] {
     if (state.country !== null && row.countryCode !== state.country) return false;
     if (state.maxDistanceKm !== null && (row.distanceKm === null || row.distanceKm > state.maxDistanceKm)) return false;
     if (state.category !== null && row.category !== state.category) return false;
-    if (state.searchId !== null && row.searchId !== state.searchId) return false;
+    if (state.searchId !== null && row.searchId !== state.searchId && !row.foundBy.some((s) => s.searchId === state.searchId)) {
+      return false;
+    }
     if (row.offNiche && !state.showOffNiche) return false;
     if (row.chain && !state.showChains) return false;
     if (state.reachableOnly && row.reachStatus === "none") return false;
