@@ -4,7 +4,8 @@ import { cacheLife } from "next/cache";
 import { db } from "@/db";
 import { cities, cityNames } from "@/db/schema/cities";
 import { MIN_QUERY_LENGTH, type PlaceQuery, parsePlaceQuery, placeKey, splitTrailingHint } from "@/lib/places/normalize";
-import { EXACT_ALTERNATE_MIN, matchTier, type Place, type PlaceCandidate, rankPlaces } from "@/lib/places/rank";
+import { EXACT_ALTERNATE_MIN, matchTier, type Place, type PlaceCandidate, placeLabel, rankPlaces } from "@/lib/places/rank";
+import type { GeocodedLocation } from "@/server/discovery/types";
 
 /** Candidates read per query before ranking; more when a hint after the comma will filter them. */
 const CANDIDATES = 40;
@@ -91,6 +92,21 @@ export async function cachedSearchPlaces(normalized: string): Promise<Place[]> {
 export async function getPlace(id: number): Promise<Place | null> {
   const [row] = await db.select().from(cities).where(eq(cities.id, id)).limit(1);
   return row ? toPlace(row) : null;
+}
+
+/** A city as the discovery pipeline's location: its point, searched by radius. */
+export function placeLocation(place: Place): GeocodedLocation {
+  return {
+    lat: place.latitude,
+    lng: place.longitude,
+    label: placeLabel(place),
+    city: place.name,
+    region: place.region,
+    country: place.country,
+    countryCode: place.countryCode,
+    bbox: null,
+    kind: "place",
+  };
 }
 
 /**
