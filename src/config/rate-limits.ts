@@ -37,6 +37,11 @@ export const RATE_LIMITS = {
    * usage policy allows one request per second.
    */
   nominatim: { limit: 1, windowSeconds: 1 },
+  /**
+   * City suggestions from one IP address. One per keystroke after a 150ms
+   * pause, so typing a few city names stays far below it.
+   */
+  placeSearch: { limit: 120, windowSeconds: MINUTE },
   /** Report and proposal view pings from one IP address. */
   publicView: { limit: 120, windowSeconds: 10 * MINUTE },
 } as const satisfies Record<string, RateLimitRule>;
