@@ -1,0 +1,804 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.3.6",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-28T20:37:06Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 287027171,
+      "lat": 53.5086477,
+      "lon": -2.1632199,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "293",
+        "addr:postcode": "M35 0AS",
+        "addr:street": "Oldham Road",
+        "addr:suburb": "Failsworth",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Pearl Smile",
+        "operator": "Pearl Smile Dental",
+        "website": "https://pearlsmiledentist.co.uk/locations/oldham/"
+      }
+    },
+    {
+      "type": "node",
+      "id": 740110336,
+      "lat": 53.4457265,
+      "lon": -2.3147461,
+      "tags": {
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Poppies Dental Care",
+        "wheelchair": "no"
+      }
+    },
+    {
+      "type": "node",
+      "id": 740110537,
+      "lat": 53.4519009,
+      "lon": -2.3084339,
+      "tags": {
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Dental Practice & Associates"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1131370294,
+      "lat": 53.4435747,
+      "lon": -2.232482,
+      "tags": {
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "The Dental Practice",
+        "wheelchair": "limited"
+      }
+    },
+    {
+      "type": "node",
+      "id": 1282220825,
+      "lat": 53.4554801,
+      "lon": -2.2977633,
+      "tags": {
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "The Dental Team"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3121055823,
+      "lat": 53.4403021,
+      "lon": -2.1999508,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:country": "GB",
+        "addr:housenumber": "281-283",
+        "addr:postcode": "M19 2HR",
+        "addr:street": "Slade Lane",
+        "amenity": "dentist",
+        "check_date": "2026-07-31",
+        "healthcare": "dentist",
+        "name": "Avalon Dental Care",
+        "opening_hours": "Mo- Th 09:00 - 18:00; Fr 09:00 - 17:00",
+        "phone": "+44 161 224 4345",
+        "website": "https://www.avaloncaredentalpractice.co.uk/"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3129216029,
+      "lat": 53.4828538,
+      "lon": -2.2335814,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:country": "GB",
+        "addr:housenumber": "43",
+        "addr:postcode": "M1 1FN",
+        "addr:street": "Lever Street",
+        "amenity": "dentist",
+        "brand": "mydentist",
+        "brand:wikidata": "Q65118035",
+        "contact:website": "https://www.mydentist.co.uk/dentists/practices/england/north-west-england/manchester/stevenson-square",
+        "healthcare": "dentist",
+        "name": "mydentist"
+      }
+    },
+    {
+      "type": "node",
+      "id": 3706608125,
+      "lat": 53.4519631,
+      "lon": -2.2578337,
+      "tags": {
+        "amenity": "dentist",
+        "name": "Dental Practice"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4537781790,
+      "lat": 53.4397204,
+      "lon": -2.1855261,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:country": "GB",
+        "addr:housenumber": "52",
+        "addr:postcode": "M19 2TG",
+        "addr:street": "Broom Lane",
+        "amenity": "dentist",
+        "check_date": "2024-12-22",
+        "contact:phone": "+44 161 694 4296",
+        "contact:website": "http://www.smilecare.co.uk/",
+        "healthcare": "dentist",
+        "name": "Broom Lane Dental Care",
+        "opening_hours": "Mo-Th 08:30-17:30; Fr 08:30-15:00; PH off"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4632897658,
+      "lat": 53.4459153,
+      "lon": -2.1982426,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:country": "GB",
+        "addr:housenumber": "160",
+        "addr:postcode": "M19 2AQ",
+        "addr:street": "Slade Lane",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Westpoint Dental Care"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4723315398,
+      "lat": 53.4368348,
+      "lon": -2.2248065,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:country": "GB",
+        "addr:housename": "Brooklyn Court",
+        "addr:housenumber": "390",
+        "addr:postcode": "M20 3NA",
+        "addr:street": "Wilmslow Road",
+        "amenity": "dentist",
+        "contact:phone": "+44 161 445 3647",
+        "contact:website": "http://www.brooklyncourtdental.co.uk/",
+        "healthcare": "dentist",
+        "name": "Brooklyn Court Dental Practice"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6169478709,
+      "lat": 53.4608992,
+      "lon": -2.2511115,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:country": "GB",
+        "addr:housenumber": "1a",
+        "addr:postcode": "M15 5WD",
+        "addr:street": "Parsonage Street",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Parsonage Dental Practice"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6202260031,
+      "lat": 53.4602506,
+      "lon": -2.2469265,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:country": "GB",
+        "addr:housenumber": "2",
+        "addr:postcode": "M15 5NR",
+        "addr:street": "Denhill Road",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Clinica MCR"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6202260032,
+      "lat": 53.460245,
+      "lon": -2.2467325,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:country": "GB",
+        "addr:housenumber": "2",
+        "addr:postcode": "M15 5NR",
+        "addr:street": "Denhill Road",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "healthcare:speciality": "cosm",
+        "name": "Windsor Dental"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6313063605,
+      "lat": 53.4590817,
+      "lon": -2.2584612,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "176",
+        "addr:postcode": "M16 7WW",
+        "addr:street": "Chorlton Road",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Brooks Bar Dental Practice",
+        "operator": "NHS"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6343248496,
+      "lat": 53.4576325,
+      "lon": -2.272376,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "151",
+        "addr:postcode": "M16 9WR",
+        "addr:street": "Ayres Road",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Ayres Road Dental Practice"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6369083762,
+      "lat": 53.4810542,
+      "lon": -2.2342678,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:country": "GB",
+        "addr:housenumber": "7",
+        "addr:postcode": "M1 1HF",
+        "addr:street": "Newton Street",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "healthcare:speciality": "denturist",
+        "name": "Denture Repairs"
+      }
+    },
+    {
+      "type": "node",
+      "id": 7441356633,
+      "lat": 53.4470641,
+      "lon": -2.2376664,
+      "tags": {
+        "amenity": "dentist",
+        "brand": "mydentist",
+        "brand:wikidata": "Q65118035",
+        "healthcare": "dentist",
+        "name": "mydentist"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8367784100,
+      "lat": 53.4830207,
+      "lon": -2.238772,
+      "tags": {
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Manchester Dental Practice"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9601824482,
+      "lat": 53.4819226,
+      "lon": -2.243897,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "3",
+        "addr:postcode": "M2 1HB",
+        "addr:street": "Back Pool Fold",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "The Fold"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9602612595,
+      "lat": 53.481125,
+      "lon": -2.2444198,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "53",
+        "addr:postcode": "M2 4LQ",
+        "addr:street": "King Street",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Smile Stylist"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9604226216,
+      "lat": 53.4804313,
+      "lon": -2.2435398,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:postcode": "M2 4DL",
+        "addr:street": "Pall Mall",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "The Mall"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9606253307,
+      "lat": 53.4796571,
+      "lon": -2.2423685,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "31",
+        "addr:postcode": "M2 4AF",
+        "addr:street": "Booth Street",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "City Centre Dental & Implant Centre",
+        "opening_hours": "Mo 08:00-20:00; Tu-Th 08:00-19:00; Fr 08:00-17:00; Sa 10:00-16:00; Su,PH off",
+        "phone": "+44 161 318 1169",
+        "website": "https://www.citycentredentist.co.uk"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9609050736,
+      "lat": 53.4801977,
+      "lon": -2.2457075,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "44-46",
+        "addr:postcode": "M2 6LE",
+        "addr:street": "John Dalton Street",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Malmin Dental Care",
+        "ref:GB:cqc_location": "1-8691603154"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9609881641,
+      "lat": 53.4814005,
+      "lon": -2.2448743,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "46",
+        "addr:postcode": "M2 7AR",
+        "addr:street": "Cross Street",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "healthcare:speciality": "orthodontics",
+        "name": "Smile Direct Club"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9611734342,
+      "lat": 53.4823104,
+      "lon": -2.2458157,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "14",
+        "addr:postcode": "M2 7HW",
+        "addr:street": "St. Ann's Square",
+        "amenity": "dentist",
+        "brand": "Bupa",
+        "brand:wikidata": "Q931628",
+        "healthcare": "dentist",
+        "name": "Bupa Dental Care",
+        "wheelchair": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9842468701,
+      "lat": 53.4835583,
+      "lon": -2.2588768,
+      "tags": {
+        "addr:city": "Salford",
+        "addr:housenumber": "2",
+        "addr:postcode": "M3 6BZ",
+        "addr:street": "Bexley Square",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Revive Dental Care"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9870858053,
+      "lat": 53.4756582,
+      "lon": -2.2519286,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "6",
+        "addr:postcode": "M3 4NJ",
+        "addr:street": "Southern Street",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "360 Dental Care"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9917528925,
+      "lat": 53.4942075,
+      "lon": -2.2370397,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "13",
+        "addr:postcode": "M8 8SH",
+        "addr:street": "Stanley Street",
+        "amenity": "dentist",
+        "contact:website": "https://www.kissdental.co.uk/kissdental-manchester/",
+        "healthcare": "dentist",
+        "name": "Kissdental",
+        "website": "https://www.kissdental.co.uk"
+      }
+    },
+    {
+      "type": "node",
+      "id": 10538029886,
+      "lat": 53.4856676,
+      "lon": -2.23048,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "50-52",
+        "addr:postcode": "M4 5EE",
+        "addr:street": "Oldham Road",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "New Cross Dental Surgery",
+        "phone": "+44 161 236 0458",
+        "source:addr:postcode": "NSUL postcode overlay"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11608828013,
+      "lat": 53.4880352,
+      "lon": -2.2398732,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "109",
+        "addr:postcode": "M4 4DX",
+        "addr:street": "Corporation Street",
+        "amenity": "dentist",
+        "email": "info@victoriaclinic.uk",
+        "healthcare": "dentist",
+        "name": "Victoria Clinic",
+        "opening_hours": "Mo-Tu 11:00-18:00; We 11:00-22:00; Th 11:00-21:00; Fr 11:00-22:00; Sa 09:00-22:00; Su 11:00-22:00",
+        "phone": "+44161 832 4153",
+        "website": "https://victoriaclinic.uk/"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11806889540,
+      "lat": 53.4718262,
+      "lon": -2.2516602,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:postcode": "M15 4YB",
+        "addr:street": "Owen Street",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Deansgate Dental Studio"
+      }
+    },
+    {
+      "type": "node",
+      "id": 11818249563,
+      "lat": 53.4728288,
+      "lon": -2.2506396,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housename": "Hill Quays",
+        "addr:housenumber": "10",
+        "addr:postcode": "M15 4PZ",
+        "addr:street": "Commercial Street",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "MCR Implant Centre"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12646586470,
+      "lat": 53.5098983,
+      "lon": -2.1602401,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "353",
+        "addr:postcode": "M35 0AN",
+        "addr:street": "Oldham Road",
+        "addr:suburb": "Failsworth",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Quayside Dental",
+        "operator": "Riverdale Healthcare",
+        "website": "https://riverdalehealthcare.com/quaysidedental/"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13051026164,
+      "lat": 53.5190186,
+      "lon": -2.2713288,
+      "tags": {
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "Love Teeth"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13440101600,
+      "lat": 53.4352475,
+      "lon": -2.2264989,
+      "tags": {
+        "amenity": "dentist",
+        "brand:wikidata": "Q931628",
+        "healthcare": "dentist",
+        "name": "Bupa Dental Care"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13823520890,
+      "lat": 53.5214368,
+      "lon": -2.1667954,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "209",
+        "addr:postcode": "M40 3HY",
+        "addr:street": "Moston Lane East",
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "name": "New Moston Dental"
+      }
+    },
+    {
+      "type": "node",
+      "id": 13972311893,
+      "lat": 53.4684084,
+      "lon": -2.2770264,
+      "tags": {
+        "amenity": "dentist",
+        "healthcare": "dentist",
+        "healthcare:speciality": "orthodontics",
+        "name": "Dentechnica Limited"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14492295010,
+      "lat": 53.4800439,
+      "lon": -2.2505413,
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:place": "Spinningfields",
+        "addr:postcode": "M3 3FL",
+        "addr:street": "The Avenue",
+        "addr:unit": "5G",
+        "amenity": "dentist",
+        "branch": "Manchester",
+        "check_date": "2026-12-15",
+        "healthcare": "dentist",
+        "name": "Ruh Dental",
+        "opening_hours": "Mo-Tu 08:30-17:30; We 08:30-19:30; Th 08:30-17:30; Fr 08:00-14:30; Sa 08:30-14:30",
+        "phone": "+44 161 348 8000",
+        "website": "https://ruhdental.com/clinics/manchester/"
+      }
+    },
+    {
+      "type": "way",
+      "id": 136843994,
+      "center": {
+        "lat": 53.4729653,
+        "lon": -2.2829697
+      },
+      "tags": {
+        "addr:city": "Salford",
+        "addr:housenumber": "24",
+        "addr:postcode": "M50 3XZ",
+        "addr:street": "Furness Quay",
+        "amenity": "dentist",
+        "building": "hospital",
+        "email": "reception@icedental.institute",
+        "healthcare": "dentist",
+        "name": "Implant Centres of Excellence (ICE) Hospital",
+        "opening_hours": "Mo-Fr 09:00-17:30; Sa 09:00-15:00; Su off",
+        "operator": "ICE Dental Implants",
+        "phone": "+44 161 413 8330",
+        "ref:GB:uprn": "100012714826",
+        "website": "https://icedentalimplants.co.uk/"
+      }
+    },
+    {
+      "type": "way",
+      "id": 211031153,
+      "center": {
+        "lat": 53.4862923,
+        "lon": -2.2785642
+      },
+      "tags": {
+        "amenity": "dentist",
+        "brand": "Rodericks Dental Partners",
+        "building": "yes",
+        "contact:facebook": "https://www.facebook.com/WindsorDentalUK",
+        "contact:instagram": "https://www.instagram.com/windsordentalsalford/",
+        "email": "windsorsalford.specialist@rodericksdental.co.uk",
+        "healthcare": "dentist",
+        "name": "Windsor Dental Practice",
+        "phone": "+44 1617 361397",
+        "ref:GB:uprn": "10007898275;10004678724",
+        "website": "https://rodericksdentalpartners.co.uk/our-practices/windsor-salford-dental-practice",
+        "wheelchair": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 497150730,
+      "center": {
+        "lat": 53.4319416,
+        "lon": -2.2698663
+      },
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "31",
+        "addr:postcode": "M21 7QH",
+        "addr:street": "Barlow Moor Road",
+        "amenity": "dentist",
+        "building": "yes",
+        "healthcare": "dentist",
+        "name": "Denmar Dental Labratory",
+        "phone": "+44 161 425 7308",
+        "ref:GB:uprn": "77082893;10090239073"
+      }
+    },
+    {
+      "type": "way",
+      "id": 644956504,
+      "center": {
+        "lat": 53.495694,
+        "lon": -2.2589903
+      },
+      "tags": {
+        "amenity": "dentist",
+        "building": "yes",
+        "healthcare": "dentist",
+        "name": "The Dental Sanctuary",
+        "ref:GB:uprn": "100012720542;10024417177;10024416921;10070743911;10070743910;10024416918;10024416919;10024416916;10024416917"
+      }
+    },
+    {
+      "type": "way",
+      "id": 785649089,
+      "center": {
+        "lat": 53.4423565,
+        "lon": -2.2710528
+      },
+      "tags": {
+        "addr:country": "GB",
+        "addr:housenumber": "513",
+        "addr:postcode": "M21 0UF",
+        "addr:street": "Wilbraham Road",
+        "amenity": "dentist",
+        "brand": "Bupa",
+        "brand:wikidata": "Q931628",
+        "building": "yes",
+        "contact:website": "https://www.bupa.co.uk/dental/dental-care/practices/chorlton-cum-hardy",
+        "healthcare": "dentist",
+        "name": "Bupa Dental Care",
+        "ref:GB:uprn": "77083819",
+        "source:addr:postcode": "ONSUD;OS Open UPRN"
+      }
+    },
+    {
+      "type": "way",
+      "id": 962063413,
+      "center": {
+        "lat": 53.4837875,
+        "lon": -2.2967715
+      },
+      "tags": {
+        "addr:city": "Salford",
+        "addr:housenumber": "483",
+        "addr:postcode": "M6 5QQ",
+        "addr:street": "Liverpool Street",
+        "amenity": "dentist",
+        "building": "yes",
+        "building:levels": "2",
+        "healthcare": "dentist",
+        "name": "Salford Dental Practice",
+        "ref:GB:uprn": "10004672353",
+        "roof:orientation": "across",
+        "roof:shape": "gabled",
+        "source:addr:postcode": "ONSUD;OS Open UPRN",
+        "website": "https://www.salforddentalpractice.co.uk/"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1279636233,
+      "center": {
+        "lat": 53.4729729,
+        "lon": -2.161729
+      },
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housenumber": "1333",
+        "addr:postcode": "M11 1JT",
+        "addr:street": "Ashton Old Road",
+        "amenity": "dentist",
+        "building": "house",
+        "healthcare": "dentist",
+        "name": "Robert W. Brown Dental Practice",
+        "phone": "+44 161 370 2213",
+        "ref:GB:uprn": "77188679"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1321463436,
+      "center": {
+        "lat": 53.4922255,
+        "lon": -2.3118834
+      },
+      "tags": {
+        "addr:city": "Salford",
+        "addr:housenumber": "146",
+        "addr:postcode": "M6 8QQ",
+        "addr:street": "Eccles Old Road",
+        "amenity": "dentist",
+        "branch": "Salford",
+        "brand": "Bupa",
+        "brand:wikidata": "Q931628",
+        "building": "yes",
+        "healthcare": "dentist",
+        "name": "Bupa Dental Care",
+        "ref:GB:uprn": "200001852410"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1343810529,
+      "center": {
+        "lat": 53.4626812,
+        "lon": -2.171366
+      },
+      "tags": {
+        "addr:city": "Manchester",
+        "addr:housename": "Unit 3",
+        "addr:postcode": "M18 8HE",
+        "addr:street": "Garratt Way",
+        "amenity": "dentist",
+        "building": "yes",
+        "healthcare": "dentist",
+        "name": "King's Dental Centre",
+        "opening_hours": "Mo,We,Fr 08:30-17:00; Tu,Th 09:00-17:30; PH off",
+        "ref:GB:uprn": "10094949695",
+        "website": "https://www.nhs.uk/services/dentist/kings-dental-practice/X22843"
+      }
+    }
+  ]
+}
