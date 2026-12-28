@@ -6,11 +6,13 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { BeforeAfterSlider } from "@/components/reports/before-after-slider";
 import { CategoryBars } from "@/components/scores/category-bars";
 import { ScoreBadge } from "@/components/scores/score-badge";
-import { ScoreRing } from "@/components/scores/score-ring";
+import { HealthRing } from "@/components/reports/health-ring";
 import { SCORE_CATEGORIES, SEVERITY_LABELS } from "@/config/score-categories";
 import { useCountUp } from "@/hooks/use-count-up";
 import type { DemoLead as DemoLeadData } from "@/lib/samples";
 import { ExampleBadge } from "@/components/marketing/example-badge";
+import { opportunityLabel } from "@/lib/score";
+import { OPPORTUNITY_LABEL, WEBSITE_HEALTH_LABEL, websiteHealth } from "@/lib/scores/website-health";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
@@ -56,13 +58,20 @@ function useRovingTabs<T extends string>(ids: readonly T[], active: T, onChange:
 }
 
 function ScoreStep({ lead }: { lead: DemoLeadData }) {
-  // The score counts up the first time the demo scrolls into view, and again for each lead picked.
-  const { ref, value } = useCountUp<HTMLDivElement>(lead.opportunityScore);
+  // The same website health the sample's report shows, from its bars.
+  const health = websiteHealth(lead.categoryScores) ?? 0;
+  // It counts up the first time the demo scrolls into view, and again for each lead picked.
+  const { ref, value } = useCountUp<HTMLDivElement>(health);
   return (
     <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-center">
       <div ref={ref} className="flex flex-col items-center gap-2">
-        <ScoreRing score={lead.opportunityScore} display={value} />
-        <p className="text-center text-xs text-muted-foreground">Opportunity Score</p>
+        <HealthRing score={health} display={value} size={112} />
+        <p className="text-center text-xs text-muted-foreground">{WEBSITE_HEALTH_LABEL}</p>
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          {OPPORTUNITY_LABEL}
+          <ScoreBadge score={lead.opportunityScore} kind="opportunity" />
+          {opportunityLabel(lead.opportunityScore)}
+        </p>
       </div>
       <CategoryBars scores={lead.categoryScores} />
     </div>
