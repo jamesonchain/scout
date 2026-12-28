@@ -116,6 +116,8 @@ Would you be open to a quick 10 minute call this week?`,
     "A quick note on the {business} website",
     `I was looking at {niche} in {city} and visited your website. One thing stood out: {issue_1}. You can check it yourself in a minute, and it is the kind of thing that quietly costs a business enquiries.
 
+A quick audit gives the site a website health of {website_health}.
+
 I {service}. I put together a short free review of your site with the details: {report_link}
 
 Would it help if I walked you through it on a 10 minute call?`,
