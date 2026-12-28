@@ -1,4 +1,5 @@
-import { clampScore, qualityTone, type ScoreTone } from "@/lib/score";
+import { clampScore, type ScoreTone } from "@/lib/score";
+import { healthLabel, healthTone, WEBSITE_HEALTH_LABEL } from "@/lib/scores/website-health";
 import { cn } from "@/lib/utils";
 
 const strokes: Record<ScoreTone, string> = {
@@ -7,17 +8,27 @@ const strokes: Record<ScoreTone, string> = {
   poor: "stroke-danger",
 };
 
-const labels: Record<ScoreTone, string> = {
-  good: "In good shape",
-  fair: "Needs work",
-  poor: "Needs attention",
-};
-
-/** The website health score as a ring, for the prospect's report. */
-export function HealthRing({ score, size = 144, className }: { score: number; size?: number; className?: string }) {
+/**
+ * Website health as a ring: red when low, green when high, with its words
+ * ("In good shape", "Needs work", "Needs attention"). Used on the lead page,
+ * the prospect's report and the home page demo. `display` draws an in-between
+ * number while it counts up; color, words and the spoken value stay on `score`.
+ */
+export function HealthRing({
+  score,
+  display,
+  size = 144,
+  className,
+}: {
+  score: number;
+  display?: number;
+  size?: number;
+  className?: string;
+}) {
   const value = clampScore(score);
-  const tone = qualityTone(value);
-  const stroke = 10;
+  const drawn = display === undefined ? value : clampScore(display);
+  const tone = healthTone(value);
+  const stroke = size >= 140 ? 10 : 8;
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
 
@@ -36,17 +47,24 @@ export function HealthRing({ score, size = 144, className }: { score: number; si
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - value / 100)}
-          className={strokes[tone]}
+          strokeDashoffset={circumference * (1 - drawn / 100)}
+          className={cn(
+            strokes[tone],
+            display === undefined && "transition-[stroke-dashoffset] duration-700 ease-out motion-reduce:transition-none",
+          )}
         />
       </svg>
       <figcaption className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="num text-4xl font-semibold tracking-tight">
-          {value}
+        <span className={cn("num font-semibold tracking-tight", size >= 140 ? "text-4xl" : "text-3xl")} aria-hidden="true">
+          {drawn}
           <span className="text-base text-muted-foreground">/100</span>
         </span>
-        <span className="text-xs text-muted-foreground">{labels[tone]}</span>
-        <span className="sr-only">Website health {value} out of 100</span>
+        <span className="text-xs text-muted-foreground" aria-hidden="true">
+          {healthLabel(value)}
+        </span>
+        <span className="sr-only">
+          {WEBSITE_HEALTH_LABEL} {value} out of 100, {healthLabel(value).toLowerCase()}
+        </span>
       </figcaption>
     </figure>
   );
