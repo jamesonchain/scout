@@ -7,6 +7,7 @@ import { recommendTemplate } from "@/lib/templates/recommend";
 import { templateValues } from "@/lib/templates/variables";
 import type { LeadDetail } from "@/server/leads/queries";
 import { getSenderProfile } from "./sender-profile";
+import { websiteHealth } from "@/lib/scores/website-health";
 import { listWorkspaceTemplates, type WorkspaceTemplate } from "./templates";
 
 type Workspace = { id: string; serviceType: string | null; senderAddress: string | null };
@@ -53,6 +54,7 @@ export async function getLeadTemplates(input: {
     },
     searchedNiche: lead.search?.niche ?? null,
     issues,
+    health: scanned ? websiteHealth(lead.scan!.categoryScores) : null,
     reportUrl: hasWebsite ? input.reportUrl : null,
     sender: sender.profile,
     senderAddress: workspace.senderAddress,
