@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { ScoreRing } from "@/components/scores/score-ring";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { OPPORTUNITY_LABEL, WEBSITE_HEALTH_LABEL } from "@/lib/scores/website-health";
 import { FEW_REVIEWS } from "@/server/scan/scoring/trust";
 
 /**
@@ -33,8 +34,17 @@ export function NoWebsiteSummary({
         <CardTitle>No website yet</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-center">
-        {score !== null ? <ScoreRing score={score} className="shrink-0 self-center" /> : null}
+        {score !== null ? (
+          <div className="flex shrink-0 flex-col items-center gap-2 self-center">
+            <ScoreRing score={score} />
+            <p className="text-xs text-muted-foreground">{OPPORTUNITY_LABEL}</p>
+          </div>
+        ) : null}
         <div className="flex flex-col gap-3 text-sm">
+          <p>
+            <span className="text-muted-foreground">{WEBSITE_HEALTH_LABEL}:</span>{" "}
+            <span className="font-medium">No website</span>
+          </p>
           <p className="text-muted-foreground">
             There is nothing to scan, so Scout scored this lead from its public listing: no website, how established
             the business is and how you can reach it. It is one of the strongest openings: you can offer a first
