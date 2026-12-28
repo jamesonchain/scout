@@ -1,6 +1,8 @@
 /**
  * Brings the local e2e test database up to date: runs every migration and
- * seeds the plans and the recorded cities the location field suggests. Reads DATABASE_URL_TEST and refuses anything that is not
+ * seeds the plans and the recorded cities the location field suggests, and
+ * empties the rate limit buckets so every run starts with fresh limits (all
+ * tests share one IP address). Reads DATABASE_URL_TEST and refuses anything that is not
  * a database on this machine, so it can never touch Neon.
  * Usage: pnpm db:test:prepare
  */
@@ -12,6 +14,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 import { PLANS } from "../src/config/plans";
 import { plans } from "../src/db/schema/plans";
+import { rateLimitBuckets } from "../src/db/schema/rate-limits";
 import { isLocalDatabaseUrl } from "../src/lib/db-url";
 import type { CityRecord } from "../src/lib/places/geonames";
 import { loadCities } from "../src/server/places/load";
@@ -44,6 +47,7 @@ async function main() {
           updatedAt: sql`now()`,
         },
       });
+    await db.delete(rateLimitBuckets);
     const cities = JSON.parse(readFileSync(CITIES_FIXTURE, "utf8")) as CityRecord[];
     await loadCities(db, cities);
     console.log(`Test database ready: migrations applied, ${PLANS.length} plans and ${cities.length} cities seeded.`);
