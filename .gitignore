@@ -64,3 +64,6 @@ next-env.d.ts
 /blob-report/
 /playwright/.cache/
 /e2e/.auth/
+
+# Screen recordings stay local (too big for the repo).
+/marketing/*.webm
