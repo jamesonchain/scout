@@ -971,3 +971,74 @@ html.dark[data-season="christmas"] .hero-shimmer {
     animation: none !important;
   }
 }
+
+/*
+ * Pricing. The price rolls like an odometer when Pro switches between
+ * monthly and yearly (NumberRoll). The featured plan has a slow light running
+ * round its border: a conic gradient rotated with transform, masked to a
+ * 2px ring. It pauses off screen and is gone for reduced motion.
+ */
+.roll-window {
+  display: inline-block;
+  height: 1.1em;
+  overflow: hidden;
+}
+.roll-strip {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--roll-digit) * -10%));
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.roll-char {
+  display: inline-block;
+  height: 1.1em;
+  line-height: 1.1em;
+}
+.roll-strip > .roll-char {
+  display: block;
+}
+.roll-char::before {
+  content: attr(data-char);
+}
+.pro-light {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.pro-light::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: conic-gradient(transparent 0 64%, var(--brand) 82%, #fbbf24 89%, transparent 97%);
+  animation: pro-light 7s linear infinite;
+}
+@keyframes pro-light {
+  to {
+    rotate: 360deg;
+  }
+}
+.pricing[data-paused] .pro-light::before {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-strip {
+    transition: none;
+  }
+  .pro-light {
+    display: none;
+  }
+}
