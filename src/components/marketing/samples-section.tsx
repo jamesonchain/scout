@@ -52,6 +52,39 @@ function ReportPage({ sample }: { sample: SampleReport }) {
 }
 
 /**
+ * Drag between one real business's site today and Scout's redesign preview
+ * of it, labelled Example, ending in the free leads offer.
+ */
+export function RedesignShowcase() {
+  const demoName = DEMO_SAMPLE.business.name.split(" - ")[0]!;
+  return (
+    <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+      <BeforeAfterSlider
+        beforeSrc={DEMO_SAMPLE.images.desktop}
+        afterSrc={DEMO_SAMPLE.images.redesign ?? DEMO_SAMPLE.images.desktop}
+        beforeLabel="Their site today"
+        afterLabel="Scout's redesign preview"
+        accent={DEMO_SAMPLE.theme.primary}
+        className="rounded-xl border shadow-lg"
+      />
+      <div className="flex flex-col gap-4">
+        <ExampleBadge className="w-fit" />
+        <h3 className="text-2xl font-semibold tracking-tight text-balance">Drag to see {demoName} today, and after.</h3>
+        <p className="text-muted-foreground text-pretty">
+          Every report ends with a redesign preview of the business&apos;s homepage in its own colors, so the owner sees
+          what they would get before you ask for anything.
+        </p>
+        <Button asChild variant="brand" className="w-fit active:scale-[0.97]">
+          <Link href={routes.signup}>
+            Get your {getPlan("trial").credits} free leads <ArrowRight aria-hidden="true" />
+          </Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/**
  * Real reports Scout made on real businesses, fanned out like a deck that
  * spreads on hover and as it scrolls into view, with a soft reflection;
  * then a slider between one business's site today and its redesign
@@ -59,7 +92,6 @@ function ReportPage({ sample }: { sample: SampleReport }) {
  */
 export function SamplesSection() {
   const deck = SAMPLES.slice(0, 3);
-  const demoName = DEMO_SAMPLE.business.name.split(" - ")[0]!;
   return (
     <section id="examples" aria-labelledby="samples-heading" className="overflow-hidden border-t">
       <Container className="flex flex-col gap-14 py-16 sm:py-24">
@@ -86,29 +118,7 @@ export function SamplesSection() {
           ))}
         </ul>
 
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
-          <BeforeAfterSlider
-            beforeSrc={DEMO_SAMPLE.images.desktop}
-            afterSrc={DEMO_SAMPLE.images.redesign ?? DEMO_SAMPLE.images.desktop}
-            beforeLabel="Their site today"
-            afterLabel="Scout's redesign preview"
-            accent={DEMO_SAMPLE.theme.primary}
-            className="rounded-xl border shadow-lg"
-          />
-          <div className="flex flex-col gap-4">
-            <ExampleBadge className="w-fit" />
-            <h3 className="text-2xl font-semibold tracking-tight text-balance">Drag to see {demoName} today, and after.</h3>
-            <p className="text-muted-foreground text-pretty">
-              Every report ends with a redesign preview of the business&apos;s homepage in its own colors, so the owner sees
-              what they would get before you ask for anything.
-            </p>
-            <Button asChild variant="brand" className="w-fit active:scale-[0.97]">
-              <Link href={routes.signup}>
-                Get your {getPlan("trial").credits} free leads <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-        </div>
+        <RedesignShowcase />
       </Container>
     </section>
   );

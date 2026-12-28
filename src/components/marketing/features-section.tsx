@@ -142,7 +142,10 @@ function Card({ eyebrow, title, className, children }: { eyebrow: string; title:
  * business's colors, a pitch typing and a deal moving to won. Titles come
  * from the features content; the demos use real sample reports.
  */
-export function FeaturesSection() {
+export function FeaturesSection({
+  headingId = "features-heading",
+  linkToFeatures = true,
+}: { headingId?: string; linkToFeatures?: boolean } = {}) {
   const byId = Object.fromEntries(FEATURES.map((feature) => [feature.id, feature]));
   const demos: { id: string; span: string; demo: ReactNode }[] = [
     { id: "find", span: "lg:col-span-4", demo: <FindDemo /> },
@@ -154,11 +157,11 @@ export function FeaturesSection() {
   ];
 
   return (
-    <section id="features" aria-labelledby="features-heading" className="border-t">
+    <section id="features" aria-labelledby={headingId} className="border-t">
       <Container className="flex flex-col gap-12 py-16 sm:py-24">
         <Reveal>
           <SectionHeading
-            id="features-heading"
+            id={headingId}
             eyebrow="The product"
             title="Everything between “who should I pitch?” and “they said yes”"
             description="One workspace for finding leads, proving what is wrong with their site, and following up until the deal closes."
@@ -184,12 +187,14 @@ export function FeaturesSection() {
             </ul>
           </Card>
         </BentoGrid>
-        <Link
-          href={routes.features}
-          className="inline-flex items-center gap-1 self-start text-sm font-medium underline-offset-4 hover:underline"
-        >
-          See every feature <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
+        {linkToFeatures ? (
+          <Link
+            href={routes.features}
+            className="inline-flex items-center gap-1 self-start text-sm font-medium underline-offset-4 hover:underline"
+          >
+            See every feature <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        ) : null}
       </Container>
     </section>
   );

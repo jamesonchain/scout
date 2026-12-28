@@ -116,13 +116,13 @@ function ReportStep() {
  * variable set from the scroll position; everything else is CSS. With
  * reduced motion, or without scripts, it is three finished panels.
  */
-export function HowItWorks() {
+export function HowItWorks({ headingId = "how-heading" }: { headingId?: string } = {}) {
   const visuals = [<SearchStep key="search" />, <ScoreStep key="score" />, <ReportStep key="report" />];
   return (
-    <section id="how-it-works" aria-labelledby="how-heading" className="border-t">
+    <section id="how-it-works" aria-labelledby={headingId} className="border-t">
       <HowItWorksScroll>
         <Container className="story-sticky flex flex-col gap-8 py-12 sm:py-16">
-          <SectionHeading id="how-heading" eyebrow="How it works" title="From a city to a client in three steps" />
+          <SectionHeading id={headingId} eyebrow="How it works" title="From a city to a client in three steps" />
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <ol className="flex flex-col gap-2">
               {STEPS.map((step, index) => (
