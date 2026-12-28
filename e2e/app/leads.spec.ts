@@ -150,7 +150,8 @@ test.describe("lead profile", () => {
   test("shows the score, issues, brand kit and contacts", async ({ page }) => {
     await page.goto(`/leads/${scannedLeadId}`);
     await expect(page.getByRole("heading", { name: "Crust & Crumb Bakery", level: 1 })).toBeVisible();
-    await expect(page.getByText(`Opportunity Score ${SEEDED_SCORE} out of 100`)).toBeAttached();
+    // The seeded bars (speed 20, mobile 20, search 40) give a website health of 26.
+    await expect(page.getByText("Website health 26 out of 100, needs attention")).toBeAttached();
     await expect(page.getByRole("meter", { name: "Speed quality" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Not built for phones" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Phone number is not tappable" })).toBeVisible();
