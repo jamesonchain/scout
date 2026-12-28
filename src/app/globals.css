@@ -1042,3 +1042,18 @@ html.dark[data-season="christmas"] .hero-shimmer {
     display: none;
   }
 }
+
+/* Lenis smooth scrolling on the public site (rules from lenis/dist/lenis.css). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
