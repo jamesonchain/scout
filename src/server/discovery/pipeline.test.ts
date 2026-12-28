@@ -219,6 +219,11 @@ describe("discoverBusinesses", () => {
     expect(geocode).not.toHaveBeenCalled();
     expect(steps).not.toContain("geocode");
     expect(result.location).toEqual(place);
-    expect(result.businesses.length).toBeGreaterThan(0);
+    // The area searched is the 10 km circle's box around Manchester, not Austin.
+    expect(result.area.south).toBeLessThan(place.lat);
+    expect(result.area.north).toBeGreaterThan(place.lat);
+    expect(result.area.west).toBeLessThan(place.lng);
+    expect(result.area.east).toBeGreaterThan(place.lng);
+    expect(result.area.north - result.area.south).toBeCloseTo(20 / 111.32, 1);
   });
 });
