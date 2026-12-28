@@ -8,6 +8,7 @@ import { HowItWorks } from "@/components/marketing/how-it-works";
 import { PricingSection } from "@/components/marketing/pricing-section";
 import { SamplesSection } from "@/components/marketing/samples-section";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { TryItPlayground } from "@/components/marketing/try-it-playground";
 import { Reveal } from "@/components/motion/reveal";
 import { JsonLd } from "@/components/seo/json-ld";
 import { routes } from "@/config/routes";
@@ -27,6 +28,7 @@ export default function Home() {
   return (
     <>
       <HomeHero />
+      <TryItPlayground />
       <DemoSection />
       <HowItWorks />
       <FeaturesSection />
