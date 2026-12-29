@@ -9,6 +9,7 @@ import { CopyButton } from "@/components/leads/copy-button";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import type { ReportPreviewStatus } from "@/db/schema";
+import { ReportBuilding } from "./report-building";
 
 export type ReportPanelReport = {
   id: string;
@@ -65,16 +66,20 @@ export function ReportPanel({ leadId, report, canRewrite = false }: Props) {
             ? "The site was scanned again since this report was made. Create a fresh report with the new results."
             : "A branded audit with the score, top issues, screenshots and a redesign preview. Share the link or the PDF."}
         </p>
-        <Button onClick={create} disabled={creating} className="w-full">
-          {creating ? <Spinner /> : <FileText aria-hidden="true" />}
-          {report?.outdated ? "Create updated report" : "Create report"}
-        </Button>
+        {creating ? (
+          <ReportBuilding />
+        ) : (
+          <Button onClick={create} className="w-full">
+            <FileText aria-hidden="true" />
+            {report?.outdated ? "Create updated report" : "Create report"}
+          </Button>
+        )}
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="stagger-in flex flex-col gap-4">
       <div className="flex items-center gap-2 rounded-md border bg-muted/40 py-1.5 pr-2 pl-3">
         <span className="min-w-0 flex-1 truncate font-mono text-xs" title={report.url}>
           {report.url.replace(/^https?:\/\//, "")}

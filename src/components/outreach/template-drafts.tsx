@@ -6,6 +6,7 @@ import { logTemplateUseAction } from "@/app/(app)/leads/template-actions";
 import type { OutreachTemplate, TemplateChannel, TemplateId } from "@/config/templates";
 import { fillTemplate, type TemplateValues } from "@/lib/templates/fill";
 import type { TemplateAction } from "@/lib/templates/usage";
+import { celebrate } from "@/components/motion/celebration";
 
 /** A template as the person will send it: filled in, then edited by hand. */
 export type Draft = {
@@ -87,6 +88,7 @@ export function TemplateDraftsProvider({
           return;
         }
         if (!result.logged) return;
+        if (result.firstReportSent) celebrate("first-report", result.workspaceId);
         toast.success("Logged in the outreach log", {
           description: result.followUpOn
             ? `Follow up suggested for ${followUpDate.format(new Date(`${result.followUpOn}T09:00:00Z`))}.`
