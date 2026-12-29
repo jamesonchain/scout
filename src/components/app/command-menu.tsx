@@ -69,6 +69,7 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
         onOpenChange={setOpen}
         title="Command menu"
         description="Search for a page or action"
+        className="shadow-2xl duration-150 data-open:slide-in-from-top-2 sm:max-w-lg"
       >
         <Command>
           <CommandInput placeholder="Type a command or search…" />
@@ -174,6 +175,25 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
               </CommandItem>
             </CommandGroup>
           </CommandList>
+          <div
+            aria-hidden="true"
+            className="flex items-center gap-4 border-t px-3 py-2 text-[11px] text-muted-foreground"
+          >
+            <span className="flex items-center gap-1">
+              <Kbd>↑</Kbd>
+              <Kbd>↓</Kbd> to move
+            </span>
+            <span className="flex items-center gap-1">
+              <Kbd>↵</Kbd> to open
+            </span>
+            <span className="flex items-center gap-1">
+              <Kbd>esc</Kbd> to close
+            </span>
+            <span className="ml-auto hidden items-center gap-1 sm:flex">
+              <Kbd>⌘</Kbd>
+              <Kbd>K</Kbd> anywhere
+            </span>
+          </div>
         </Command>
       </CommandDialog>
     </CommandMenuContext>
