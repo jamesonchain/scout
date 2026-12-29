@@ -37,6 +37,7 @@ const row = (overrides: Partial<LeadRow>): LeadRow => ({
   reachStatus: "reachable",
   opportunityScore: null,
   health: null,
+  scannable: false,
   direct: { phone: null, call: null, whatsapp: null, email: null },
   scanStatus: null,
   searchId: "srch_1",

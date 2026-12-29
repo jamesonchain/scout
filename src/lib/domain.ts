@@ -38,3 +38,16 @@ export function normalizeWebsite(input: string | null | undefined): string | nul
     return null;
   }
 }
+
+/**
+ * What a scan runs on: the business's domain and a canonical URL for its
+ * website, or null when there is nothing Scout can scan. The one rule for
+ * every surface, so a Scan button only shows where a scan can start. A
+ * stored domain wins; without one, it is worked out from the website.
+ */
+export function scanTarget(business: { domain: string | null; website: string | null }): { domain: string; url: string } | null {
+  const url = normalizeWebsite(business.website);
+  if (!url) return null;
+  const domain = business.domain ?? normalizeDomain(url);
+  return domain ? { domain, url } : null;
+}

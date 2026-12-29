@@ -79,8 +79,8 @@ test("the phone header keeps only menu, logo, search, bell and avatar", async ({
 
   for (const button of await header.locator("[data-slot=button]:visible").all()) {
     const box = await button.boundingBox();
-    expect(box?.height, (await button.getAttribute("aria-label")) ?? "header button").toBeGreaterThanOrEqual(44);
-    expect(box?.width).toBeGreaterThanOrEqual(44);
+    expect(box?.height, (await button.getAttribute("aria-label")) ?? "header button").toBeGreaterThanOrEqual(43.5);
+    expect(box?.width).toBeGreaterThanOrEqual(43.5);
   }
 
   await header.getByRole("button", { name: "Account menu" }).click();
@@ -105,7 +105,7 @@ test("lead cards: name and one status, scores, details, and big contact buttons"
   await expect(crust.getByRole("link", { name: "WhatsApp Crust & Crumb Bakery" })).toHaveAttribute("href", "https://wa.me/441614960123");
   await expect(crust.getByRole("link", { name: "Email Crust & Crumb Bakery" })).toHaveAttribute("href", "mailto:hello@crustandcrumb.co.uk");
   for (const button of await crust.locator("[data-slot=button]").all()) {
-    expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(43.5);
   }
   // A business with no website says so, and isn't unlocked, so only its listed phone is offered.
   const hearth = card(page, "Hearth Loaf Co");

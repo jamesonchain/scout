@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { businesses, leadEvents, leads, scans } from "@/db/schema";
 import { capForDev } from "@/config/dev-cap";
 import { MAX_BULK_SCAN } from "@/config/scan";
-import { normalizeWebsite } from "@/lib/domain";
+import { scanTarget } from "@/lib/domain";
 import { notifyIfCreditsLow } from "@/server/notifications/triggers/credits-low";
 import { unlockLeads } from "@/server/credits/ledger";
 import { rescoreBusinessLeads } from "@/server/leads/rescore";
@@ -18,7 +18,7 @@ export type ScanRequestResult =
 
 export type LeadScanOutcome =
   | { leadId: string; status: "reused" | "joined" | "queued"; scanId: string }
-  | { leadId: string; status: "skipped"; reason: "no_website" | "not_found" };
+  | { leadId: string; status: "skipped"; reason: "no_website" | "unscannable" | "not_found" };
 
 /**
  * Points each lead at a scan of its website: a cached one from the last 14
@@ -45,7 +45,7 @@ export async function requestLeadScans(input: {
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
     .where(and(eq(leads.workspaceId, input.workspaceId), inArray(leads.id, leadIds)));
 
-  const scannable = rows.filter((r) => r.domain && normalizeWebsite(r.website)).map((r) => r.leadId);
+  const scannable = rows.filter((r) => scanTarget(r)).map((r) => r.leadId);
   const unlock = await unlockLeads({ workspaceId: input.workspaceId, leadIds: scannable, actorId: input.actorId });
   if (!unlock.ok) return { ok: false, reason: "credits", needed: unlock.needed, balance: unlock.balance };
   if (unlock.balance !== undefined) await notifyIfCreditsLow({ workspaceId: input.workspaceId, balance: unlock.balance });
@@ -62,13 +62,15 @@ export async function requestLeadScans(input: {
       outcomes.push({ leadId, status: "skipped", reason: "not_found" });
       continue;
     }
-    const url = row.website ? normalizeWebsite(row.website) : null;
-    if (!row.domain || !url) {
-      outcomes.push({ leadId, status: "skipped", reason: "no_website" });
+    const scanFor = scanTarget(row);
+    if (!scanFor) {
+      outcomes.push({ leadId, status: "skipped", reason: row.website ? "unscannable" : "no_website" });
       continue;
     }
+    // A website stored without its domain is scanned under the domain worked out from it.
+    const { url, domain } = scanFor;
 
-    let target = scanForDomain.get(row.domain);
+    let target = scanForDomain.get(domain);
     if (!target) {
       const [latest] = await db
         .select({
@@ -78,7 +80,7 @@ export async function requestLeadScans(input: {
           expiresAt: scans.expiresAt,
         })
         .from(scans)
-        .where(eq(scans.domain, row.domain))
+        .where(eq(scans.domain, domain))
         .orderBy(desc(scans.createdAt))
         .limit(1);
       const action = chooseScanAction(latest ?? null, now);
@@ -93,7 +95,7 @@ export async function requestLeadScans(input: {
         }
         const [created] = await db
           .insert(scans)
-          .values({ businessId: row.businessId, domain: row.domain, url })
+          .values({ businessId: row.businessId, domain: domain, url })
           .onConflictDoNothing()
           .returning({ id: scans.id });
         if (created) {
@@ -104,13 +106,13 @@ export async function requestLeadScans(input: {
           const [active] = await db
             .select({ id: scans.id })
             .from(scans)
-            .where(and(eq(scans.domain, row.domain), inArray(scans.status, ["queued", "running"])))
+            .where(and(eq(scans.domain, domain), inArray(scans.status, ["queued", "running"])))
             .limit(1);
-          if (!active) throw new Error(`Could not start or find a scan for ${row.domain}`);
+          if (!active) throw new Error(`Could not start or find a scan for ${domain}`);
           target = { scanId: active.id, status: "joined" };
         }
       }
-      scanForDomain.set(row.domain, target);
+      scanForDomain.set(domain, target);
     }
 
     await db.update(leads).set({ latestScanId: target.scanId }).where(eq(leads.id, leadId));

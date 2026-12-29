@@ -33,12 +33,15 @@ export function OpportunityCell({
   leadId,
   name,
   hasWebsite,
+  scannable = hasWebsite,
   score,
   status,
 }: {
   leadId: string;
   name: string;
   hasWebsite: boolean;
+  /** Whether a scan can start; a website that isn't a public web address can't be scanned. */
+  scannable?: boolean;
   score: number | null;
   status: "queued" | "running" | "completed" | "failed" | null;
 }) {
@@ -67,7 +70,7 @@ export function OpportunityCell({
           <span className="text-xs text-muted-foreground">
             {!hasWebsite ? "Not scored" : status === "failed" ? "Scan failed" : "Not scanned"}
           </span>
-          {hasWebsite ? (
+          {scannable ? (
             <ScanLeadButton
               leadIds={[leadId]}
               variant="ghost"

@@ -16,7 +16,7 @@ import {
   type SavedLeadsView,
 } from "@/server/leads/views";
 import { rateLimitError } from "@/server/rate-limit";
-import { requestLeadScans } from "@/server/scan/request";
+import { type LeadScanOutcome, requestLeadScans } from "@/server/scan/request";
 import { requireWorkspace } from "@/server/workspaces/current";
 
 /** Scans one lead or a bulk selection, reusing cached scans where possible. */
@@ -33,9 +33,7 @@ export async function scanLeadsAction(leadIds: string[]): Promise<ActionResult> 
   const { outcomes } = result;
   const started = outcomes.filter((o) => o.status !== "skipped");
   if (started.length === 0) {
-    return fail(outcomes.some((o) => o.status === "skipped" && o.reason === "no_website")
-      ? "These leads have no website to scan."
-      : "Those leads no longer exist.");
+    return fail(scanSkippedMessage(outcomes));
   }
   await writeAudit({
     action: "scan.requested",
@@ -98,3 +96,13 @@ export async function saveLeadNotesAction(input: { leadId: string; notes: string
   }
   return ok("Notes saved.");
 }
+
+/** Why nothing was scanned, in the words of the leads it was asked for. */
+function scanSkippedMessage(outcomes: LeadScanOutcome[]): string {
+  const reasons = new Set(outcomes.flatMap((o) => (o.status === "skipped" ? [o.reason] : [])));
+  const one = outcomes.length === 1;
+  if (reasons.has("unscannable")) return one ? "Scout can't scan this website: its address isn't a public web domain." : "Scout can't scan these websites: their addresses aren't public web domains.";
+  if (reasons.has("no_website")) return one ? "This lead has no website to scan." : "These leads have no website to scan.";
+  return one ? "That lead no longer exists." : "Those leads no longer exist.";
+}
+

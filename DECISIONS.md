@@ -765,3 +765,10 @@ pushed immediately.
 - **Lead page:** a bar pinned to the bottom, above the home indicator, with WhatsApp, Call and Add to pipeline (Pipeline once added). WhatsApp and Call are left out for a business on the do not contact list, and WhatsApp for a locked lead.
 - **Safe areas:** the viewport covers the whole screen (`viewport-fit=cover`). The header pads for the top inset, the lead page bar and page bottoms for the bottom inset, and the body for the side insets in landscape.
 - **Snapshots:** `e2e/app/mobile-layout.spec.ts` checks the header, cards, tap sizes, text sizes and the lead page bar at 390px. It snapshots Leads, a lead page, the dashboard and the open account menu, in light and dark.
+
+## One rule for "can this website be scanned"
+
+- **The bug:** in tests, unscanned leads with a website said "These leads have no website to scan." Seeded businesses use `.example` domains, which aren't public web domains, so the scanner refused them, while the Leads page, search results and lead page showed a Scan button (or started a scan) for any stored website.
+- **Production:** discovery stores a website only together with its public domain, from the same function, so a production business can't be in that state today. The dev database had 0 of 704 websites that would fail. What made it possible was two different rules, so they are now one.
+- **The fix:** `scanTarget({ domain, website })` in src/lib/domain.ts is the rule for every surface: the scan request, the Scan buttons on the Leads page, the phone cards, search results and their "Scan all", the bulk bar, and the lead page's first scan. A website stored without its domain is scanned under the domain worked out from it. A website that can't be scanned shows "Can't scan" (or, on the lead page, "Scout can't scan this website… No credit was used") instead of a scan that fails, and the scan action names the reason, one lead or several.
+- **Tests:** seeds can opt into public `.com` websites with the `scout-e2e-` prefix (`scannableSites`), cleaned up with the other seeded businesses. Offline scans read recordings, so those sites are never contacted.

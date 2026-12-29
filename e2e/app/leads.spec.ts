@@ -22,7 +22,7 @@ test.beforeAll(async ({ browser }) => {
   const { pool } = createTestAuth();
   try {
     const workspaceId = await workspaceIdFor(pool, user.id);
-    const seeded = await seedCompletedSearchWithLeads(pool, workspaceId, user.id);
+    const seeded = await seedCompletedSearchWithLeads(pool, workspaceId, user.id, { scannableSites: true });
     scannedLeadId = seeded.leadIds[0];
   } finally {
     await pool.end();

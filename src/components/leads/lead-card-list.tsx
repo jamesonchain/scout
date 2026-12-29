@@ -60,7 +60,7 @@ function LeadCard({ row, selected, onToggle }: { row: LeadRow } & Selection) {
             ) : null}
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            <OpportunityCell leadId={row.id} name={row.name} hasWebsite={Boolean(row.website)} score={row.opportunityScore} status={row.scanStatus} />
+            <OpportunityCell leadId={row.id} name={row.name} hasWebsite={Boolean(row.website)} scannable={row.scannable} score={row.opportunityScore} status={row.scanStatus} />
             {!row.website ? (
               <>
                 <span aria-hidden="true" className="text-muted-foreground">·</span>

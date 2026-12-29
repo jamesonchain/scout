@@ -8,6 +8,7 @@ import { searchResults } from "@/db/schema/search-results";
 import { scans } from "@/db/schema/scans";
 import { searches } from "@/db/schema/searches";
 import { brandKits } from "@/db/schema/brand-kits";
+import { scanTarget } from "@/lib/domain";
 import { chainBrand } from "@/lib/leads/chains";
 import type { SearchSnapshot } from "@/lib/search-progress";
 import { isRelevantToNiche } from "@/server/discovery/relevance";
@@ -105,6 +106,7 @@ export async function listSearchResults(workspaceId: string, searchId: string) {
   return rows.map(({ niche, categories, brand, contact, ...row }) => ({
     ...row,
     ...reachOf(contact),
+    scannable: scanTarget(row) !== null,
     offNiche: !isRelevantToNiche({ name: row.name, category: row.category, via: row.via, raw: { categories } }, niche),
     chain: chainBrand({ name: row.name, domain: row.domain, city: row.city, brand }),
   }));

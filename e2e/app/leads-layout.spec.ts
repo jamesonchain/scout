@@ -20,7 +20,7 @@ test.beforeAll(async ({ browser }) => {
   const { pool } = createTestAuth();
   try {
     const workspaceId = await workspaceIdFor(pool, user.id);
-    const { searchId, leadIds } = await seedCompletedSearchWithLeads(pool, workspaceId, user.id);
+    const { searchId, leadIds } = await seedCompletedSearchWithLeads(pool, workspaceId, user.id, { scannableSites: true });
     // The third bakery has no website and a phone; the second has a contact found.
     await pool.query(`update businesses set phone = '+1 503 555 0142' where id = (select business_id from leads where id = $1)`, [leadIds[1]]);
     const suffix = randomUUID().replace(/-/g, "").slice(0, 12);

@@ -141,7 +141,7 @@ export function LeadsTable({
   const layout = layoutColumns(visibleIds, available);
 
   const selected = data.filter((r) => rowSelection[r.id]);
-  const scannable = selected.filter((r) => r.website && r.scanStatus !== "queued" && r.scanStatus !== "running");
+  const scannable = selected.filter((r) => r.scannable && r.scanStatus !== "queued" && r.scanStatus !== "running");
   const scanning = rows.some((r) => r.scanStatus === "queued" || r.scanStatus === "running");
 
   return (

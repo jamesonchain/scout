@@ -46,6 +46,8 @@ export type LeadRow = {
   /** Whether Scout found a channel, looked and found none, or hasn't looked yet. */
   reachStatus: ReachStatus;
   opportunityScore: number | null;
+  /** Whether Scout can scan the website (a public web address), by the same rule as the scan itself. */
+  scannable: boolean;
   /** Website health from the latest completed scan, 0 to 100, higher is better. Null before a scan or with no website. */
   health: number | null;
   scanStatus: ScanStatus | null;

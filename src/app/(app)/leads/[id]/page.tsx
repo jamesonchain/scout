@@ -9,6 +9,7 @@ import { PageTrail } from "@/components/navigation/page-trail";
 import { ActivityTimeline } from "@/components/leads/activity-timeline";
 import { AutoContactCheck } from "@/components/leads/auto-contact-check";
 import { AutoScan } from "@/components/leads/auto-scan";
+import { scanTarget } from "@/lib/domain";
 import { BrandKitPanel } from "@/components/leads/brand-kit-panel";
 import { ContactFoundBadge } from "@/components/leads/contact-found-badge";
 import { ContactsPanel } from "@/components/leads/contacts-panel";
@@ -317,6 +318,15 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               />
               {outreachSection}
             </>
+          ) : !scan && !scanTarget(business) ? (
+            <Card>
+              <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
+                <p className="font-medium">Scout can&apos;t scan this website</p>
+                <p className="max-w-sm text-sm text-muted-foreground">
+                  {business.website} isn&apos;t a public web address, so there is nothing to audit. No credit was used.
+                </p>
+              </CardContent>
+            </Card>
           ) : !scan ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-3 py-12 text-center">

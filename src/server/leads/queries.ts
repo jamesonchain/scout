@@ -13,6 +13,7 @@ import {
 } from "@/db/schema";
 import type { LeadRow, LeadSearch } from "@/lib/leads/types";
 import { chainBrand } from "@/lib/leads/chains";
+import { scanTarget } from "@/lib/domain";
 import { websiteHealth } from "@/lib/scores/website-health";
 import { isRelevantToNiche } from "@/server/discovery/relevance";
 import { listBusinessContacts } from "@/server/enrichment/store";
@@ -94,6 +95,7 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     hasPhone: reach.includes("phone") || reach.includes("whatsapp"),
     hasSocial,
     direct: locked ? { ...direct, whatsapp: null, email: null } : direct,
+    scannable: scanTarget(row) !== null,
     health: row.website && row.scanStatus === "completed" ? websiteHealth(categoryScores) : null,
     contactFound: reach.length > 0,
     reach,

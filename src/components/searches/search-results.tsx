@@ -75,6 +75,7 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
                   <ScanStatusCell
                     leadId={row.leadId}
                     hasWebsite={Boolean(row.website)}
+                    scannable={row.scannable}
                     score={row.opportunityScore}
                     status={row.scanStatus}
                   />
