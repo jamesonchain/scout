@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { WorkspaceSwitcher, type SwitcherWorkspace } from "@/components/app/workspace-switcher";
 import { Logo } from "@/components/brand/logo";
 import {
@@ -15,6 +16,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { ADMIN_NAV_ITEM, MAIN_NAV, SECONDARY_NAV, isActive, type NavItem } from "@/config/navigation";
 import { routes } from "@/config/routes";
@@ -47,6 +49,9 @@ export function AppSidebar({
   isAdmin?: boolean;
 }) {
   const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+  // On phones the drawer closes whenever the page changes, however it changed.
+  useEffect(() => setOpenMobile(false), [pathname, setOpenMobile]);
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>

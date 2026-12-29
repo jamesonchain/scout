@@ -11,7 +11,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 
@@ -38,11 +38,14 @@ export function WorkspaceSwitcher({
   workspaces: SwitcherWorkspace[];
   currentId: string;
 }) {
+  const { setOpenMobile } = useSidebar();
   const [pending, startTransition] = useTransition();
   const [optimisticId, setOptimisticId] = useOptimistic(currentId);
   const current = workspaces.find((w) => w.id === optimisticId) ?? workspaces[0];
 
   function select(id: string) {
+    // Switching keeps the page, so the phone drawer is closed here rather than by the route change.
+    setOpenMobile(false);
     if (id === optimisticId) return;
     startTransition(async () => {
       setOptimisticId(id);

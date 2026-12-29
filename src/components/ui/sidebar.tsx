@@ -148,6 +148,29 @@ function SidebarProvider({
   )
 }
 
+/** How far a finger must travel toward the edge, mostly sideways, to close the drawer. */
+const SWIPE_CLOSE_PX = 60
+
+/** Touch handlers that close a drawer swiped back toward its edge: left for a left drawer. */
+function swipeToClose(side: "left" | "right", close: () => void) {
+  let start: { x: number; y: number } | null = null
+  return {
+    onTouchStart: (event: React.TouchEvent) => {
+      const touch = event.touches[0]
+      start = touch ? { x: touch.clientX, y: touch.clientY } : null
+    },
+    onTouchEnd: (event: React.TouchEvent) => {
+      const touch = event.changedTouches[0]
+      if (!start || !touch) return
+      const dx = touch.clientX - start.x
+      const dy = touch.clientY - start.y
+      start = null
+      const towardEdge = side === "left" ? -dx : dx
+      if (towardEdge >= SWIPE_CLOSE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) close()
+    },
+  }
+}
+
 function Sidebar({
   side = "left",
   variant = "sidebar",
@@ -186,7 +209,19 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          // Any link in the drawer closes it, the current page's included (its route doesn't change).
+          onClickCapture={(event) => {
+            if ((event.target as Element).closest("a[href]")) setOpenMobile(false)
+          }}
+          {...swipeToClose(side, () => setOpenMobile(false))}
+          // The menu button sits outside the drawer, so focus is handed back to it by hand.
+          onCloseAutoFocus={(event) => {
+            const trigger = document.querySelector<HTMLElement>('[data-sidebar="trigger"]')
+            if (!trigger) return
+            event.preventDefault()
+            trigger.focus({ preventScroll: true })
+          }}
+          className="w-(--sidebar-width) touch-pan-y bg-sidebar p-0 text-sidebar-foreground duration-200 ease-out data-[side=left]:data-open:slide-in-from-left data-[side=left]:data-closed:slide-out-to-left data-[side=right]:data-open:slide-in-from-right data-[side=right]:data-closed:slide-out-to-right [&>button]:hidden"
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
