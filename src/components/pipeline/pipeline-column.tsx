@@ -2,7 +2,8 @@
 
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { formatMoney, formatNumber } from "@/lib/format";
+import { CountUp } from "@/components/motion/count-up";
+import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DealCardData } from "./deal-card";
 import { SortableDealCard } from "./sortable-deal-card";
@@ -12,12 +13,14 @@ type Props = {
   deals: DealCardData[];
   now: Date;
   onOpen: (dealId: string) => void;
+  /** A dragged card is over this stage (or one of its cards). */
+  highlighted?: boolean;
 };
 
 const kindDot = { open: "bg-muted-foreground/40", won: "bg-success", lost: "bg-danger" } as const;
 
 /** One stage of the board: a drop target with its deals, count and total value. */
-export function PipelineColumn({ stage, deals, now, onOpen }: Props) {
+export function PipelineColumn({ stage, deals, now, onOpen, highlighted = false }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: stage.id, data: { type: "stage", stageId: stage.id } });
   const total = deals.reduce((sum, d) => sum + d.valueCents, 0);
   const headingId = `stage-${stage.id}`;
@@ -25,9 +28,10 @@ export function PipelineColumn({ stage, deals, now, onOpen }: Props) {
   return (
     <section
       aria-labelledby={headingId}
+      data-drop-target={isOver || highlighted ? "" : undefined}
       className={cn(
-        "flex max-h-full w-72 shrink-0 flex-col rounded-lg border bg-muted/30 transition-colors motion-reduce:transition-none",
-        isOver && "border-brand/40 bg-brand-subtle/40",
+        "flex max-h-full w-72 shrink-0 flex-col rounded-lg border bg-muted/30 transition-[background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none",
+        (isOver || highlighted) && "border-brand/50 bg-brand-subtle/50 ring-2 ring-brand/20 dark:bg-brand/10",
       )}
     >
       <header className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
@@ -39,7 +43,7 @@ export function PipelineColumn({ stage, deals, now, onOpen }: Props) {
             <span className="sr-only"> {deals.length === 1 ? "deal" : "deals"}</span>
           </span>
         </h2>
-        {total > 0 ? <span className="num text-xs text-muted-foreground">{formatMoney(total)}</span> : null}
+        {total > 0 ? <CountUp value={total} format="money" className="num text-xs text-muted-foreground" /> : null}
       </header>
       <SortableContext id={stage.id} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
         <ul ref={setNodeRef} className="flex min-h-24 flex-col gap-2 overflow-y-auto px-2 pb-2">
@@ -48,7 +52,7 @@ export function PipelineColumn({ stage, deals, now, onOpen }: Props) {
           ))}
           {deals.length === 0 ? (
             <li className="flex items-center justify-center rounded-md border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">
-              Drop deals here
+              {highlighted ? "Drop it here" : "Drop deals here"}
             </li>
           ) : null}
         </ul>

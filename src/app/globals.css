@@ -1222,6 +1222,10 @@ html.lenis body {
 .page-in {
   animation: app-rise 180ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
 }
+/* A drag board measures its cards when one is picked up: its page only fades, so nothing is mid-rise then. */
+[data-app-content] [data-page]:has([data-drag-board]) {
+  animation-name: app-fade;
+}
 
 /* Lists come in one item after another; the stagger stops after eight items, so long lists never wait. */
 .stagger-in > * {
@@ -1270,6 +1274,30 @@ html.lenis body {
   animation: app-ring-fill 400ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
 }
 
+/* The report drawing builds itself line by line, over and over while the report is made. */
+@keyframes report-build {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  35%,
+  80% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+.report-build-line {
+  transform-origin: left center;
+  animation: report-build 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+.report-build-line:nth-child(2) { animation-delay: 120ms; }
+.report-build-line:nth-child(3) { animation-delay: 240ms; }
+.report-build-line:nth-child(4) { animation-delay: 360ms; }
+
 /* Cards lift their border toward the accent with a soft glow on hover. */
 .card-hover {
   transition:
@@ -1296,6 +1324,7 @@ html.lenis body {
   }
   .fill-in,
   .ring-fill-in,
+  .report-build-line,
   .chart-draw .recharts-bar-rectangle {
     animation: none;
   }

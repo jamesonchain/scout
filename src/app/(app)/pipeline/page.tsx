@@ -56,7 +56,7 @@ export default async function PipelinePage() {
           }
         />
       ) : (
-        <PipelineBoard stages={stages} deals={deals} now={now} />
+        <PipelineBoard stages={stages} deals={deals} now={now} workspaceId={workspace.id} />
       )}
     </Container>
   );
