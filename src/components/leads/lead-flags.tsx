@@ -6,7 +6,7 @@ function Flag({ icon: Icon, label, hint, className }: { icon: LucideIcon; label:
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span role="img" aria-label={label} className="inline-flex shrink-0 items-center">
+        <span role="img" aria-label={label} className="pop-in inline-flex shrink-0 items-center">
           <Icon className={cn("size-3.5", className)} aria-hidden="true" />
         </span>
       </TooltipTrigger>

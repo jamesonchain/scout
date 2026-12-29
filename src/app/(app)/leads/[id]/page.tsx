@@ -349,7 +349,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                   <CardTitle>{WEBSITE_HEALTH_LABEL}</CardTitle>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                  {health !== null ? <HealthRing score={health} size={112} className="self-center" /> : null}
+                  {health !== null ? <HealthRing score={health} size={112} animateIn className="self-center" /> : null}
                   <div className="min-w-0 flex-1">
                     <CategoryBars scores={scan.categoryScores ?? {}} />
                   </div>

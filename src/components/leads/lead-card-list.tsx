@@ -66,7 +66,7 @@ function LeadCard({ row, selected, onToggle }: { row: LeadRow } & Selection) {
  */
 export function LeadCardList({ rows, selected, onToggle }: { rows: LeadRow[] } & Selection) {
   return (
-    <ul className="flex flex-col divide-y rounded-lg border" aria-label={`Leads, ${rows.length} shown`}>
+    <ul className="stagger-in flex flex-col divide-y rounded-lg border" aria-label={`Leads, ${rows.length} shown`}>
       {rows.map((row) => (
         <LeadCard key={row.id} row={row} selected={selected} onToggle={onToggle} />
       ))}
@@ -106,7 +106,7 @@ export function GroupedLeadCardList({
                 <div className="bg-muted/40 px-3 py-3 text-sm">
                   <SearchGroupHeader group={group} collapsed={folded} onToggle={() => onToggleGroup(group.key)} controls={listId} />
                 </div>
-                <ul id={listId} hidden={folded} className="flex flex-col divide-y border-t" aria-label={`Leads from ${group.niche ? `${group.niche} in ${group.location}` : "no search"}`}>
+                <ul id={listId} hidden={folded} className="stagger-in flex flex-col divide-y border-t" aria-label={`Leads from ${group.niche ? `${group.niche} in ${group.location}` : "no search"}`}>
                   {group.items.map((row) => (
                     <LeadCard key={row.id} row={row} selected={selected} onToggle={onToggle} />
                   ))}

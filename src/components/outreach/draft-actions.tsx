@@ -37,7 +37,7 @@ function CopyAction({ value, children, label }: { value: string; children: React
         }
       }}
     >
-      {copied ? <Check className="text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
+      {copied ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
       {copied ? "Copied" : children}
     </Button>
   );

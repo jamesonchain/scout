@@ -49,7 +49,7 @@ export function ContactActions(
           </a>
         </Button>
         <Button size="xs" variant="ghost" onClick={() => void copy("address", props.value)}>
-          {copied === "address" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          {copied === "address" ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied === "address" ? "Copied" : "Copy email"}
         </Button>
       </div>
@@ -91,12 +91,12 @@ export function ContactActions(
             if (await copy("sms", draft.body)) drafts!.logUse(id, "sms_copy");
           }}
         >
-          {copied === "sms" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          {copied === "sms" ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied === "sms" ? "Copied" : "Copy SMS text"}
         </Button>
       ) : (
         <Button size="xs" variant="ghost" onClick={() => void copy("address", props.value)}>
-          {copied === "address" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          {copied === "address" ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied === "address" ? "Copied" : "Copy number"}
         </Button>
       )}

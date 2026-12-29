@@ -17,7 +17,7 @@ function Bar({ score }: { score: number | null }) {
   return (
     <span className="relative h-1.5 w-12 shrink-0 overflow-hidden rounded-full bg-muted" aria-hidden="true">
       {score !== null ? (
-        <span className={cn("absolute inset-y-0 left-0 rounded-full", fills[opportunityTone(score)])} style={{ width: `${score}%` }} />
+        <span className={cn("fill-in absolute inset-y-0 left-0 rounded-full", fills[opportunityTone(score)])} style={{ width: `${score}%` }} />
       ) : null}
     </span>
   );
@@ -51,7 +51,7 @@ export function OpportunityCell({
       <Bar score={value} />
       {value !== null ? (
         <>
-          <span className="num w-5 text-right text-sm font-medium">{value}</span>
+          <span className="num pop-in w-5 text-right text-sm font-medium">{value}</span>
           <span className="text-xs text-muted-foreground">{opportunityLabel(value)}</span>
         </>
       ) : scanning ? (

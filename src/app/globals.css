@@ -1260,6 +1260,16 @@ html.lenis body {
   animation: app-grow-y 400ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
 }
 
+/* Score rings fill from empty; the ring sets --ring-empty to its circumference. */
+@keyframes app-ring-fill {
+  from {
+    stroke-dashoffset: var(--ring-empty);
+  }
+}
+.ring-fill-in {
+  animation: app-ring-fill 400ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
 /* Cards lift their border toward the accent with a soft glow on hover. */
 .card-hover {
   transition:
@@ -1285,6 +1295,7 @@ html.lenis body {
     animation-delay: 0ms;
   }
   .fill-in,
+  .ring-fill-in,
   .chart-draw .recharts-bar-rectangle {
     animation: none;
   }

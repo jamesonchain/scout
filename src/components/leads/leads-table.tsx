@@ -288,7 +288,7 @@ export function LeadsTable({
                               </th>
                             </tr>
                           </tbody>
-                          <tbody id={bodyId} hidden={folded} className="divide-y border-b">
+                          <tbody id={bodyId} hidden={folded} className="stagger-in divide-y border-b">
                             {group.items.map((row) => (
                               <LeadTableRow key={row.id} row={row} />
                             ))}
@@ -299,7 +299,7 @@ export function LeadsTable({
                   </Fragment>
                 ))
               ) : (
-                <tbody className="divide-y">
+                <tbody className="stagger-in divide-y">
                   {tableRows.map((row) => (
                     <LeadTableRow key={row.id} row={row} />
                   ))}

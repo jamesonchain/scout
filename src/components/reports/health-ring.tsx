@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { clampScore, type ScoreTone } from "@/lib/score";
 import { healthLabel, healthTone, WEBSITE_HEALTH_LABEL } from "@/lib/scores/website-health";
 import { cn } from "@/lib/utils";
@@ -18,11 +19,14 @@ export function HealthRing({
   score,
   display,
   size = 144,
+  animateIn = false,
   className,
 }: {
   score: number;
   display?: number;
   size?: number;
+  /** Fill the ring from empty when it first shows (the lead page). */
+  animateIn?: boolean;
   className?: string;
 }) {
   const value = clampScore(score);
@@ -50,8 +54,10 @@ export function HealthRing({
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - drawn / 100)}
+          style={animateIn ? ({ "--ring-empty": circumference } as CSSProperties) : undefined}
           className={cn(
             strokes[tone],
+            animateIn && "ring-fill-in",
             display === undefined && "transition-[stroke-dashoffset] duration-700 ease-out motion-reduce:transition-none",
           )}
         />
