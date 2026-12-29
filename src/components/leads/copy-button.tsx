@@ -11,7 +11,10 @@ export function CopyButton({ value, label, className, children }: { value: strin
     <button
       type="button"
       aria-label={copied ? `Copied ${label}` : `Copy ${label}`}
-      className={cn("inline-flex items-center gap-1.5 rounded-sm text-muted-foreground hover:text-foreground", className)}
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-sm text-muted-foreground transition-transform hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring active:scale-95",
+        className,
+      )}
       onClick={async () => {
         await navigator.clipboard.writeText(value);
         setCopied(true);
@@ -19,7 +22,10 @@ export function CopyButton({ value, label, className, children }: { value: strin
       }}
     >
       {children}
-      {copied ? <Check className="size-3.5 text-success" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+      {copied ? <Check className="pop-in size-3.5 text-success" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
+      <span className="sr-only" role="status">
+        {copied ? "Copied" : ""}
+      </span>
     </button>
   );
 }

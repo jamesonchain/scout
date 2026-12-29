@@ -47,7 +47,7 @@ export default async function AdminFunnelPage({ searchParams }: PageProps<"/admi
             }
           />
         ) : (
-          <div className="rounded-[10px] border bg-card p-6">
+          <div className="rounded-lg border bg-card p-6">
             <FunnelChart steps={steps} />
           </div>
         )}

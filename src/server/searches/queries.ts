@@ -23,6 +23,17 @@ export async function getSearch(workspaceId: string, searchId: string) {
   return search ?? null;
 }
 
+/** True when this is the workspace's first search to complete, for its one time celebration. */
+export async function isFirstCompletedSearch(workspaceId: string, searchId: string): Promise<boolean> {
+  const [first] = await db
+    .select({ id: searches.id })
+    .from(searches)
+    .where(and(eq(searches.workspaceId, workspaceId), eq(searches.status, "completed")))
+    .orderBy(asc(searches.completedAt), asc(searches.createdAt))
+    .limit(1);
+  return first?.id === searchId;
+}
+
 /** Most recent searches for the workspace. */
 export async function listRecentSearches(workspaceId: string, limit = 5) {
   return db

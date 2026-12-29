@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Checkbox } from "@/components/ui/checkbox";
 import { routes } from "@/config/routes";
 import { formatNumber } from "@/lib/format";
-import type { DayGroup } from "@/lib/leads/groups";
+import { dayCountLabel, type DayGroup } from "@/lib/leads/groups";
 import type { LeadRow } from "@/lib/leads/types";
 import { ReachIcons } from "./how-to-reach";
 import { LeadFlags } from "./lead-flags";
@@ -66,7 +66,7 @@ function LeadCard({ row, selected, onToggle }: { row: LeadRow } & Selection) {
  */
 export function LeadCardList({ rows, selected, onToggle }: { rows: LeadRow[] } & Selection) {
   return (
-    <ul className="flex flex-col divide-y rounded-lg border" aria-label={`Leads, ${rows.length} shown`}>
+    <ul className="stagger-in flex flex-col divide-y rounded-lg border" aria-label={`Leads, ${rows.length} shown`}>
       {rows.map((row) => (
         <LeadCard key={row.id} row={row} selected={selected} onToggle={onToggle} />
       ))}
@@ -91,24 +91,22 @@ export function GroupedLeadCardList({
   onToggleGroup: (key: string) => void;
 } & Selection) {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-10">
       {days.map((day) => (
-        <section key={day.key} aria-label={`${day.label}, ${day.count} ${day.count === 1 ? "lead" : "leads"}`} className="flex flex-col gap-3">
-          <h2 className="sticky top-12 z-[5] -mx-1 bg-background/95 px-1 py-2 text-xs font-semibold tracking-wide uppercase backdrop-blur">
-            {day.label}
-            <span className="ml-2 font-normal tracking-normal text-muted-foreground normal-case">
-              <span className="tabular-nums">{day.count}</span> {day.count === 1 ? "lead" : "leads"}
-            </span>
+        <section key={day.key} aria-label={`${day.label}, ${dayCountLabel(day)}`} className="flex flex-col gap-3">
+          <h2 className="sticky top-12 z-[5] -mx-1 flex flex-wrap items-baseline gap-x-3 border-b border-foreground/15 bg-background px-1 pt-2 pb-2.5">
+            <span className="text-2xl font-bold tracking-tight text-foreground">{day.label}</span>
+            <span className="text-sm font-normal text-muted-foreground tabular-nums">{dayCountLabel(day)}</span>
           </h2>
           {day.searches.map((group) => {
             const listId = `cards-${group.key.replace(/[^\w-]/g, "-")}`;
             const folded = Boolean(collapsed[group.key]);
             return (
-              <div key={group.key} className="overflow-hidden rounded-lg border">
-                <div className="bg-muted/30 px-3 py-2.5 text-sm">
+              <div key={group.key} className="ml-2 overflow-hidden rounded-lg border">
+                <div className="bg-muted/40 px-3 py-3 text-sm">
                   <SearchGroupHeader group={group} collapsed={folded} onToggle={() => onToggleGroup(group.key)} controls={listId} />
                 </div>
-                <ul id={listId} hidden={folded} className="flex flex-col divide-y border-t" aria-label={`Leads from ${group.niche ? `${group.niche} in ${group.location}` : "no search"}`}>
+                <ul id={listId} hidden={folded} className="stagger-in flex flex-col divide-y border-t" aria-label={`Leads from ${group.niche ? `${group.niche} in ${group.location}` : "no search"}`}>
                   {group.items.map((row) => (
                     <LeadCard key={row.id} row={row} selected={selected} onToggle={onToggle} />
                   ))}

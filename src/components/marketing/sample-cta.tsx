@@ -10,7 +10,7 @@ type Props = { businessName: string; primary: string; onPrimary: string };
  */
 export function SampleCta({ businessName, primary, onPrimary }: Props) {
   return (
-    <section aria-labelledby="cta-heading" className="rounded-[10px] border border-dashed bg-card p-6 sm:p-8">
+    <section aria-labelledby="cta-heading" className="rounded-lg border border-dashed bg-card p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
         <span
           aria-hidden="true"

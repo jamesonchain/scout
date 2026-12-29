@@ -57,7 +57,7 @@ export function ContactsPanel({
     return <p className="text-sm text-muted-foreground">No contact details found yet. Scan the website to look for more.</p>;
   }
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="stagger-in flex flex-col gap-3">
       {contacts.map((contact) => {
         const Icon = icons[contact.type];
         const external = contact.type === "social" || contact.type === "form" || contact.type === "whatsapp";

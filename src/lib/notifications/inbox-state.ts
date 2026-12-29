@@ -25,3 +25,17 @@ export function withItemRead<T extends InboxState>(inbox: T, id: string): T {
 export function withAllRead<T extends InboxState>(inbox: T): T {
   return { ...inbox, unread: 0, items: inbox.items.map((entry) => (entry.read ? entry : { ...entry, read: true })) };
 }
+
+/**
+ * Unread items in `next` that `previous` did not have, of the given types:
+ * what arrived since the bell last looked, for a toast. Oldest first, so
+ * toasts stack in the order things happened.
+ */
+export function newlyArrived<T extends { id: string; read: boolean; type: string }>(
+  previous: { items: { id: string }[] },
+  next: { items: T[] },
+  types: readonly string[],
+): T[] {
+  const seen = new Set(previous.items.map((item) => item.id));
+  return next.items.filter((item) => !item.read && !seen.has(item.id) && types.includes(item.type)).reverse();
+}

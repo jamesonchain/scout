@@ -34,6 +34,7 @@ export default async function LeadsPage() {
       {rows.length === 0 ? (
         <EmptyState
           icon={Users}
+          illustration="leads"
           title="No leads yet"
           festive={{
             title: "Nothing under the tree yet",
@@ -41,8 +42,8 @@ export default async function LeadsPage() {
           }}
           description="Run a search to find local businesses. Every business it finds becomes a lead here."
           action={
-            <Button asChild variant="outline">
-              <Link href={routes.newSearch}>Start a search</Link>
+            <Button asChild variant="brand">
+              <Link href={routes.newSearch}>Run your first search</Link>
             </Button>
           }
         />

@@ -7,6 +7,8 @@ import { AppTopbar } from "@/components/app/app-topbar";
 import { SeasonBanner } from "@/components/seasonal/season-banner";
 import { CommandMenuProvider } from "@/components/app/command-menu";
 import { IdentifyUser } from "@/components/app/identify-user";
+import { AppReady } from "@/components/motion/app-ready";
+import { CelebrationHost } from "@/components/motion/celebration";
 import { FirstRunTour } from "@/components/guide/first-run-tour";
 import { ServiceWorker } from "@/components/pwa/service-worker";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -65,12 +67,16 @@ async function Shell({ children }: { children: React.ReactNode }) {
             credits={{ balance: credits.balance, granted: credits.granted }}
             inbox={inbox}
           />
-          <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+          <div data-app-content="" className="flex min-w-0 flex-1 flex-col">
+            {children}
+          </div>
         </SidebarInset>
       </SidebarProvider>
       <FirstRunTour done={cookieStore.get(TOUR_COOKIE)?.value === "done"} />
       <IdentifyUser userId={user.id} workspaceId={workspace.id} />
       <ServiceWorker />
+      <CelebrationHost />
+      <AppReady />
     </CommandMenuProvider>
   );
 }

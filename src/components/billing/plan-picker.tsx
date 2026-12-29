@@ -11,6 +11,7 @@ import { getPlan } from "@/config/plans";
 import { formatMoney } from "@/lib/format";
 import { proYearlySavingsLabel } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
+import { CountUp } from "@/components/motion/count-up";
 
 type Interval = "monthly" | "yearly";
 
@@ -74,7 +75,7 @@ function PlanCard({
   return (
     <li
       className={cn(
-        "flex flex-col gap-5 rounded-[10px] border bg-card p-5",
+        "flex flex-col gap-5 rounded-lg border bg-card p-5",
         featured && "border-brand/60 ring-1 ring-brand/30",
       )}
       aria-label={`${plan.name.replace(" (yearly)", "")} plan`}
@@ -89,7 +90,7 @@ function PlanCard({
             <LaunchPrice offer={offer} listPriceCents={plan.priceCents} suffix={PRICE_SUFFIX[plan.interval]} size="md" />
           ) : (
             <>
-              <span className="num text-3xl font-semibold tracking-tight">{formatMoney(plan.priceCents)}</span>
+              <CountUp value={plan.priceCents} format="money" className="num text-3xl font-semibold tracking-tight" />
               <span className="text-sm text-muted-foreground">{PRICE_SUFFIX[plan.interval]}</span>
             </>
           )}
@@ -142,7 +143,7 @@ export function PlanPicker({ launchOffer, currentPlanId, hasActiveSubscription, 
         </p>
       </div>
       {/* Three across only when the section itself is wide; next to the sidebar on tablets they stack. */}
-      <ul className="grid gap-4 @2xl:grid-cols-3">
+      <ul className="stagger-in grid gap-4 @2xl:grid-cols-3">
         <PlanCard
           planId="starter"
           offer={offer}
@@ -166,7 +167,7 @@ export function PlanPicker({ launchOffer, currentPlanId, hasActiveSubscription, 
           action={buy("agency", "Buy Agency", currentPlanId === "agency")}
         />
       </ul>
-      <div className="flex flex-col gap-3 rounded-[10px] border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
           <h3 className="text-sm font-medium">Top up</h3>
           <p className="text-sm text-muted-foreground">

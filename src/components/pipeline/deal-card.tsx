@@ -57,8 +57,9 @@ export const DealCard = forwardRef<HTMLButtonElement, Props>(function DealCard(
       ref={ref}
       type="button"
       className={cn(
-        "flex w-full touch-manipulation flex-col gap-2 rounded-lg border bg-card p-3 text-left text-sm shadow-xs outline-none transition-[box-shadow,opacity] hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-        overlay && "cursor-grabbing shadow-lg ring-1 ring-foreground/10",
+        "card-hover flex w-full touch-manipulation flex-col gap-2 rounded-lg border bg-card p-3 text-left text-sm shadow-xs outline-none transition-[box-shadow,opacity,border-color] focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+        // Picked up: it lifts and tilts a little, like a card in the hand.
+        overlay && "scale-[1.03] rotate-[1.5deg] cursor-grabbing shadow-xl ring-1 ring-foreground/10 motion-reduce:scale-100 motion-reduce:rotate-0",
         placeholder && "opacity-40",
         className,
       )}

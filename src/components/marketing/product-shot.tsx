@@ -25,7 +25,7 @@ type Props = {
 export function ProductShot({ screen, alt, className, priority, sizes = "(min-width: 1024px) 720px, 100vw" }: Props) {
   const shared = { width: WIDTH, height: HEIGHT, sizes, priority, className: "h-auto w-full" };
   return (
-    <div className={cn("overflow-hidden rounded-[10px] border bg-card shadow-sm", className)}>
+    <div className={cn("overflow-hidden rounded-lg border bg-card shadow-sm", className)}>
       <Image src={`/product/${screen}-light.webp`} alt={alt} {...shared} className={cn(shared.className, "dark:hidden")} />
       <Image src={`/product/${screen}-dark.webp`} alt={alt} {...shared} className={cn(shared.className, "hidden dark:block")} />
     </div>

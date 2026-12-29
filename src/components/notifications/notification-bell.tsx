@@ -2,6 +2,8 @@
 
 import { Bell, Check, CheckCheck, Settings2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
   getInboxAction,
@@ -12,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { routes } from "@/config/routes";
 import { formatRelativeTime } from "@/lib/format";
-import { unreadBadge, withAllRead, withItemRead } from "@/lib/notifications/inbox-state";
+import { newlyArrived, unreadBadge, withAllRead, withItemRead } from "@/lib/notifications/inbox-state";
 import { cn } from "@/lib/utils";
 import type { Inbox } from "@/server/notifications/inbox";
 import { NotificationIcon } from "./notification-icon";
@@ -20,17 +22,23 @@ import { NotificationIcon } from "./notification-icon";
 /** How often an open tab checks for new notifications. */
 const REFRESH_MS = 60_000;
 
+/** Notifications worth interrupting for with a toast when they arrive. */
+const TOAST_TYPES = ["report_opened"] as const;
+
 /**
  * The bell in the top bar: unread count, the latest notifications, and ways
  * to mark them read. It refreshes when opened, when the tab regains focus,
  * and every minute while the tab is visible. Read changes show at once and
- * are saved in the background.
+ * are saved in the background. A prospect opening a report also slides in
+ * a toast, with a link to the lead.
  */
 export function NotificationBell({ initial }: { initial: Inbox }) {
   const [inbox, setInbox] = useState(initial);
   const [open, setOpen] = useState(false);
   const [saving, startTransition] = useTransition();
+  const router = useRouter();
   const refreshing = useRef(false);
+  const shown = useRef(initial);
   // Bumped by every local change and when it is saved: a refresh that started
   // before then would bring back what was just marked read, so it is dropped.
   const version = useRef(0);
@@ -41,13 +49,21 @@ export function NotificationBell({ initial }: { initial: Inbox }) {
     const started = version.current;
     try {
       const next = await getInboxAction();
+      for (const item of newlyArrived(shown.current, next, TOAST_TYPES)) {
+        const href = item.href;
+        toast(item.title, {
+          description: item.body ?? undefined,
+          action: href ? { label: "Open lead", onClick: () => router.push(href) } : undefined,
+        });
+      }
+      shown.current = next;
       if (started === version.current) setInbox(next);
     } catch {
       // Offline or signed out: keep what is shown.
     } finally {
       refreshing.current = false;
     }
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     const onVisible = () => {
@@ -98,8 +114,9 @@ export function NotificationBell({ initial }: { initial: Inbox }) {
           <Bell aria-hidden />
           {badge && (
             <span
+              key={badge}
               aria-hidden
-              className="num absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] leading-none font-semibold text-brand-foreground"
+              className="num pop-in absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] leading-none font-semibold text-brand-foreground"
             >
               {badge}
             </span>

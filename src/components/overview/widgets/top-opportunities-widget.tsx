@@ -17,7 +17,7 @@ export function TopOpportunitiesWidget({ leads }: { leads: TopOpportunity[] }) {
   }
   return (
     <div className="flex flex-1 flex-col justify-between gap-3">
-      <ol className="-mx-2 flex flex-col">
+      <ol className="stagger-in -mx-2 flex flex-col">
         {leads.map((lead) => (
           <li key={lead.leadId}>
             <Link
@@ -28,7 +28,7 @@ export function TopOpportunitiesWidget({ leads }: { leads: TopOpportunity[] }) {
                 <span className="truncate text-sm">{lead.name}</span>
                 {lead.domain ? <span className="truncate text-xs text-muted-foreground">{lead.domain}</span> : null}
               </span>
-              <ScoreBadge score={lead.score} kind="opportunity" />
+              <ScoreBadge score={lead.score} kind="opportunity" className="pop-in" />
             </Link>
           </li>
         ))}

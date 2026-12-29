@@ -30,7 +30,7 @@ export function CategoryBars({ scores }: { scores: CategoryScores }) {
                 aria-valuemax={100}
                 aria-valuenow={value}
               >
-                <div className={cn("h-full rounded-full", fills[qualityTone(value)])} style={{ width: `${value}%` }} />
+                <div className={cn("fill-in h-full rounded-full", fills[qualityTone(value)])} style={{ width: `${value}%` }} />
               </div>
               <span className="num text-right text-xs">{value}</span>
             </dd>

@@ -74,7 +74,7 @@ export function PlanComparison() {
       role="region"
       aria-label="Plan comparison"
       tabIndex={0}
-      className="relative overflow-x-auto rounded-[10px] border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+      className="relative overflow-x-auto rounded-lg border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
     >
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <caption className="sr-only">What each plan includes</caption>

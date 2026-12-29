@@ -51,7 +51,7 @@ export function PurchaseWelcome({ welcome, credits, balance }: { welcome: PlanWe
             {welcome.intro} {n(credits)} lead credits just arrived, so you have <span className="num font-medium text-foreground">{n(balance)}</span> to use.
           </DialogDescription>
         </DialogHeader>
-        <ul className="flex flex-col gap-3 rounded-[10px] border bg-muted/40 p-4" aria-label="What's included">
+        <ul className="flex flex-col gap-3 rounded-lg border bg-muted/40 p-4" aria-label="What's included">
           {welcome.benefits.map((benefit) => (
             <li key={benefit.title} className="flex gap-3 text-sm">
               <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />

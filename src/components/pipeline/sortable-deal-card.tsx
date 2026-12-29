@@ -12,6 +12,8 @@ export function SortableDealCard({ deal, stageId, now, onOpen }: Props) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: deal.id,
     data: { type: "deal", stageId },
+    // Cards make room with a quick ease out rather than the default linear slide.
+    transition: { duration: 200, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
   });
   // Space picks the card up; browsers also turn it into a click, which must not open the deal.
   const spacePressed = useRef(false);

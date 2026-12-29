@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { MAX_BULK_SCAN } from "@/config/scan";
 import { creditCostLabel } from "@/lib/credits/scan-cost";
 
-/** Actions for the selected leads: bulk scan. Exports live on the pipeline, for leads being worked. */
+/**
+ * Actions for the selected leads: bulk scan. Exports live on the pipeline,
+ * for leads being worked. It floats at the bottom of the screen, sliding up
+ * when the first lead is selected, so it stays in reach while you scroll.
+ */
 export function LeadsBulkBar({
   count,
   scannableIds,
@@ -25,7 +29,7 @@ export function LeadsBulkBar({
     <div
       role="region"
       aria-label="Selected leads"
-      className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm"
+      className="slide-up-in fixed inset-x-0 bottom-6 z-30 mx-auto flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center gap-2 rounded-xl border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-lg"
     >
       <span>
         <span className="num font-medium">{count}</span> selected

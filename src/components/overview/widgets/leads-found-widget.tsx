@@ -2,6 +2,7 @@ import { Users } from "lucide-react";
 import { routes } from "@/config/routes";
 import { formatNumber } from "@/lib/format";
 import { WidgetEmpty, WidgetStat } from "./widget-parts";
+import { CountUp } from "@/components/motion/count-up";
 
 export function LeadsFoundWidget({ leads, leadsLast30 }: { leads: number; leadsLast30: number }) {
   if (leads === 0) {
@@ -9,7 +10,7 @@ export function LeadsFoundWidget({ leads, leadsLast30 }: { leads: number; leadsL
   }
   return (
     <WidgetStat
-      value={formatNumber(leads)}
+      value={<CountUp value={leads} />}
       hint={
         <>
           <span className="num">{formatNumber(leadsLast30)}</span> added in the last 30 days

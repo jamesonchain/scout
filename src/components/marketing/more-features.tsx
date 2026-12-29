@@ -6,7 +6,7 @@ export function MoreFeatures() {
   return (
     <RevealGroup
       as="ul"
-      className="grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border bg-border sm:grid-cols-2 lg:grid-cols-3"
+      className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-3"
     >
       {MORE_FEATURES.map((feature) => (
         <li key={feature.title} className="bg-card p-6">

@@ -96,7 +96,11 @@ const dayHeaders = (page: Page) => table(page).locator("th[scope=colgroup]");
 
 test("groups leads under the day and search that found them, newest first", async ({ page }) => {
   await page.goto("/leads");
-  await expect(dayHeaders(page)).toHaveText([/^Today\s*2 leads$/, /^Yesterday\s*2 leads$/, /^Wednesday, 23 December 2026\s*1 lead$/]);
+  await expect(dayHeaders(page)).toHaveText([
+    /^Today\s*1 search · 2 leads$/,
+    /^Yesterday\s*1 search · 2 leads$/,
+    /^Wednesday, 23 December 2026\s*1 search · 1 lead$/,
+  ]);
 
   const dentists = table(page).locator("th[scope=rowgroup]").filter({ hasText: "Dentists in Austin, TX" });
   await expect(dentists).toContainText("2 leads");
@@ -140,6 +144,32 @@ test("day headers stick under the table header while scrolling", async ({ page }
   await expect(dayHeaders(page).first()).toHaveCSS("position", "sticky");
 });
 
+test("days, searches and leads read as three clear levels", async ({ page }) => {
+  await page.goto("/leads");
+  const day = dayHeaders(page).nth(1);
+  const dayLabel = day.locator("span").first();
+  const search = table(page).locator("th[scope=rowgroup]").first();
+  const searchTitle = search.getByRole("button").first();
+  const leadName = leadRows(page).first().getByRole("link").first();
+
+  const px = (value: string) => Number.parseFloat(value);
+  const size = async (target: typeof day) => px(await target.evaluate((el) => getComputedStyle(el).fontSize));
+  const weight = async (target: typeof day) => Number(await target.evaluate((el) => getComputedStyle(el).fontWeight));
+  expect(await size(dayLabel)).toBeGreaterThanOrEqual(24);
+  expect(await weight(dayLabel)).toBeGreaterThanOrEqual(700);
+  expect(await size(searchTitle)).toBeLessThan(await size(dayLabel));
+  expect(await weight(searchTitle)).toBe(500);
+  expect(await size(leadName)).toBeLessThanOrEqual(await size(searchTitle));
+
+  // About 40px of space above a later day, a divider under it, a solid background, and the search indented.
+  expect(px(await day.evaluate((el) => getComputedStyle(el).paddingTop))).toBe(40);
+  expect(px(await day.evaluate((el) => getComputedStyle(el).borderBottomWidth))).toBeGreaterThanOrEqual(1);
+  expect(await day.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toMatch(/rgba\(.*, 0\)|transparent/);
+  expect(px(await search.evaluate((el) => getComputedStyle(el).paddingLeft))).toBeGreaterThan(
+    px(await day.evaluate((el) => getComputedStyle(el).paddingLeft)),
+  );
+});
+
 test("sorting by a column lists every lead flat, and Group by search brings the sections back", async ({ page }) => {
   await page.goto("/leads");
   const group = page.getByRole("button", { name: "Group by search" });
@@ -164,7 +194,8 @@ test.describe("on a phone", () => {
   test("cards are grouped the same way, with sticky day headings", async ({ page }) => {
     await page.goto("/leads");
     const days = page.getByRole("heading", { level: 2 }).filter({ hasText: /^(Today|Yesterday|Wednesday)/ });
-    await expect(days).toHaveText([/^Today/, /^Yesterday/, /^Wednesday, 23 December 2026/]);
+    await expect(days).toHaveText([/^Today\s*1 search · 2 leads$/, /^Yesterday/, /^Wednesday, 23 December 2026\s*1 search · 1 lead$/]);
+    expect(Number.parseFloat(await days.first().locator("span").first().evaluate((el) => getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(24);
     await expect(days.first()).toHaveCSS("position", "sticky");
 
     const toggle = page.getByRole("button", { name: "Florists in Leeds" });

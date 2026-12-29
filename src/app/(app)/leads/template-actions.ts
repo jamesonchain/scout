@@ -1,10 +1,10 @@
 "use server";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
-import { businessContacts, businesses, leads } from "@/db/schema";
+import { businessContacts, businesses, leads, outreachLog, reports } from "@/db/schema";
 import { routes } from "@/config/routes";
 import { TEMPLATE_IDS } from "@/config/templates";
 import { contactsChecked } from "@/lib/contacts/freshness";
@@ -21,7 +21,16 @@ const useSchema = z.object({
   action: z.enum(Object.keys(TEMPLATE_ACTIONS) as [TemplateAction, ...TemplateAction[]]),
 });
 
-export type TemplateUseActionResult = { ok: true; followUpOn: string | null; logged: boolean } | { ok: false; error: string };
+export type TemplateUseActionResult =
+  | {
+      ok: true;
+      followUpOn: string | null;
+      logged: boolean;
+      /** This was the workspace's first logged send, and it carried a report: celebrate it once. */
+      firstReportSent: boolean;
+      workspaceId: string;
+    }
+  | { ok: false; error: string };
 
 const USE_ERRORS = {
   not_found: "This lead no longer exists.",
@@ -37,7 +46,26 @@ export async function logTemplateUseAction(input: z.input<typeof useSchema>): Pr
   const result = await logTemplateUse({ workspaceId: workspace.id, actorId: user.id, ...parsed.data });
   if (!result.ok) return { ok: false, error: USE_ERRORS[result.reason] };
   if (result.logged) revalidatePath(routes.lead(parsed.data.leadId));
-  return { ok: true, followUpOn: result.followUpAt?.toISOString().slice(0, 10) ?? null, logged: result.logged };
+  return {
+    ok: true,
+    followUpOn: result.followUpAt?.toISOString().slice(0, 10) ?? null,
+    logged: result.logged,
+    firstReportSent: result.logged && (await isFirstReportSend(workspace.id, parsed.data.leadId)),
+    workspaceId: workspace.id,
+  };
+}
+
+/** True when the workspace has exactly one outreach entry, just logged, for a lead with an audit report. */
+async function isFirstReportSend(workspaceId: string, leadId: string): Promise<boolean> {
+  const [[sent], [report]] = await Promise.all([
+    db.select({ n: count() }).from(outreachLog).where(eq(outreachLog.workspaceId, workspaceId)),
+    db
+      .select({ id: reports.id })
+      .from(reports)
+      .where(and(eq(reports.workspaceId, workspaceId), eq(reports.leadId, leadId)))
+      .limit(1),
+  ]);
+  return sent?.n === 1 && Boolean(report);
 }
 
 export type UnlockLeadActionResult = { ok: true } | { ok: false; error: string; noCredits?: boolean };

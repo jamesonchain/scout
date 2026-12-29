@@ -13,7 +13,7 @@ export function LaunchOfferNote({ offer }: { offer: LaunchOfferView }) {
   const launch = formatMoney(offer.priceCents);
   const list = formatMoney(starter.priceCents);
   return (
-    <section aria-labelledby="launch-offer-heading" className="flex flex-col gap-3 rounded-[10px] border bg-card p-6" data-testid="launch-offer-note">
+    <section aria-labelledby="launch-offer-heading" className="flex flex-col gap-3 rounded-lg border bg-card p-6" data-testid="launch-offer-note">
       <h2 id="launch-offer-heading" className="text-lg font-semibold tracking-tight">
         Why {launch} until 20 January?
       </h2>

@@ -1,4 +1,5 @@
 import { type BBox, bboxContains } from "@/lib/geo";
+import { withFoundCount } from "@/lib/search-progress";
 import { dedupeBusinesses, filterByRadius } from "./dedupe";
 import { normalizeGooglePlaces } from "./normalize/google-maps";
 import { normalizeOverpassElements } from "./normalize/overpass";
@@ -138,13 +139,14 @@ export async function discoverBusinesses(
   let attempted = 0;
   let failed = 0;
   let next = Math.min(cursor.tilesDone, tiles.length);
+  let foundSoFar = 0;
 
   for (let batch = 0; batch < MAX_BATCHES_PER_PAGE && next < tiles.length; batch++) {
     const group = tiles.slice(next, next + TILES_PER_BATCH);
     const label = tiles.length > 1 ? ` (area ${group[0]!.index + 1}–${group.at(-1)!.index + 1} of ${tiles.length})` : "";
     const progress = Math.min(85, 15 + Math.round((70 * (batch + 1)) / MAX_BATCHES_PER_PAGE));
     const result = await step(`tiles-${group[0]!.index}`, async (): Promise<BatchResult> => {
-      await deps.onProgress(progress, `Searching for ${query.niche.toLowerCase()}${label}`);
+      await deps.onProgress(progress, withFoundCount(`Searching for ${query.niche.toLowerCase()}${label}`, foundSoFar));
       return searchBatch(query, location, group, deps);
     });
     found.push(...insideSearch(result.businesses, location, area, query.radiusKm));
@@ -152,12 +154,13 @@ export async function discoverBusinesses(
     attempted += result.attempted;
     failed += result.failed;
     next += group.length;
-    if (inNiche(dedupeBusinesses(found, location)).length >= pageTarget) break;
+    foundSoFar = inNiche(dedupeBusinesses(found, location)).length;
+    if (foundSoFar >= pageTarget) break;
   }
 
   if (firstPage && deps.webSearch && inNiche(dedupeBusinesses(found, location)).length < WEB_SEARCH_BELOW) {
     const web = await step("web-search", async () => {
-      await deps.onProgress(88, "Searching the web for business sites");
+      await deps.onProgress(88, withFoundCount("Searching the web for business sites", foundSoFar));
       try {
         const paid = await deps.webSearch!({ niche: query.niche, location: query.location });
         if (paid.units > 0) await deps.onCost({ provider: "context_dev", operation: "web_search", units: paid.units });
@@ -178,9 +181,9 @@ export async function discoverBusinesses(
     throw new DiscoveryError("Business sources are not responding right now. Please try again in a few minutes.");
   }
 
-  await deps.onProgress(90, "Removing duplicates");
   const unique = dedupeBusinesses(found, location);
   const onNiche = inNiche(unique);
+  await deps.onProgress(90, withFoundCount("Removing duplicates", onNiche.length));
   const offNiche = unique.filter((b) => !onNiche.includes(b));
   const businesses = [...onNiche.slice(0, maxResults), ...offNiche.slice(0, Math.min(OFF_NICHE_LIMIT, maxResults))];
   const sourceCounts: Record<string, number> = {};

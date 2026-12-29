@@ -14,7 +14,7 @@ type Props = {
 export function ReportCta({ name, photoUrl, bookingUrl, businessName, primary, onPrimary }: Props) {
   const who = name ?? "The person who sent you this report";
   return (
-    <section aria-labelledby="cta-heading" className="rounded-[10px] border bg-card p-6 sm:p-8">
+    <section aria-labelledby="cta-heading" className="rounded-lg border bg-card p-6 sm:p-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
         {photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- user supplied photo from any host

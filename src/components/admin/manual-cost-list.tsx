@@ -40,7 +40,7 @@ export function ManualCostList({ costs }: { costs: ManualCostEntry[] }) {
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-[10px] border">
+        <div className="overflow-x-auto rounded-lg border">
           <table className="w-full text-sm">
             <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>

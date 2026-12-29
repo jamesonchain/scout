@@ -2,8 +2,10 @@
 
 import {
   closestCorners,
+  defaultDropAnimationSideEffects,
   DndContext,
   DragOverlay,
+  type DropAnimation,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -17,7 +19,10 @@ import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { moveDealAction } from "@/app/(app)/pipeline/actions";
-import { formatMoney } from "@/lib/format";
+import { ConfettiBurst } from "@/components/billing/confetti-burst";
+import { celebrate } from "@/components/motion/celebration";
+import { CountUp } from "@/components/motion/count-up";
+import { usePrefersReducedMotion } from "@/hooks/use-scene-active";
 import { locate, moveCard, positionAfterMove, type Board } from "@/lib/pipeline/board";
 import { DealCard } from "./deal-card";
 import { DealProposalSection } from "./deal-proposal-section";
@@ -33,6 +38,15 @@ type Props = {
   deals: BoardDeal[];
   /** Today, from the server, so due dates read the same on both sides. */
   now: Date;
+  /** For the one time first deal won celebration. */
+  workspaceId: string;
+};
+
+/** The dropped card glides into place; the copy left behind fades back in under it. */
+const dropAnimation: DropAnimation = {
+  duration: 200,
+  easing: "cubic-bezier(0.2, 0.7, 0.3, 1)",
+  sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: "0.4" } } }),
 };
 
 function buildBoard(stages: Stage[], deals: BoardDeal[]): Board {
@@ -44,12 +58,15 @@ function buildBoard(stages: Stage[], deals: BoardDeal[]): Board {
 const byId = (deals: BoardDeal[]) => Object.fromEntries(deals.map((d) => [d.id, d]));
 
 /** The kanban board. Drag with a pointer, or focus a card and use Space and the arrow keys. */
-export function PipelineBoard({ stages, deals: initialDeals, now }: Props) {
+export function PipelineBoard({ stages, deals: initialDeals, now, workspaceId }: Props) {
   const [source, setSource] = useState(initialDeals);
   const [deals, setDeals] = useState<Record<string, BoardDeal>>(() => byId(initialDeals));
   const [board, setBoard] = useState<Board>(() => buildBoard(stages, initialDeals));
   const [activeId, setActiveId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [overStage, setOverStage] = useState<string | null>(null);
+  const [burst, setBurst] = useState<{ id: number; x: number; y: number } | null>(null);
+  const reduceMotion = usePrefersReducedMotion();
   const before = useRef<{ board: Board; stageId: string; index: number } | null>(null);
   const dndId = useId();
 
@@ -82,10 +99,24 @@ export function PipelineBoard({ stages, deals: initialDeals, now }: Props) {
     const stage = stages.find((s) => s.id === at.stageId);
 
     setDeals((d) => ({ ...d, [dealId]: { ...d[dealId], stageId: at.stageId, position } }));
-    if (stage?.kind === "won" && deal.stageId !== at.stageId && deal.valueCents === 0) {
-      toast("Deal won. Add its value so it counts as revenue.", {
-        action: { label: "Add value", onClick: () => setOpenId(dealId) },
-      });
+    const won = stage?.kind === "won" && deal.stageId !== at.stageId;
+    if (won) {
+      // Confetti from the Won column's header; the first win ever also gets its celebration.
+      const header = document.getElementById(`stage-${at.stageId}`)?.getBoundingClientRect();
+      if (header) setBurst({ id: Date.now(), x: header.left + header.width / 2, y: header.bottom });
+      const wonBefore = stages
+        .filter((s) => s.kind === "won")
+        .some((s) => (previous[s.id] ?? []).some((id) => id !== dealId));
+      if (!wonBefore) celebrate("first-deal-won", workspaceId);
+      if (deal.valueCents === 0) {
+        toast("Deal won. Add its value so it counts as revenue.", {
+          action: { label: "Add value", onClick: () => setOpenId(dealId) },
+        });
+      } else {
+        toast.success(`${deal.title} won.`);
+      }
+    } else if (stage && deal.stageId !== at.stageId) {
+      toast.success(`Moved to ${stage.name}.`);
     }
 
     void moveDealAction(dealId, at.stageId, position).then((result) => {
@@ -104,6 +135,7 @@ export function PipelineBoard({ stages, deals: initialDeals, now }: Props) {
   };
 
   const onDragOver = ({ active, over }: DragOverEvent) => {
+    setOverStage(over ? stageOf(over.id, board) : null);
     if (!over) return;
     const id = String(active.id);
     setBoard((current) => {
@@ -120,6 +152,7 @@ export function PipelineBoard({ stages, deals: initialDeals, now }: Props) {
     const start = before.current;
     before.current = null;
     setActiveId(null);
+    setOverStage(null);
     if (!over || !start) {
       if (start) setBoard(start.board);
       return;
@@ -137,6 +170,7 @@ export function PipelineBoard({ stages, deals: initialDeals, now }: Props) {
     if (before.current) setBoard(before.current.board);
     before.current = null;
     setActiveId(null);
+    setOverStage(null);
   };
 
   const moveFromSheet = (dealId: string, stageId: string) => {
@@ -167,15 +201,19 @@ export function PipelineBoard({ stages, deals: initialDeals, now }: Props) {
   const open = openId ? (deals[openId] ?? null) : null;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div data-drag-board="" className="flex min-h-0 flex-1 flex-col gap-4">
       <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
         <div className="flex items-baseline gap-2">
           <dt className="text-muted-foreground">Open pipeline</dt>
-          <dd className="num font-medium">{formatMoney(kindTotal("open"))}</dd>
+          <dd className="num font-medium">
+            <CountUp value={kindTotal("open")} format="money" />
+          </dd>
         </div>
         <div className="flex items-baseline gap-2">
           <dt className="text-muted-foreground">Won</dt>
-          <dd className="num font-medium text-success">{formatMoney(kindTotal("won"))}</dd>
+          <dd className="num font-medium text-success">
+            <CountUp value={kindTotal("won")} format="money" />
+          </dd>
         </div>
       </dl>
 
@@ -203,12 +241,14 @@ export function PipelineBoard({ stages, deals: initialDeals, now }: Props) {
               deals={(board[stage.id] ?? []).map((id) => deals[id]).filter(Boolean)}
               now={now}
               onOpen={setOpenId}
+              highlighted={activeId !== null && overStage === stage.id}
             />
           ))}
         </div>
-        <DragOverlay dropAnimation={null}>{active ? <DealCard deal={active} now={now} overlay /> : null}</DragOverlay>
+        <DragOverlay dropAnimation={reduceMotion ? null : dropAnimation}>{active ? <DealCard deal={active} now={now} overlay /> : null}</DragOverlay>
       </DndContext>
 
+      {burst ? <ConfettiBurst key={burst.id} origin={{ x: burst.x, y: burst.y }} small /> : null}
       <DealSheet
         deal={open}
         stages={stages}

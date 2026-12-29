@@ -12,7 +12,7 @@ function Part({ label, detail, points, max }: { label: string; detail: string; p
         </span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-        <div className="h-full rounded-full bg-brand" style={{ width: `${(points / max) * 100}%` }} />
+        <div className="fill-in h-full rounded-full bg-brand" style={{ width: `${(points / max) * 100}%` }} />
       </div>
       <p className="text-xs text-muted-foreground">{detail}</p>
     </div>

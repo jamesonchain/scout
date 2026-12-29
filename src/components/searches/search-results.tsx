@@ -47,7 +47,7 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y">
+          <tbody className="stagger-in divide-y">
             {results.map((row) => (
               <tr key={row.leadId} className="transition-colors hover:bg-muted/30">
                 {/* Both links are 24px tall, the minimum touch target in WCAG 2.5.8. */}

@@ -45,7 +45,7 @@ export default async function BillingSettingsPage({ searchParams }: PageProps<"/
       ) : null}
       {!checkoutId && params.checkout === "cancelled" ? <CheckoutCancelled /> : null}
       {params.invoice === "unavailable" ? (
-        <p role="status" className="rounded-[10px] border bg-card px-4 py-3 text-sm text-muted-foreground">
+        <p role="status" className="rounded-lg border bg-card px-4 py-3 text-sm text-muted-foreground">
           That invoice is still being prepared. Try again in a minute.
         </p>
       ) : null}

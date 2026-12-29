@@ -13,8 +13,10 @@ const PIECES = 48;
  * purchase. Animates only transform and opacity with the Web Animations
  * API, never blocks clicks, and draws nothing when reduced motion is on.
  * In the Christmas season it is a gentler burst in Christmas colors.
+ * `origin` starts it from a point on screen instead, such as a card just
+ * moved to Won, with fewer pieces when `small`.
  */
-export function ConfettiBurst() {
+export function ConfettiBurst({ origin, small = false }: { origin?: { x: number; y: number }; small?: boolean } = {}) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -22,18 +24,20 @@ export function ConfettiBurst() {
     if (!host || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const festive = seasonOnPage();
     const colors = festive ? CHRISTMAS_COLORS : COLORS;
-    const pieces = festive ? 36 : PIECES;
+    const pieces = Math.round((festive ? 36 : PIECES) * (small ? 0.5 : 1));
+    const start = origin ? `left:${origin.x}px;top:${origin.y}px;` : "left:50%;top:18%;";
+    const reach = small ? 0.5 : 1;
     const animations: Animation[] = [];
     for (let i = 0; i < pieces; i++) {
       const piece = document.createElement("span");
       const size = 6 + Math.random() * 6;
-      piece.style.cssText = `position:absolute;left:50%;top:18%;width:${size}px;height:${size * 0.45}px;border-radius:1px;background:${colors[i % colors.length]};opacity:0;will-change:transform,opacity;`;
+      piece.style.cssText = `position:absolute;${start}width:${size}px;height:${size * 0.45}px;border-radius:1px;background:${colors[i % colors.length]};opacity:0;will-change:transform,opacity;`;
       host.appendChild(piece);
       const angle = (Math.random() - 0.5) * Math.PI * 0.9;
-      const distance = 180 + Math.random() * 260;
+      const distance = (180 + Math.random() * 260) * reach;
       const x = Math.sin(angle) * distance;
-      const rise = -(120 + Math.random() * 160);
-      const fall = 260 + Math.random() * 320;
+      const rise = -(120 + Math.random() * 160) * reach;
+      const fall = (260 + Math.random() * 320) * reach;
       const spin = (Math.random() - 0.5) * 900;
       animations.push(
         piece.animate(
@@ -50,6 +54,8 @@ export function ConfettiBurst() {
       animations.forEach((a) => a.cancel());
       host.replaceChildren();
     };
+    // Each burst plays once, from where it was asked for.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return <div ref={root} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[60] overflow-hidden" />;

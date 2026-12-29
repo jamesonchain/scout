@@ -42,6 +42,7 @@ export default async function PipelinePage() {
       {deals.length === 0 ? (
         <EmptyState
           icon={Kanban}
+          illustration="pipeline"
           title="No deals yet"
           festive={{
             title: "Your pipeline's stocking is empty",
@@ -55,7 +56,7 @@ export default async function PipelinePage() {
           }
         />
       ) : (
-        <PipelineBoard stages={stages} deals={deals} now={now} />
+        <PipelineBoard stages={stages} deals={deals} now={now} workspaceId={workspace.id} />
       )}
     </Container>
   );

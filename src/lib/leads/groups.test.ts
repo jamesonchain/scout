@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayKey, dayLabel, groupLeadsBySearch, timeOfDay } from "./groups";
+import { dayCountLabel, dayKey, dayLabel, groupLeadsBySearch, timeOfDay } from "./groups";
 import type { LeadRow, LeadSearch } from "./types";
 
 const LAGOS = { now: new Date("2026-12-28T15:00:00Z"), timeZone: "Africa/Lagos" };
@@ -93,5 +93,21 @@ describe("groupLeadsBySearch", () => {
   it("works on any item type, such as table rows", () => {
     const rows = [{ original: lead("a", [today]) }];
     expect(groupLeadsBySearch(rows, (row) => row.original, LAGOS)[0]!.searches[0]!.items).toEqual(rows);
+  });
+});
+
+describe("dayCountLabel", () => {
+  it("counts the searches and leads of a day, singular and plural", () => {
+    const days = groupLeadsBySearch(
+      [lead("a", [today]), lead("b", [todayLater]), lead("c", [todayLater]), lead("d", [yesterday])],
+      (row) => row,
+      LAGOS,
+    );
+    expect(days.map(dayCountLabel)).toEqual(["2 searches · 3 leads", "1 search · 1 lead"]);
+  });
+
+  it("counts leads added without a search as one group", () => {
+    const days = groupLeadsBySearch([lead("x", [], "2026-12-28T09:00:00.000Z"), lead("y", [], "2026-12-28T10:00:00.000Z")], (row) => row, LAGOS);
+    expect(dayCountLabel(days[0])).toBe("1 search · 2 leads");
   });
 });

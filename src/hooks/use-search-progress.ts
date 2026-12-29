@@ -1,16 +1,25 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type SearchSnapshot, isTerminal } from "@/lib/search-progress";
 
 /**
  * Live progress for a search. Follows the server sent event stream until the
  * search finishes, then refreshes the page so the results render on the
- * server. EventSource reconnects on its own if the stream drops.
+ * server. EventSource reconnects on its own if the stream drops. `onDone`
+ * runs once, just before that refresh.
  */
-export function useSearchProgress(searchId: string, initial: SearchSnapshot): SearchSnapshot {
+export function useSearchProgress(
+  searchId: string,
+  initial: SearchSnapshot,
+  onDone?: (snapshot: SearchSnapshot) => void,
+): SearchSnapshot {
   const router = useRouter();
+  const doneRef = useRef(onDone);
+  useEffect(() => {
+    doneRef.current = onDone;
+  });
   const [snapshot, setSnapshot] = useState(initial);
   const done = isTerminal(initial.status);
 
@@ -23,6 +32,7 @@ export function useSearchProgress(searchId: string, initial: SearchSnapshot): Se
       setSnapshot(next);
       if (isTerminal(next.status)) {
         source.close();
+        doneRef.current?.(next);
         router.refresh();
       }
     });

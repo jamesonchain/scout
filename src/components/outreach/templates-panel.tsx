@@ -150,7 +150,7 @@ export function TemplatesPanel({
   const fullEmail = draft.subject ? `Subject: ${draft.subject}\n\n${draft.body}` : draft.body;
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border p-4">
+    <div className="page-in flex flex-col gap-4 rounded-lg border p-4">
       {senderIncomplete ? (
         <p className="flex items-start gap-2 rounded-md bg-muted/60 px-3 py-2 text-sm">
           <UserRound className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -303,7 +303,7 @@ export function TemplatesPanel({
                 if (await copy("email", fullEmail)) drafts.logUse(selectedId, "email_copy");
               }}
             >
-              {copied === "email" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "email" ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
               {copied === "email" ? "Copied" : "Copy"}
             </Button>
           </>
@@ -329,7 +329,7 @@ export function TemplatesPanel({
                 if (await copy("sms", draft.body)) drafts.logUse(selectedId, "sms_copy");
               }}
             >
-              {copied === "sms" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "sms" ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
               {copied === "sms" ? "Copied" : "Copy SMS text"}
             </Button>
           </>
@@ -355,7 +355,7 @@ export function TemplatesPanel({
               );
             })}
             <Button variant="outline" onClick={() => void copy("dm", draft.body)}>
-              {copied === "dm" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "dm" ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
               {copied === "dm" ? "Copied" : "Copy message"}
             </Button>
           </>
@@ -378,7 +378,7 @@ export function TemplatesPanel({
               </Button>
             ))}
             <Button variant="outline" onClick={() => void copy("form-copy", draft.body)}>
-              {copied === "form-copy" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "form-copy" ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
               {copied === "form-copy" ? "Copied" : "Copy message"}
             </Button>
           </>
@@ -392,7 +392,7 @@ export function TemplatesPanel({
               </a>
             </Button>
             <Button variant="outline" onClick={() => void copy("visit", draft.body)}>
-              {copied === "visit" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "visit" ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
               {copied === "visit" ? "Copied" : "Copy script"}
             </Button>
           </>
@@ -407,7 +407,7 @@ export function TemplatesPanel({
               </Button>
             ))}
             <Button variant="outline" onClick={() => void copy("call", draft.body)}>
-              {copied === "call" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              {copied === "call" ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
               {copied === "call" ? "Copied" : "Copy script"}
             </Button>
           </>

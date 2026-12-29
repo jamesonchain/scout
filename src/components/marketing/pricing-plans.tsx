@@ -72,7 +72,7 @@ function PlanCard({
       as="li"
       aria-label={`${title} plan`}
       className={cn(
-        "relative flex flex-col gap-6 rounded-[10px] border bg-card p-6",
+        "relative flex flex-col gap-6 rounded-lg border bg-card p-6",
         featured && "border-brand/60 ring-1 ring-brand/30",
       )}
     >
@@ -160,7 +160,7 @@ export function PricingPlans({ launchOffer }: { launchOffer?: LaunchOfferView | 
           cta={{ label: "Get Agency", href: BILLING_LINK }}
         />
       </RevealGroup>
-      <div className="flex flex-col gap-3 rounded-[10px] border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
           <h3 className="font-medium">Top up</h3>
           <p className="text-sm text-muted-foreground">

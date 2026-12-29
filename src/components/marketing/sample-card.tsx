@@ -12,7 +12,7 @@ export function SampleCard({ sample, priority = false }: { sample: SampleReport;
   const name = sample.business.name.split(" - ")[0];
   const urgent = sample.issues.filter((i) => i.severity === "critical" || i.severity === "high").length;
   return (
-    <article className="group relative flex w-full flex-col overflow-hidden rounded-[10px] border bg-card transition-colors hover:border-foreground/20">
+    <article className="group relative flex w-full flex-col overflow-hidden rounded-lg border bg-card transition-colors hover:border-foreground/20">
       <div className="relative aspect-[16/10] overflow-hidden border-b bg-muted">
         <Image
           src={sample.images.desktop}
@@ -57,7 +57,7 @@ export function SampleCard({ sample, priority = false }: { sample: SampleReport;
           />
         </span>
       </div>
-      <span className="pointer-events-none absolute inset-0 rounded-[10px] ring-ring/50 group-has-[a:focus-visible]:ring-3" aria-hidden="true" />
+      <span className="pointer-events-none absolute inset-0 rounded-lg ring-ring/50 group-has-[a:focus-visible]:ring-3" aria-hidden="true" />
     </article>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countUpValue, easeOutCubic } from "./count-up";
+import { countUpValue, easeOutCubic, tweenValue } from "./count-up";
 
 describe("easeOutCubic", () => {
   it("runs from 0 to 1", () => {
@@ -30,5 +30,30 @@ describe("countUpValue", () => {
 
   it("jumps straight to the target with no duration", () => {
     expect(countUpValue(42, 0, 0)).toBe(42);
+  });
+});
+
+describe("tweenValue", () => {
+  it("starts at from and lands exactly on to", () => {
+    expect(tweenValue(0, 1234, 0, 400)).toBe(0);
+    expect(tweenValue(0, 1234, 400, 400)).toBe(1234);
+    expect(tweenValue(0, 1234, 9999, 400)).toBe(1234);
+  });
+
+  it("moves from an old value to a new one, up or down", () => {
+    const up = tweenValue(500, 900, 200, 400);
+    expect(up).toBeGreaterThan(500);
+    expect(up).toBeLessThan(900);
+    const down = tweenValue(900, 500, 200, 400);
+    expect(down).toBeLessThan(900);
+    expect(down).toBeGreaterThan(500);
+  });
+
+  it("rounds to the step, so money in cents counts in whole dollars", () => {
+    for (const elapsed of [50, 120, 260, 399]) expect(tweenValue(0, 250_000, elapsed, 400, 100) % 100).toBe(0);
+  });
+
+  it("jumps straight to the value with no duration", () => {
+    expect(tweenValue(10, 20, 0, 0)).toBe(20);
   });
 });
