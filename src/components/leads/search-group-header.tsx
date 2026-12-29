@@ -36,7 +36,7 @@ export function SearchGroupHeader({
         <span className="truncate">{title}</span>
       </button>
       <span className="text-xs text-muted-foreground">
-        <span className="tabular-nums">{group.time}</span>
+        <span className="tabular-nums" data-search-time="">{group.time}</span>
         <span aria-hidden="true"> · </span>
         <span className="tabular-nums">{count}</span> {count === 1 ? "lead" : "leads"}
         {group.alsoFoundEarlier > 0 ? (

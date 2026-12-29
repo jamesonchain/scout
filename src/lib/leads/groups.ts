@@ -107,3 +107,10 @@ export function groupLeadsBySearch<T>(items: T[], lead: (item: T) => LeadRow, op
   }
   return [...days.values()];
 }
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The muted count beside a day header: "3 searches · 61 leads". */
+export function dayCountLabel(day: Pick<DayGroup<unknown>, "searches" | "count">): string {
+  return `${plural(day.searches.length, "search", "searches")} · ${plural(day.count, "lead", "leads")}`;
+}

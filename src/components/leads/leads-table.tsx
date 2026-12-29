@@ -12,7 +12,7 @@ import { useViewerClock } from "@/hooks/use-viewer-clock";
 import { MAX_BULK_SCAN } from "@/config/scan";
 import { scanCreditCost } from "@/lib/credits/scan-cost";
 import { layoutColumns } from "@/lib/leads/column-widths";
-import { groupLeadsBySearch } from "@/lib/leads/groups";
+import { dayCountLabel, groupLeadsBySearch } from "@/lib/leads/groups";
 import type { LeadRow } from "@/lib/leads/types";
 import {
   clearFilters,
@@ -250,22 +250,24 @@ export function LeadsTable({
                 ))}
               </thead>
               {days ? (
-                days.map((day) => (
+                days.map((day, dayIndex) => (
                   <Fragment key={day.key}>
                     <tbody>
                       <tr>
+                        {/* The space above the label is padding, and the header sticks that much higher, so
+                            the column headers cover the space and only the label shows under them. */}
                         <th
                           colSpan={visibleIds.length}
                           scope="colgroup"
                           className={cn(
-                            "h-9 border-y bg-background px-3 text-left text-xs font-semibold tracking-wide text-foreground uppercase",
-                            layout.fits && "sticky top-[5.5rem] z-[5]",
+                            "border-b border-foreground/15 bg-background px-4 pb-3 text-left font-normal",
+                            dayIndex === 0 ? "pt-6" : "pt-10",
+                            layout.fits && "sticky z-[5]",
+                            layout.fits && (dayIndex === 0 ? "top-[4rem]" : "top-12"),
                           )}
                         >
-                          {day.label}
-                          <span className="ml-2 font-normal tracking-normal text-muted-foreground normal-case">
-                            <span className="tabular-nums">{day.count}</span> {day.count === 1 ? "lead" : "leads"}
-                          </span>
+                          <span className="text-2xl font-bold tracking-tight text-foreground">{day.label}</span>
+                          <span className="ml-3 text-sm text-muted-foreground tabular-nums">{dayCountLabel(day)}</span>
                         </th>
                       </tr>
                     </tbody>
@@ -275,8 +277,8 @@ export function LeadsTable({
                       return (
                         <Fragment key={group.key}>
                           <tbody>
-                            <tr className="border-b bg-muted/30">
-                              <th colSpan={visibleIds.length} scope="rowgroup" className="h-11 px-3 text-left text-sm font-normal">
+                            <tr className="border-b bg-muted/40">
+                              <th colSpan={visibleIds.length} scope="rowgroup" className="h-12 pr-4 pl-8 text-left text-sm font-normal">
                                 <SearchGroupHeader
                                   group={group}
                                   collapsed={folded}
