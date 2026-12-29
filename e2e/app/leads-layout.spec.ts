@@ -88,6 +88,7 @@ test("phones get a card per lead instead of the table", async ({ page }) => {
   // Grouped by search: one list of cards per search.
   const cards = page.getByRole("list", { name: "Leads from Bakeries in Portland, OR" });
   await expect(cards.getByRole("listitem")).toHaveCount(3);
-  await expect(cards.getByRole("link", { name: "+1 503 555 0142" })).toHaveAttribute("href", "tel:+15035550142");
+  // The listed phone is a large Call button on the card.
+  await expect(cards.getByRole("link", { name: "Call Rose City Rolls" })).toHaveAttribute("href", "tel:+15035550142");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

@@ -1,20 +1,29 @@
 "use client";
 
-import { BookOpen, Home, LogOut, Sparkles, Tag } from "lucide-react";
+import { BookOpen, Coins, Home, LogOut, Monitor, Moon, Snowflake, Sparkles, Sun, Tag } from "lucide-react";
+import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { useSnowSetting } from "@/components/seasonal/snow-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { routes } from "@/config/routes";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { creditMeter } from "@/lib/credits";
+import { formatNumber } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { resetAnalytics } from "@/lib/analytics";
 import { signOut } from "@/lib/auth-client";
 import { initials } from "@/lib/initials";
@@ -27,13 +36,22 @@ const PUBLIC_LINKS = [
   { label: "What's new", href: routes.changelog, icon: Sparkles },
 ];
 
+/**
+ * The account menu. On phones it also holds what the slim header leaves
+ * out: lead credits with their meter, the theme and, in season, the snow.
+ */
 export function UserMenu({
   user,
+  credits,
 }: {
   user: { name: string; email: string; image?: string | null };
+  credits?: { balance: number; granted: number };
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const isMobile = useIsMobile();
+  const { theme, setTheme } = useTheme();
+  const [snow, toggleSnow] = useSnowSetting();
 
   function handleSignOut() {
     startTransition(async () => {
@@ -47,7 +65,7 @@ export function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="rounded-full">
+        <Button variant="ghost" size="icon" className="rounded-full max-md:size-11">
           <Avatar className="size-7">
             {user.image ? <AvatarImage src={user.image} alt="" /> : null}
             <AvatarFallback className="text-[11px]">{initials(user.name, user.email)}</AvatarFallback>
@@ -62,6 +80,7 @@ export function UserMenu({
           <span className="truncate text-xs text-muted-foreground">{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {isMobile && credits ? <PhoneSettings credits={credits} theme={theme} setTheme={setTheme} snow={snow} toggleSnow={toggleSnow} /> : null}
         {PUBLIC_LINKS.map(({ label, href, icon: Icon }) => (
           <DropdownMenuItem key={href} asChild>
             <Link href={href}>
@@ -75,5 +94,70 @@ export function UserMenu({
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/** Credits, theme and snow, which the phone header has no room for. */
+function PhoneSettings({
+  credits,
+  theme,
+  setTheme,
+  snow,
+  toggleSnow,
+}: {
+  credits: { balance: number; granted: number };
+  theme: string | undefined;
+  setTheme: (theme: string) => void;
+  snow: boolean;
+  toggleSnow: () => void;
+}) {
+  const { ratio, level } = creditMeter(credits.balance, credits.granted);
+  const label = level === "empty" ? "No lead credits left" : `${formatNumber(credits.balance)} of ${formatNumber(credits.granted)} lead credits left`;
+  return (
+    <>
+      <DropdownMenuItem asChild>
+        <Link href={routes.settingsBilling} className="flex-col items-stretch gap-1.5">
+          <span className="flex items-center gap-2">
+            <Coins
+              className={cn(level === "empty" ? "text-danger" : level === "low" ? "text-warning" : "text-muted-foreground")}
+              aria-hidden="true"
+            />
+            <span className="flex-1">Lead credits</span>
+            <span className="num font-medium">{formatNumber(Math.max(0, credits.balance))}</span>
+          </span>
+          <span
+            role="meter"
+            aria-label="Lead credits"
+            aria-valuemin={0}
+            aria-valuemax={credits.granted}
+            aria-valuenow={Math.max(0, credits.balance)}
+            aria-valuetext={label}
+            className="block h-1.5 overflow-hidden rounded-full bg-muted"
+          >
+            <span
+              className={cn("block h-full rounded-full", level === "empty" ? "bg-danger" : level === "low" ? "bg-warning" : "bg-brand")}
+              style={{ width: `${Math.round(ratio * 100)}%` }}
+            />
+          </span>
+        </Link>
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Theme</DropdownMenuLabel>
+      <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+        <DropdownMenuRadioItem value="light">
+          <Sun aria-hidden="true" /> Light
+        </DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="dark">
+          <Moon aria-hidden="true" /> Dark
+        </DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="system">
+          <Monitor aria-hidden="true" /> System
+        </DropdownMenuRadioItem>
+      </DropdownMenuRadioGroup>
+      <DropdownMenuCheckboxItem className="season-only" checked={snow} onCheckedChange={toggleSnow} onSelect={(e) => e.preventDefault()}>
+        <Snowflake aria-hidden="true" /> Falling snow
+      </DropdownMenuCheckboxItem>
+      <DropdownMenuSeparator />
+    </>
   );
 }

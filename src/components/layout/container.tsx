@@ -21,6 +21,6 @@ export function Container({
   ...props
 }: ComponentProps<"div"> & { size?: keyof typeof sizes }) {
   return (
-    <div data-page="" className={cn("mx-auto w-full px-4 sm:px-6 lg:px-8", sizes[size], className)} {...props} />
+    <div data-page="" className={cn("mx-auto w-full px-4 md:px-6 lg:px-8", sizes[size], className)} {...props} />
   );
 }

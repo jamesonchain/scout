@@ -4,7 +4,7 @@ import { db, type Database, type Transaction } from "@/db";
 import { brandKits, businessContacts, businesses, leads, scans } from "@/db/schema";
 import { contactsChecked } from "@/lib/contacts/freshness";
 import { collectContacts, type SavedContact } from "@/lib/leads/contacts";
-import { type ReachChannel, reachChannels, type ReachStatus, reachStatus } from "@/lib/leads/reach";
+import { type DirectContacts, directContacts, type ReachChannel, reachChannels, type ReachStatus, reachStatus } from "@/lib/leads/reach";
 
 /** The business's saved contacts, as the lead page reads them. */
 const savedContacts = sql<SavedContact[]>`(select coalesce(json_agg(json_build_object(
@@ -54,7 +54,12 @@ type ReachInput = {
  * The same contacts, by the same rules, as the lead page, so the table, the
  * search results and the lead's badge always agree.
  */
-export function reachOf(input: ReachInput): { reach: ReachChannel[]; reachStatus: ReachStatus; hasSocial: boolean } {
+export function reachOf(input: ReachInput): {
+  reach: ReachChannel[];
+  reachStatus: ReachStatus;
+  hasSocial: boolean;
+  direct: DirectContacts;
+} {
   const contacts = collectContacts({
     business: { phone: input.phone, email: input.email, address: input.address, website: input.website, socials: input.socials },
     site: input.site
@@ -69,6 +74,7 @@ export function reachOf(input: ReachInput): { reach: ReachChannel[]; reachStatus
     reach,
     reachStatus: reachStatus(reach, contactsChecked(input.enrichedAt, direct)),
     hasSocial: contacts.some((c) => c.type === "social"),
+    direct: directContacts(contacts, input.countryCode),
   };
 }
 

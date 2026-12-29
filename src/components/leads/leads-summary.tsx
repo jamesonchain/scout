@@ -77,7 +77,7 @@ export function LeadsSummary({
           aria-pressed={pressed[key]}
           onClick={() => onChange(toggle(state, key))}
           className={cn(
-            "flex min-h-11 items-center justify-between gap-3 rounded-lg border bg-card px-3.5 py-2.5 text-left transition-colors",
+            "flex min-h-11 items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2.5 text-left transition-colors md:gap-3 md:px-3.5",
             "hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
             pressed[key] && "border-brand bg-brand-subtle/50 hover:bg-brand-subtle/70",
           )}

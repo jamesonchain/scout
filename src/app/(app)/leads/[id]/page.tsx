@@ -26,6 +26,7 @@ import { AutoReport } from "@/components/outreach/auto-report";
 import { TemplateDraftsProvider } from "@/components/outreach/template-drafts";
 import { type LeadPhone, TemplatesPanel } from "@/components/outreach/templates-panel";
 import { LeadPipelinePanel } from "@/components/pipeline/lead-pipeline-panel";
+import { LeadActionBar } from "@/components/leads/lead-action-bar";
 import { ReportPanel } from "@/components/reports/report-panel";
 import { SiteScreenshots } from "@/components/leads/site-screenshots";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
@@ -230,7 +231,12 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     </section>
   );
 
+  // Do not contact: no shortcuts to message or call. A locked lead keeps its listed phone only.
+  const barWhatsapp = blocked || locked ? null : (whatsappNumbers[0] ?? (phoneContact ? international(phoneContact) : null));
+  const barPhone = blocked || !phoneContact ? null : (international(phoneContact) ?? phoneContact.value);
+
   return (
+    <>
     <Container size="xl" className="flex flex-col gap-8 py-8">
       <div className="flex flex-col gap-4">
         <PageTrail
@@ -509,6 +515,9 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
       </div>
       </TemplateDraftsProvider>
       <ScanWatcher active={scanning || previewPending} />
+      <div aria-hidden="true" className="h-16 md:hidden" />
     </Container>
+    <LeadActionBar leadId={lead.lead.id} name={business.name} whatsapp={barWhatsapp} phone={barPhone} inPipeline={Boolean(deal)} />
+    </>
   );
 }

@@ -13,6 +13,7 @@ import {
 } from "@/db/schema";
 import type { LeadRow, LeadSearch } from "@/lib/leads/types";
 import { chainBrand } from "@/lib/leads/chains";
+import { websiteHealth } from "@/lib/scores/website-health";
 import { isRelevantToNiche } from "@/server/discovery/relevance";
 import { listBusinessContacts } from "@/server/enrichment/store";
 import { reachColumns, reachOf } from "./reach";
@@ -67,6 +68,7 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
       contact: reachColumns,
       opportunityScore: leads.opportunityScore,
       scanStatus: scans.status,
+      categoryScores: scans.categoryScores,
       searchId: leads.searchId,
       niche: searches.niche,
       location: searches.location,
@@ -83,13 +85,16 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     .orderBy(desc(leads.createdAt))
     .limit(LEADS_TABLE_LIMIT);
 
-  return rows.map(({ niche, location, via, categories, brand, createdAt, unlockedAt, contact, ...row }) => {
-    const { reach, reachStatus, hasSocial } = reachOf(contact);
+  return rows.map(({ niche, location, via, categories, brand, createdAt, unlockedAt, contact, categoryScores, ...row }) => {
+    const { reach, reachStatus, hasSocial, direct } = reachOf(contact);
+    const locked = !row.website && unlockedAt === null;
     return {
     ...row,
     hasEmail: reach.includes("email"),
     hasPhone: reach.includes("phone") || reach.includes("whatsapp"),
     hasSocial,
+    direct: locked ? { ...direct, whatsapp: null, email: null } : direct,
+    health: row.website && row.scanStatus === "completed" ? websiteHealth(categoryScores) : null,
     contactFound: reach.length > 0,
     reach,
     reachStatus,

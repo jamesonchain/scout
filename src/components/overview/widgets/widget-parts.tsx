@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 export function WidgetStat({ value, hint }: { value: ReactNode; hint?: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <div className="num text-2xl font-medium tracking-tight">{value}</div>
+      <div className="num text-3xl font-medium tracking-tight md:text-2xl">{value}</div>
       {hint ? <div className="text-xs text-muted-foreground">{hint}</div> : null}
     </div>
   );

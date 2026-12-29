@@ -36,6 +36,8 @@ const row = (overrides: Partial<LeadRow>): LeadRow => ({
   reach: ["phone", "whatsapp"],
   reachStatus: "reachable",
   opportunityScore: null,
+  health: null,
+  direct: { phone: null, call: null, whatsapp: null, email: null },
   scanStatus: null,
   searchId: "srch_1",
   searchLabel: "Plumbers in Austin, TX",

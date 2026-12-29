@@ -73,7 +73,8 @@ export function OpportunityCell({
               variant="ghost"
               size="icon-xs"
               aria-label={status === "failed" ? `Scan ${name} again` : `Scan ${name}`}
-              className={cn("text-muted-foreground hover:text-foreground", status !== "failed" && revealOnHover)}
+              // On phones the button is a full 44px tap target that doesn't make the line taller.
+              className={cn("text-muted-foreground hover:text-foreground max-md:-my-3", status !== "failed" && revealOnHover)}
             >
               {null}
             </ScanLeadButton>
