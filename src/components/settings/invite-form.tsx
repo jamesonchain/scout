@@ -8,6 +8,7 @@ import { SettingsSection } from "@/components/settings/settings-section";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useActionToast } from "@/hooks/use-action-toast";
+import { useFormValues } from "@/hooks/use-form-values";
 
 export function InviteForm({
   seatsUsed,
@@ -22,6 +23,7 @@ export function InviteForm({
   useActionToast(state);
   const formRef = useRef<HTMLFormElement>(null);
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
+  const form = useFormValues(state);
   const full = seatsUsed >= seatLimit;
   const disabled = !canInvite || full;
 
@@ -30,7 +32,7 @@ export function InviteForm({
   }, [state]);
 
   return (
-    <form noValidate action={action} ref={formRef}>
+    <form key={form.key} noValidate action={action} ref={formRef}>
       <SettingsSection
         title="Invite a teammate"
         description={
@@ -55,13 +57,14 @@ export function InviteForm({
               inputMode="email"
               autoComplete="off"
               placeholder="teammate@studio.com"
+              defaultValue={form.value("email", "")}
               disabled={disabled}
               aria-invalid={errors.email ? true : undefined}
               aria-describedby="invite-email-error"
             />
           </FormField>
           <FormField id="invite-role" label="Role" error={errors.role}>
-            <Select name="role" defaultValue="member" disabled={disabled}>
+            <Select name="role" defaultValue={form.value("role", "member")} disabled={disabled}>
               <SelectTrigger id="invite-role" className="w-full">
                 <SelectValue />
               </SelectTrigger>

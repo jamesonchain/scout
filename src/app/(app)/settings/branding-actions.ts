@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
+import { type ActionResult, fail, invalid, ok, keepValues } from "@/lib/action-result";
 import { brandingSettingsSchema, fieldErrors, whiteLabelSettingsSchema } from "@/lib/validation/settings";
 import {
   SettingsPermissionError,
@@ -17,13 +17,13 @@ export async function updateBrandingAction(_: ActionResult | null, formData: For
     ctaPhotoUrl: formData.get("ctaPhotoUrl") ?? "",
     bookingUrl: formData.get("bookingUrl") ?? "",
   });
-  if (!parsed.success) return invalid(fieldErrors(parsed.error));
+  if (!parsed.success) return keepValues(invalid(fieldErrors(parsed.error)), formData);
 
   const { user, workspace, role } = await requireWorkspace();
   try {
     await updateBranding({ workspaceId: workspace.id, actor: { id: user.id, role }, ...parsed.data });
   } catch (error) {
-    if (error instanceof SettingsPermissionError) return fail(error.message);
+    if (error instanceof SettingsPermissionError) return keepValues(fail(error.message), formData);
     throw error;
   }
   revalidatePath("/settings/branding");
@@ -36,7 +36,7 @@ export async function updateWhiteLabelAction(_: ActionResult | null, formData: F
     brandColor: formData.get("brandColor") ?? "",
     whiteLabel: formData.get("whiteLabel") === "on",
   });
-  if (!parsed.success) return invalid(fieldErrors(parsed.error));
+  if (!parsed.success) return keepValues(invalid(fieldErrors(parsed.error)), formData);
 
   const { user, workspace, role } = await requireWorkspace();
   try {
@@ -47,7 +47,7 @@ export async function updateWhiteLabelAction(_: ActionResult | null, formData: F
       ...parsed.data,
     });
   } catch (error) {
-    if (error instanceof SettingsPermissionError || error instanceof WhiteLabelPlanError) return fail(error.message);
+    if (error instanceof SettingsPermissionError || error instanceof WhiteLabelPlanError) return keepValues(fail(error.message), formData);
     throw error;
   }
   revalidatePath("/settings/branding");

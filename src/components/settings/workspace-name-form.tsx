@@ -7,14 +7,16 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Input } from "@/components/ui/input";
 import { useActionToast } from "@/hooks/use-action-toast";
+import { useFormValues } from "@/hooks/use-form-values";
 
 export function WorkspaceNameForm({ name, canEdit }: { name: string; canEdit: boolean }) {
   const [state, action] = useActionState(renameWorkspaceAction, null);
   useActionToast(state);
   const error = state && !state.ok ? state.fieldErrors?.name : undefined;
+  const form = useFormValues(state);
 
   return (
-    <form action={action}>
+    <form key={form.key} action={action}>
       <SettingsSection
         title="Workspace name"
         description="Shown in the sidebar and to teammates you invite."
@@ -33,7 +35,7 @@ export function WorkspaceNameForm({ name, canEdit }: { name: string; canEdit: bo
           <Input
             id="name"
             name="name"
-            defaultValue={name}
+            defaultValue={form.value("name", name)}
             maxLength={60}
             disabled={!canEdit}
             aria-invalid={error ? true : undefined}

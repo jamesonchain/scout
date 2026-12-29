@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
+import { type ActionResult, fail, invalid, ok, keepValues } from "@/lib/action-result";
 import { fieldErrors, inviteSchema } from "@/lib/validation/settings";
 import { rateLimitError } from "@/server/rate-limit";
 import { removeMember } from "@/server/workspaces/members";
@@ -12,12 +12,12 @@ const TEAM_PATH = "/settings/team";
 
 export async function inviteMemberAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const parsed = inviteSchema.safeParse({ email: formData.get("email"), role: formData.get("role") });
-  if (!parsed.success) return invalid(fieldErrors(parsed.error));
+  if (!parsed.success) return keepValues(invalid(fieldErrors(parsed.error)), formData);
 
   const { user, workspace, role } = await requireWorkspace();
   // Invites send email from Scout's domain, so they are capped per workspace.
   const slow = await rateLimitError("invite", workspace.id);
-  if (slow) return fail(slow);
+  if (slow) return keepValues(fail(slow), formData);
   try {
     await createInvite({
       workspaceId: workspace.id,
@@ -26,7 +26,7 @@ export async function inviteMemberAction(_: ActionResult | null, formData: FormD
       role: parsed.data.role,
     });
   } catch (error) {
-    if (error instanceof InviteError) return fail(error.message);
+    if (error instanceof InviteError) return keepValues(fail(error.message), formData);
     throw error;
   }
   revalidatePath(TEAM_PATH);

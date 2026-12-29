@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { routes } from "@/config/routes";
-import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
+import { type ActionResult, fail, invalid, ok, keepValues } from "@/lib/action-result";
 import { senderPricingSchema } from "@/lib/quotes/schema";
 import { fieldErrors, outreachSettingsSchema, senderProfileSchema } from "@/lib/validation/settings";
 import { parseDoNotContact } from "@/lib/outreach/do-not-contact";
@@ -16,13 +16,13 @@ export async function updateOutreachSettingsAction(_: ActionResult | null, formD
     priceRange: formData.get("priceRange") ?? "",
     senderAddress: formData.get("senderAddress") ?? "",
   });
-  if (!parsed.success) return invalid(fieldErrors(parsed.error));
+  if (!parsed.success) return keepValues(invalid(fieldErrors(parsed.error)), formData);
 
   const { user, workspace, role } = await requireWorkspace();
   try {
     await updateOutreachSettings({ workspaceId: workspace.id, actor: { id: user.id, role }, ...parsed.data });
   } catch (error) {
-    if (error instanceof SettingsPermissionError) return fail(error.message);
+    if (error instanceof SettingsPermissionError) return keepValues(fail(error.message), formData);
     throw error;
   }
   revalidatePath(routes.settingsOutreach);
@@ -48,7 +48,7 @@ export async function updateSenderProfileAction(_: ActionResult | null, formData
     minimumPrice: field("minimumPrice"),
   });
   if (!parsed.success || !pricing.success) {
-    return invalid({ ...(parsed.success ? {} : fieldErrors(parsed.error)), ...(pricing.success ? {} : fieldErrors(pricing.error)) });
+    return keepValues(invalid({ ...(parsed.success ? {} : fieldErrors(parsed.error)), ...(pricing.success ? {} : fieldErrors(pricing.error)) }), formData);
   }
 
   const { user, workspace } = await requireWorkspace();
@@ -61,7 +61,7 @@ export async function updateSenderProfileAction(_: ActionResult | null, formData
 /** Adds an email, domain or phone number to the do not contact list. Anyone in the workspace can. */
 export async function addDoNotContactAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
   const entry = parseDoNotContact(String(formData.get("value") ?? ""));
-  if (!entry) return invalid({ value: "Enter an email address, a website or email domain, or a phone number." });
+  if (!entry) return keepValues(invalid({ value: "Enter an email address, a website or email domain, or a phone number." }), formData);
   const reason = String(formData.get("reason") ?? "").trim().slice(0, 200) || null;
 
   const { user, workspace } = await requireWorkspace();

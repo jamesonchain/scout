@@ -8,6 +8,7 @@ import { SettingsSection } from "@/components/settings/settings-section";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionToast } from "@/hooks/use-action-toast";
+import { useFormValues } from "@/hooks/use-form-values";
 
 /** What you charge, for the pitch, and the business address every email ends with. */
 export function OutreachSettingsForm({
@@ -20,9 +21,10 @@ export function OutreachSettingsForm({
   const [state, action] = useActionState(updateOutreachSettingsAction, null);
   useActionToast(state);
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
+  const form = useFormValues(state);
 
   return (
-    <form noValidate action={action}>
+    <form key={form.key} noValidate action={action}>
       <SettingsSection
         title="Pitch details"
         description="Scout's email drafts mention your price range and end with your business details, as cold email rules ask."
@@ -41,7 +43,7 @@ export function OutreachSettingsForm({
           <Input
             id="priceRange"
             name="priceRange"
-            defaultValue={values.priceRange ?? ""}
+            defaultValue={form.value("priceRange", values.priceRange ?? "")}
             placeholder="$800 to $2,000"
             maxLength={60}
             disabled={!canEdit}
@@ -59,7 +61,7 @@ export function OutreachSettingsForm({
           <Textarea
             id="senderAddress"
             name="senderAddress"
-            defaultValue={values.senderAddress ?? ""}
+            defaultValue={form.value("senderAddress", values.senderAddress ?? "")}
             placeholder={"Pixel Studio\n12 Mill Lane, Leeds LS1 4AB"}
             maxLength={200}
             rows={3}

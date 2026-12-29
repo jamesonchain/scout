@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionToast } from "@/hooks/use-action-toast";
+import { useFormValues } from "@/hooks/use-form-values";
 import { centsToInput } from "@/lib/money";
 import type { SenderProfile } from "@/lib/outreach/sender";
 import { QUOTE_CURRENCIES, QUOTE_CURRENCY_CODES } from "@/lib/quotes/currency";
@@ -62,9 +63,10 @@ export function SenderProfileForm({
   const [state, action] = useActionState(updateSenderProfileAction, null);
   useActionToast(state);
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
+  const form = useFormValues(state);
 
   return (
-    <form noValidate action={action} id="sender-profile">
+    <form key={form.key} noValidate action={action} id="sender-profile">
       <SettingsSection
         title="Sender profile"
         description="Your templates introduce you and sign with these details, never with the workspace name. Only you see yours; each teammate has their own."
@@ -76,7 +78,7 @@ export function SenderProfileForm({
               id={`sender-${field.id}`}
               name={field.id}
               type={field.type ?? "text"}
-              defaultValue={saved?.[field.id] ?? defaults[field.id] ?? ""}
+              defaultValue={form.value(field.id, saved?.[field.id] ?? defaults[field.id] ?? "")}
               placeholder={field.placeholder}
               maxLength={field.max}
               aria-invalid={errors[field.id] ? true : undefined}
@@ -94,7 +96,7 @@ export function SenderProfileForm({
           <Textarea
             id="sender-signature"
             name="signature"
-            defaultValue={saved?.signature ?? ""}
+            defaultValue={form.value("signature", saved?.signature ?? "")}
             placeholder={"+1 503 555 0100"}
             maxLength={300}
             rows={3}
@@ -117,7 +119,7 @@ export function SenderProfileForm({
                 id="sender-hourlyRate"
                 name="hourlyRate"
                 inputMode="decimal"
-                defaultValue={pricing.hourlyRateCents !== null ? centsToInput(pricing.hourlyRateCents) : ""}
+                defaultValue={form.value("hourlyRate", pricing.hourlyRateCents !== null ? centsToInput(pricing.hourlyRateCents) : "")}
                 placeholder="50"
                 aria-invalid={errors.hourlyRate ? true : undefined}
                 aria-describedby="sender-hourlyRate-hint sender-hourlyRate-error"
@@ -130,7 +132,7 @@ export function SenderProfileForm({
               hint={pricing.currencySaved ? "Quotes and proposals use it." : "From your workspace's country. Quotes and proposals use it."}
               error={errors.currency}
             >
-              <Select name="currency" defaultValue={pricing.currency}>
+              <Select name="currency" defaultValue={form.value("currency", pricing.currency)}>
                 <SelectTrigger id="sender-currency" className="w-56" aria-describedby="sender-currency-hint sender-currency-error">
                   <SelectValue />
                 </SelectTrigger>
@@ -154,7 +156,7 @@ export function SenderProfileForm({
               id="sender-minimumPrice"
               name="minimumPrice"
               inputMode="decimal"
-              defaultValue={pricing.minimumPriceCents !== null ? centsToInput(pricing.minimumPriceCents) : ""}
+              defaultValue={form.value("minimumPrice", pricing.minimumPriceCents !== null ? centsToInput(pricing.minimumPriceCents) : "")}
               placeholder="500"
               aria-invalid={errors.minimumPrice ? true : undefined}
               aria-describedby="sender-minimumPrice-hint sender-minimumPrice-error"

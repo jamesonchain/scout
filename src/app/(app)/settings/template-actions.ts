@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { routes } from "@/config/routes";
 import { TEMPLATE_IDS, type TemplateId } from "@/config/templates";
-import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
+import { type ActionResult, fail, invalid, ok, keepValues } from "@/lib/action-result";
 import { fieldErrors } from "@/lib/validation/settings";
 import { templateEditSchema } from "@/lib/validation/templates";
 import { resetWorkspaceTemplate, saveWorkspaceTemplate } from "@/server/outreach/templates";
@@ -22,7 +22,7 @@ export async function saveTemplateAction(_: ActionResult | null, formData: FormD
     subject: typeof subject === "string" ? subject : null,
     body: String(formData.get("body") ?? ""),
   });
-  if (!parsed.success) return invalid(fieldErrors(parsed.error));
+  if (!parsed.success) return keepValues(invalid(fieldErrors(parsed.error)), formData);
 
   const { user, workspace } = await requireWorkspace();
   await saveWorkspaceTemplate({ workspaceId: workspace.id, userId: user.id, edit: parsed.data });

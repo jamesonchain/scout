@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/forms/submit-button";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Input } from "@/components/ui/input";
 import { useActionToast } from "@/hooks/use-action-toast";
+import { useFormValues } from "@/hooks/use-form-values";
 
 export function BrandingForm({
   values,
@@ -18,9 +19,10 @@ export function BrandingForm({
   const [state, action] = useActionState(updateBrandingAction, null);
   useActionToast(state);
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
+  const form = useFormValues(state);
 
   return (
-    <form noValidate action={action}>
+    <form key={form.key} noValidate action={action}>
       <SettingsSection
         title="Report call to action"
         description="Every audit report ends with this card, so prospects know who to contact and how to book a call."
@@ -39,7 +41,7 @@ export function BrandingForm({
           <Input
             id="ctaName"
             name="ctaName"
-            defaultValue={values.ctaName ?? ""}
+            defaultValue={form.value("ctaName", values.ctaName ?? "")}
             placeholder="Jane Doe, Pixel Studio"
             maxLength={80}
             disabled={!canEdit}
@@ -59,7 +61,7 @@ export function BrandingForm({
             name="ctaPhotoUrl"
             type="url"
             inputMode="url"
-            defaultValue={values.ctaPhotoUrl ?? ""}
+            defaultValue={form.value("ctaPhotoUrl", values.ctaPhotoUrl ?? "")}
             placeholder="https://"
             disabled={!canEdit}
             aria-invalid={errors.ctaPhotoUrl ? true : undefined}
@@ -78,7 +80,7 @@ export function BrandingForm({
             name="bookingUrl"
             type="url"
             inputMode="url"
-            defaultValue={values.bookingUrl ?? ""}
+            defaultValue={form.value("bookingUrl", values.bookingUrl ?? "")}
             placeholder="https://cal.com/you"
             disabled={!canEdit}
             aria-invalid={errors.bookingUrl ? true : undefined}
