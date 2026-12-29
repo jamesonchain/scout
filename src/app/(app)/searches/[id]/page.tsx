@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { PageTrail } from "@/components/navigation/page-trail";
 import { LoadMoreButton } from "@/components/searches/load-more-button";
 import { RerunSearchButton } from "@/components/searches/rerun-search-button";
+import { SearchDoneMoment } from "@/components/searches/search-done-moment";
 import { SearchProgress } from "@/components/searches/search-progress";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
@@ -20,7 +21,7 @@ import { creditCostLabel, scanCreditCost } from "@/lib/credits/scan-cost";
 import { WHOLE_AREA_KM } from "@/config/search";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { isStalled, isTerminal } from "@/lib/search-progress";
-import { getSearch, listSearchResults } from "@/server/searches/queries";
+import { getSearch, isFirstCompletedSearch, listSearchResults } from "@/server/searches/queries";
 import { rescueQueuedScan } from "@/server/scan/rescue";
 import { rescueQueuedSearch } from "@/server/searches/rescue";
 import { requireWorkspace } from "@/server/workspaces/current";
@@ -43,7 +44,10 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
 
   const finished = isTerminal(search.status);
   const stalled = isStalled(search);
-  const allResults = search.status === "completed" ? await listSearchResults(workspace.id, search.id) : [];
+  const [allResults, isFirst] =
+    search.status === "completed"
+      ? await Promise.all([listSearchResults(workspace.id, search.id), isFirstCompletedSearch(workspace.id, search.id)])
+      : [[], false];
   // Listings under another trade are kept but hidden until asked for.
   const inNiche = showOffNiche ? allResults : allResults.filter((r) => !r.offNiche);
   const independent = showChains ? inNiche : inNiche.filter((r) => !r.chain);
@@ -112,6 +116,8 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
           }}
         />
       ) : null}
+
+      {search.status === "completed" ? <SearchDoneMoment searchId={search.id} workspaceId={workspace.id} isFirst={isFirst} /> : null}
 
       {stalled ? (
         <EmptyState

@@ -9,7 +9,7 @@ import { radiusLabel } from "@/config/search";
 /** Bordered list of searches linking to each search. */
 export function SearchList({ searches }: { searches: Search[] }) {
   return (
-    <ul className="divide-y rounded-lg border">
+    <ul className="stagger-in divide-y rounded-lg border">
       {searches.map((search) => (
         <li key={search.id}>
           <Link

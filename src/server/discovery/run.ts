@@ -8,6 +8,7 @@ import { isOfflineE2e } from "@/lib/offline-e2e";
 import { fixtureDiscoveryServices } from "@/server/e2e/fixture-services";
 import { checkSearchContacts } from "@/server/enrichment/search-checks";
 import { getPlace, placeLocation } from "@/server/places/search";
+import { withFoundCount } from "@/lib/search-progress";
 import { failSearch, markSearchRunning, updateSearchProgress } from "@/server/searches/progress";
 import { DiscoveryError, MAX_RESULTS, type StepRunner, discoverBusinesses } from "./pipeline";
 import { liveDiscoveryServices, recordDiscoveryCost } from "./services";
@@ -85,7 +86,7 @@ export async function runSearch(
     }
 
     await step("save-results", async () => {
-      await updateSearchProgress(searchId, 90, `Saving ${result.businesses.length} businesses`);
+      await updateSearchProgress(searchId, 95, withFoundCount("Saving and scoring leads", result.businesses.length));
       return saveDiscoveryResults({
         searchId,
         workspaceId: search.workspaceId,
