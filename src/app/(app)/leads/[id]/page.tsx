@@ -293,8 +293,10 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         leadId={lead.lead.id}
         templates={leadTemplates.templates}
         values={leadTemplates.values}
+        tone={leadTemplates.tone}
         recommended={leadTemplates.recommended}
         sendable={!locked && !blocked}
+        countryCode={business.countryCode}
       >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">

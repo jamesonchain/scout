@@ -64,11 +64,30 @@ test("fills the recommended template with the lead's details and its report link
   await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Slow or broken on mobile · Recommended/);
   const body = panel.getByRole("textbox", { name: "Message" });
   await expect(body).toHaveValue(/^Hi Crust & Crumb Bakery team,/);
-  await expect(body).toHaveValue(/searching for bakeries in Portland, and noticed that phones show a shrunken desktop page\./);
+  // Where Scout found it, not "searching for bakeries in Portland".
+  await expect(body).toHaveValue(/I found Crust & Crumb Bakery[\w ]* and opened your website on my phone\. I noticed that phones show a shrunken desktop page\./);
+  await expect(body).not.toHaveValue(/searching for|looking for/);
   // The report is created on the first visit, then linked.
   await expect(body).toHaveValue(/http:\/\/localhost:\d+\/r\/[\w-]+/);
   await expect(panel.getByRole("textbox", { name: "Subject" })).toHaveValue("Crust & Crumb Bakery on a phone");
   await expect(panel.getByText(SEND_IT_YOURSELF)).toBeVisible();
+});
+
+test("switches a template between the Friendly and Formal tones", async ({ page }) => {
+  await page.goto(`/leads/${scannedLeadId}`);
+  const panel = outreach(page);
+  const body = panel.getByRole("textbox", { name: "Message" });
+  // A bakery opens Friendly.
+  await expect(panel.getByRole("button", { name: "Friendly" })).toHaveAttribute("aria-pressed", "true");
+  await expect(body).toHaveValue(/^Hi Crust & Crumb Bakery team,[\s\S]*\nThanks,\n/);
+  await panel.getByRole("button", { name: "Formal" }).click();
+  await expect(body).toHaveValue(/^Dear Crust & Crumb Bakery team,[\s\S]*\nKind regards,\n/);
+  await body.fill("Dear Crust & Crumb Bakery team,\n\nMy own formal words.");
+  await panel.getByRole("button", { name: "Friendly" }).click();
+  await expect(body).toHaveValue(/^Hi Crust & Crumb Bakery team,/);
+  // Edits are kept per tone.
+  await panel.getByRole("button", { name: "Formal" }).click();
+  await expect(body).toHaveValue("Dear Crust & Crumb Bakery team,\n\nMy own formal words.");
 });
 
 test("opens the edited email in the person's own email app and logs it", async ({ page }) => {
@@ -97,19 +116,64 @@ test("copies a text message and opens WhatsApp with it prefilled", async ({ page
   const panel = outreach(page);
   await panel.getByRole("button", { name: "WhatsApp or SMS" }).click();
   const text = panel.getByRole("textbox", { name: "Message" });
-  await expect(text).toHaveValue(/^Hi Crust & Crumb Bakery, I'm Erin Tester/);
-  await expect(text).toHaveValue(/Reply STOP to opt out\.$/);
+  // A greeting by the sender's clock, who they are, and where Scout found the business.
+  await expect(text).toHaveValue(/^(Hello|Good (morning|afternoon|evening))! I'm Erin, an? [\w ]+\. I found Crust & Crumb Bakery/);
+  await expect(text).toHaveValue(/If not, no worries, I won't message again\.$/);
+  await expect(text).not.toHaveValue(/Reply STOP|workspace/);
+  expect((await text.inputValue()).length).toBeLessThanOrEqual(300);
+  // No sender profile saved yet: a clear prompt before copying, quoting the fallback intro.
+  await expect(panel.getByText("Complete your sender profile before you copy this.")).toBeVisible();
+  await expect(panel.getByText(/Right now it introduces you as “I'm Erin, an? [\w ]+”/)).toBeVisible();
   await expect(panel.getByText(SEND_IT_YOURSELF)).toBeVisible();
 
   const whatsapp = panel.getByRole("link", { name: /Open in WhatsApp/ });
-  expect(await whatsapp.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/442079460018\?text=Hi%20Crust/);
+  expect(await whatsapp.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/442079460018\?text=(Hello|Good%20)/);
 
   await panel.getByRole("button", { name: "Copy SMS text" }).click();
   await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Hi Crust & Crumb Bakery/);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^(Hello|Good (morning|afternoon|evening))! I'm Erin/);
   await expect(page.getByText("Logged in the outreach log")).toBeVisible();
   await page.reload();
   await expect(panel.getByText("“Short opener” template, copied as a text message")).toBeVisible();
+});
+
+test("a plain SMS to a UK business ends with a STOP line, WhatsApp keeps the polite one", async ({ page }) => {
+  const setCountry = async (code: string | null) => {
+    const { pool } = createTestAuth();
+    try {
+      await pool.query(`update businesses set country_code = $2 where id = (select business_id from leads where id = $1)`, [scannedLeadId, code]);
+    } finally {
+      await pool.end();
+    }
+  };
+  // Seeded as a UK business (a +44 number).
+  try {
+    await page.goto(`/leads/${scannedLeadId}`);
+    const panel = outreach(page);
+    await panel.getByRole("button", { name: "WhatsApp or SMS" }).click();
+    await expect(panel.getByText(/Copied as an SMS, the last line becomes “Reply STOP to opt out\.”/)).toBeVisible();
+    const whatsapp = decodeURIComponent((await panel.getByRole("link", { name: /Open in WhatsApp/ }).getAttribute("href"))!);
+    expect(whatsapp).toContain("If not, no worries, I won't message again.");
+    expect(whatsapp).not.toContain("Reply STOP");
+    await panel.getByRole("button", { name: "Copy SMS text" }).click();
+    const sms = await page.evaluate(() => navigator.clipboard.readText());
+    expect(sms).toContain("Reply STOP to opt out.");
+    expect(sms).not.toContain("no worries");
+    expect(sms.length).toBeLessThanOrEqual(300);
+
+    // Nigeria asks for no STOP line, so the text keeps the human one.
+    await setCountry("NG");
+    await page.reload();
+    await panel.getByRole("button", { name: "WhatsApp or SMS" }).click();
+    await expect(panel.getByText(/Copied as an SMS/)).toHaveCount(0);
+    await panel.getByRole("button", { name: "Copy SMS text" }).click();
+    await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
+    const nigeria = await page.evaluate(() => navigator.clipboard.readText());
+    expect(nigeria).toContain("If not, no worries, I won't message again.");
+    expect(nigeria).not.toContain("Reply STOP");
+  } finally {
+    await setCountry("GB");
+  }
 });
 
 test("each contact found sends the chosen template", async ({ page }) => {
@@ -118,7 +182,7 @@ test("each contact found sends the chosen template", async ({ page }) => {
   const email = contacts.getByRole("link", { name: /Open in email app/ });
   await expect(email).toHaveAttribute("href", /^mailto:hello@crustandcrumb\.example\?subject=/);
   await expect(contacts.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+442079460018");
-  await expect(contacts.getByRole("link", { name: /Open in WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/442079460018\?text=Hi%20/);
+  await expect(contacts.getByRole("link", { name: /Open in WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/442079460018\?text=(Hello|Good%20)/);
   await contacts.getByRole("button", { name: "Copy email" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(EMAIL);
 });
@@ -133,7 +197,7 @@ test("a lead with no website is unlocked with one credit before templates", asyn
     await panel.getByRole("button", { name: "Unlock for 1 credit" }).click();
     // A phone and no email: messages first, offering a mock up instead of a report.
     await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Short opener · Recommended/);
-    await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/free mock up of a website/);
+    await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/couldn't see a website\. I could make you a free mock up of one/);
     // No email: no Email tab, and a note naming the channel Scout found instead.
     await expect(panel.getByText("No email found for this business. Message them on WhatsApp instead.")).toBeVisible();
     await expect(panel.getByRole("button", { name: "Email", exact: true })).toHaveCount(0);
@@ -212,7 +276,7 @@ test("a lead with an address gets directions and a walk in script", async ({ pag
   const href = new URL((await directions.getAttribute("href"))!);
   expect(href.searchParams.get("destination")).toBe("Hearth Loaf Co, 41 Alder St, Portland, OR 97204");
   await panel.getByRole("button", { name: "Copy script" }).click();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Opening\nHi, is the owner or manager in\?/);
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^Opening\n(Hello|Good (morning|afternoon|evening))! Is the owner or manager in\? I'm Erin/);
 });
 
 test("a template edited in settings is used on leads, and can be reset", async ({ page }) => {
@@ -236,13 +300,15 @@ test("a template edited in settings is used on leads, and can be reset", async (
   await form.getByRole("button", { name: "Reset to default" }).click();
   await expect(page.getByText("Template reset to Scout's default.")).toBeVisible();
   await expect(form.getByText("Scout default", { exact: true })).toBeVisible();
-  await expect(form.getByRole("textbox", { name: "Message" })).toHaveValue(/I have not heard back, so I will not keep writing/);
+  await expect(form.getByRole("textbox", { name: "Message" })).toHaveValue(/I haven't heard back, so I won't keep writing/);
 });
 
 test("templates sign with the sender profile", async ({ page }) => {
   await page.goto("/settings/outreach");
   const profile = page.locator("form#sender-profile");
+  await profile.getByLabel("Your role").fill("brand designer");
   await profile.getByLabel("Business or studio name").fill("Northlight Studio");
+  await profile.getByLabel("Your city").fill("Portland");
   await profile.getByLabel("Portfolio link").fill("https://northlight.example");
   await profile.getByLabel("What you do").fill("build simple, fast websites for local businesses");
   await profile.getByRole("button", { name: "Save profile" }).click();
@@ -250,8 +316,13 @@ test("templates sign with the sender profile", async ({ page }) => {
 
   await page.goto(`/leads/${scannedLeadId}`);
   const panel = outreach(page);
-  await expect(panel.getByText("Templates sign with your sender profile.")).toHaveCount(0);
+  await expect(panel.getByText("Complete your sender profile before you copy this.")).toHaveCount(0);
   await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/Erin Tester\nNorthlight Studio · https:\/\/northlight\.example/);
+  await panel.getByRole("button", { name: "WhatsApp or SMS" }).click();
+  await panel.getByRole("combobox", { name: "Template" }).click();
+  await page.getByRole("option", { name: /Short opener/ }).click();
+  // The lead is in Portland too.
+  await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/! I'm Erin, a brand designer here in Portland\. I found Crust & Crumb Bakery/);
 });
 
 test("a chain branch is hidden from leads until asked for, and unlocks without a credit", async ({ page }) => {

@@ -5,7 +5,8 @@ import { workspaces } from "./workspaces";
 
 /**
  * How a teammate signs their outreach in one workspace: their name, their
- * studio, what they do, a portfolio link, a starting price and a signature.
+ * role, studio and city, what they do, a portfolio link, a starting price
+ * and a signature.
  * Templates fill these in. One per person per workspace, since each person
  * sends from their own email.
  */
@@ -20,8 +21,12 @@ export const senderProfiles = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     name: text(),
+    /** What they are, after "a": e.g. "web designer". Messages introduce them with it. */
+    role: text(),
     /** The business or studio they send as, e.g. "Northlight Studio". */
     studioName: text(),
+    /** Where they work from, e.g. "Lagos": "a web designer here in Lagos". */
+    city: text(),
     /** What they do, finishing "I …", e.g. "build simple, fast websites for local businesses". */
     service: text(),
     portfolioUrl: text(),

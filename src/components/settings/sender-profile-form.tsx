@@ -13,8 +13,16 @@ import type { SenderProfile } from "@/lib/outreach/sender";
 type Field = { id: keyof SenderProfile; label: string; hint: string; placeholder: string; max: number; type?: "url" };
 
 const FIELDS: Field[] = [
-  { id: "name", label: "Your name", hint: "Signs every email and message.", placeholder: "Erin Tester", max: 80 },
-  { id: "studioName", label: "Business or studio name", hint: "Shown under your name.", placeholder: "Northlight Studio", max: 80 },
+  { id: "name", label: "Your name", hint: "Signs every email and message. Friendly messages use your first name.", placeholder: "Erin Tester", max: 80 },
+  {
+    id: "role",
+    label: "Your role",
+    hint: "Messages introduce you with it: “I'm Erin, a web designer”. Leave it blank to introduce yourself with your studio instead.",
+    placeholder: "web designer",
+    max: 60,
+  },
+  { id: "studioName", label: "Business or studio name", hint: "Shown under your name, and in messages when you leave the role blank.", placeholder: "Northlight Studio", max: 80 },
+  { id: "city", label: "Your city", hint: "Messages add it: “a web designer here in Portland”.", placeholder: "Portland", max: 80 },
   {
     id: "service",
     label: "What you do",
@@ -46,7 +54,7 @@ export function SenderProfileForm({ saved, defaults }: { saved: SenderProfile | 
     <form noValidate action={action} id="sender-profile">
       <SettingsSection
         title="Sender profile"
-        description="Your templates sign with these details and quote what you do. Only you see yours; each teammate has their own."
+        description="Your templates introduce you and sign with these details, never with the workspace name. Only you see yours; each teammate has their own."
         footer={<SubmitButton size="sm">Save profile</SubmitButton>}
       >
         {FIELDS.map((field) => (

@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { issueClause, nicheForTemplate, templateValues, type TemplateInput } from "./variables";
+import {
+  compactTemplateValues,
+  foundOn,
+  greetingFor,
+  issueClause,
+  nicheForTemplate,
+  senderIntro,
+  templateValues,
+  withArticle,
+  type TemplateInput,
+} from "./variables";
 
 const sender = {
   name: "Ada Lovelace",
+  role: "web designer",
   studioName: "Pixel Co",
+  city: "Austin",
   service: "build simple, fast websites for local businesses",
   portfolioUrl: "https://pixel.co",
   startingPrice: "$800",
@@ -104,5 +116,77 @@ describe("templateValues", () => {
     expect(values.report_link).toBeNull();
     expect(values.offer_line).not.toContain("http");
     expect(values.message_offer).not.toContain("http");
+  });
+});
+
+describe("senderIntro", () => {
+  const profile = { name: "Ada Lovelace", role: "web designer", studioName: "Pixel Co", city: "Austin" };
+
+  it("says who the sender is the way a person would, in each tone", () => {
+    expect(senderIntro(profile, "friendly", "Austin")).toBe("I'm Ada, a web designer here in Austin");
+    expect(senderIntro(profile, "formal", "Austin")).toBe("My name is Ada Lovelace, a web designer here in Austin");
+    expect(senderIntro(profile, "friendly", "Dallas")).toBe("I'm Ada, a web designer in Austin");
+  });
+
+  it("uses the studio when there is no role", () => {
+    expect(senderIntro({ ...profile, role: null }, "friendly", null)).toBe("I'm Ada from Pixel Co in Austin");
+  });
+
+  it("falls back to “I'm [first name], a [role]” from the account name", () => {
+    expect(senderIntro({ name: "James Peters", role: "web designer", studioName: null, city: null }, "friendly", "Lagos")).toBe(
+      "I'm James, a web designer",
+    );
+  });
+
+  it("never mentions the workspace, and says nothing without a name", () => {
+    const values = templateValues({ ...base, sender: { ...sender, studioName: null } });
+    expect(JSON.stringify(values)).not.toMatch(/workspace/i);
+    expect(senderIntro({ ...profile, name: null }, "friendly", null)).toBeNull();
+  });
+
+  it("drops the city and surname to fit a message", () => {
+    expect(senderIntro(profile, "formal", "Austin", { compact: true })).toBe("My name is Ada, a web designer");
+  });
+
+  it("says a role with the right article", () => {
+    expect(withArticle("SEO specialist")).toBe("an SEO specialist");
+    expect(withArticle("a web developer")).toBe("a web developer");
+    expect(withArticle("illustrator")).toBe("an illustrator");
+  });
+});
+
+describe("greetingFor", () => {
+  it("matches the sender's local time", () => {
+    expect(greetingFor(5)).toBe("Good morning");
+    expect(greetingFor(11)).toBe("Good morning");
+    expect(greetingFor(12)).toBe("Good afternoon");
+    expect(greetingFor(17)).toBe("Good afternoon");
+    expect(greetingFor(18)).toBe("Good evening");
+    expect(greetingFor(23)).toBe("Good evening");
+  });
+
+  it("says hello before the clock is known and in the small hours", () => {
+    expect(greetingFor(null)).toBe("Hello");
+    expect(greetingFor(2)).toBe("Hello");
+    expect(templateValues(base).greeting).toBe("Hello");
+  });
+});
+
+describe("where the business was found", () => {
+  it("names the source instead of the search", () => {
+    expect(foundOn("context_dev")).toBe("on Google Maps");
+    expect(foundOn("google_places")).toBe("on Google Maps");
+    expect(foundOn("osm")).toBe("online");
+    expect(foundOn("manual")).toBeNull();
+    const values = templateValues({ ...base, lead: { ...base.lead, source: "google_places" } });
+    expect(values.message_pitch).toMatch(/^I found Bright Smile Dental on Google Maps and/);
+    expect(values.message_pitch).not.toContain("looking for");
+  });
+
+  it("drops the source last, when a message still runs long", () => {
+    const input = { ...base, lead: { ...base.lead, source: "google_places" } };
+    const [first, second] = compactTemplateValues(input, "friendly");
+    expect(first!.intro).toBe("I'm Ada, a web designer");
+    expect(second!.message_pitch).toMatch(/^I found Bright Smile Dental and/);
   });
 });

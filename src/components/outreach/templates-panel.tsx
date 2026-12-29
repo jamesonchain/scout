@@ -14,10 +14,19 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { routes } from "@/config/routes";
-import { TEMPLATE_CHANNELS, type TemplateChannel, type TemplateId } from "@/config/templates";
+import {
+  MESSAGE_LIMIT,
+  SHORT_CHANNELS,
+  TEMPLATE_CHANNELS,
+  TEMPLATE_TONE_LABELS,
+  TEMPLATE_TONES,
+  type TemplateChannel,
+  type TemplateId,
+} from "@/config/templates";
 import { availableChannels, bestChannel, noEmailNote } from "@/lib/outreach/channels";
 import { directionsUrl, socialMessageUrl, telUrl, whatsappUrl } from "@/lib/outreach/links";
 import { buildMailto } from "@/lib/outreach/mailto";
+import { SMS_STOP_LINE, smsNeedsStop, smsText } from "@/lib/outreach/sms-opt-out";
 import { cn } from "@/lib/utils";
 
 /** A phone number the lead can be reached on; international is null when Scout couldn't add a country code. */
@@ -34,8 +43,6 @@ const SOCIAL_BUTTONS = {
 /** Channels read aloud, not sent. */
 const SCRIPT_CHANNELS: TemplateChannel[] = ["call", "visit"];
 
-/** Channels with a character limit: chat apps cut or bury longer openers. */
-const SHORT_CHANNELS: TemplateChannel[] = ["message", "social"];
 
 /** What a blank detail means, in words, for the "left out" note. */
 const MISSING_WORDS: Record<string, string> = {
@@ -48,13 +55,14 @@ const MISSING_WORDS: Record<string, string> = {
   niche: "the niche",
   business: "the business name",
   sender_name: "your name",
+  sender_first_name: "your name",
+  intro: "your name",
+  message_pitch: "the offer",
   service: "what you do",
   offer_line: "the offer",
   message_offer: "the offer",
   call_offer: "the offer",
 };
-
-const MESSAGE_LIMIT = 300;
 
 function useCopied() {
   const [copied, setCopied] = useState<string | null>(null);
@@ -148,22 +156,13 @@ export function TemplatesPanel({
   const phone = phones[phoneIndex] ?? null;
   const missing = [...new Set(draft.missing.map((token) => MISSING_WORDS[token] ?? token))];
   const fullEmail = draft.subject ? `Subject: ${draft.subject}\n\n${draft.body}` : draft.body;
+  // A plain SMS to the US, Canada, the UK, Australia or New Zealand ends with "Reply STOP"; WhatsApp never does.
+  const sms = smsText(draft.body, drafts.countryCode);
+  const stopLine = channel === "message" && smsNeedsStop(drafts.countryCode);
+  const counted = channel === "message" ? Math.max(draft.body.length, sms.length) : draft.body.length;
 
   return (
     <div className="page-in flex flex-col gap-4 rounded-lg border p-4">
-      {senderIncomplete ? (
-        <p className="flex items-start gap-2 rounded-md bg-muted/60 px-3 py-2 text-sm">
-          <UserRound className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span>
-            Templates sign with your sender profile.{" "}
-            <Link href={`${routes.settingsOutreach}#sender-profile`} className="font-medium underline underline-offset-2">
-              Add your name, studio and what you do
-            </Link>{" "}
-            so they sound like you.
-          </span>
-        </p>
-      ) : null}
-
       {note ? (
         <p className="flex items-start gap-2 text-sm text-muted-foreground">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -205,7 +204,30 @@ export function TemplatesPanel({
           </Select>
         </div>
       </div>
-      <p className="text-xs text-muted-foreground">{draft.template.description}</p>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="text-xs text-muted-foreground">{draft.template.description}</p>
+        {draft.hasTones ? (
+          <div role="group" aria-label="Tone" className="inline-flex w-fit rounded-md border p-0.5">
+            {TEMPLATE_TONES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={t === drafts.tone}
+                title={TEMPLATE_TONE_LABELS[t].description}
+                onClick={() => drafts.setTone(t)}
+                className={cn(
+                  "min-h-8 rounded-[5px] px-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  t === drafts.tone ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {TEMPLATE_TONE_LABELS[t].label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">Your saved version, used in both tones.</p>
+        )}
+      </div>
 
       {channel === "email" ? (
         <div className="flex flex-col gap-1.5">
@@ -278,12 +300,32 @@ export function TemplatesPanel({
                 : "Filled with this lead's details. Edit anything before you send."}
           </span>
           {SHORT_CHANNELS.includes(channel) ? (
-            <span className={cn("num", draft.body.length > MESSAGE_LIMIT && "text-warning")}>
-              {draft.body.length}/{MESSAGE_LIMIT}
+            <span className={cn("num", counted > MESSAGE_LIMIT && "text-warning")}>
+              {counted}/{MESSAGE_LIMIT}
             </span>
           ) : null}
         </p>
+        {stopLine ? (
+          <p className="text-xs text-muted-foreground">
+            WhatsApp sends it as written. Copied as an SMS, the last line becomes “{SMS_STOP_LINE}”, which text message rules in this
+            business&apos;s country ask for.
+          </p>
+        ) : null}
       </div>
+
+      {senderIncomplete ? (
+        <div role="note" className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning-subtle px-3 py-2.5 text-sm text-foreground">
+          <UserRound className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+          <p>
+            <span className="font-medium">Complete your sender profile before you copy this.</span>{" "}
+            {drafts.intro ? <>Right now it introduces you as “{drafts.intro}”. </> : null}
+            <Link href={`${routes.settingsOutreach}#sender-profile`} className="font-medium underline underline-offset-2">
+              Add your role, studio and city
+            </Link>{" "}
+            so it sounds like you.
+          </p>
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap gap-2">
         {channel === "email" ? (
@@ -326,7 +368,7 @@ export function TemplatesPanel({
             <Button
               variant="outline"
               onClick={async () => {
-                if (await copy("sms", draft.body)) drafts.logUse(selectedId, "sms_copy");
+                if (await copy("sms", sms)) drafts.logUse(selectedId, "sms_copy");
               }}
             >
               {copied === "sms" ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}

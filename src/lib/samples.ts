@@ -73,7 +73,9 @@ export type DemoLead = {
 /** Who signs the demo email: a visible placeholder, never a made up person. */
 const DEMO_SENDER = {
   name: "Your name",
+  role: null,
   studioName: "Your studio",
+  city: null,
   service: null,
   portfolioUrl: null,
   startingPrice: null,

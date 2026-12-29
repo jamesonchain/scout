@@ -60,3 +60,18 @@ export function fillTemplate(template: string, values: TemplateValues): FilledTe
 
   return { text: kept.join("\n\n").trim(), missing: [...missing] };
 }
+
+/**
+ * Fills a template, then, while the text runs over the limit, tries the
+ * shorter values in order (each on top of the full ones). Returns the first
+ * that fits, or the shortest Scout can make.
+ */
+export function fillToFit(template: string, values: TemplateValues, shorter: TemplateValues[], limit: number): FilledText {
+  let filled = fillTemplate(template, values);
+  for (const fallback of shorter) {
+    if (filled.text.length <= limit) break;
+    const next = fillTemplate(template, { ...values, ...fallback });
+    if (next.text.length < filled.text.length) filled = next;
+  }
+  return filled;
+}

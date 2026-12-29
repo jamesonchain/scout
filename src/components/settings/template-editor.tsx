@@ -109,6 +109,11 @@ function TemplateForm({ template }: { template: WorkspaceTemplate }) {
             <Badge variant={template.customized ? "default" : "secondary"}>{template.customized ? "Edited" : "Scout default"}</Badge>
           </div>
           <p className="text-sm text-muted-foreground">{template.description}</p>
+          <p className="text-sm text-muted-foreground">
+            {template.customized
+              ? "Your version is used in both tones, so the Formal and Friendly switch on lead pages is hidden for it."
+              : "Scout's default comes in a Formal and a Friendly tone; this is the Friendly one. Saving your own version replaces both."}
+          </p>
         </div>
 
         {isEmail ? (

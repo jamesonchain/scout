@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fillTemplate } from "./fill";
+import { fillTemplate, fillToFit } from "./fill";
 
 describe("fillTemplate", () => {
   it("fills every known token", () => {
@@ -43,5 +43,22 @@ describe("fillTemplate", () => {
 
   it("keeps blank lines the writer typed inside a paragraph out of the result", () => {
     expect(fillTemplate("A\n\n\n\nB", {}).text).toBe("A\n\nB");
+  });
+});
+
+describe("fillToFit", () => {
+  const template = "{greeting}! {intro}. {message_pitch}";
+  const values = { greeting: "Hi", intro: "I'm Ada, a web designer here in Lagos", message_pitch: "I found Bella Salon on Google Maps." };
+
+  it("keeps the full values when they fit", () => {
+    expect(fillToFit(template, values, [{ intro: "I'm Ada" }], 300).text).toBe(
+      "Hi! I'm Ada, a web designer here in Lagos. I found Bella Salon on Google Maps.",
+    );
+  });
+
+  it("falls back to shorter values, in order, until the text fits", () => {
+    const shorter = [{ intro: "I'm Ada, a web designer" }, { intro: "I'm Ada, a web designer", message_pitch: "I found Bella Salon." }];
+    expect(fillToFit(template, values, shorter, 60).text).toBe("Hi! I'm Ada, a web designer. I found Bella Salon.");
+    expect(fillToFit(template, values, shorter, 70).text).toBe("Hi! I'm Ada, a web designer. I found Bella Salon on Google Maps.");
   });
 });

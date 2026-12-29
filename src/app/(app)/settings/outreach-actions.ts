@@ -33,7 +33,9 @@ export async function updateSenderProfileAction(_: ActionResult | null, formData
   const field = (name: string) => String(formData.get(name) ?? "");
   const parsed = senderProfileSchema.safeParse({
     name: field("name"),
+    role: field("role"),
     studioName: field("studioName"),
+    city: field("city"),
     service: field("service"),
     portfolioUrl: field("portfolioUrl"),
     startingPrice: field("startingPrice"),

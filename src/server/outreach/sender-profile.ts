@@ -10,7 +10,7 @@ import { writeAudit } from "@/server/audit/log";
 export async function getSavedSenderProfile(workspaceId: string, userId: string): Promise<SenderProfile | null> {
   const row = await db.query.senderProfiles.findFirst({
     where: and(eq(senderProfiles.workspaceId, workspaceId), eq(senderProfiles.userId, userId)),
-    columns: { name: true, studioName: true, service: true, portfolioUrl: true, startingPrice: true, signature: true },
+    columns: { name: true, role: true, studioName: true, city: true, service: true, portfolioUrl: true, startingPrice: true, signature: true },
   });
   return row ?? null;
 }
@@ -23,13 +23,13 @@ export async function getSenderProfile(
   const [saved, [known]] = await Promise.all([
     getSavedSenderProfile(workspaceId, userId),
     db
-      .select({ userName: users.name, workspaceName: workspaces.name, serviceType: workspaces.serviceType, priceRange: workspaces.priceRange })
+      .select({ userName: users.name, serviceType: workspaces.serviceType, priceRange: workspaces.priceRange })
       .from(workspaces)
       .innerJoin(users, eq(users.id, userId))
       .where(eq(workspaces.id, workspaceId))
       .limit(1),
   ]);
-  const fallback = { userName: null, workspaceName: "", serviceType: null, priceRange: null };
+  const fallback = { userName: null, serviceType: null, priceRange: null };
   return { profile: senderWithDefaults(saved, known ?? fallback), complete: isSenderProfileComplete(saved) };
 }
 

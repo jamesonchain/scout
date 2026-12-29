@@ -7,6 +7,7 @@ import { useTemplateDrafts } from "@/components/outreach/template-drafts";
 import { Button } from "@/components/ui/button";
 import { telUrl, whatsappUrl } from "@/lib/outreach/links";
 import { buildMailto } from "@/lib/outreach/mailto";
+import { smsText } from "@/lib/outreach/sms-opt-out";
 
 /**
  * Ways to use one email address or phone number, filled with the template
@@ -88,7 +89,7 @@ export function ContactActions(
           size="xs"
           variant="ghost"
           onClick={async () => {
-            if (await copy("sms", draft.body)) drafts!.logUse(id, "sms_copy");
+            if (await copy("sms", smsText(draft.body, drafts!.countryCode))) drafts!.logUse(id, "sms_copy");
           }}
         >
           {copied === "sms" ? <Check className="pop-in text-success" aria-hidden="true" /> : <Copy aria-hidden="true" />}
