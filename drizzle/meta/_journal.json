@@ -190,6 +190,20 @@
       "when": 1798489445423,
       "tag": "0026_cities",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798545964567,
+      "tag": "0027_sender_role_city",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798546968154,
+      "tag": "0028_quote_builder",
+      "breakpoints": true
     }
   ]
 }

@@ -29,6 +29,8 @@ export async function listWorkspaceTemplates(workspaceId: string): Promise<Works
       ...template,
       subject: own ? own.subject : template.subject,
       body: own ? own.body : template.body,
+      // A workspace's own words are used in both tones.
+      formal: own ? { subject: own.subject, body: own.body } : template.formal,
       customized: Boolean(own),
       defaultSubject: template.subject,
       defaultBody: template.body,

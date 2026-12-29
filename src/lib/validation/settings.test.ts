@@ -107,13 +107,15 @@ describe("outreachSettingsSchema", () => {
 });
 
 describe("senderProfileSchema", () => {
-  const blank = { name: "", studioName: "", service: "", portfolioUrl: "", startingPrice: "", signature: "" };
+  const blank = { name: "", role: "", studioName: "", city: "", service: "", portfolioUrl: "", startingPrice: "", signature: "" };
 
   it("tidies what was typed and treats blanks as unset", () => {
     expect(
       senderProfileSchema.parse({
         name: " Erin  Tester ",
+        role: " web designer ",
         studioName: "Northlight Studio",
+        city: "Portland",
         service: "websites for local businesses",
         portfolioUrl: "https://northlight.example",
         startingPrice: "from $900",
@@ -121,7 +123,9 @@ describe("senderProfileSchema", () => {
       }),
     ).toEqual({
       name: "Erin Tester",
+      role: "web designer",
       studioName: "Northlight Studio",
+      city: "Portland",
       service: "websites for local businesses",
       portfolioUrl: "https://northlight.example",
       startingPrice: "from $900",
@@ -129,7 +133,9 @@ describe("senderProfileSchema", () => {
     });
     expect(senderProfileSchema.parse(blank)).toEqual({
       name: null,
+      role: null,
       studioName: null,
+      city: null,
       service: null,
       portfolioUrl: null,
       startingPrice: null,

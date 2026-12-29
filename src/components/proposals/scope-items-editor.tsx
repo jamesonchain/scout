@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Textarea } from "@/components/ui/textarea";
-import { formatMoney } from "@/lib/format";
+import { currencySymbol, formatCurrency } from "@/lib/quotes/currency";
 import { parseMoneyInput } from "@/lib/money";
 import { PROPOSAL_LIMITS } from "@/lib/proposals/schema";
 
@@ -17,13 +17,15 @@ type Props = {
   /** Errors by field path, e.g. "items.1.price". */
   errors: Record<string, string>;
   disabled?: boolean;
+  /** Lowercase ISO code the prices are in. */
+  currency?: string;
 };
 
 let counter = 0;
 export const newScopeRow = (): ScopeRow => ({ key: `row-${++counter}`, title: "", description: "", price: "" });
 
 /** The priced lines of a proposal: add, edit, reorder and remove. Shows the running total. */
-export function ScopeItemsEditor({ items, onChange, errors, disabled }: Props) {
+export function ScopeItemsEditor({ items, onChange, errors, disabled, currency = "usd" }: Props) {
   const update = (index: number, patch: Partial<ScopeRow>) =>
     onChange(items.map((item, i) => (i === index ? { ...item, ...patch } : item)));
   const move = (index: number, delta: number) => {
@@ -71,7 +73,7 @@ export function ScopeItemsEditor({ items, onChange, errors, disabled }: Props) {
                       Item {i + 1} price
                     </label>
                     <InputGroup>
-                      <InputGroupAddon>$</InputGroupAddon>
+                      <InputGroupAddon>{currencySymbol(currency)}</InputGroupAddon>
                       <InputGroupInput
                         id={`${item.key}-price`}
                         value={item.price}
@@ -168,7 +170,7 @@ export function ScopeItemsEditor({ items, onChange, errors, disabled }: Props) {
         )}
         <p className="text-sm" aria-live="polite">
           <span className="text-muted-foreground">Total </span>
-          <span className="num text-base font-semibold">{formatMoney(total)}</span>
+          <span className="num text-base font-semibold">{formatCurrency(total, currency)}</span>
         </p>
       </div>
     </div>

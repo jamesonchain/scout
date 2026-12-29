@@ -60,7 +60,9 @@ export const outreachSettingsSchema = z.object({
 /** How a teammate signs their outreach; every field is optional and templates skip blanks. */
 export const senderProfileSchema = z.object({
   name: optionalText("Your name", 80),
+  role: optionalText("Your role", 60),
   studioName: optionalText("Business or studio name", 80),
+  city: optionalText("Your city", 80),
   service: optionalText("What you do", 120),
   portfolioUrl: optionalUrl("Portfolio link"),
   startingPrice: optionalText("Starting price", 60),

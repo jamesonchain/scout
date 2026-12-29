@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { routes } from "@/config/routes";
 import { type ActionResult, fail, invalid, ok } from "@/lib/action-result";
+import { senderPricingSchema } from "@/lib/quotes/schema";
 import { fieldErrors, outreachSettingsSchema, senderProfileSchema } from "@/lib/validation/settings";
 import { parseDoNotContact } from "@/lib/outreach/do-not-contact";
 import { addDoNotContact, removeDoNotContact } from "@/server/outreach/do-not-contact";
@@ -33,16 +34,25 @@ export async function updateSenderProfileAction(_: ActionResult | null, formData
   const field = (name: string) => String(formData.get(name) ?? "");
   const parsed = senderProfileSchema.safeParse({
     name: field("name"),
+    role: field("role"),
     studioName: field("studioName"),
+    city: field("city"),
     service: field("service"),
     portfolioUrl: field("portfolioUrl"),
     startingPrice: field("startingPrice"),
     signature: field("signature"),
   });
-  if (!parsed.success) return invalid(fieldErrors(parsed.error));
+  const pricing = senderPricingSchema.safeParse({
+    hourlyRate: field("hourlyRate"),
+    currency: field("currency"),
+    minimumPrice: field("minimumPrice"),
+  });
+  if (!parsed.success || !pricing.success) {
+    return invalid({ ...(parsed.success ? {} : fieldErrors(parsed.error)), ...(pricing.success ? {} : fieldErrors(pricing.error)) });
+  }
 
   const { user, workspace } = await requireWorkspace();
-  await saveSenderProfile({ workspaceId: workspace.id, userId: user.id, profile: parsed.data });
+  await saveSenderProfile({ workspaceId: workspace.id, userId: user.id, profile: parsed.data, pricing: pricing.data });
   revalidatePath(routes.settingsOutreach);
   revalidatePath("/leads", "layout");
   return ok("Sender profile saved. Templates now sign with it.");

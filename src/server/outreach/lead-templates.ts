@@ -1,10 +1,10 @@
 import "server-only";
 import { SERVICE_IDS, type ServiceId } from "@/config/onboarding";
-import type { TemplateChannel, TemplateId } from "@/config/templates";
+import { TEMPLATE_TONES, type TemplateChannel, type TemplateId, type TemplateTone } from "@/config/templates";
 import { pickPitchIssues } from "@/lib/outreach/pick-issues";
-import type { TemplateValues } from "@/lib/templates/fill";
 import { recommendTemplate } from "@/lib/templates/recommend";
-import { templateValues } from "@/lib/templates/variables";
+import { defaultTone } from "@/lib/templates/tone";
+import { compactTemplateValues, templateValues, type TemplateInput, type ToneValues } from "@/lib/templates/variables";
 import type { LeadDetail } from "@/server/leads/queries";
 import { getSenderProfile } from "./sender-profile";
 import { websiteHealth } from "@/lib/scores/website-health";
@@ -15,7 +15,9 @@ type LogEntry = { channel: string; status: string };
 
 export type LeadTemplates = {
   templates: WorkspaceTemplate[];
-  values: TemplateValues;
+  values: Record<TemplateTone, ToneValues>;
+  /** The tone the templates open in for this lead. */
+  tone: TemplateTone;
   recommended: Record<TemplateChannel, TemplateId>;
   senderIncomplete: boolean;
 };
@@ -43,7 +45,7 @@ export async function getLeadTemplates(input: {
   const issues = scanned && lead.business.website ? pickPitchIssues(lead.scan!.issues, service) : [];
   const hasWebsite = Boolean(lead.business.website);
 
-  const values = templateValues({
+  const fill: TemplateInput = {
     lead: {
       name: lead.business.name,
       city: lead.business.city,
@@ -51,6 +53,7 @@ export async function getLeadTemplates(input: {
       rating: lead.business.rating,
       reviewCount: lead.business.reviewCount,
       hasWebsite,
+      source: lead.business.source,
     },
     searchedNiche: lead.search?.niche ?? null,
     issues,
@@ -58,13 +61,17 @@ export async function getLeadTemplates(input: {
     reportUrl: hasWebsite ? input.reportUrl : null,
     sender: sender.profile,
     senderAddress: workspace.senderAddress,
-  });
+  };
+  const values = Object.fromEntries(
+    TEMPLATE_TONES.map((tone) => [tone, { values: templateValues(fill, tone), shorter: compactTemplateValues(fill, tone) }]),
+  ) as Record<TemplateTone, ToneValues>;
 
   const sent = (channels: string[]) => input.log.filter((e) => channels.includes(e.channel) && UNANSWERED.has(e.status)).length;
   const base = { hasWebsite, topIssueCategory: issues[0]?.category ?? null };
   return {
     templates,
     values,
+    tone: defaultTone(lead.search?.niche ?? null, lead.business.category),
     recommended: {
       email: recommendTemplate("email", { ...base, sentOnChannel: sent(["email"]) }),
       message: recommendTemplate("message", { ...base, sentOnChannel: sent(["whatsapp", "sms"]) }),

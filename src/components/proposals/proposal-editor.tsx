@@ -13,7 +13,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import type { ProposalScopeItem } from "@/db/schema";
-import { formatMoney } from "@/lib/format";
+import { formatCurrency } from "@/lib/quotes/currency";
 import { centsToInput, parseMoneyInput } from "@/lib/money";
 import { PROPOSAL_LIMITS, type ProposalFormInput } from "@/lib/proposals/schema";
 import { canEditProposal, type ProposalStatus } from "@/lib/proposals/status";
@@ -29,6 +29,8 @@ export type EditorProposal = {
   timeline: string | null;
   terms: string | null;
   validDays: number;
+  /** Lowercase ISO code, e.g. "usd" or "ngn". */
+  currency: string;
   publicUrl: string;
   /** Already formatted on the server. */
   sentOn: string | null;
@@ -167,7 +169,7 @@ export function ProposalEditor({ proposal, businessName }: { proposal: EditorPro
           <h2 id="scope-heading" className="text-sm font-medium">
             Scope and price
           </h2>
-          <ScopeItemsEditor items={items} onChange={touch(setItems)} errors={errors} disabled={!editable} />
+          <ScopeItemsEditor items={items} onChange={touch(setItems)} errors={errors} disabled={!editable} currency={proposal.currency} />
         </section>
 
         <FormField id="proposal-timeline" label="Timeline" error={errors.timeline}>
@@ -232,7 +234,7 @@ export function ProposalEditor({ proposal, businessName }: { proposal: EditorPro
           <CardContent className="flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <ProposalStatusBadge status={proposal.status} />
-              <span className="num text-xl font-semibold">{formatMoney(total)}</span>
+              <span className="num text-xl font-semibold">{formatCurrency(total, proposal.currency)}</span>
             </div>
             {proposal.acceptedBy ? (
               <p className="text-sm">

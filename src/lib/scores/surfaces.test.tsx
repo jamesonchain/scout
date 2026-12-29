@@ -14,7 +14,7 @@ import { websiteHealth } from "./website-health";
 
 // One score, one meaning, the same number everywhere: every surface that
 // shows a lead's website health or Opportunity Score, fed the same lead.
-const SENDER = { name: "Erin Tester", studioName: null, service: null, portfolioUrl: null, startingPrice: null, signature: null };
+const SENDER = { name: "Erin Tester", role: null, studioName: null, city: null, service: null, portfolioUrl: null, startingPrice: null, signature: null };
 const listing = { rating: 4.4, reviewCount: 120, reach: "phone" as const };
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 

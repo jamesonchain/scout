@@ -56,6 +56,7 @@ export default async function ProposalPage({ params }: PageProps<"/proposals/[id
           timeline: proposal.timeline,
           terms: proposal.terms,
           validDays: proposal.validDays,
+          currency: proposal.currency,
           publicUrl: new URL(routes.publicProposal(proposal.slug), env.NEXT_PUBLIC_APP_URL).toString(),
           sentOn: proposal.sentAt ? longDate.format(proposal.sentAt) : null,
           expiresOn: proposal.expiresAt ? longDate.format(proposal.expiresAt) : null,
