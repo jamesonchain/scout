@@ -42,6 +42,33 @@ export function reachChannels(contacts: FoundContact[], countryCode: string | nu
   return REACH_CHANNELS.filter((channel) => found.has(channel));
 }
 
+/** The first phone, WhatsApp number and email to act on, ready for tel:, wa.me and mailto: links. */
+export type DirectContacts = {
+  /** The phone as listed, for display. */
+  phone: string | null;
+  /** The same phone in international form when it parses, else as listed. */
+  call: string | null;
+  /** An international number wa.me can open. */
+  whatsapp: string | null;
+  email: string | null;
+};
+
+/**
+ * One of each direct channel, chosen the way the lead page chooses them: a
+ * WhatsApp link's number first, then a phone that parses as international.
+ */
+export function directContacts(contacts: FoundContact[], countryCode: string | null): DirectContacts {
+  const phone = contacts.find((c) => c.type === "phone")?.value ?? null;
+  const wa = contacts.find((c) => c.type === "whatsapp");
+  const phoneIntl = phone ? toInternational(phone, countryCode) : null;
+  return {
+    phone,
+    call: phone ? (phoneIntl ?? phone) : null,
+    whatsapp: (wa ? toInternational(`+${wa.value.replace(/\D/g, "")}`, null) : null) ?? phoneIntl,
+    email: contacts.find((c) => c.type === "email")?.value ?? null,
+  };
+}
+
 /** Where a lead stands: some channel, none after a full search, or not searched yet. */
 export function reachStatus(channels: ReachChannel[], checked: boolean): ReachStatus {
   if (channels.length > 0) return "reachable";

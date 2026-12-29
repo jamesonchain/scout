@@ -18,9 +18,9 @@ const snowOn = () => document.documentElement.dataset.snow !== "off";
  * A small snowflake in the header, in season only, that turns the snow on
  * or off and remembers the choice on this device.
  */
-export function SnowToggle({ className }: { className?: string }) {
+/** Whether snow is on on this device, and a switch for it. Shared by the header button and the phone account menu. */
+export function useSnowSetting(): [on: boolean, toggle: () => void] {
   const on = useSyncExternalStore(subscribe, snowOn, () => true);
-
   const toggle = () => {
     const next = !on;
     const html = document.documentElement;
@@ -34,6 +34,11 @@ export function SnowToggle({ className }: { className?: string }) {
     }
     window.dispatchEvent(new Event(SNOW_EVENT));
   };
+  return [on, toggle];
+}
+
+export function SnowToggle({ className }: { className?: string }) {
+  const [on, toggle] = useSnowSetting();
 
   return (
     <Button

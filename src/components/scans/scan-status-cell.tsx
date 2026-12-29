@@ -7,11 +7,14 @@ import { ScanLeadButton } from "./scan-lead-button";
 export function ScanStatusCell({
   leadId,
   hasWebsite,
+  scannable = hasWebsite,
   score,
   status,
 }: {
   leadId: string;
   hasWebsite: boolean;
+  /** Whether a scan can start; a website that isn't a public web address can't be scanned. */
+  scannable?: boolean;
   score: number | null;
   status: "queued" | "running" | "completed" | "failed" | null;
 }) {
@@ -33,6 +36,7 @@ export function ScanStatusCell({
     );
   }
   if (!hasWebsite) return <span className="text-xs text-muted-foreground">No website</span>;
+  if (!scannable) return <span className="text-xs text-muted-foreground">Can&apos;t scan</span>;
   return (
     <ScanLeadButton leadIds={[leadId]} variant={status === "failed" ? "ghost" : "outline"} aria-label={status === "failed" ? "Scan failed, try again" : "Scan website"}>
       {status === "failed" ? "Retry" : "Scan"}

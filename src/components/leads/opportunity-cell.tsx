@@ -33,12 +33,15 @@ export function OpportunityCell({
   leadId,
   name,
   hasWebsite,
+  scannable = hasWebsite,
   score,
   status,
 }: {
   leadId: string;
   name: string;
   hasWebsite: boolean;
+  /** Whether a scan can start; a website that isn't a public web address can't be scanned. */
+  scannable?: boolean;
   score: number | null;
   status: "queued" | "running" | "completed" | "failed" | null;
 }) {
@@ -67,13 +70,14 @@ export function OpportunityCell({
           <span className="text-xs text-muted-foreground">
             {!hasWebsite ? "Not scored" : status === "failed" ? "Scan failed" : "Not scanned"}
           </span>
-          {hasWebsite ? (
+          {scannable ? (
             <ScanLeadButton
               leadIds={[leadId]}
               variant="ghost"
               size="icon-xs"
               aria-label={status === "failed" ? `Scan ${name} again` : `Scan ${name}`}
-              className={cn("text-muted-foreground hover:text-foreground", status !== "failed" && revealOnHover)}
+              // On phones the button is a full 44px tap target that doesn't make the line taller.
+              className={cn("text-muted-foreground hover:text-foreground max-md:-my-3", status !== "failed" && revealOnHover)}
             >
               {null}
             </ScanLeadButton>

@@ -1,8 +1,7 @@
-import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { setPlan } from "../support/seed-pipeline";
 import { reportViewCount, seedReport } from "../support/seed-reports";
-import { seedCompletedSearchWithLeads, workspaceIdFor } from "../support/seed-searches";
+import { scannableE2eDomain, seedCompletedSearchWithLeads, workspaceIdFor } from "../support/seed-searches";
 import { createSignedInState } from "../support/signed-in-state";
 import { createTestAuth } from "../support/test-auth";
 import { orderData, sendPolarWebhook } from "../support/webhooks";
@@ -65,7 +64,7 @@ async function expectNotification(page: Page, title: string | RegExp) {
  */
 async function scanFromSearch(page: Page, business: string, leadId: string) {
   await withPool(async (pool) => {
-    const domain = `e2e-${randomUUID().slice(0, 12)}.com`;
+    const domain = scannableE2eDomain();
     await pool.query(
       `update businesses set domain = $1, website = $2 where id = (select business_id from leads where id = $3)`,
       [domain, `https://${domain}`, leadId],

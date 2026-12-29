@@ -9,6 +9,7 @@ import { PageTrail } from "@/components/navigation/page-trail";
 import { ActivityTimeline } from "@/components/leads/activity-timeline";
 import { AutoContactCheck } from "@/components/leads/auto-contact-check";
 import { AutoScan } from "@/components/leads/auto-scan";
+import { scanTarget } from "@/lib/domain";
 import { BrandKitPanel } from "@/components/leads/brand-kit-panel";
 import { ContactFoundBadge } from "@/components/leads/contact-found-badge";
 import { ContactsPanel } from "@/components/leads/contacts-panel";
@@ -26,6 +27,7 @@ import { AutoReport } from "@/components/outreach/auto-report";
 import { TemplateDraftsProvider } from "@/components/outreach/template-drafts";
 import { type LeadPhone, TemplatesPanel } from "@/components/outreach/templates-panel";
 import { LeadPipelinePanel } from "@/components/pipeline/lead-pipeline-panel";
+import { LeadActionBar } from "@/components/leads/lead-action-bar";
 import { ReportPanel } from "@/components/reports/report-panel";
 import { SiteScreenshots } from "@/components/leads/site-screenshots";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
@@ -230,7 +232,12 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     </section>
   );
 
+  // Do not contact: no shortcuts to message or call. A locked lead keeps its listed phone only.
+  const barWhatsapp = blocked || locked ? null : (whatsappNumbers[0] ?? (phoneContact ? international(phoneContact) : null));
+  const barPhone = blocked || !phoneContact ? null : (international(phoneContact) ?? phoneContact.value);
+
   return (
+    <>
     <Container size="xl" className="flex flex-col gap-8 py-8">
       <div className="flex flex-col gap-4">
         <PageTrail
@@ -311,6 +318,15 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               />
               {outreachSection}
             </>
+          ) : !scan && !scanTarget(business) ? (
+            <Card>
+              <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
+                <p className="font-medium">Scout can&apos;t scan this website</p>
+                <p className="max-w-sm text-sm text-muted-foreground">
+                  {business.website} isn&apos;t a public web address, so there is nothing to audit. No credit was used.
+                </p>
+              </CardContent>
+            </Card>
           ) : !scan ? (
             <Card>
               <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
@@ -509,6 +525,9 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
       </div>
       </TemplateDraftsProvider>
       <ScanWatcher active={scanning || previewPending} />
+      <div aria-hidden="true" className="h-16 md:hidden" />
     </Container>
+    <LeadActionBar leadId={lead.lead.id} name={business.name} whatsapp={barWhatsapp} phone={barPhone} inPipeline={Boolean(deal)} />
+    </>
   );
 }

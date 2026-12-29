@@ -1,4 +1,4 @@
-import type { ReachChannel, ReachStatus } from "./reach";
+import type { DirectContacts, ReachChannel, ReachStatus } from "./reach";
 
 export type ScanStatus = "queued" | "running" | "completed" | "failed";
 
@@ -38,9 +38,18 @@ export type LeadRow = {
   contactFound: boolean;
   /** Every channel found, in display order. */
   reach: ReachChannel[];
+  /**
+   * A phone, WhatsApp number and email to act on from the card. A business
+   * with no website that isn't unlocked keeps only its listed phone.
+   */
+  direct: DirectContacts;
   /** Whether Scout found a channel, looked and found none, or hasn't looked yet. */
   reachStatus: ReachStatus;
   opportunityScore: number | null;
+  /** Whether Scout can scan the website (a public web address), by the same rule as the scan itself. */
+  scannable: boolean;
+  /** Website health from the latest completed scan, 0 to 100, higher is better. Null before a scan or with no website. */
+  health: number | null;
   scanStatus: ScanStatus | null;
   searchId: string | null;
   /** "Bakeries in Portland, OR" for the search that found the lead. */

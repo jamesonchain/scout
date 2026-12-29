@@ -68,7 +68,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
   // per render keeps Context.dev calls serial.
   const queued = scanning.find((r) => r.scanStatus === "queued" && r.scanId);
   if (queued?.scanId) await rescueQueuedScan(queued.scanId, workspace.id);
-  const unscanned = results.filter((r) => r.website && (r.scanStatus === null || r.scanStatus === "failed"));
+  const unscanned = results.filter((r) => r.scannable && (r.scanStatus === null || r.scanStatus === "failed"));
 
   return (
     <Container className="flex flex-col gap-8 py-8">

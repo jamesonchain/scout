@@ -22,9 +22,13 @@ export function AppTopbar({
   inbox: Inbox;
 }) {
   return (
-    <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <ChristmasLights />
-      <SidebarTrigger aria-label="Toggle sidebar" />
+    <header
+      data-app-topbar=""
+      className="sticky top-0 z-30 flex h-[calc(3.5rem+env(safe-area-inset-top))] shrink-0 items-center gap-1 border-b bg-background/80 px-3 pt-[env(safe-area-inset-top)] backdrop-blur supports-[backdrop-filter]:bg-background/60 md:h-12 md:gap-2 md:pt-0"
+    >
+      {/* Phones get a calm header: no light strip. */}
+      <ChristmasLights className="hidden md:block" />
+      <SidebarTrigger aria-label="Toggle sidebar" className="max-md:size-11" />
       {/* On phones the sidebar is hidden, so the dashboard stays one tap away. */}
       <Link
         href={routes.overview}
@@ -33,14 +37,19 @@ export function AppTopbar({
       >
         <Logo variant="mark" size={24} festive />
       </Link>
-      <Separator orientation="vertical" className="mr-1 data-vertical:h-4 data-vertical:self-center" />
+      <Separator orientation="vertical" className="mr-1 hidden data-vertical:h-4 data-vertical:self-center md:block" />
       <CommandMenuButton />
-      <div className="ml-auto flex shrink-0 items-center gap-1.5">
-        <CreditsMeter balance={credits.balance} granted={credits.granted} />
+      <div className="ml-auto flex shrink-0 items-center gap-0.5 md:gap-1.5">
+        {/* On phones credits, snow and theme move into the account menu. */}
+        <div className="hidden md:block">
+          <CreditsMeter balance={credits.balance} granted={credits.granted} />
+        </div>
         <NotificationBell initial={inbox} />
-        <SnowToggle />
-        <ThemeToggle />
-        <UserMenu user={user} />
+        <SnowToggle className="hidden md:inline-flex" />
+        <div className="hidden md:block">
+          <ThemeToggle />
+        </div>
+        <UserMenu user={user} credits={credits} />
       </div>
     </header>
   );

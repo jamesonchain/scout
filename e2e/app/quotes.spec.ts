@@ -47,8 +47,8 @@ test("saves an hourly rate, currency and minimum on the sender profile", async (
   await profile.getByLabel("Minimum project price").fill("abc");
   await profile.getByRole("button", { name: "Save profile" }).click();
   await expect(profile.getByText("Minimum project price must be an amount like 50 or 1,250.")).toBeVisible();
-  // A failed save resets the form, as every settings form does, so type the rate again.
-  await profile.getByLabel("Hourly rate").fill("50");
+  // A failed save keeps what was typed.
+  await expect(profile.getByLabel("Hourly rate")).toHaveValue("50");
   await profile.getByLabel("Minimum project price").fill("");
   await profile.getByRole("button", { name: "Save profile" }).click();
   await expect(page.getByText("Sender profile saved. Templates now sign with it.")).toBeVisible();

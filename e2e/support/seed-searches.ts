@@ -4,6 +4,15 @@ import { randomUUID } from "node:crypto";
 /** Domain suffix for seeded businesses, so cleanup never touches real cache rows. */
 export const E2E_BUSINESS_DOMAIN = "e2e-scout.example";
 
+/**
+ * A scannable website for a seeded business. ".example" isn't a public web
+ * domain, so Scout won't scan those; a test that runs a scan uses a .com
+ * starting with this prefix. Offline e2e scans read recorded responses, so
+ * nothing is ever fetched from it.
+ */
+export const E2E_SCANNABLE_PREFIX = "scout-e2e-";
+export const scannableE2eDomain = () => `${E2E_SCANNABLE_PREFIX}${randomUUID().replace(/-/g, "").slice(0, 12)}.com`;
+
 const id = (prefix: string) => `${prefix}_e2e${randomUUID().replace(/-/g, "").slice(0, 16)}`;
 
 /** The workspace a test user owns (provisioned on their first app visit). */
@@ -14,12 +23,19 @@ export async function workspaceIdFor(pool: Pool, userId: string): Promise<string
 }
 
 /** Seeds a completed search with three businesses, nearest first. */
-export async function seedCompletedSearch(pool: Pool, workspaceId: string, userId: string): Promise<string> {
-  return (await seedCompletedSearchWithLeads(pool, workspaceId, userId)).searchId;
+export async function seedCompletedSearch(pool: Pool, workspaceId: string, userId: string, options?: SeedOptions): Promise<string> {
+  return (await seedCompletedSearchWithLeads(pool, workspaceId, userId, options)).searchId;
 }
 
+/**
+ * scannableSites: give the two unscanned businesses public .com websites, so
+ * their Scan buttons show (Scout won't scan .example). Only for tests that
+ * expect to scan: opening such a lead's page starts its first scan.
+ */
+type SeedOptions = { scannableSites?: boolean };
+
 /** Like seedCompletedSearch, also returning the lead ids in rank order. */
-export async function seedCompletedSearchWithLeads(pool: Pool, workspaceId: string, userId: string) {
+export async function seedCompletedSearchWithLeads(pool: Pool, workspaceId: string, userId: string, options: SeedOptions = {}) {
   const searchId = id("srch");
   await pool.query(
     `insert into searches (id, workspace_id, created_by_id, niche, location, radius_km, status, progress, result_count, source_counts, completed_at)
@@ -36,7 +52,10 @@ export async function seedCompletedSearchWithLeads(pool: Pool, workspaceId: stri
     const businessId = id("biz");
     const leadId = id("lead");
     leadIds.push(leadId);
-    const domain = `${b.name.toLowerCase().replace(/[^a-z]+/g, "")}-${randomUUID().slice(0, 6)}.${E2E_BUSINESS_DOMAIN}`;
+    const domain =
+      options.scannableSites && rank > 0
+        ? scannableE2eDomain()
+        : `${b.name.toLowerCase().replace(/[^a-z]+/g, "")}-${randomUUID().slice(0, 6)}.${E2E_BUSINESS_DOMAIN}`;
     await pool.query(
       `insert into businesses (id, name, domain, website, category, rating, review_count, source, source_id)
        values ($1, $2, $3, $4, 'Bakery', $5, $6, 'context_dev', $7)`,
@@ -107,5 +126,5 @@ export async function seedFailedSearch(pool: Pool, workspaceId: string, userId: 
 
 /** Removes seeded businesses from the global cache (leads go with their workspace). */
 export async function deleteSeededBusinesses(pool: Pool) {
-  await pool.query(`delete from businesses where domain like $1`, [`%.${E2E_BUSINESS_DOMAIN}`]);
+  await pool.query(`delete from businesses where domain like $1 or domain like $2`, [`%.${E2E_BUSINESS_DOMAIN}`, `${E2E_SCANNABLE_PREFIX}%.com`]);
 }

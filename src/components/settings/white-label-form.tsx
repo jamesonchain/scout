@@ -9,6 +9,7 @@ import { SettingsSection } from "@/components/settings/settings-section";
 import { Input } from "@/components/ui/input";
 import { routes } from "@/config/routes";
 import { useActionToast } from "@/hooks/use-action-toast";
+import { useFormValues } from "@/hooks/use-form-values";
 import { normalizeHex } from "@/lib/color";
 
 /**
@@ -29,9 +30,11 @@ export function WhiteLabelForm({
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
   const [color, setColor] = useState(values.brandColor ?? "");
   const swatch = normalizeHex(color);
+  // The color is controlled, so it keeps what was typed; the rest refill from what was sent.
+  const form = useFormValues(state);
 
   return (
-    <form noValidate action={action}>
+    <form key={form.key} noValidate action={action}>
       <SettingsSection
         title="White label"
         description="Show your agency instead of Scout on audit reports and proposals."
@@ -52,7 +55,7 @@ export function WhiteLabelForm({
             name="logoUrl"
             type="url"
             inputMode="url"
-            defaultValue={values.logoUrl ?? ""}
+            defaultValue={form.value("logoUrl", values.logoUrl ?? "")}
             placeholder="https://"
             disabled={!canEdit}
             aria-invalid={errors.logoUrl ? true : undefined}
@@ -92,7 +95,7 @@ export function WhiteLabelForm({
             <input
               type="checkbox"
               name="whiteLabel"
-              defaultChecked={values.whiteLabel && planAllows}
+              defaultChecked={form.checked("whiteLabel", values.whiteLabel) && planAllows}
               disabled={!canEdit || !planAllows}
               className="mt-0.5 size-4 accent-[var(--brand)] disabled:opacity-50"
               aria-describedby="whiteLabel-hint"

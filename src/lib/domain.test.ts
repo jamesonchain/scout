@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeDomain, normalizeWebsite } from "./domain";
+import { normalizeDomain, normalizeWebsite, scanTarget } from "./domain";
 
 describe("normalizeDomain", () => {
   it.each([
@@ -33,5 +33,24 @@ describe("normalizeWebsite", () => {
 
   it("rejects invalid websites", () => {
     expect(normalizeWebsite("tel:555")).toBeNull();
+  });
+});
+
+describe("scanTarget", () => {
+  it("scans a stored domain at the website's canonical URL", () => {
+    expect(scanTarget({ domain: "smith.co.uk", website: "https://www.smith.co.uk/?utm_source=maps" })).toEqual({
+      domain: "smith.co.uk",
+      url: "https://www.smith.co.uk",
+    });
+  });
+
+  it("works the domain out from the website when none was stored", () => {
+    expect(scanTarget({ domain: null, website: "rose-bakery.com" })).toEqual({ domain: "rose-bakery.com", url: "https://rose-bakery.com" });
+  });
+
+  it("has nothing to scan without a public website", () => {
+    expect(scanTarget({ domain: null, website: null })).toBeNull();
+    expect(scanTarget({ domain: null, website: "http://192.168.1.10" })).toBeNull();
+    expect(scanTarget({ domain: null, website: "https://bakery.example" })).toBeNull();
   });
 });

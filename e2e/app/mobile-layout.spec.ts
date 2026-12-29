@@ -1,0 +1,174 @@
+import { expect, test, type Page } from "@playwright/test";
+import { seedCompletedSearchWithLeads, workspaceIdFor } from "../support/seed-searches";
+import { createSignedInState } from "../support/signed-in-state";
+import { createTestAuth } from "../support/test-auth";
+
+/**
+ * The app on a 390px phone: a slim header (menu, logo, search, bell,
+ * avatar) with credits, theme and snow in the account menu; calm lead cards
+ * with big contact buttons; roomier dashboard cards; and the lead page's
+ * actions pinned to the bottom. Visual snapshots in light and dark. Refresh
+ * after a deliberate design change with:
+ *   pnpm playwright test e2e/app/mobile-layout.spec.ts --update-snapshots
+ */
+const STATE = `e2e/.auth/mobile-layout-${process.pid}.json`;
+
+test.describe.configure({ mode: "serial" });
+test.use({ storageState: STATE, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, timezoneId: "Africa/Lagos" });
+
+let leadIds: string[] = [];
+
+test.beforeAll(async ({ browser }) => {
+  const user = await createSignedInState(STATE, "mobile-layout");
+  const context = await browser.newContext({ storageState: STATE });
+  await (await context.newPage()).goto("/overview");
+  await context.close();
+
+  const { pool } = createTestAuth();
+  try {
+    const workspaceId = await workspaceIdFor(pool, user.id);
+    ({ leadIds } = await seedCompletedSearchWithLeads(pool, workspaceId, user.id));
+    // The scanned bakery can be called, messaged on WhatsApp and emailed; the last one has no website, only a phone.
+    await pool.query(
+      `update businesses set phone = '0161 496 0123', email = 'hello@crustandcrumb.co.uk', country_code = 'GB'
+       where id = (select business_id from leads where id = $1)`,
+      [leadIds[0]],
+    );
+    await pool.query(
+      `update businesses set website = null, domain = null, phone = '0161 496 0456', country_code = 'GB'
+       where id = (select business_id from leads where id = $1)`,
+      [leadIds[2]],
+    );
+  } finally {
+    await pool.end();
+  }
+});
+
+async function settle(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(800);
+}
+
+const options = (page: Page) => ({
+  animations: "disabled" as const,
+  caret: "hide" as const,
+  mask: [
+    page.locator("time"),
+    page.locator("[data-search-time]"),
+    page.getByText(/e2e-scout\.example/),
+    page.locator("[data-widget=activity_chart] .recharts-wrapper"),
+    page.locator("[data-widget=recent_activity] li"),
+    page.locator("img"),
+  ],
+  maxDiffPixelRatio: 0.01,
+});
+
+const card = (page: Page, name: string) => page.locator("[data-lead-card]").filter({ has: page.getByRole("link", { name, exact: true }) });
+
+test("the phone header keeps only menu, logo, search, bell and avatar", async ({ page }) => {
+  await page.goto("/overview");
+  const header = page.locator("[data-app-topbar]");
+  await expect(header.getByRole("button", { name: "Toggle sidebar" })).toBeVisible();
+  await expect(header.getByRole("button", { name: /Search or jump/ })).toBeVisible();
+  await expect(header.getByTestId("notification-bell")).toBeVisible();
+  await expect(header.getByRole("button", { name: "Account menu" })).toBeVisible();
+  // Credits, theme and snow live in the account menu instead.
+  await expect(header.getByRole("meter")).toBeHidden();
+  await expect(header.getByRole("button", { name: /theme/i })).toBeHidden();
+  await expect(header.locator(".season-lights")).toBeHidden();
+
+  for (const button of await header.locator("[data-slot=button]:visible").all()) {
+    const box = await button.boundingBox();
+    expect(box?.height, (await button.getAttribute("aria-label")) ?? "header button").toBeGreaterThanOrEqual(43.5);
+    expect(box?.width).toBeGreaterThanOrEqual(43.5);
+  }
+
+  await header.getByRole("button", { name: "Account menu" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu.getByRole("meter", { name: "Lead credits" })).toBeVisible();
+  await expect(menu.getByRole("menuitemradio", { name: "Dark" })).toBeVisible();
+  await menu.getByRole("menuitemradio", { name: "Dark" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menu").getByRole("menuitemradio", { name: "Light" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+});
+
+test("lead cards: name and one status, scores, details, and big contact buttons", async ({ page }) => {
+  await page.goto("/leads");
+  const crust = card(page, "Crust & Crumb Bakery");
+  await expect(crust).toBeVisible();
+  await expect(crust).toContainText("Health");
+  await expect(crust).toContainText("Bakery");
+  await expect(crust).not.toContainText("e2e-scout.example");
+  await expect(crust.getByRole("link", { name: "Call Crust & Crumb Bakery" })).toHaveAttribute("href", "tel:+441614960123");
+  await expect(crust.getByRole("link", { name: "WhatsApp Crust & Crumb Bakery" })).toHaveAttribute("href", "https://wa.me/441614960123");
+  await expect(crust.getByRole("link", { name: "Email Crust & Crumb Bakery" })).toHaveAttribute("href", "mailto:hello@crustandcrumb.co.uk");
+  for (const button of await crust.locator("[data-slot=button]").all()) {
+    expect((await button.boundingBox())?.height).toBeGreaterThanOrEqual(43.5);
+  }
+  // A business with no website says so, and isn't unlocked, so only its listed phone is offered.
+  const hearth = card(page, "Hearth Loaf Co");
+  await expect(hearth).toContainText("No website");
+  await expect(hearth.getByRole("link", { name: /^Call/ })).toBeVisible();
+  await expect(hearth.getByRole("link", { name: /^(WhatsApp|Email)/ })).toHaveCount(0);
+
+  const padding = await crust.evaluate((el) => getComputedStyle(el).paddingLeft);
+  expect(padding).toBe("16px");
+  const gap = await crust.evaluate((el) => getComputedStyle(el.parentElement!).rowGap);
+  expect(gap).toBe("12px");
+  // Body text 15px and labels 13px on phones.
+  expect(await page.locator("main .text-sm").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("15px");
+  expect(await page.locator("main .text-xs").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("13px");
+});
+
+test("the lead page keeps WhatsApp, Call and Add to pipeline one tap away", async ({ page }) => {
+  await page.goto(`/leads/${leadIds[0]}`);
+  const bar = page.getByRole("region", { name: "Actions for Crust & Crumb Bakery" });
+  await expect(bar).toBeVisible();
+  await expect(bar.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/441614960123");
+  await expect(bar.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+441614960123");
+  await page.mouse.wheel(0, 3000);
+  await expect(bar).toBeInViewport();
+  const box = await bar.boundingBox();
+  expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(844);
+
+  await bar.getByRole("button", { name: "Add to pipeline" }).click();
+  await expect(bar.getByRole("link", { name: "Open in pipeline" })).toBeVisible();
+});
+
+for (const scheme of ["light", "dark"] as const) {
+  test.describe(scheme, () => {
+    test.use({ colorScheme: scheme });
+
+    test("leads", async ({ page }) => {
+      await page.goto("/leads");
+      await expect(card(page, "Crust & Crumb Bakery")).toBeVisible();
+      await settle(page);
+      await expect(page).toHaveScreenshot(`phone-leads-${scheme}.png`, options(page));
+    });
+
+    test("lead page", async ({ page }) => {
+      // The scanned bakery, already in the pipeline from the test above.
+      await page.goto(`/leads/${leadIds[0]}`);
+      await expect(page.getByRole("region", { name: /^Actions for/ })).toBeVisible();
+      await settle(page);
+      await expect(page).toHaveScreenshot(`phone-lead-${scheme}.png`, options(page));
+    });
+
+    test("dashboard", async ({ page }) => {
+      await page.goto("/overview");
+      await expect(page.getByRole("region", { name: "Leads found" })).toBeVisible();
+      await settle(page);
+      await expect(page).toHaveScreenshot(`phone-dashboard-${scheme}.png`, options(page));
+    });
+
+    test("account menu", async ({ page }) => {
+      await page.goto("/overview");
+      await page.getByRole("button", { name: "Account menu" }).click();
+      await expect(page.getByRole("menu").getByRole("meter", { name: "Lead credits" })).toBeVisible();
+      await settle(page);
+      await expect(page).toHaveScreenshot(`phone-account-menu-${scheme}.png`, options(page));
+    });
+  });
+}

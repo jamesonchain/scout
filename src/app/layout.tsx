@@ -30,6 +30,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // Content runs under the iPhone notch and home indicator; the app pads with env(safe-area-inset-*).
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#09090b" },

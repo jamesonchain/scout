@@ -110,6 +110,7 @@ export const leadColumns = helper.columns([
         leadId={row.original.id}
         name={row.original.name}
         hasWebsite={Boolean(row.original.website)}
+        scannable={row.original.scannable}
         score={row.original.opportunityScore}
         status={row.original.scanStatus}
       />

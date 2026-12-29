@@ -10,6 +10,7 @@ import { SettingsSection } from "@/components/settings/settings-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useActionToast } from "@/hooks/use-action-toast";
+import { useFormValues } from "@/hooks/use-form-values";
 import { formatRelativeTime } from "@/lib/format";
 
 type Entry = { id: string; kind: "email" | "domain" | "phone"; value: string; reason: string | null; createdAt: Date };
@@ -22,13 +23,14 @@ export function DoNotContactList({ entries, canRemove }: { entries: Entry[]; can
   useActionToast(state);
   const [pending, startTransition] = useTransition();
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
+  const form = useFormValues(state);
 
   return (
     <SettingsSection
       title="Do not contact"
       description="When someone asks you to stop, add them here. Scout warns before you draft or send to anyone on this list."
     >
-      <form noValidate action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <form key={form.key} noValidate action={action} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1">
           <FormField id="dnc-value" label="Email, domain or phone" error={errors.value}>
             <Input
@@ -36,6 +38,7 @@ export function DoNotContactList({ entries, canRemove }: { entries: Entry[]; can
               name="value"
               placeholder="owner@acme.com, acme.com or +1 512 555 0100"
               maxLength={200}
+              defaultValue={form.value("value", "")}
               aria-invalid={errors.value ? true : undefined}
               aria-describedby="dnc-value-error"
             />
@@ -43,7 +46,7 @@ export function DoNotContactList({ entries, canRemove }: { entries: Entry[]; can
         </div>
         <div className="flex-1">
           <FormField id="dnc-reason" label="Reason (optional)">
-            <Input id="dnc-reason" name="reason" placeholder="Asked not to be contacted" maxLength={200} />
+            <Input id="dnc-reason" name="reason" defaultValue={form.value("reason", "")} placeholder="Asked not to be contacted" maxLength={200} />
           </FormField>
         </div>
         <SubmitButton size="default" variant="outline">

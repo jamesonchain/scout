@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { TEMPLATE_CHANNELS, TEMPLATE_VARIABLES, type TemplateChannel, type TemplateId } from "@/config/templates";
 import { useActionToast } from "@/hooks/use-action-toast";
+import { useFormValues } from "@/hooks/use-form-values";
 import { TEMPLATE_LIMITS } from "@/lib/validation/templates";
 import { cn } from "@/lib/utils";
 import type { WorkspaceTemplate } from "@/server/outreach/templates";
@@ -65,6 +66,7 @@ function TemplateForm({ template }: { template: WorkspaceTemplate }) {
   const [state, action] = useActionState(saveTemplateAction, null);
   useActionToast(state);
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
+  const form = useFormValues(state);
   const [resetting, startReset] = useTransition();
   const subjectRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
@@ -98,7 +100,7 @@ function TemplateForm({ template }: { template: WorkspaceTemplate }) {
   }
 
   return (
-    <form noValidate action={action} className="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card" aria-labelledby={fieldId("title")}>
+    <form key={form.key} noValidate action={action} className="flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card" aria-labelledby={fieldId("title")}>
       <input type="hidden" name="templateId" value={template.id} />
       <div className="flex flex-col gap-6 p-6">
         <div className="flex flex-col gap-1">
@@ -122,7 +124,7 @@ function TemplateForm({ template }: { template: WorkspaceTemplate }) {
               ref={subjectRef}
               id={fieldId("subject")}
               name="subject"
-              defaultValue={template.subject ?? ""}
+              defaultValue={form.value("subject", template.subject ?? "")}
               maxLength={TEMPLATE_LIMITS.subject}
               onFocus={() => (lastFocused.current = "subject")}
               aria-invalid={errors.subject ? true : undefined}
@@ -141,7 +143,7 @@ function TemplateForm({ template }: { template: WorkspaceTemplate }) {
             ref={bodyRef}
             id={fieldId("body")}
             name="body"
-            defaultValue={template.body}
+            defaultValue={form.value("body", template.body)}
             maxLength={TEMPLATE_LIMITS.body}
             rows={template.channel === "message" || template.channel === "social" ? 6 : 16}
             onFocus={() => (lastFocused.current = "body")}
