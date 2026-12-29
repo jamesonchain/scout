@@ -8,7 +8,8 @@ import { createTestAuth } from "../support/test-auth";
 /**
  * Visual snapshots of the signed in app: the Leads page hierarchy (day,
  * search, leads) and the dashboard, each with motion and with reduced
- * motion, in light and dark. The browser runs in Lagos time; the clock
+ * motion, in light and dark. Motion snapshots are taken once the short
+ * entrance animations have settled, so they show the final state. The browser runs in Lagos time; the clock
  * times of today's and yesterday's searches change every run, so they are
  * masked. Refresh after a deliberate design change with:
  *   pnpm playwright test e2e/app/app-visual.spec.ts --update-snapshots
@@ -78,10 +79,17 @@ async function settle(page: Page) {
   await page.waitForTimeout(800);
 }
 
+/** What changes from run to run: clock times, seeded domains (random suffixes), relative times and the chart's dates. */
 const options = (page: Page) => ({
   animations: "disabled" as const,
   caret: "hide" as const,
-  mask: [page.locator("[data-search-time]")],
+  mask: [
+    page.locator("[data-search-time]"),
+    page.getByText(/e2e-scout\.example/),
+    page.locator("time"),
+    page.locator("[data-widget=activity_chart] .recharts-wrapper"),
+    page.locator("[data-widget=recent_activity] li"),
+  ],
   maxDiffPixelRatio: 0.01,
 });
 
@@ -96,6 +104,14 @@ for (const motion of ["motion", "reduced"] as const) {
         await expect(page.locator("th[scope=colgroup]")).toHaveCount(3);
         await settle(page);
         await expect(page.locator("main")).toHaveScreenshot(`leads-${motion}-${scheme}.png`, options(page));
+      });
+
+      test("dashboard", async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto("/overview");
+        await expect(page.getByRole("region", { name: "Leads found" })).toContainText("7");
+        await settle(page);
+        await expect(page.locator("main")).toHaveScreenshot(`dashboard-${motion}-${scheme}.png`, options(page));
       });
 
       test("leads page hierarchy on a phone", async ({ page }) => {
