@@ -7,6 +7,7 @@ import { AppTopbar } from "@/components/app/app-topbar";
 import { SeasonBanner } from "@/components/seasonal/season-banner";
 import { CommandMenuProvider } from "@/components/app/command-menu";
 import { IdentifyUser } from "@/components/app/identify-user";
+import { AppReady } from "@/components/motion/app-ready";
 import { CelebrationHost } from "@/components/motion/celebration";
 import { FirstRunTour } from "@/components/guide/first-run-tour";
 import { ServiceWorker } from "@/components/pwa/service-worker";
@@ -75,6 +76,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
       <IdentifyUser userId={user.id} workspaceId={workspace.id} />
       <ServiceWorker />
       <CelebrationHost />
+      <AppReady />
     </CommandMenuProvider>
   );
 }

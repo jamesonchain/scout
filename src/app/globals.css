@@ -1217,27 +1217,35 @@ html.lenis body {
   }
 }
 
-/* A page, or its content replacing a skeleton, fades in and rises slightly. */
-[data-app-content] [data-page],
-.page-in {
+/*
+ * A page, or its content replacing a skeleton, fades in and rises slightly,
+ * from the first move to another page (AppReady sets data-app-ready): the
+ * first load paints at once, so its largest text never waits on JavaScript.
+ */
+[data-app-ready] :is([data-app-content] [data-page], .page-in) {
   animation: app-rise 180ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
 }
 /* A drag board measures its cards when one is picked up: its page only fades, so nothing is mid-rise then. */
-[data-app-content] [data-page]:has([data-drag-board]) {
+[data-app-ready] [data-app-content] [data-page]:has([data-drag-board]) {
   animation-name: app-fade;
 }
 
-/* Lists come in one item after another; the stagger stops after eight items, so long lists never wait. */
-.stagger-in > * {
+/*
+ * Lists come in one item after another; the stagger stops after eight items,
+ * so long lists never wait. .stagger-on-nav does the same only after the
+ * first move to another page, for lists that make up a page's first paint
+ * (the dashboard's widgets), so they never hold back the first load.
+ */
+:is(.stagger-in, [data-app-ready] .stagger-on-nav) > * {
   animation: app-rise 220ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
 }
-.stagger-in > :nth-child(2) { animation-delay: 30ms; }
-.stagger-in > :nth-child(3) { animation-delay: 60ms; }
-.stagger-in > :nth-child(4) { animation-delay: 90ms; }
-.stagger-in > :nth-child(5) { animation-delay: 120ms; }
-.stagger-in > :nth-child(6) { animation-delay: 150ms; }
-.stagger-in > :nth-child(7) { animation-delay: 160ms; }
-.stagger-in > :nth-child(n + 8) { animation-delay: 170ms; }
+:is(.stagger-in, [data-app-ready] .stagger-on-nav) > :nth-child(2) { animation-delay: 30ms; }
+:is(.stagger-in, [data-app-ready] .stagger-on-nav) > :nth-child(3) { animation-delay: 60ms; }
+:is(.stagger-in, [data-app-ready] .stagger-on-nav) > :nth-child(4) { animation-delay: 90ms; }
+:is(.stagger-in, [data-app-ready] .stagger-on-nav) > :nth-child(5) { animation-delay: 120ms; }
+:is(.stagger-in, [data-app-ready] .stagger-on-nav) > :nth-child(6) { animation-delay: 150ms; }
+:is(.stagger-in, [data-app-ready] .stagger-on-nav) > :nth-child(7) { animation-delay: 160ms; }
+:is(.stagger-in, [data-app-ready] .stagger-on-nav) > :nth-child(n + 8) { animation-delay: 170ms; }
 
 .pop-in {
   animation: app-pop 220ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
@@ -1314,9 +1322,8 @@ html.lenis body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-app-content] [data-page],
-  .page-in,
-  .stagger-in > *,
+  [data-app-ready] :is([data-app-content] [data-page], .page-in),
+  :is(.stagger-in, [data-app-ready] .stagger-on-nav) > *,
   .pop-in,
   .slide-up-in {
     animation: app-fade 150ms ease-out backwards;
