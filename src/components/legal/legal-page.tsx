@@ -31,7 +31,7 @@ export function LegalPage({ title, updated, summary, path, children }: Props) {
           Last updated <time dateTime={updated}>{formatDate(updated)}</time>
         </p>
       </header>
-      <div className="rounded-[10px] border bg-muted/40 p-5 text-[15px] leading-7">
+      <div className="rounded-lg border bg-muted/40 p-5 text-[15px] leading-7">
         <p className="font-medium">In short</p>
         <p className="text-muted-foreground">{summary}</p>
       </div>

@@ -13,7 +13,7 @@ export function GuideVisual({ visual, priority }: { visual: Visual; priority?: b
     return <ProductShot screen={visual.screen} alt={visual.alt} priority={priority} sizes="(min-width: 1024px) 560px, 100vw" />;
   }
   return (
-    <figure className="flex flex-col gap-4 rounded-[10px] border bg-card p-6 shadow-sm">
+    <figure className="flex flex-col gap-4 rounded-lg border bg-card p-6 shadow-sm">
       <figcaption className="flex items-center justify-between gap-2 text-sm font-medium">
         Opportunity Score
         <ExampleBadge />

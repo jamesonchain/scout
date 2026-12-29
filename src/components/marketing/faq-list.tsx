@@ -10,7 +10,7 @@ import { faqSchema } from "@/lib/seo/schema";
 export function FaqList({ items, schema = true }: { items: readonly FaqItem[]; schema?: boolean }) {
   return (
     <>
-      <div className="divide-y rounded-[10px] border">
+      <div className="divide-y rounded-lg border">
         {items.map((item) => (
           <details key={item.question} className="faq-item group px-5 [&_summary::-webkit-details-marker]:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 rounded-sm">

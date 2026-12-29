@@ -56,7 +56,7 @@ export function CheckoutReturn({ checkoutId, recorded }: { checkoutId: string; r
   }[phase];
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-[10px] border bg-card px-4 py-3 text-sm">
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card px-4 py-3 text-sm">
       <div role="status" className="flex items-center gap-3">
         {content.icon}
         <p>{content.text}</p>

@@ -179,7 +179,7 @@ export function DemoLead({ leads }: { leads: DemoLeadData[] }) {
   if (!lead) return null;
 
   return (
-    <div className="overflow-hidden rounded-[10px] border bg-card shadow-sm">
+    <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
       <div className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
         <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <ExampleBadge />

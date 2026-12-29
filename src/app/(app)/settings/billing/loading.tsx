@@ -9,14 +9,14 @@ export default function BillingLoading() {
         <Skeleton className="h-5 w-24" />
         <div className="grid gap-4 md:grid-cols-3">
           {Array.from({ length: 3 }, (_, i) => (
-            <Skeleton key={i} className="h-72 w-full rounded-[10px]" />
+            <Skeleton key={i} className="h-72 w-full rounded-lg" />
           ))}
         </div>
-        <Skeleton className="h-20 w-full rounded-[10px]" />
+        <Skeleton className="h-20 w-full rounded-lg" />
       </div>
       <div className="flex flex-col gap-4">
         <Skeleton className="h-5 w-36" />
-        <Skeleton className="h-32 w-full rounded-[10px]" />
+        <Skeleton className="h-32 w-full rounded-lg" />
       </div>
     </div>
   );

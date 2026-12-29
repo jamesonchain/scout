@@ -20,7 +20,7 @@ export function ProfitSummary({ summary }: { summary: Summary }) {
         Summary
       </h2>
       {summary.currencies.length > 1 ? (
-        <p role="alert" className="rounded-[10px] border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
+        <p role="alert" className="rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
           Orders in more than one currency ({summary.currencies.join(", ").toUpperCase()}). Totals add them as if
           they were {currency.toUpperCase()}.
         </p>

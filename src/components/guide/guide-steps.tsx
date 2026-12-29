@@ -7,7 +7,7 @@ import { GUIDE_STEPS } from "@/content/guide";
  */
 export function GuideSteps({ base = "" }: { base?: string }) {
   return (
-    <ol aria-label="How Scout works, step by step" className="grid grid-cols-2 gap-px overflow-hidden rounded-[10px] border bg-border sm:grid-cols-3 lg:grid-cols-6">
+    <ol aria-label="How Scout works, step by step" className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-3 lg:grid-cols-6">
       {GUIDE_STEPS.map((step, index) => (
         <li key={step.label} className="bg-card">
           <a

@@ -12,7 +12,7 @@ function ReportVisual({ alt }: { alt: string }) {
   if (!DEMO_SAMPLE.images.redesign) return null;
   return (
     <figure className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-[10px] border bg-card shadow-sm">
+      <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
         <Image
           src={DEMO_SAMPLE.images.redesign}
           alt={alt}

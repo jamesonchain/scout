@@ -23,7 +23,7 @@ export function ReportIssues({ issues, accent }: { issues: ReportIssue[]; accent
   return (
     <ol className="flex flex-col gap-3">
       {issues.map((issue, index) => (
-        <li key={issue.id} className="rounded-[10px] border bg-card p-5">
+        <li key={issue.id} className="rounded-lg border bg-card p-5">
           <div className="flex items-start gap-4">
             <span className="num mt-0.5 text-sm text-muted-foreground" aria-hidden="true">
               {String(index + 1).padStart(2, "0")}

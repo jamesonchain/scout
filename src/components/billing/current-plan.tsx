@@ -1,7 +1,7 @@
 import { PortalButton } from "@/components/billing/portal-button";
+import { CountUp } from "@/components/motion/count-up";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { planDisplayName } from "@/config/plans";
-import { formatNumber } from "@/lib/format";
 import { subscriptionLine } from "@/lib/billing/status-copy";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +56,9 @@ export function CurrentPlan({
         {stats.map((stat) => (
           <div key={stat.label} className="flex flex-col gap-1 px-4 py-3">
             <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-            <dd className="num text-lg font-medium">{formatNumber(stat.value)}</dd>
+            <dd className="num text-lg font-medium">
+              <CountUp value={stat.value} />
+            </dd>
           </div>
         ))}
       </dl>

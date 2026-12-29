@@ -118,7 +118,7 @@ export function ReportView({ data, theme, headerAction, cta, footer, notice }: P
 
         {health !== null ? (
           <Section id="score" label="Score" title="Overall website health">
-            <div className="grid gap-8 rounded-[10px] border bg-card p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
+            <div className="grid gap-8 rounded-lg border bg-card p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
               <HealthRing score={health} className="mx-auto sm:mx-0" />
               <CategoryBars scores={data.categoryScores} />
             </div>
@@ -138,7 +138,7 @@ export function ReportView({ data, theme, headerAction, cta, footer, notice }: P
                     height={900}
                     loading="lazy"
                     decoding="async"
-                    className="h-auto w-full rounded-[10px] border object-cover object-top"
+                    className="h-auto w-full rounded-lg border object-cover object-top"
                     style={{ aspectRatio: 1440 / 900 }}
                   />
                   <figcaption className="text-xs text-muted-foreground">Desktop</figcaption>
@@ -154,7 +154,7 @@ export function ReportView({ data, theme, headerAction, cta, footer, notice }: P
                     height={844}
                     loading="lazy"
                     decoding="async"
-                    className="h-auto w-full rounded-[10px] border object-cover object-top"
+                    className="h-auto w-full rounded-lg border object-cover object-top"
                     style={{ aspectRatio: 390 / 844 }}
                   />
                   <figcaption className="text-xs text-muted-foreground">Phone</figcaption>
@@ -175,7 +175,7 @@ export function ReportView({ data, theme, headerAction, cta, footer, notice }: P
         ) : pending ? (
           <Section id="redesign" label="Redesign" title="What the homepage could look like">
             <div
-              className="flex aspect-[16/10] w-full animate-pulse items-center justify-center rounded-[10px] border motion-reduce:animate-none"
+              className="flex aspect-[16/10] w-full animate-pulse items-center justify-center rounded-lg border motion-reduce:animate-none"
               style={{ backgroundColor: theme.tint }}
             >
               <p className="text-sm text-muted-foreground">The redesign preview is being drawn. It appears here in a moment.</p>

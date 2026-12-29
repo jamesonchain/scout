@@ -48,7 +48,7 @@ export default function BlogPage() {
                 </h2>
                 <p className="text-muted-foreground text-pretty">{post.description}</p>
                 <span
-                  className="pointer-events-none absolute -inset-x-3 inset-y-3 rounded-[10px] ring-ring/50 group-has-[a:focus-visible]:ring-3"
+                  className="pointer-events-none absolute -inset-x-3 inset-y-3 rounded-lg ring-ring/50 group-has-[a:focus-visible]:ring-3"
                   aria-hidden="true"
                 />
               </article>

@@ -73,7 +73,7 @@ export function BeforeAfterSlider({
     <div
       ref={frame}
       className={cn(
-        "relative w-full touch-none select-none overflow-hidden rounded-[10px] border bg-muted",
+        "relative w-full touch-none select-none overflow-hidden rounded-lg border bg-muted",
         className,
       )}
       style={{ aspectRatio }}

@@ -4,7 +4,7 @@ import type { Audience } from "@/content/audiences";
 /** What the work is like today, before Scout. */
 export function AudienceProblems({ problems }: { problems: Audience["problems"] }) {
   return (
-    <RevealGroup as="ul" className="grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border bg-border md:grid-cols-3">
+    <RevealGroup as="ul" className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-3">
       {problems.map((problem) => (
         <li key={problem.title} className="bg-card p-6 sm:p-8">
           <RevealItem className="flex flex-col gap-2">
