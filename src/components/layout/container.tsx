@@ -10,13 +10,17 @@ const sizes = {
   wide: "max-w-[87.5rem]",
 } as const;
 
-/** Centered content column with responsive horizontal padding. */
+/**
+ * Centered content column with responsive horizontal padding. Inside the
+ * app it marks a page root (data-page), which fades in on navigation and
+ * when it replaces a loading skeleton.
+ */
 export function Container({
   size = "lg",
   className,
   ...props
 }: ComponentProps<"div"> & { size?: keyof typeof sizes }) {
   return (
-    <div className={cn("mx-auto w-full px-4 sm:px-6 lg:px-8", sizes[size], className)} {...props} />
+    <div data-page="" className={cn("mx-auto w-full px-4 sm:px-6 lg:px-8", sizes[size], className)} {...props} />
   );
 }

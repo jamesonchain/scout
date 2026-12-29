@@ -74,6 +74,7 @@ export default async function OverviewPage() {
       {stats.leads === 0 ? (
         <EmptyState
           icon={Radar}
+          illustration="search"
           title="Find your first leads"
           festive={{
             title: "Your pipeline's stocking is empty",
@@ -81,8 +82,8 @@ export default async function OverviewPage() {
           }}
           description="Pick a niche and a place anywhere in the world. Scout finds local businesses, with or without a website, then audits them so you know who to pitch."
           action={
-            <Button asChild>
-              <Link href={routes.newSearch}>Start a search</Link>
+            <Button asChild variant="brand">
+              <Link href={routes.newSearch}>Run your first search</Link>
             </Button>
           }
         />

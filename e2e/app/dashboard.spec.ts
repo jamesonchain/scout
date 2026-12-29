@@ -44,7 +44,7 @@ async function openOverview(page: Page) {
 test("a new workspace starts empty and points to the first search", async ({ page }) => {
   await openOverview(page);
   await expect(page.getByRole("heading", { name: "Find your first leads" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Start a search" }).first()).toHaveAttribute("href", "/searches/new");
+  await expect(page.getByRole("link", { name: "Run your first search" })).toHaveAttribute("href", "/searches/new");
   // No sample prospects: every list widget is empty.
   const top = dashboard(page).getByRole("region", { name: "Top opportunities" });
   await expect(top.getByText("Scan leads to see whose websites need you most.")).toBeVisible();

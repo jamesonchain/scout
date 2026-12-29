@@ -65,7 +65,9 @@ async function Shell({ children }: { children: React.ReactNode }) {
             credits={{ balance: credits.balance, granted: credits.granted }}
             inbox={inbox}
           />
-          <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+          <div data-app-content="" className="flex min-w-0 flex-1 flex-col">
+            {children}
+          </div>
         </SidebarInset>
       </SidebarProvider>
       <FirstRunTour done={cookieStore.get(TOUR_COOKIE)?.value === "done"} />

@@ -88,7 +88,8 @@
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
   --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.54 0.016 285.938);
+  /* A step darker than zinc 500, so small muted text reads comfortably (about 5.7:1 on white). */
+  --muted-foreground: oklch(0.5 0.016 285.938);
   --accent: oklch(0.967 0.001 286.375);
   --accent-foreground: oklch(0.21 0.006 285.885);
   --destructive: oklch(0.577 0.245 27.325);
@@ -145,7 +146,7 @@
   --secondary: oklch(0.274 0.006 286.033);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
+  --muted-foreground: oklch(0.74 0.015 286.067);
   --accent: oklch(0.274 0.006 286.033);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
@@ -1174,5 +1175,117 @@ html.lenis body {
   100% {
     opacity: 0;
     transform: translateY(105vh) rotate(var(--spin, 0deg));
+  }
+}
+
+/*
+ * App motion. Short, quick and never in the way: nothing runs longer than
+ * 400ms (celebrations aside), only transform and opacity animate, and every
+ * animation starts from its final layout, so nothing shifts. With reduced
+ * motion the same things simply fade.
+ */
+@keyframes app-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes app-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes app-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes app-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes app-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+/* A page, or its content replacing a skeleton, fades in and rises slightly. */
+[data-app-content] [data-page],
+.page-in {
+  animation: app-rise 180ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+/* Lists come in one item after another; the stagger stops after eight items, so long lists never wait. */
+.stagger-in > * {
+  animation: app-rise 220ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+.stagger-in > :nth-child(2) { animation-delay: 30ms; }
+.stagger-in > :nth-child(3) { animation-delay: 60ms; }
+.stagger-in > :nth-child(4) { animation-delay: 90ms; }
+.stagger-in > :nth-child(5) { animation-delay: 120ms; }
+.stagger-in > :nth-child(6) { animation-delay: 150ms; }
+.stagger-in > :nth-child(7) { animation-delay: 160ms; }
+.stagger-in > :nth-child(n + 8) { animation-delay: 170ms; }
+
+.pop-in {
+  animation: app-pop 220ms cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+}
+
+.fill-in {
+  transform-origin: left center;
+  animation: app-fill 400ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+.slide-up-in {
+  animation: app-slide-up 200ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+/* Chart bars grow up from the axis. */
+@keyframes app-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+.chart-draw .recharts-bar-rectangle {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: app-grow-y 400ms cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+/* Cards lift their border toward the accent with a soft glow on hover. */
+.card-hover {
+  transition:
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+@media (hover: hover) {
+  .card-hover:hover {
+    border-color: color-mix(in oklch, var(--brand) 35%, var(--border));
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--brand) 12%, transparent),
+      0 10px 28px -14px color-mix(in oklch, var(--brand) 45%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-app-content] [data-page],
+  .page-in,
+  .stagger-in > *,
+  .pop-in,
+  .slide-up-in {
+    animation: app-fade 150ms ease-out backwards;
+    animation-delay: 0ms;
+  }
+  .fill-in,
+  .chart-draw .recharts-bar-rectangle {
+    animation: none;
   }
 }

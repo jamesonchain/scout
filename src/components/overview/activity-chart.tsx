@@ -64,7 +64,7 @@ export function ActivityChart({ points }: { points: ActivityPoint[] }) {
           </div>
         ))}
       </dl>
-      <ChartContainer config={chartConfig} className="aspect-auto h-56 w-full">
+      <ChartContainer config={chartConfig} className="chart-draw aspect-auto h-56 w-full">
         <BarChart data={points} margin={{ left: 0, right: 0, top: 4, bottom: 0 }}>
           <CartesianGrid vertical={false} strokeDasharray="3 3" />
           <XAxis

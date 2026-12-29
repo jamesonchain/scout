@@ -3,13 +3,14 @@ import { creditMeter } from "@/lib/credits";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { WidgetLink, WidgetStat } from "./widget-parts";
+import { CountUp } from "@/components/motion/count-up";
 
 export function CreditsLeftWidget({ balance, granted, planName }: { balance: number; granted: number; planName: string }) {
   const { ratio, level } = creditMeter(balance, granted);
   return (
     <div className="flex flex-1 flex-col justify-between gap-3">
       <WidgetStat
-        value={formatNumber(Math.max(0, balance))}
+        value={<CountUp value={Math.max(0, balance)} />}
         hint={
           <>
             of <span className="num">{formatNumber(granted)}</span> lead credits on {planName}
@@ -25,7 +26,7 @@ export function CreditsLeftWidget({ balance, granted, planName }: { balance: num
         className="h-1.5 overflow-hidden rounded-full bg-muted"
       >
         <div
-          className={cn("h-full rounded-full", level === "healthy" ? "bg-foreground/70" : level === "low" ? "bg-warning" : "bg-danger")}
+          className={cn("fill-in h-full rounded-full", level === "healthy" ? "bg-foreground/70" : level === "low" ? "bg-warning" : "bg-danger")}
           style={{ width: `${Math.round(ratio * 100)}%` }}
         />
       </div>

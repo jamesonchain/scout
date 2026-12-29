@@ -42,6 +42,7 @@ export default async function PipelinePage() {
       {deals.length === 0 ? (
         <EmptyState
           icon={Kanban}
+          illustration="pipeline"
           title="No deals yet"
           festive={{
             title: "Your pipeline's stocking is empty",

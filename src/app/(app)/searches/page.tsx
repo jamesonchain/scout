@@ -33,6 +33,7 @@ export default async function SearchesPage() {
       {searches.length === 0 ? (
         <EmptyState
           icon={Radar}
+          illustration="search"
           title="No searches yet"
           festive={{
             title: "No searches yet this season",
@@ -40,8 +41,8 @@ export default async function SearchesPage() {
           }}
           description="Searches find local businesses by niche and city. They show up here with their progress and results."
           action={
-            <Button asChild variant="outline">
-              <Link href={routes.newSearch}>Start a search</Link>
+            <Button asChild variant="brand">
+              <Link href={routes.newSearch}>Run your first search</Link>
             </Button>
           }
         />

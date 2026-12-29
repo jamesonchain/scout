@@ -198,7 +198,7 @@ export function DashboardGrid({
           }}
         >
           <SortableContext items={layout.map((widget) => widget.id)} strategy={rectSortingStrategy}>
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="stagger-in grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {layout.map((widget, index) => (
                 <SortableWidget
                   key={widget.id}
@@ -263,7 +263,7 @@ function SortableWidget({
       <section
         aria-labelledby={headingId}
         className={cn(
-          "flex h-full flex-col gap-3 rounded-lg border bg-card p-4",
+          "card-hover flex h-full flex-col gap-3 rounded-lg border bg-card p-4",
           editing && "border-dashed",
           isDragging && "shadow-lg ring-1 ring-foreground/10",
         )}
