@@ -60,11 +60,13 @@ export function HowToReach({
 export function ReachIcons({ channels, status }: { channels: ReachChannel[]; status: ReachStatus }) {
   if (status !== "reachable") {
     return (
-      <span className="text-xs text-muted-foreground">{status === "none" ? "No contact found" : "Not checked yet"}</span>
+      <span className="shrink-0 text-xs whitespace-nowrap text-muted-foreground">
+        {status === "none" ? "No contact found" : "Not checked yet"}
+      </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5" role="img" aria-label={`How to reach: ${describeReach(channels)}`}>
+    <span className="inline-flex shrink-0 items-center gap-1.5" role="img" aria-label={`How to reach: ${describeReach(channels)}`}>
       {channels.map((channel) => {
         const Icon = REACH_ICONS[channel];
         return (

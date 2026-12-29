@@ -92,7 +92,8 @@ test.describe("way home in the app", () => {
     const back = page.getByRole("main").getByRole("link", { name: "Back to Leads" });
     for (const control of [dashboard, back]) {
       await expect(control).toBeVisible();
-      expect((await control.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      // Rounded: a page still fading in can report 43.99999px for a 44px box.
+      expect(Math.round((await control.boundingBox())?.height ?? 0)).toBeGreaterThanOrEqual(44);
     }
     await dashboard.click();
     await expect(page).toHaveURL(/\/overview$/);
