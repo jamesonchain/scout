@@ -7,7 +7,7 @@ import { BackLink } from "@/components/navigation/back-link";
 import { AcceptForm } from "@/components/proposals/accept-form";
 import { ViewBeacon } from "@/components/tracking/view-beacon";
 import { routes } from "@/config/routes";
-import { formatMoney } from "@/lib/format";
+import { formatCurrency } from "@/lib/quotes/currency";
 import { initials } from "@/lib/initials";
 import { effectiveStatus } from "@/lib/proposals/status";
 import { isReportSlug } from "@/lib/reports/slug";
@@ -41,7 +41,7 @@ export default async function PublicProposalPage({ params }: PageProps<"/p/[slug
   const status = effectiveStatus(proposal, new Date());
   const brandColor = data.whiteLabel ? data.workspace.brandColor : null;
   const theme = resolveReportTheme(brandColor ? { primary: brandColor } : null);
-  const total = formatMoney(proposal.totalCents, proposal.currency);
+  const total = formatCurrency(proposal.totalCents, proposal.currency);
   const logo = data.whiteLabel ? data.workspace.logoUrl : null;
 
   return (
@@ -122,7 +122,7 @@ export default async function PublicProposalPage({ params }: PageProps<"/p/[slug
                     ) : null}
                   </td>
                   <td className="num py-4 text-right whitespace-nowrap">
-                    {item.priceCents > 0 ? formatMoney(item.priceCents, proposal.currency) : "Included"}
+                    {item.priceCents > 0 ? formatCurrency(item.priceCents, proposal.currency) : "Included"}
                   </td>
                 </tr>
               ))}

@@ -16,6 +16,7 @@ export * from "./pipeline-stages";
 export * from "./deals";
 export * from "./reports";
 export * from "./proposals";
+export * from "./quote-services";
 export * from "./email-drafts";
 export * from "./message-drafts";
 export * from "./orders";

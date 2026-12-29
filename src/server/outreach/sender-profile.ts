@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { senderProfiles, users, workspaces } from "@/db/schema";
 import { isSenderProfileComplete, type SenderProfile, senderWithDefaults } from "@/lib/outreach/sender";
+import type { SenderPricingInput } from "@/lib/quotes/schema";
 import type { SenderProfileInput } from "@/lib/validation/settings";
 import { writeAudit } from "@/server/audit/log";
 
@@ -34,10 +35,23 @@ export async function getSenderProfile(
 }
 
 /** Saves the person's own sender profile in this workspace. */
-export async function saveSenderProfile(input: { workspaceId: string; userId: string; profile: SenderProfileInput }): Promise<void> {
+export async function saveSenderProfile(input: {
+  workspaceId: string;
+  userId: string;
+  profile: SenderProfileInput;
+  pricing: SenderPricingInput;
+}): Promise<void> {
+  const pricing = {
+    hourlyRateCents: input.pricing.hourlyRate,
+    currency: input.pricing.currency,
+    minimumPriceCents: input.pricing.minimumPrice,
+  };
   await db
     .insert(senderProfiles)
-    .values({ workspaceId: input.workspaceId, userId: input.userId, ...input.profile })
-    .onConflictDoUpdate({ target: [senderProfiles.workspaceId, senderProfiles.userId], set: { ...input.profile, updatedAt: new Date() } });
+    .values({ workspaceId: input.workspaceId, userId: input.userId, ...input.profile, ...pricing })
+    .onConflictDoUpdate({
+      target: [senderProfiles.workspaceId, senderProfiles.userId],
+      set: { ...input.profile, ...pricing, updatedAt: new Date() },
+    });
   await writeAudit({ workspaceId: input.workspaceId, actorId: input.userId, action: "settings.sender_profile_updated" });
 }

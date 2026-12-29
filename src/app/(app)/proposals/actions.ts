@@ -14,7 +14,7 @@ const ERRORS = {
   not_found: "This proposal no longer exists. Refresh the page.",
   plan: "Proposals are part of Pro and Agency. Upgrade to send proposals.",
   locked: "This proposal was accepted, declined or has expired, so it can't be changed. Start a new one from the deal.",
-  no_price: "Add a price before sending. The total is $0.",
+  no_price: "Add a price before sending. The total is 0.",
 } as const;
 
 /** Starts (or reopens) the proposal for a deal. */

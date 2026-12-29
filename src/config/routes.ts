@@ -11,6 +11,8 @@ export const routes = {
   search: (id: string) => `/searches/${id}`,
   leads: "/leads",
   lead: (id: string) => `/leads/${id}`,
+  /** The quote builder for a lead: suggested line items priced at the person's rate. */
+  leadQuote: (id: string) => `/leads/${id}/quote`,
   pipeline: "/pipeline",
   proposal: (id: string) => `/proposals/${id}`,
   settings: "/settings",

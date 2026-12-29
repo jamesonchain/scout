@@ -1,4 +1,4 @@
-import { pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { integer, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
 import { id, timestamps } from "./_columns";
 import { users } from "./users";
 import { workspaces } from "./workspaces";
@@ -34,6 +34,12 @@ export const senderProfiles = pgTable(
     startingPrice: text(),
     /** Closing lines under their name, e.g. a phone number. */
     signature: text(),
+    /** What they charge an hour, in minor units of currency; the quote builder multiplies hours by it. */
+    hourlyRateCents: integer(),
+    /** Lowercase ISO code, e.g. "ngn". Null until saved: the quote builder then uses the workspace country's currency. */
+    currency: text(),
+    /** The least they take a project on for; a smaller quote is raised to it. */
+    minimumPriceCents: integer(),
     ...timestamps,
   },
   (t) => [uniqueIndex("sender_profiles_member_idx").on(t.workspaceId, t.userId)],

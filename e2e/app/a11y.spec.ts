@@ -37,6 +37,7 @@ test.beforeAll(async ({ browser }) => {
     const { slug } = await seedReport(pool, { workspaceId, leadId: leadIds[0], userId: user.id });
     pages.search = `/searches/${searchId}`;
     pages["lead profile"] = `/leads/${leadIds[0]}`;
+    pages["lead quote"] = `/leads/${leadIds[0]}/quote`;
     pages["shared report"] = `/r/${slug}`;
   } finally {
     await pool.end();

@@ -1,4 +1,5 @@
-import { AlertTriangle, ExternalLink, Globe, Star, Store } from "lucide-react";
+import { AlertTriangle, Calculator, ExternalLink, Globe, Star, Store } from "lucide-react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/container";
@@ -34,6 +35,7 @@ import { HealthRing } from "@/components/reports/health-ring";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { routes } from "@/config/routes";
+import { Button } from "@/components/ui/button";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { brandKitHasContent, needsBrandKit } from "@/lib/brand/freshness";
 import { contactsChecked } from "@/lib/contacts/freshness";
@@ -449,6 +451,24 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                     : null
                 }
               />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Quote</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col items-start gap-3">
+              <p className="text-sm text-muted-foreground">
+                {business.website
+                  ? "Line items for each weak area the audit found, priced at your hourly rate."
+                  : "A starter site with pages for this kind of business, priced at your hourly rate."}
+              </p>
+              <Button asChild variant="outline" size="sm">
+                <Link href={routes.leadQuote(lead.lead.id)}>
+                  <Calculator aria-hidden="true" />
+                  Price this job
+                </Link>
+              </Button>
             </CardContent>
           </Card>
           <Card>
