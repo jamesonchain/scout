@@ -42,3 +42,4 @@ export * from "./relations";
 export * from "./sessions";
 export * from "./accounts";
 export * from "./verifications";
+export * from "./mockups";

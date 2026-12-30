@@ -54,6 +54,10 @@ import { getAi, isAiEnabled } from "@/server/ai";
 import { getLeadDetail } from "@/server/leads/queries";
 import { doNotContactBlockFor, listDoNotContactEntries } from "@/server/outreach/do-not-contact";
 import { getLeadTemplates, loadTemplateSources } from "@/server/outreach/lead-templates";
+import { getLeadMockup } from "@/server/mockups/mockups";
+import { mockupStep, showsInterest } from "@/lib/mockups/interest";
+import { LeadMenu } from "@/components/mockups/lead-menu";
+import { MockupPrompt } from "@/components/mockups/mockup-prompt";
 import { listOutreachLog } from "@/server/outreach/log";
 import { getLeadMessages, getLeadOutreach } from "@/server/outreach/queries";
 import { getLeadDeal } from "@/server/pipeline/queries";
@@ -72,7 +76,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const { id } = await params;
   const { user, workspace } = await requireWorkspace();
   // One round of reads: nothing here waits for another query.
-  const [lead, report, outreach, deal, outreachLog, messages, blockEntries, templateSources] = await Promise.all([
+  const [lead, report, outreach, deal, outreachLog, messages, blockEntries, templateSources, mockup] = await Promise.all([
     getLeadDetail(workspace.id, id),
     getLatestLeadReport(workspace.id, id),
     getLeadOutreach(workspace.id, id),
@@ -81,13 +85,17 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     getLeadMessages(workspace.id, id),
     listDoNotContactEntries(workspace.id),
     loadTemplateSources(workspace.id, user.id),
+    getLeadMockup(workspace.id, id),
   ]);
   if (!lead) notFound();
   const blocked = doNotContactBlockFor(blockEntries, lead.business, lead.contacts);
 
   const { business, scan, brandKit } = lead;
   const reportUrl = report ? new URL(routes.report(report.slug), env.NEXT_PUBLIC_APP_URL).toString() : null;
-  const leadTemplates = await getLeadTemplates({ workspace, userId: user.id, lead, reportUrl, log: outreachLog, sources: templateSources });
+  const mockupUrl = mockup ? new URL(routes.mockup(mockup.slug), env.NEXT_PUBLIC_APP_URL).toString() : null;
+  const leadTemplates = await getLeadTemplates({ workspace, userId: user.id, lead, reportUrl, mockupUrl, log: outreachLog, sources: templateSources });
+  // The mockup is promoted only once the lead shows interest; before that it's in the menu.
+  const step = mockupStep(showsInterest({ stageKey: deal?.stage.key ?? null, stageKind: deal?.stage.kind ?? null, log: outreachLog }), mockup);
   const aiOn = isAiEnabled();
   if (scan?.status === "queued") await rescueQueuedScan(scan.id, workspace.id);
   const now = new Date();
@@ -297,11 +305,14 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
             </span>
           }
           actions={
-            completed && business.website ? (
-              <ScanLeadButton leadIds={[lead.lead.id]} size="default">
-                Scan again
-              </ScanLeadButton>
-            ) : null
+            <div className="flex items-center gap-2">
+              {completed && business.website ? (
+                <ScanLeadButton leadIds={[lead.lead.id]} size="default">
+                  Scan again
+                </ScanLeadButton>
+              ) : null}
+              <LeadMenu leadId={lead.lead.id} hasMockup={mockup !== null} />
+            </div>
           }
         />
         {/* A business with a website is looked up when it is scanned; one without is looked up now. */}
@@ -323,6 +334,9 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
       >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
+          {step && !blocked ? (
+            <MockupPrompt leadId={lead.lead.id} step={step} atProposal={deal ? deal.stage.kind !== "open" || deal.stage.key === "proposal" : false} />
+          ) : null}
           {!business.website ? (
             <>
               <NoWebsiteSummary

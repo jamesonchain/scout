@@ -9,7 +9,7 @@ import type { DealCardData } from "./deal-card";
 import { SortableDealCard } from "./sortable-deal-card";
 
 type Props = {
-  stage: { id: string; name: string; kind: "open" | "won" | "lost" };
+  stage: { id: string; key?: string; name: string; kind: "open" | "won" | "lost" };
   deals: DealCardData[];
   now: Date;
   onOpen: (dealId: string) => void;
@@ -48,7 +48,7 @@ export function PipelineColumn({ stage, deals, now, onOpen, highlighted = false 
       <SortableContext id={stage.id} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
         <ul ref={setNodeRef} className="flex min-h-24 flex-col gap-2 overflow-y-auto px-2 pb-2">
           {deals.map((deal) => (
-            <SortableDealCard key={deal.id} deal={deal} stageId={stage.id} now={now} onOpen={onOpen} />
+            <SortableDealCard key={deal.id} deal={deal} stage={stage} now={now} onOpen={onOpen} />
           ))}
           {deals.length === 0 ? (
             <li className="flex items-center justify-center rounded-md border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">

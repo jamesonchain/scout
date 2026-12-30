@@ -42,6 +42,8 @@ export async function getLeadTemplates(input: {
   userId: string;
   lead: LeadDetail;
   reportUrl: string | null;
+  /** The lead's mockup link, for the templates that share it. */
+  mockupUrl?: string | null;
   log: LogEntry[];
   /** Already loaded with loadTemplateSources; read here when missing. */
   sources?: TemplateSources;
@@ -68,6 +70,7 @@ export async function getLeadTemplates(input: {
     issues,
     health: scanned ? websiteHealth(lead.scan!.categoryScores) : null,
     reportUrl: hasWebsite ? input.reportUrl : null,
+    mockupUrl: input.mockupUrl ?? null,
     sender: sender.profile,
     senderAddress: workspace.senderAddress,
   };

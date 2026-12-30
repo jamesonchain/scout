@@ -46,6 +46,7 @@ const SCRIPT_CHANNELS: TemplateChannel[] = ["call", "visit"];
 
 /** What a blank detail means, in words, for the "left out" note. */
 const MISSING_WORDS: Record<string, string> = {
+  mockup_link: "the mockup link (make one from the lead's menu)",
   issue_1: "the scan's issues",
   issue_2: "a second scan issue",
   mobile_issue: "the scan's issues",

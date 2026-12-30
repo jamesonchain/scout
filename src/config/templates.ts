@@ -30,9 +30,11 @@ export const TEMPLATE_IDS = [
   "follow_up_2",
   "breakup",
   "reply",
+  "mockup",
   "message_opener",
   "message_follow_up",
   "message_reply",
+  "message_mockup",
   "social_dm",
   "form_message",
   "call_script",
@@ -106,6 +108,15 @@ export const REPLY_NAME = "Reply: they answered";
 /** Templates for a lead who wrote back, rather than a first message or a follow up. */
 export const REPLY_TEMPLATES: readonly TemplateId[] = ["reply", "message_reply"];
 
+/** What the picker calls the templates that share a mockup. */
+export const MOCKUP_NAME = "Mockup: share the link";
+
+/** Templates that share the mockup with a lead who is interested. */
+export const MOCKUP_TEMPLATES: readonly TemplateId[] = ["mockup", "message_mockup"];
+
+/** Templates for a lead who already wrote back, so they skip the cold opt out line. */
+export const WARM_TEMPLATES: readonly TemplateId[] = [...REPLY_TEMPLATES, ...MOCKUP_TEMPLATES];
+
 /**
  * What a template can use. Optional ones vanish quietly when blank; when a
  * required one is blank, its whole paragraph is left out, so a template
@@ -132,6 +143,7 @@ export const TEMPLATE_VARIABLES = [
   { token: "call_offer", label: "The offer for a call", optional: false },
   { token: "reply_offer", label: "For a lead who replied: the mockup or review comes first, the website is a paid project", optional: false },
   { token: "reply_question", label: "For a lead who replied: one question about what they need", optional: false },
+  { token: "mockup_link", label: "Link to the mockup you made for this lead", optional: false },
   { token: "price_sentence", label: "Your starting price as a sentence", optional: true },
   { token: "sender_name", label: "Your name", optional: false },
   { token: "sender_first_name", label: "Your first name", optional: false },
@@ -373,6 +385,24 @@ Wishing you and the team all the best.`,
     },
     3,
   ),
+  email(
+    "mockup",
+    MOCKUP_NAME,
+    "After a reply: the quick mockup you made, and the full site as a paid project.",
+    {
+      subject: "The mockup for {business}",
+      main: `Here's the quick mockup I mentioned: {mockup_link}
+
+If you like the direction, I can build the full site for you. Happy to talk through it on a short call. What do you think?`,
+    },
+    {
+      subject: "The mockup for {business}",
+      main: `Here is the quick mockup I mentioned: {mockup_link}
+
+If you like the direction, I would be glad to build the full site for you. I would also be happy to talk it through on a short call. What do you think?`,
+    },
+    3,
+  ),
   short(
     "message_opener",
     "message",
@@ -398,6 +428,15 @@ Wishing you and the team all the best.`,
     "When a lead writes back: the mockup or review comes first, and the website is a paid project. Under 300 characters.",
     `{greeting}! Thanks for getting back to me. {reply_offer} {reply_question} ${NO_PRESSURE.friendly}`,
     `{greeting}. Thank you for your reply. {reply_offer} {reply_question} ${NO_PRESSURE.formal}`,
+    3,
+  ),
+  short(
+    "message_mockup",
+    "message",
+    MOCKUP_NAME,
+    "After a reply: the quick mockup you made, and the full site as a paid project. Under 300 characters.",
+    `{greeting}! Here's the quick mockup I mentioned: {mockup_link} If you like the direction, I can build the full site for you. Happy to talk through it on a short call.`,
+    `{greeting}. Here is the quick mockup I mentioned: {mockup_link} If you like the direction, I would be glad to build the full site for you. Happy to talk it through on a short call.`,
     3,
   ),
   short(

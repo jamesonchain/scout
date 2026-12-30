@@ -71,3 +71,32 @@ describe("normalizeGooglePlaces", () => {
     expect(normalizeGooglePlaces(null)).toEqual([]);
   });
 });
+
+describe("normalizeGooglePlaces: facts for a mockup", () => {
+  it("keeps the listing's hours and https photo", () => {
+    const [place] = normalizeGooglePlaces({
+      results: [
+        {
+          place_id: "p3",
+          name: "Sweet Spot",
+          google_phone: "0801 234 5678",
+          google_hours: [
+            { day: "Monday", times: ["9 AM to 5 PM"] },
+            { day: "Tuesday", times: ["9 AM to 12 PM", "2 PM to 6 PM"] },
+          ],
+          google_image: "https://lh3.googleusercontent.com/p/abc.jpg",
+        },
+      ],
+    });
+    expect(place.raw.hours).toEqual(["Monday: 9 AM to 5 PM", "Tuesday: 9 AM to 12 PM, 2 PM to 6 PM"]);
+    expect(place.raw.photo).toBe("https://lh3.googleusercontent.com/p/abc.jpg");
+  });
+
+  it("skips a photo that isn't https, and malformed hours", () => {
+    const [place] = normalizeGooglePlaces({
+      results: [{ place_id: "p4", name: "Plain Co", google_phone: "0801 234 5678", google_hours: "always", google_image: "http://x.example/p.jpg" }],
+    });
+    expect(place.raw.hours).toBeUndefined();
+    expect(place.raw.photo).toBeUndefined();
+  });
+});

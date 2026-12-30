@@ -179,6 +179,7 @@ export const GUIDE_SECTIONS: readonly GuideSection[] = [
     body: [
       "The stages are New, Contacted, Replied, Meeting, Proposal, Won and Lost. Drag a deal between them, or let the outreach log move it for you.",
       "Give each deal a value and a next step with a date. Moving a deal to Won records the revenue, which the dashboard adds up.",
+      "Once a lead replies, its card and lead page offer Create mockup: a quick homepage mockup to share as a link or a PDF. Leads with a website start from their redesign preview; leads without one get an example design from their listing, with placeholders for anything Scout doesn't know. Sharing it logs it in the outreach log, then Scout suggests moving the deal to Proposal and pricing the job. You can make one earlier from the lead page's menu.",
       `The Export button saves the leads in your pipeline as a CSV for HubSpot, Pipedrive or Google Sheets, with their contacts, score, issues and report link. Exports are on Starter and above, up to ${LEAD_EXPORT_DAILY_LIMIT} rows a day; leads that are only search results are not exported.`,
     ],
     when: "Once a lead is in conversation. Check it weekly to see what is stuck.",

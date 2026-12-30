@@ -26,6 +26,8 @@ export type TemplateInput = {
   /** Website health from the scan (websiteHealth), the number the report shows; null without a scan or a website. */
   health?: number | null;
   reportUrl: string | null;
+  /** The lead's mockup link, once one is made. */
+  mockupUrl?: string | null;
   sender: SenderProfile;
   senderAddress: string | null;
 };
@@ -233,6 +235,7 @@ export function templateValues(input: TemplateInput, tone: TemplateTone = "frien
     offer_line: offerLine,
     message_offer: messageOffer,
     message_pitch: messagePitch(lead, reportUrl, tone, found),
+    mockup_link: input.mockupUrl ?? null,
     call_reason: callReason,
     call_offer: callOffer,
     reply_offer: replyOffer(lead.hasWebsite, tone),

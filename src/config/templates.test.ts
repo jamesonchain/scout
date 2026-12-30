@@ -12,6 +12,7 @@ import {
   POLITE_OPT_OUT,
   REPLY_NAME,
   REPLY_TEMPLATES,
+  WARM_TEMPLATES,
   SHORT_CHANNELS,
   TEMPLATE_BY_ID,
   TEMPLATE_IDS,
@@ -36,6 +37,7 @@ function longest(overrides: Partial<TemplateInput["lead"]> = {}, reportUrl: stri
     searchedNiche: "bakeries",
     issues: [{ category: "speed", description: "Slow on phones." }],
     reportUrl: reportUrl === null ? `https://tryscout.website/r/${reportSlug(name)}` : reportUrl,
+    mockupUrl: `https://tryscout.website/m/${reportSlug(name)}`,
     senderAddress: null,
     sender: {
       name: "Alexandra Johnson-Whitfield",
@@ -94,7 +96,9 @@ describe("default templates", () => {
   it("lets every message, direct message and form note opt out like a person, never with “Reply STOP”", () => {
     for (const v of versions.filter((x) => SHORT_CHANNELS.includes(x.t.channel))) {
       // A lead who wrote back hears "no pressure" instead of "I won't message again".
-      expect(v.body, `${v.t.id} ${v.tone}`).toContain(REPLY_TEMPLATES.includes(v.t.id) ? NO_PRESSURE[v.tone] : POLITE_OPT_OUT[v.tone]);
+      // Sharing the mockup they asked about ends on the short call instead.
+      if (WARM_TEMPLATES.includes(v.t.id) && !REPLY_TEMPLATES.includes(v.t.id)) expect(v.body, `${v.t.id} ${v.tone}`).toMatch(/short call\.$/);
+      else expect(v.body, `${v.t.id} ${v.tone}`).toContain(REPLY_TEMPLATES.includes(v.t.id) ? NO_PRESSURE[v.tone] : POLITE_OPT_OUT[v.tone]);
     }
     for (const v of versions) expect(v.body, `${v.t.id} ${v.tone}`).not.toMatch(/reply stop/i);
   });
