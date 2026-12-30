@@ -128,6 +128,7 @@ export const TEMPLATE_VARIABLES = [
   { token: "offer_line", label: "The offer: the report link, or a quick mockup when there is no website", optional: false },
   { token: "message_offer", label: "A shorter offer for WhatsApp and text messages", optional: false },
   { token: "message_pitch", label: "Where you found them and the offer, in one or two short sentences, for messages", optional: false },
+  { token: "call_reason", label: "Why you're calling: their top issue, or that Scout found no website", optional: false },
   { token: "call_offer", label: "The offer for a call", optional: false },
   { token: "reply_offer", label: "For a lead who replied: the mockup or review comes first, the website is a paid project", optional: false },
   { token: "reply_question", label: "For a lead who replied: one question about what they need", optional: false },
@@ -433,24 +434,48 @@ ${POLITE_OPT_OUT.formal}`,
     "call_script",
     "call",
     "Call script",
-    "A 30 second call: the opening line, the offer and two common answers.",
+    "A short call: the opener, why you're calling, a question, the offer, asking for a short meeting and the common answers.",
     `Opening
-{greeting}, is this {business}? {intro}. I came across your business {found_on} and had a quick idea that could bring you more customers. Have you got a minute?
+{greeting}, is this {business}? {intro}. I'll be quick. Have you got a minute?
+
+Why I'm calling
+{call_reason}
+
+A question for them
+How do most of your new customers find you at the moment?
 
 The offer
 {call_offer}
 
+Ask for a short meeting
+Could we do a quick 15 minute call or meeting this week to go through it? Would Tuesday or Thursday suit you better?
+
 ${priceAnswer.friendly}
+
+If they say "send me an email"
+Of course. What's the best email for you? I'll send it over today and give you a quick call later in the week, so you don't have to chase me.
 
 If they say they're not interested
 No problem at all, thanks for your time. Would it be OK if I sent you my details, in case they're useful later?`,
     `Opening
-{greeting}, is this {business}? {intro}. I came across your business {found_on} and have a brief suggestion that could bring in more enquiries. Do you have a moment?
+{greeting}, is this {business}? {intro}. I will be brief. Do you have a moment?
+
+Why I'm calling
+{call_reason}
+
+A question for them
+How do most of your new customers find you at present?
 
 The offer
 {call_offer}
 
+Ask for a short meeting
+Would you be available for a 15 minute call or meeting this week to go through it? Would Tuesday or Thursday suit you better?
+
 ${priceAnswer.formal}
+
+If they say "send me an email"
+Of course. Which email address is best? I will send it today and follow up with a short call later in the week.
 
 If they say they are not interested
 That is no problem at all, thank you for your time. Would it be all right if I emailed you my details, in case they are useful later?`,
@@ -464,6 +489,9 @@ That is no problem at all, thank you for your time. Would it be all right if I e
     `Opening
 {greeting}! Is the owner or manager in? {intro}. I won't keep you, it's thirty seconds.
 
+Why I'm here
+{call_reason}
+
 The offer
 {call_offer}
 
@@ -473,6 +501,9 @@ If they say they're not interested
 No problem at all, thanks for your time. Can I leave my details in case they're useful later?`,
     `Opening
 {greeting}. May I speak with the owner or manager? {intro}. I will only take thirty seconds of your time.
+
+Why I'm here
+{call_reason}
 
 The offer
 {call_offer}

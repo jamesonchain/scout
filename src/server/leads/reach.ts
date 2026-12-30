@@ -4,6 +4,7 @@ import { db, type Database, type Transaction } from "@/db";
 import { brandKits, businessContacts, businesses, leads, scans } from "@/db/schema";
 import { contactsChecked } from "@/lib/contacts/freshness";
 import { collectContacts, type SavedContact } from "@/lib/leads/contacts";
+import { markWhatsApp } from "@/lib/leads/whatsapp";
 import { type DirectContacts, directContacts, type ReachChannel, reachChannels, type ReachStatus, reachStatus } from "@/lib/leads/reach";
 
 /** The business's saved contacts, as the lead page reads them. */
@@ -60,14 +61,15 @@ export function reachOf(input: ReachInput): {
   hasSocial: boolean;
   direct: DirectContacts;
 } {
-  const contacts = collectContacts({
+  // Phones get their line type and WhatsApp level here, on the server, where libphonenumber's full metadata loads.
+  const contacts = markWhatsApp(collectContacts({
     business: { phone: input.phone, email: input.email, address: input.address, website: input.website, socials: input.socials },
     site: input.site
       ? { phoneLinks: input.site.phoneLinks ?? [], emailLinks: input.site.emailLinks ?? [], socials: input.site.socials ?? [] }
       : null,
     brand: input.brandSocials ? { socials: input.brandSocials } : null,
     saved: input.saved,
-  });
+  }), input.countryCode);
   const reach = reachChannels(contacts, input.countryCode);
   const direct = reach.some((c) => c === "email" || c === "phone" || c === "whatsapp");
   return {

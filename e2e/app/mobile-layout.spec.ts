@@ -34,6 +34,12 @@ test.beforeAll(async ({ browser }) => {
        where id = (select business_id from leads where id = $1)`,
       [leadIds[0]],
     );
+    // Its site links to WhatsApp on the same number, so WhatsApp is confirmed: a landline alone would be Call only.
+    await pool.query(
+      `insert into business_contacts (id, business_id, kind, value, source, source_url, confidence)
+       values ('ctc_e2e' || substr(md5(random()::text), 1, 16), (select business_id from leads where id = $1), 'whatsapp', '441614960123', 'website', 'https://crustandcrumb.example/contact', 'high')`,
+      [leadIds[0]],
+    );
     await pool.query(
       `update businesses set website = null, domain = null, phone = '0161 496 0456', country_code = 'GB'
        where id = (select business_id from leads where id = $1)`,

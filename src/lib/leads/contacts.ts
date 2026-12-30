@@ -1,5 +1,6 @@
 import type { Confidence } from "@/lib/contacts/confidence";
 import { isPersonalProfile } from "@/lib/contacts/private";
+import { whatsappNumber } from "@/lib/contacts/socials";
 
 export type FoundContact = {
   type: "phone" | "email" | "whatsapp" | "form" | "social" | "person" | "address" | "website";
@@ -15,6 +16,16 @@ export type FoundContact = {
   emailKind?: "role" | "named";
   /** The page it was on, or the listing's name. */
   sourceDetail?: string;
+  /** For phones: the line type, from libphonenumber (set on the server by markWhatsApp). */
+  phoneKind?: "mobile" | "landline" | "toll_free" | "voip" | "other" | "unknown";
+  /**
+   * For phones and WhatsApp numbers: whether the business publishes it on
+   * WhatsApp (confirmed), it may be on WhatsApp (possible: a mobile where
+   * WhatsApp is common), or it's for calls only. Set on the server by markWhatsApp.
+   */
+  whatsapp?: "confirmed" | "possible" | "call_only";
+  /** For confirmed WhatsApp: where the business publishes it, "on its website (example.com/contact)". */
+  whatsappFoundOn?: string;
 };
 
 /** A contact saved by enrichment (business_contacts). */
@@ -72,6 +83,14 @@ export function collectContacts({ business, site, brand, saved = [] }: Input): F
   };
   const addSocial = (social: { type: string; url: string }, source: FoundContact["source"], extra: Partial<FoundContact> = {}) => {
     const network = social.type.toLowerCase();
+    // WhatsApp on a listing or a page's social links is a WhatsApp number the business publishes.
+    const wa = whatsappNumber(social.url);
+    if (network === "whatsapp" || wa) {
+      if (!wa || others.has(`whatsapp:${wa}`)) return;
+      others.add(`whatsapp:${wa}`);
+      out.push({ type: "whatsapp", value: wa, source, href: `https://wa.me/${wa}`, ...extra });
+      return;
+    }
     if (networks.has(network) || !/^https?:\/\//.test(social.url)) return;
     networks.add(network);
     out.push({ type: "social", value: social.url, label: network, source, href: social.url, ...extra });
@@ -86,8 +105,8 @@ export function collectContacts({ business, site, brand, saved = [] }: Input): F
     if (contact.kind === "phone") addPhone(contact.value, contact.source, extra);
     else if (contact.kind === "email") addEmail(contact.value, contact.source, extra);
     else if (contact.kind === "social") addSocial({ type: contact.label ?? "profile", url: contact.value }, contact.source, extra);
-    else if (!others.has(`${contact.kind}:${contact.value}`)) {
-      others.add(`${contact.kind}:${contact.value}`);
+    else if (!others.has(`${contact.kind}:${contact.kind === "whatsapp" ? contact.value.replace(/\D/g, "") : contact.value}`)) {
+      others.add(`${contact.kind}:${contact.kind === "whatsapp" ? contact.value.replace(/\D/g, "") : contact.value}`);
       out.push({
         type: contact.kind,
         value: contact.value,

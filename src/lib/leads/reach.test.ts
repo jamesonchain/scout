@@ -9,8 +9,11 @@ describe("reachChannels", () => {
     expect(reachChannels([c({ type: "address", value: "1 Main St" }), c({ type: "person", value: "Ada Obi" })], "NG")).toEqual([]);
   });
 
-  it("adds WhatsApp for a phone that has an international form", () => {
-    expect(reachChannels([c({ type: "phone", value: "0706 350 9207" })], "NG")).toEqual(["phone", "whatsapp"]);
+  it("never counts a phone as WhatsApp on its own, only a published number", () => {
+    expect(reachChannels([c({ type: "phone", value: "0706 350 9207" })], "NG")).toEqual(["phone"]);
+    expect(reachChannels([c({ type: "phone", value: "0706 350 9207", whatsapp: "possible" })], "NG")).toEqual(["phone"]);
+    expect(reachChannels([c({ type: "phone", value: "0706 350 9207", whatsapp: "confirmed" })], "NG")).toEqual(["phone", "whatsapp"]);
+    expect(reachChannels([c({ type: "whatsapp", value: "2347063509207" })], "NG")).toEqual(["whatsapp"]);
   });
 
   it("leaves out WhatsApp when the phone can't be read as international", () => {

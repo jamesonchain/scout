@@ -96,7 +96,7 @@ describe("templateValues", () => {
     expect(values.offer_line).toContain("quick one page mockup");
     expect(values.message_offer).toContain("quick mockup");
     expect(values.message_offer).toContain("build the site for you");
-    expect(values.call_offer).toContain("doesn't have a website yet");
+    expect(values.call_reason).toContain("couldn't find a website for");
     expect(values.call_offer).toContain("I build simple, fast websites");
     expect(values.issue_1).toBeNull();
   });

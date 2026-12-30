@@ -46,6 +46,8 @@ import { bestReach, leadSiteNeed, opportunityParts } from "@/lib/leads/opportuni
 import { chainBrand } from "@/lib/leads/chains";
 import { WEBSITE_HEALTH_LABEL, websiteHealth } from "@/lib/scores/website-health";
 import { reachChannels, reachStatus } from "@/lib/leads/reach";
+import { leadPhones, markWhatsApp } from "@/lib/leads/whatsapp";
+import { logChannelFor } from "@/lib/outreach/channels";
 import { toInternational } from "@/lib/outreach/phone";
 import { env } from "@/env";
 import { getAi, isAiEnabled } from "@/server/ai";
@@ -94,12 +96,16 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const previewPending = report?.previewStatus === "pending";
   const completed = scan?.status === "completed" && scan.opportunityScore !== null;
   const signals = (scan?.signals ?? null) as StoredSignals | null;
-  const contacts = collectContacts({
-    business,
-    site: signals?.html ?? null,
-    brand: brandKit ? { socials: brandKit.socials } : null,
-    saved: lead.contacts,
-  });
+  // Each phone gets its line type and WhatsApp level: confirmed only when the business publishes WhatsApp.
+  const contacts = markWhatsApp(
+    collectContacts({
+      business,
+      site: signals?.html ?? null,
+      brand: brandKit ? { socials: brandKit.socials } : null,
+      saved: lead.contacts,
+    }),
+    business.countryCode,
+  );
   const reach = reachChannels(contacts, business.countryCode);
   const reachState = reachStatus(
     reach,
@@ -119,8 +125,9 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   // wa.me numbers are always international; other phones may be written the local way.
   const international = (c: FoundContact) =>
     c.type === "whatsapp" ? toInternational(`+${c.value.replace(/\D/g, "")}`, null) : toInternational(c.value, business.countryCode);
-  const whatsappNumbers = contacts.filter((c) => c.type === "whatsapp").flatMap((c) => international(c) ?? []);
-  const phoneContact = contacts.find((c) => c.type === "whatsapp") ?? contacts.find((c) => c.type === "phone") ?? null;
+  // Only numbers the business publishes on WhatsApp get a WhatsApp button.
+  const whatsappNumbers = [...new Set(contacts.filter((c) => c.whatsapp === "confirmed").flatMap((c) => international(c) ?? []))];
+  const phoneContact = contacts.find((c) => c.type === "phone") ?? contacts.find((c) => c.type === "whatsapp") ?? null;
   // A phone but no email: chat messages and a call script instead of emails.
   const phoneOnly = !recipient && phoneContact !== null && !blocked;
   const channels = {
@@ -132,11 +139,15 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     ),
   };
   const emails = contacts.filter((c) => c.type === "email").map((c) => c.value);
-  const phones: LeadPhone[] = contacts.flatMap((c) =>
-    c.type === "phone" || c.type === "whatsapp"
-      ? [{ label: c.type === "whatsapp" ? `+${c.value.replace(/\D/g, "")}` : c.value, international: international(c) }]
-      : [],
-  );
+  const phones: LeadPhone[] = leadPhones(contacts, business.countryCode);
+  // The outreach log starts on the channel the panel starts on: confirmed WhatsApp, then email, then a call.
+  const logChannel = logChannelFor({
+    emails: emails.length,
+    phones,
+    socials: channels.socials,
+    forms: contacts.filter((c) => c.type === "form").length,
+    hasAddress: Boolean(business.address),
+  });
   const locked = !business.website && !lead.lead.unlockedAt;
   // The same number the report and PDF show, from the scan's stored bars.
   const health = websiteHealth(scan?.categoryScores);
@@ -181,6 +192,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
           leadId={lead.lead.id}
           phone={international(phoneContact)}
           phoneLabel={phoneContact.value}
+          whatsapp={whatsappNumbers[0] ?? null}
           aiConfigured={getAi() !== null}
           hasWebsite={Boolean(business.website)}
           messages={
@@ -220,6 +232,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         leadId={lead.lead.id}
         today={now.toISOString().slice(0, 10)}
         blockValue={recipient ?? business.domain}
+        defaultChannel={logChannel}
         entries={outreachLog.map((entry) => ({
           id: entry.id,
           channel: entry.channel,
@@ -234,7 +247,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   );
 
   // Do not contact: no shortcuts to message or call. A locked lead keeps its listed phone only.
-  const barWhatsapp = blocked || locked ? null : (whatsappNumbers[0] ?? (phoneContact ? international(phoneContact) : null));
+  const barWhatsapp = blocked || locked ? null : (whatsappNumbers[0] ?? null);
   const barPhone = blocked || !phoneContact ? null : (international(phoneContact) ?? phoneContact.value);
 
   return (

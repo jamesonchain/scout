@@ -111,7 +111,7 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     hasEmail: reach.includes("email"),
     hasPhone: reach.includes("phone") || reach.includes("whatsapp"),
     hasSocial,
-    direct: locked ? { ...direct, whatsapp: null, email: null } : direct,
+    direct: locked ? { ...direct, whatsapp: null, whatsappLevel: "call_only", email: null } : direct,
     scannable: scanTarget(row) !== null,
     health: row.website && row.scanStatus === "completed" ? websiteHealth(categoryScores) : null,
     contactFound: reach.length > 0,

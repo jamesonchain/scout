@@ -26,6 +26,7 @@
     "lighthouse": "node scripts/lighthouse.mts",
     "brand:icons": "node scripts/generate-icons.mts",
     "leads:rescore": "node --env-file=.env.local --conditions react-server --import tsx scripts/rescore-leads.ts",
+    "whatsapp:recheck": "node --env-file=.env.local --conditions react-server --import tsx scripts/recheck-whatsapp.ts",
     "creem:check": "tsx scripts/creem-check.ts",
     "credits:refund-unreachable": "node --env-file=.env.local --conditions react-server --import tsx scripts/refund-unreachable.ts",
     "credits:refund-chains": "node --env-file=.env.local --conditions react-server --import tsx scripts/refund-chains.ts",

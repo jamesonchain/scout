@@ -218,3 +218,39 @@ describe("the 300 character limit", () => {
     );
   });
 });
+
+describe("call script", () => {
+  const parts = ["Opening", "Why I'm calling", "A question for them", "The offer", "Ask for a short meeting", 'If they say "send me an email"', "If they say"];
+
+  it("has a short opener, the reason, a question, the offer, a meeting ask and the common answers, in both tones", () => {
+    for (const tone of TEMPLATE_TONES) {
+      const { body } = templateText(TEMPLATE_BY_ID.call_script, tone);
+      let at = -1;
+      for (const part of parts) {
+        const next = body.indexOf(part, at + 1);
+        expect(next, `${tone}: ${part}`).toBeGreaterThan(at);
+        at = next;
+      }
+    }
+  });
+
+  it("calls about the lead's real issue, with the sender's details, and never offers free work", () => {
+    const input = longest();
+    const { text, missing } = fillTemplate(TEMPLATE_BY_ID.call_script.body, templateValues(input, "friendly"));
+    expect(missing).toEqual([]);
+    expect(text).toContain("is this Shedevr Dessert Elegance Cafe-Patisserie?");
+    expect(text).toContain("Alexandra, a marketing consultant");
+    expect(text).toContain("noticed slow on phones. That could be costing you enquiries from people searching for bakeries in Portland.");
+    expect(text).toContain("What's the best email for you?");
+    expect(text).toContain("15 minute call or meeting this week");
+    expect(text).not.toMatch(/\bfree\b/i);
+  });
+
+  it("without a website, says so and offers a mockup, then a paid build", () => {
+    const input = { ...longest({ hasWebsite: false }), issues: [], reportUrl: null };
+    const { text } = fillTemplate(templateText(TEMPLATE_BY_ID.call_script, "formal").body, templateValues(input, "formal"));
+    expect(text).toContain("I could not find a website for Shedevr Dessert Elegance Cafe-Patisserie.");
+    expect(text).toContain("quick mockup so you can see what a site could look like. If you like it, I would build it for you.");
+    expect(text).not.toMatch(/\bfree\b/i);
+  });
+});

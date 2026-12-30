@@ -195,9 +195,24 @@ export function templateValues(input: TemplateInput, tone: TemplateTone = "frien
       ? `I made a short review of your website: ${reportUrl}`
       : "I have a few quick ideas for your website."
     : `I can make a quick mockup so you can see the idea. If you like it, I${tone === "formal" ? " would" : "'d"} build the site for you.`;
+  const formal = tone === "formal";
+  const niche = nicheForTemplate(input.searchedNiche, lead.category) ?? NICHE_FALLBACK;
+  const city = lead.city?.trim() || CITY_FALLBACK;
+  // Why the call: the lead's real top issue when the scan found one, else what Scout knows for sure.
+  const callReason = lead.hasWebsite
+    ? clauses[0]
+      ? `I was looking at your website and noticed ${clauses[0]}. That could be costing you enquiries from people searching for ${niche} in ${city}.`
+      : formal
+        ? "I have looked over your website and found a few quick fixes that could bring in more enquiries."
+        : "I looked over your website and spotted a few quick fixes that could bring in more enquiries."
+    : formal
+      ? `I could not find a website for ${lead.name.trim()}. Many people look a business up online before they call, so some may be choosing a competitor they can find.`
+      : `I couldn't find a website for ${lead.name.trim()}. A lot of people look a business up online before they call, so some may be picking a competitor they can find.`;
   const callOffer = lead.hasWebsite
-    ? "I put together a short review of your website, with a few fixes that could bring in more enquiries. Could I email it to you, or walk you through it in 10 minutes?"
-    : `I noticed ${lead.name} doesn't have a website yet. I ${service}, and I can put together a quick mockup so you can see what a site could look like. If you like it, I'd build it for you. Would that be useful?`;
+    ? formal
+      ? "I have put together a short review of your website with the fixes I would make. It only takes a few minutes to go through."
+      : "I've put together a short review of your website with the fixes I'd make. It only takes a few minutes to go through."
+    : `I ${service}, and I can put together a quick mockup so you can see what a site could look like. If you like it, I${formal ? " would" : "'d"} build it for you.`;
   const price = sender.startingPrice?.trim();
   const name = sender.name?.trim() || null;
 
@@ -206,8 +221,8 @@ export function templateValues(input: TemplateInput, tone: TemplateTone = "frien
     intro: senderIntro(sender, tone, lead.city),
     business: lead.name.trim(),
     found_on: found,
-    city: lead.city?.trim() || CITY_FALLBACK,
-    niche: nicheForTemplate(input.searchedNiche, lead.category) ?? NICHE_FALLBACK,
+    city,
+    niche,
     issue_1: clauses[0] ?? null,
     issue_2: clauses[1] ?? null,
     mobile_issue: firstIn(["mobile", "speed"]),
@@ -218,6 +233,7 @@ export function templateValues(input: TemplateInput, tone: TemplateTone = "frien
     offer_line: offerLine,
     message_offer: messageOffer,
     message_pitch: messagePitch(lead, reportUrl, tone, found),
+    call_reason: callReason,
     call_offer: callOffer,
     reply_offer: replyOffer(lead.hasWebsite, tone),
     reply_question: replyQuestion(lead.hasWebsite, tone),
