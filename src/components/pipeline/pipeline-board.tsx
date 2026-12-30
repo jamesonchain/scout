@@ -16,12 +16,13 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { moveDealAction } from "@/app/(app)/pipeline/actions";
 import { ConfettiBurst } from "@/components/billing/confetti-burst";
 import { celebrate } from "@/components/motion/celebration";
 import { CountUp } from "@/components/motion/count-up";
+import { useReturnPosition } from "@/hooks/use-return-position";
 import { usePrefersReducedMotion } from "@/hooks/use-scene-active";
 import { locate, moveCard, positionAfterMove, type Board } from "@/lib/pipeline/board";
 import { DealCard } from "./deal-card";
@@ -69,6 +70,10 @@ export function PipelineBoard({ stages, deals: initialDeals, now, workspaceId }:
   const reduceMotion = usePrefersReducedMotion();
   const before = useRef<{ board: Board; stageId: string; index: number } | null>(null);
   const dndId = useId();
+  // Back from a lead lands on the same board scroll, with the deal highlighted. The deal sheet closes when
+  // the page is left, so coming back shows the board rather than a sheet left open.
+  useReturnPosition({ list: "pipeline" });
+  useLayoutEffect(() => () => setOpenId(null), []);
 
   // Fresh server data (after a refresh) replaces local state.
   if (initialDeals !== source) {
@@ -233,7 +238,10 @@ export function PipelineBoard({ stages, deals: initialDeals, now, workspaceId }:
           },
         }}
       >
-        <div className="-mx-4 flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div
+          data-return-scroll="board"
+          className="-mx-4 flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8"
+        >
           {stages.map((stage) => (
             <PipelineColumn
               key={stage.id}

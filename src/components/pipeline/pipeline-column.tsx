@@ -46,7 +46,7 @@ export function PipelineColumn({ stage, deals, now, onOpen, highlighted = false 
         {total > 0 ? <CountUp value={total} format="money" className="num text-xs text-muted-foreground" /> : null}
       </header>
       <SortableContext id={stage.id} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
-        <ul ref={setNodeRef} className="flex min-h-24 flex-col gap-2 overflow-y-auto px-2 pb-2">
+        <ul ref={setNodeRef} data-return-scroll={`stage-${stage.id}`} className="flex min-h-24 flex-col gap-2 overflow-y-auto px-2 pb-2">
           {deals.map((deal) => (
             <SortableDealCard key={deal.id} deal={deal} stage={stage} now={now} onOpen={onOpen} />
           ))}

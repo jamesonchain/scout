@@ -36,6 +36,7 @@ function LeadCard({ row, selected, onToggle }: { row: LeadRow } & Selection) {
   return (
     <li
       data-lead-card=""
+      data-return-id={row.id}
       data-state={selected[row.id] ? "selected" : undefined}
       className="group flex flex-col gap-3 rounded-xl border bg-card p-4 data-[state=selected]:border-brand/40 data-[state=selected]:bg-brand/5"
     >

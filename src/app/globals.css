@@ -1378,3 +1378,27 @@ html.lenis body {
     padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
   }
 }
+
+/*
+ * The item the user just came back from (a lead, a search, a deal): a brief
+ * brand tint and a bar on its leading edge, so it's easy to spot. Without
+ * motion it holds the tint, then it's simply removed.
+ */
+[data-returned] {
+  animation: returned-flash 2.4s ease-out;
+}
+/* No end frame: it fades back to the element's own background (a card's, a selected row's). */
+@keyframes returned-flash {
+  0%,
+  45% {
+    background-color: color-mix(in oklab, var(--brand) 14%, transparent);
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-returned] {
+    animation: none;
+    background-color: color-mix(in oklab, var(--brand) 14%, transparent);
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+}

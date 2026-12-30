@@ -37,9 +37,10 @@ export function SortableDealCard({ deal, stage, now, onOpen }: Props) {
   const { onKeyDown, ...pointerListeners } = listeners ?? {};
 
   return (
-    <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}>
+    <li ref={setNodeRef} data-return-id={deal.id} style={{ transform: CSS.Translate.toString(transform), transition }}>
       <DealCard
         ref={setActivatorNodeRef}
+        data-return-focus=""
         deal={deal}
         now={now}
         placeholder={isDragging}

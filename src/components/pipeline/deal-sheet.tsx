@@ -42,7 +42,7 @@ type Props = {
 export function DealSheet({ deal, stages, onOpenChange, onMove, onSaved, onRemoved, children }: Props) {
   return (
     <Sheet open={deal !== null} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 sm:max-w-md">
+      <SheetContent data-return-id={deal?.id} className="flex w-full flex-col gap-0 sm:max-w-md">
         {deal ? (
           <DealForm
             key={deal.id}

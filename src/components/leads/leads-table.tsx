@@ -8,6 +8,7 @@ import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { useElementWidth } from "@/hooks/use-element-width";
+import { useReturnPosition } from "@/hooks/use-return-position";
 import { useViewerClock } from "@/hooks/use-viewer-clock";
 import { MAX_BULK_SCAN } from "@/config/scan";
 import { scanCreditCost } from "@/lib/credits/scan-cost";
@@ -91,6 +92,14 @@ export function LeadsTable({
   const clock = useViewerClock();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const toggleCollapsed = (key: string) => setCollapsed((current) => ({ ...current, [key]: !current[key] }));
+  // Back from a lead lands on the same spot: filters, sort and search are in the URL, folded sections are saved here.
+  useReturnPosition<Record<string, boolean>>({
+    list: "leads",
+    extra: () => collapsed,
+    restoreExtra: (saved) => {
+      if (saved && typeof saved === "object") setCollapsed(saved);
+    },
+  });
   const frameRef = useRef<HTMLDivElement>(null);
   const available = useElementWidth(frameRef);
   const columnVisibility = useMemo(
@@ -390,6 +399,7 @@ export function LeadsTable({
 function LeadTableRow({ row }: { row: Row<typeof leadFeatures, LeadRow> }) {
   return (
     <tr
+      data-return-id={row.original.id}
       data-state={row.getIsSelected() ? "selected" : undefined}
       className="group transition-colors hover:bg-muted/40 data-[state=selected]:bg-brand/5"
     >
