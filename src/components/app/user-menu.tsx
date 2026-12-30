@@ -1,10 +1,9 @@
 "use client";
 
-import { BookOpen, Coins, Home, LogOut, Monitor, Moon, Snowflake, Sparkles, Sun, Tag } from "lucide-react";
+import { BookOpen, Coins, Home, Loader2, LogOut, Monitor, Moon, Snowflake, Sparkles, Sun, Tag } from "lucide-react";
 import { useTheme } from "next-themes";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState } from "react";
 import { useSnowSetting } from "@/components/seasonal/snow-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -24,8 +23,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { creditMeter } from "@/lib/credits";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { resetAnalytics } from "@/lib/analytics";
-import { signOut } from "@/lib/auth-client";
+import { signOutNow } from "@/lib/sign-out";
 import { initials } from "@/lib/initials";
 
 /** The public site, one click away from inside the app. */
@@ -47,19 +45,17 @@ export function UserMenu({
   user: { name: string; email: string; image?: string | null };
   credits?: { balance: number; granted: number };
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [signingOut, setSigningOut] = useState(false);
   const isMobile = useIsMobile();
   const { theme, setTheme } = useTheme();
   const [snow, toggleSnow] = useSnowSetting();
 
-  function handleSignOut() {
-    startTransition(async () => {
-      await signOut();
-      resetAnalytics();
-      router.replace(routes.login);
-      router.refresh();
-    });
+  function handleSignOut(event: Event) {
+    // Keep the menu open so the spinner shows until /login arrives.
+    event.preventDefault();
+    if (signingOut) return;
+    setSigningOut(true);
+    signOutNow();
   }
 
   return (
@@ -89,8 +85,9 @@ export function UserMenu({
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={handleSignOut} disabled={pending}>
-          <LogOut /> Sign out
+        <DropdownMenuItem onSelect={handleSignOut} aria-disabled={signingOut || undefined}>
+          {signingOut ? <Loader2 className="animate-spin" aria-hidden="true" /> : <LogOut />}
+          {signingOut ? "Signing out…" : "Sign out"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

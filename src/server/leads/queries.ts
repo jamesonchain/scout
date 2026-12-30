@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   brandKits,
@@ -34,7 +34,21 @@ async function searchesByLead(workspaceId: string): Promise<Map<string, LeadSear
     })
     .from(searchResults)
     .innerJoin(searches, eq(searches.id, searchResults.searchId))
-    .where(eq(searches.workspaceId, workspaceId))
+    .where(
+      and(
+        eq(searches.workspaceId, workspaceId),
+        // Only the leads the table shows, worked out in the same query so it needn't wait for them.
+        inArray(
+          searchResults.leadId,
+          db
+            .select({ id: leads.id })
+            .from(leads)
+            .where(and(eq(leads.workspaceId, workspaceId), isNull(leads.archivedAt)))
+            .orderBy(desc(leads.createdAt))
+            .limit(LEADS_TABLE_LIMIT),
+        ),
+      ),
+    )
     .orderBy(desc(searches.createdAt));
   const byLead = new Map<string, LeadSearch[]>();
   for (const { leadId, searchedAt, ...search } of links) {
@@ -45,10 +59,9 @@ async function searchesByLead(workspaceId: string): Promise<Map<string, LeadSear
   return byLead;
 }
 
-/** Every active lead in the workspace, newest first, for the leads table. */
-export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
-  const foundBy = await searchesByLead(workspaceId);
-  const rows = await db
+/** The Leads table's rows, newest first, before they're shaped for the page. */
+function listLeadRows(workspaceId: string) {
+  return db
     .select({
       id: leads.id,
       name: businesses.name,
@@ -85,7 +98,11 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
     .where(and(eq(leads.workspaceId, workspaceId), isNull(leads.archivedAt)))
     .orderBy(desc(leads.createdAt))
     .limit(LEADS_TABLE_LIMIT);
+}
 
+/** Every active lead in the workspace, newest first, for the leads table. Both reads go out together. */
+export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
+  const [foundBy, rows] = await Promise.all([searchesByLead(workspaceId), listLeadRows(workspaceId)]);
   return rows.map(({ niche, location, via, categories, brand, createdAt, unlockedAt, contact, categoryScores, ...row }) => {
     const { reach, reachStatus, hasSocial, direct } = reachOf(contact);
     const locked = !row.website && unlockedAt === null;
@@ -114,23 +131,25 @@ export async function listLeads(workspaceId: string): Promise<LeadRow[]> {
 
 /** Everything the lead profile shows, or null when the lead is not in this workspace. */
 export async function getLeadDetail(workspaceId: string, leadId: string) {
-  const [row] = await db
-    .select({ lead: leads, business: businesses, search: { id: searches.id, niche: searches.niche, location: searches.location } })
-    .from(leads)
-    .innerJoin(businesses, eq(businesses.id, leads.businessId))
-    .leftJoin(searches, eq(searches.id, leads.searchId))
-    .where(and(eq(leads.workspaceId, workspaceId), eq(leads.id, leadId)))
-    .limit(1);
-  if (!row) return null;
-
-  const [scan, brandKit, events, contacts] = await Promise.all([
-    row.lead.latestScanId
-      ? db.query.scans.findFirst({
-          where: eq(scans.id, row.lead.latestScanId),
-          with: { issues: { orderBy: (i, { asc }) => [asc(i.sortOrder)] } },
-        })
-      : Promise.resolve(undefined),
-    db.query.brandKits.findFirst({ where: eq(brandKits.businessId, row.business.id) }),
+  // Every read goes out at once: the scan, brand kit and contacts find the
+  // lead's business and scan in the same query, and anything read for a lead
+  // outside this workspace is dropped below.
+  const ownLead = and(eq(leads.workspaceId, workspaceId), eq(leads.id, leadId));
+  const businessOfLead = db.select({ id: leads.businessId }).from(leads).where(ownLead);
+  const scanOfLead = db.select({ id: leads.latestScanId }).from(leads).where(ownLead);
+  const [[row], scan, brandKit, events, contacts] = await Promise.all([
+    db
+      .select({ lead: leads, business: businesses, search: { id: searches.id, niche: searches.niche, location: searches.location } })
+      .from(leads)
+      .innerJoin(businesses, eq(businesses.id, leads.businessId))
+      .leftJoin(searches, eq(searches.id, leads.searchId))
+      .where(ownLead)
+      .limit(1),
+    db.query.scans.findFirst({
+      where: inArray(scans.id, scanOfLead),
+      with: { issues: { orderBy: (i, { asc }) => [asc(i.sortOrder)] } },
+    }),
+    db.query.brandKits.findFirst({ where: inArray(brandKits.businessId, businessOfLead) }),
     db
       .select({
         id: leadEvents.id,
@@ -141,11 +160,12 @@ export async function getLeadDetail(workspaceId: string, leadId: string) {
       })
       .from(leadEvents)
       .leftJoin(users, eq(users.id, leadEvents.actorId))
-      .where(eq(leadEvents.leadId, leadId))
+      .where(and(eq(leadEvents.leadId, leadId), eq(leadEvents.workspaceId, workspaceId)))
       .orderBy(desc(leadEvents.createdAt))
       .limit(50),
-    listBusinessContacts(row.business.id),
+    listBusinessContacts(businessOfLead),
   ]);
+  if (!row) return null;
 
   return {
     ...row,

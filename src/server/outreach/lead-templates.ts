@@ -30,15 +30,24 @@ const UNANSWERED = new Set(["sent", "no_reply"]);
  * templates, the values from the lead's real details and the sender's
  * profile, and the template that fits each channel best right now.
  */
+/** What the templates are filled from that doesn't depend on the lead, so a page can read it alongside the lead. */
+export async function loadTemplateSources(workspaceId: string, userId: string) {
+  const [templates, sender] = await Promise.all([listWorkspaceTemplates(workspaceId), getSenderProfile(workspaceId, userId)]);
+  return { templates, sender };
+}
+export type TemplateSources = Awaited<ReturnType<typeof loadTemplateSources>>;
+
 export async function getLeadTemplates(input: {
   workspace: Workspace;
   userId: string;
   lead: LeadDetail;
   reportUrl: string | null;
   log: LogEntry[];
+  /** Already loaded with loadTemplateSources; read here when missing. */
+  sources?: TemplateSources;
 }): Promise<LeadTemplates> {
   const { workspace, lead } = input;
-  const [templates, sender] = await Promise.all([listWorkspaceTemplates(workspace.id), getSenderProfile(workspace.id, input.userId)]);
+  const { templates, sender } = input.sources ?? (await loadTemplateSources(workspace.id, input.userId));
 
   const service = SERVICE_IDS.includes(workspace.serviceType as ServiceId) ? (workspace.serviceType as ServiceId) : null;
   const scanned = lead.scan?.status === "completed";

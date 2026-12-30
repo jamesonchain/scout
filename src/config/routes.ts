@@ -2,6 +2,8 @@
 export const routes = {
   home: "/",
   login: "/login",
+  /** POST only: ends the session and goes to /login in one response. */
+  signOut: "/sign-out",
   /** Same sign in steps, worded for someone new. */
   signup: "/signup",
   onboarding: "/onboarding",

@@ -1,27 +1,24 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { Loader2 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { routes } from "@/config/routes";
-import { signOut } from "@/lib/auth-client";
+import { signOutNow } from "@/lib/sign-out";
 
 /** Signs out, then returns to login with a path to come back to. */
 export function SwitchAccountButton({ next }: { next: string }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
   return (
     <Button
       variant="outline"
       size="lg"
       disabled={pending}
-      onClick={() =>
-        startTransition(async () => {
-          await signOut();
-          router.replace(`${routes.login}?next=${encodeURIComponent(next)}`);
-        })
-      }
+      onClick={() => {
+        setPending(true);
+        signOutNow(next);
+      }}
     >
+      {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
       Sign in with a different email
     </Button>
   );

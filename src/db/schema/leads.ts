@@ -46,6 +46,8 @@ export const leads = pgTable(
   (t) => [
     uniqueIndex("leads_workspace_business_idx").on(t.workspaceId, t.businessId),
     index("leads_workspace_score_idx").on(t.workspaceId, t.opportunityScore),
+    // The Leads table: a workspace's leads, newest first.
+    index("leads_workspace_created_idx").on(t.workspaceId, t.createdAt),
     index("leads_search_idx").on(t.searchId),
   ],
 );

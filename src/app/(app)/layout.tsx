@@ -17,7 +17,7 @@ import { env } from "@/env";
 import { isAdmin } from "@/lib/admin/allowlist";
 import { TOUR_COOKIE } from "@/lib/tour";
 import { routes } from "@/config/routes";
-import { getCreditSummary } from "@/server/credits/ledger";
+import { getRequestCreditSummary } from "@/server/credits/ledger";
 import { getInbox } from "@/server/notifications/inbox";
 import { listRecentSearches } from "@/server/searches/queries";
 import { requireWorkspace } from "@/server/workspaces/current";
@@ -31,7 +31,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   if (!user.onboardingCompletedAt) redirect(routes.onboarding);
 
   const [credits, recentSearches, inbox, cookieStore] = await Promise.all([
-    getCreditSummary(workspace.id),
+    getRequestCreditSummary(workspace.id),
     listRecentSearches(workspace.id, 5),
     getInbox(user.id, workspace.id),
     cookies(),

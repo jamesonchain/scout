@@ -50,8 +50,8 @@ import { toInternational } from "@/lib/outreach/phone";
 import { env } from "@/env";
 import { getAi, isAiEnabled } from "@/server/ai";
 import { getLeadDetail } from "@/server/leads/queries";
-import { findDoNotContactBlock } from "@/server/outreach/do-not-contact";
-import { getLeadTemplates } from "@/server/outreach/lead-templates";
+import { doNotContactBlockFor, listDoNotContactEntries } from "@/server/outreach/do-not-contact";
+import { getLeadTemplates, loadTemplateSources } from "@/server/outreach/lead-templates";
 import { listOutreachLog } from "@/server/outreach/log";
 import { getLeadMessages, getLeadOutreach } from "@/server/outreach/queries";
 import { getLeadDeal } from "@/server/pipeline/queries";
@@ -69,22 +69,23 @@ const nextStepDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "nu
 export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const { id } = await params;
   const { user, workspace } = await requireWorkspace();
-  const [lead, report, outreach, deal] = await Promise.all([
+  // One round of reads: nothing here waits for another query.
+  const [lead, report, outreach, deal, outreachLog, messages, blockEntries, templateSources] = await Promise.all([
     getLeadDetail(workspace.id, id),
     getLatestLeadReport(workspace.id, id),
     getLeadOutreach(workspace.id, id),
     getLeadDeal(workspace.id, id),
-  ]);
-  if (!lead) notFound();
-  const [blocked, outreachLog, messages] = await Promise.all([
-    findDoNotContactBlock(workspace.id, lead.business.id),
     listOutreachLog(workspace.id, id),
     getLeadMessages(workspace.id, id),
+    listDoNotContactEntries(workspace.id),
+    loadTemplateSources(workspace.id, user.id),
   ]);
+  if (!lead) notFound();
+  const blocked = doNotContactBlockFor(blockEntries, lead.business, lead.contacts);
 
   const { business, scan, brandKit } = lead;
   const reportUrl = report ? new URL(routes.report(report.slug), env.NEXT_PUBLIC_APP_URL).toString() : null;
-  const leadTemplates = await getLeadTemplates({ workspace, userId: user.id, lead, reportUrl, log: outreachLog });
+  const leadTemplates = await getLeadTemplates({ workspace, userId: user.id, lead, reportUrl, log: outreachLog, sources: templateSources });
   const aiOn = isAiEnabled();
   if (scan?.status === "queued") await rescueQueuedScan(scan.id, workspace.id);
   const now = new Date();

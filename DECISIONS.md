@@ -801,3 +801,15 @@ pushed immediately.
   - **Paul Calder Dental:** the homepage is "Website Under Construction", shows the number and email as plain text and links to no key pages, so its three findings stand, reworded.
   - **The homepage demo** uses these samples.
 - **Old scans** keep their findings. Rescored or shown, a scan from before this knows only whether a contact page was linked, so its report says "Pages checked: the homepage".
+
+## Faster sign in, sign out and app pages
+
+- **Measured on production first** (December 30, 2026), as time spent on the server after taking out the network: the login page 416ms, a signed out /overview redirect 164ms, a session check with no cookie 286ms, Google sign in start 278ms, sign out 303ms. Magic link sign in wasn't run, as it sends a real email. Pages that read the database also waited on two things outside the code:
+  - **Neon scale to zero:** the free plan suspends the database after about 5 minutes idle. The first request after that took 5.3s instead of about 1.5s, so waking costs about 3.5s. Keeping it awake (0.25 CU around the clock is about 182 CU hours a month) needs a paid Neon plan, so the plan is unchanged.
+  - **Region:** Netlify functions run in us-east-1 while the database is in us-east-2, which adds a few milliseconds to every query. The functions region has to be changed in Netlify's settings; the API refused it.
+- **Middleware** only reads the session cookie and never the database. A unit test follows every file src/proxy.ts loads at runtime and fails if one is the database client, the auth server or anything under src/server.
+- **Sessions:** Better Auth's cookie cache (5 minutes) was already on, so most requests don't read the session from the database.
+- **Pooled connections:** the app warns in production when DATABASE_URL isn't Neon's pooled (-pooler) host. Migrations (drizzle.config.ts) always use the direct host, worked out from the same URL.
+- **Queries run together:** the workspace lookup, the Leads page, the lead page (eight reads at once instead of about six rounds) and the dashboard's credit summary, read once per request instead of twice. Leads loads searches for the leads it shows only, and the public report reads only the columns it shows. A new index on leads (workspace, created) backs the Leads list (migration 0029).
+- **Sign out** is one form post to /sign-out. It ends the session and answers with the login page and cleared cookies in the same response, so nothing waits on the browser first. It only accepts posts from Scout itself. The menu item shows "Signing out…" at once.
+- **Loading states and prefetching:** the login buttons already show a spinner. Every app page has a loading skeleton, and links to app pages prefetch by default (none turn it off).

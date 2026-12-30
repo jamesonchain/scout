@@ -1,0 +1,1 @@
+CREATE INDEX "leads_workspace_created_idx" ON "leads" USING btree ("workspace_id","created_at");
