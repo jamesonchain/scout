@@ -155,7 +155,7 @@ test.describe("lead profile", () => {
     await expect(page.getByText("Website health 26 out of 100, needs attention")).toBeAttached();
     await expect(page.getByRole("meter", { name: "Speed quality" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Not built for phones" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Phone number is not tappable" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No tap to call link found" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Copy color #b45309" })).toBeVisible();
     await expect(page.getByText("Lora")).toBeVisible();
   });
@@ -164,7 +164,7 @@ test.describe("lead profile", () => {
     await page.goto(`/leads/${scannedLeadId}`);
     await page.getByRole("group", { name: "Filter issues by category" }).getByRole("button", { name: /Conversion/ }).click();
     await expect(page.getByRole("heading", { name: "Not built for phones" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Phone number is not tappable" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "No tap to call link found" })).toBeVisible();
   });
 
   test("saves notes and adds them to the timeline", async ({ page }) => {

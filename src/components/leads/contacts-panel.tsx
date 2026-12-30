@@ -65,6 +65,11 @@ export function ContactsPanel({
           contact.type === "person" ? contact.label : null,
           contact.emailKind === "role" ? "Shared inbox" : contact.emailKind === "named" ? "Named address" : null,
           contact.sourceDetail ? `${sources[contact.source]}: ${shortSource(contact.sourceDetail)}` : sources[contact.source],
+          contact.type === "phone" && contact.whatsapp === "confirmed" && contact.whatsappFoundOn
+            ? `WhatsApp found ${contact.whatsappFoundOn}`
+            : contact.type === "phone" && contact.whatsapp === "possible"
+              ? "WhatsApp may work, not confirmed"
+              : null,
         ].filter(Boolean);
         return (
           <li key={`${contact.type}:${contact.value}`} className="flex items-start gap-3 text-sm">
@@ -102,6 +107,7 @@ export function ContactsPanel({
                   <ContactActions
                     kind={contact.type}
                     value={contact.value}
+                    whatsapp={contact.type === "whatsapp" ? "confirmed" : (contact.whatsapp ?? "call_only")}
                     international={
                       contact.type === "whatsapp"
                         ? toInternational(`+${contact.value.replace(/\D/g, "")}`, null)

@@ -15,6 +15,8 @@ export type DealCardData = {
   nextStep: string | null;
   nextStepAt: Date | null;
   proposalStatus: string | null;
+  leadId?: string;
+  mockup?: "none" | "draft" | "shared";
 };
 
 const dueClasses: Record<DueState, string> = {

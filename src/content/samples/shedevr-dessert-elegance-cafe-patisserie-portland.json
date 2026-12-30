@@ -11,7 +11,11 @@
     "category": "Bakery"
   },
   "auditedAt": "2026-12-22T23:46:03.676Z",
-  "opportunityScore": 51,
+  "pagesChecked": [
+    "/",
+    "/s/order"
+  ],
+  "opportunityScore": 46,
   "categoryScores": {
     "seo": 79,
     "links": 100,
@@ -20,10 +24,10 @@
     "design": 85,
     "mobile": 100,
     "security": 60,
-    "conversion": 25,
+    "conversion": 65,
     "accessibility": 100
   },
-  "issueCount": 15,
+  "issueCount": 14,
   "issues": [
     {
       "category": "speed",
@@ -42,16 +46,9 @@
     {
       "category": "conversion",
       "severity": "high",
-      "title": "No contact form",
-      "description": "There is no form for visitors to send an enquiry, so anyone who does not want to call has no way to reach the business.",
-      "fix": "Add a short enquiry form (name, phone or email, message) on the home and contact pages."
-    },
-    {
-      "category": "conversion",
-      "severity": "high",
-      "title": "Phone number is not tappable",
-      "description": "Phone visitors cannot tap to call, so they have to copy or memorise the number, and many give up.",
-      "fix": "Make the phone number a tap-to-call link and show it in the header on mobile."
+      "title": "No tap to call link found",
+      "description": "Scout checked the homepage and 1 linked page (/s/order) and found no tap to call link, so phone visitors have to copy or memorise the number, and many give up.",
+      "fix": "Make the phone number a tap to call link and show it in the header on phones."
     },
     {
       "category": "trust",
@@ -96,13 +93,6 @@
       "fix": "Add one clear H1 heading near the top that names the main service and area."
     },
     {
-      "category": "conversion",
-      "severity": "medium",
-      "title": "No online booking or quotes",
-      "description": "Visitors cannot book an appointment or request a quote online, which is how a growing share of customers prefer to buy.",
-      "fix": "Add a \"Book now\" or \"Get a free quote\" button linked to a booking tool or a quote form."
-    },
-    {
       "category": "design",
       "severity": "medium",
       "title": "Outdated page code",
@@ -122,6 +112,13 @@
       "title": "No business details for Google",
       "description": "The site does not describe the business in the structured format Google reads for hours, address, phone and reviews.",
       "fix": "Add LocalBusiness structured data (JSON-LD) with the name, address, phone, hours and service area."
+    },
+    {
+      "category": "conversion",
+      "severity": "low",
+      "title": "Contact form not on the homepage",
+      "description": "There's a contact form on /s/order, but not on the homepage, so visitors have to find that page first. A short form on the homepage catches people who won't click any further.",
+      "fix": "Add a short enquiry form (name, phone or email, message) near the bottom of the homepage, or a clear \"Contact us\" button near the top that opens it."
     },
     {
       "category": "trust",
@@ -168,12 +165,12 @@
       "Shedevr Dessert Elegance Cafe-Patisserie page notes",
       "Ideas for your bakery website in Portland"
     ],
-    "friendly": "Hi there,\n\nI hope your week is going well over at Shedevr Dessert Elegance Cafe-Patisserie. I was looking at your website and noticed a few things that might be making it harder for local dessert lovers to reach you. Without a contact form on the page, anyone who prefers writing over calling has no simple way to send an enquiry. Also, even though you have great feedback elsewhere online, the site currently does not show any customer reviews or testimonials to build trust with new visitors.\n\n{{report_link}}\n\nWould you be open to a quick chat about how we can fix these items?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
-    "direct": "Hi there,\n\nI looked at the Shedevr Dessert Elegance Cafe-Patisserie website and spotted a few issues holding back your online enquiries. Your site has no contact form, meaning visitors cannot easily message you if they do not want to call. It also lacks customer reviews or testimonials, which lowers trust for new patrons. Finally, your insecure http address still works instead of redirecting safely to https.\n\n{{report_link}}\n\nAre you open to updating the site soon?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
-    "expert": "Hi there,\n\nI reviewed the Shedevr Dessert Elegance Cafe-Patisserie website and ran a technical health check. Your current score sits at 67 out of 100 due to a few critical setup issues. First, the lack of a contact form means you are missing direct enquiries from visitors who choose not to call. Second, the absence of customer reviews or testimonials removes a key trust signal that helps convert browsers into buyers. Third, your insecure http address still loads instead of using a permanent redirect to https, and your main content takes 12.5 seconds to load on phones.\n\n{{report_link}}\n\nWould you like to discuss how to resolve these items to improve your local reach?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "friendly": "Hi there,\n\nI hope your week is going well over at Shedevr Dessert Elegance Cafe-Patisserie. I was looking at your website and noticed a few things that might be making it harder for local dessert lovers to reach you. Your contact form sits on the order page rather than the homepage, so anyone who prefers writing over calling has to find it first. Also, even though you have great feedback elsewhere online, the site currently does not show any customer reviews or testimonials to build trust with new visitors.\n\n{{report_link}}\n\nWould you be open to a quick chat about how we can fix these items?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "direct": "Hi there,\n\nI looked at the Shedevr Dessert Elegance Cafe-Patisserie website and spotted a few issues holding back your online enquiries. There's no tap to call link, and the contact form is only on the order page, so visitors who land on the homepage can't easily get in touch. It also lacks customer reviews or testimonials, which lowers trust for new patrons. Finally, your insecure http address still works instead of redirecting safely to https.\n\n{{report_link}}\n\nAre you open to updating the site soon?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "expert": "Hi there,\n\nI reviewed the Shedevr Dessert Elegance Cafe-Patisserie website and ran a technical health check. Your current score sits at 73 out of 100 due to a few setup issues. First, there is no tap to call link, and the contact form is only on the order page, so visitors on the homepage have no quick way to get in touch. Second, the absence of customer reviews or testimonials removes a key trust signal that helps convert browsers into buyers. Third, your insecure http address still loads instead of using a permanent redirect to https, and your main content takes 12.5 seconds to load on phones.\n\n{{report_link}}\n\nWould you like to discuss how to resolve these items to improve your local reach?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
     "followUps": [
       "Hi there,\n\nI followed up because I noticed another detail on your site. Your main content takes 12.5 seconds to load on mobile phones, which can cause visitors to leave before they see your menu or details.\n\n{{report_link}}\n\nDo you have a few minutes this week to discuss these fixes?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
-      "Hi there,\n\nI know you are busy running Shedevr Dessert Elegance Cafe-Patisserie, so I will leave it here for now. If you ever want help adding a contact form or improving your site speed, you know where to find me.\n\nHere's the full audit: {{report_link}}\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again."
+      "Hi there,\n\nI know you are busy running Shedevr Dessert Elegance Cafe-Patisserie, so I will leave it here for now. If you ever want help adding tap to call or improving your site speed, you know where to find me.\n\nHere's the full audit: {{report_link}}\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again."
     ]
   }
 }

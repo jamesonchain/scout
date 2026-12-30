@@ -1,16 +1,38 @@
 import "server-only";
-import { and, asc, count, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import { REPORT_TOP_ISSUES } from "@/config/reports";
 import { db } from "@/db";
 import { businesses, issues, leads, reports, scans, workspaces } from "@/db/schema";
 import { brandingFor } from "@/lib/billing/branding";
+import { pagesCheckedFrom } from "@/lib/reports/pages-checked";
 import { redesignCopySchema } from "@/lib/reports/redesign-copy";
 import { fileUrl } from "@/server/storage";
 
 /** Everything the public report page and PDF need, or null when it does not exist or is private. */
 export async function getPublicReport(slug: string) {
+  // Only the columns the report shows: a scan's stored page and PageSpeed data can be large.
   const [row] = await db
-    .select({ report: reports, business: businesses, scan: scans, workspace: workspaces })
+    .select({
+      report: reports,
+      business: { name: businesses.name, website: businesses.website, city: businesses.city, category: businesses.category },
+      scan: {
+        id: scans.id,
+        url: scans.url,
+        opportunityScore: scans.opportunityScore,
+        categoryScores: scans.categoryScores,
+        completedAt: scans.completedAt,
+        screenshotDesktopKey: scans.screenshotDesktopKey,
+        screenshotMobileKey: scans.screenshotMobileKey,
+        pagesChecked: sql<unknown>`${scans.signals} -> 'pages' -> 'checked'`,
+      },
+      workspace: {
+        planId: workspaces.planId,
+        whiteLabel: workspaces.whiteLabel,
+        name: workspaces.name,
+        logoUrl: workspaces.logoUrl,
+        brandColor: workspaces.brandColor,
+      },
+    })
     .from(reports)
     .innerJoin(leads, eq(leads.id, reports.leadId))
     .innerJoin(businesses, eq(businesses.id, leads.businessId))
@@ -65,6 +87,7 @@ export async function getPublicReport(slug: string) {
       opportunityScore: scan.opportunityScore,
       categoryScores: scan.categoryScores ?? {},
       completedAt: scan.completedAt,
+      pagesChecked: pagesCheckedFrom({ pages: { checked: scan.pagesChecked } }, scan.url),
       desktopUrl: fileUrl(scan.screenshotDesktopKey),
       mobileUrl: fileUrl(scan.screenshotMobileKey),
     },

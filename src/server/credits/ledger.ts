@@ -1,5 +1,6 @@
 import "server-only";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { cache } from "react";
 import { db, type Database, type Transaction } from "@/db";
 import { creditLedger, type CreditReason } from "@/db/schema/credit-ledger";
 import { leadEvents } from "@/db/schema/lead-events";
@@ -86,6 +87,9 @@ export async function getCreditSummary(
   const granted = row?.granted ?? 0;
   return { balance, granted, used: Math.max(0, granted - balance) };
 }
+
+/** getCreditSummary once per request, so the app shell and the page share one query. */
+export const getRequestCreditSummary = cache((workspaceId: string) => getCreditSummary(workspaceId));
 
 export type UnlockResult =
   /** balance is what is left after charging; missing when nothing was charged. */

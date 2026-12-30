@@ -26,6 +26,8 @@ export type TemplateInput = {
   /** Website health from the scan (websiteHealth), the number the report shows; null without a scan or a website. */
   health?: number | null;
   reportUrl: string | null;
+  /** The lead's mockup link, once one is made. */
+  mockupUrl?: string | null;
   sender: SenderProfile;
   senderAddress: string | null;
 };
@@ -107,17 +109,58 @@ export function senderIntro(
   return `${tone === "friendly" ? "I'm" : "My name is"} ${who}${what}${where}`;
 }
 
-/** The pitch for a message, naming where the business was found: "I found Bella Salon on Google Maps and …". */
-function messagePitch(lead: TemplateLead, reportUrl: string | null, tone: TemplateTone, found: string | null): string {
+/**
+ * The pitch for a message, naming where the business was found: "I found
+ * Bella Salon on Google Maps and …". Without a website the offer is a quick
+ * mockup, a preview, and the website itself is the paid work.
+ */
+function messagePitch(lead: TemplateLead, reportUrl: string | null, tone: TemplateTone, found: string | null, compact = false): string {
   const foundIt = `I found ${lead.name.trim()}${found ? ` ${found}` : ""}`;
+  if (compact && !lead.hasWebsite) {
+    return tone === "formal"
+      ? `${foundIt} but could not find a website. I can prepare a quick mockup, then build the site if you like it. Would that interest you?`
+      : `${foundIt} but couldn't see a website. I can make a quick mockup, then build the site if you like it. Interested?`;
+  }
   if (tone === "formal") {
-    if (!lead.hasWebsite) return `${foundIt} but could not find a website. I would be glad to prepare a free mock up of one. Would that be of interest?`;
-    if (reportUrl) return `${foundIt} and prepared a free website review: ${reportUrl} Would it be useful?`;
+    if (!lead.hasWebsite)
+      return `${foundIt} but could not find a website. I can put together a quick mockup so you can see what a site could look like. If you like it, I would build it for you. Would that be of interest?`;
+    if (reportUrl) return `${foundIt} and reviewed your website: ${reportUrl} Would it be useful?`;
     return `${foundIt} and have a few suggestions for your website. May I send them over?`;
   }
-  if (!lead.hasWebsite) return `${foundIt} but couldn't see a website. I could make you a free mock up of one, so you can see how it would look. Interested?`;
-  if (reportUrl) return `${foundIt} and made you a free website review: ${reportUrl} Worth a look?`;
+  if (!lead.hasWebsite)
+    return `${foundIt} but couldn't see a website. I can put together a quick mockup so you can see what a site could look like. If you like it, I'd build it for you. Interested?`;
+  if (reportUrl) return `${foundIt} and made you a short review of your website: ${reportUrl} Worth a look?`;
   return `${foundIt} and have a few quick ideas for your website. Want me to send them?`;
+}
+
+/**
+ * What a reply to a lead who wrote back says about the work: the mockup (or
+ * the review) costs nothing, so they can see the idea first, and the website
+ * is a paid project priced once Scout's user knows what they need. Compact
+ * keeps it short enough for a WhatsApp message.
+ */
+export function replyOffer(hasWebsite: boolean, tone: TemplateTone, options: { compact?: boolean } = {}): string {
+  const would = tone === "formal" ? " would" : "'d";
+  if (options.compact) {
+    return hasWebsite
+      ? `The review is free. If you${would} like me to make the fixes, that's a paid project, priced to what you need.`
+      : `The mockup is free, so you see the idea first. If you like it, I${would} build the site as a paid project, priced to your needs.`;
+  }
+  const share = tone === "formal" ? "I will share the price" : "I'll share the price";
+  return hasWebsite
+    ? `The review is free, so you can see what I found before deciding anything. If you${would} like me to make the fixes, that would be a paid project, and ${share} once I know what you need.`
+    : `The mockup is free, so you can see the idea before deciding anything. If you like it, I${would} build the full website as a paid project, and ${share} once I know what you need.`;
+}
+
+/** The one question a reply asks, about what the lead needs. Compact fits a WhatsApp message. */
+export function replyQuestion(hasWebsite: boolean, tone: TemplateTone, options: { compact?: boolean } = {}): string {
+  const formal = tone === "formal";
+  if (options.compact) {
+    if (hasWebsite) return formal ? "Would you like only the fixes, or a full redesign?" : "Just the fixes, or a fresh design?";
+    return formal ? "Would you like a profile, or online bookings too?" : "Mainly a business profile, or online bookings too?";
+  }
+  if (hasWebsite) return formal ? "Would you prefer the fixes from the review, or a full redesign?" : "Would you want the fixes from the review, or a fresh design?";
+  return formal ? "Would you like mainly a profile of the business, or online bookings as well?" : "Would you want mainly a profile of the business, or also online bookings?";
 }
 
 /** Said before the local time is known (on the server), and between midnight and 5am. */
@@ -145,18 +188,33 @@ export function templateValues(input: TemplateInput, tone: TemplateTone = "frien
 
   const offerLine = lead.hasWebsite
     ? reportUrl
-      ? `I put together a short free review of your website: ${reportUrl}`
+      ? `I put together a short review of your website: ${reportUrl}`
       : "I have a few quick ideas to help your website bring in more enquiries."
-    : "I could make you a free one page mock up of a website, so you can see what it would look like.";
+    : `I can put together a quick one page mockup so you can see what a site could look like. If you like it, I${tone === "formal" ? " would" : "'d"} build it for you.`;
   // Messages have 300 characters, so their offer says the same in fewer words.
   const messageOffer = lead.hasWebsite
     ? reportUrl
-      ? `I made a free review of your website: ${reportUrl}`
+      ? `I made a short review of your website: ${reportUrl}`
       : "I have a few quick ideas for your website."
-    : "I could make you a free mock up of a website.";
+    : `I can make a quick mockup so you can see the idea. If you like it, I${tone === "formal" ? " would" : "'d"} build the site for you.`;
+  const formal = tone === "formal";
+  const niche = nicheForTemplate(input.searchedNiche, lead.category) ?? NICHE_FALLBACK;
+  const city = lead.city?.trim() || CITY_FALLBACK;
+  // Why the call: the lead's real top issue when the scan found one, else what Scout knows for sure.
+  const callReason = lead.hasWebsite
+    ? clauses[0]
+      ? `I was looking at your website and noticed ${clauses[0]}. That could be costing you enquiries from people searching for ${niche} in ${city}.`
+      : formal
+        ? "I have looked over your website and found a few quick fixes that could bring in more enquiries."
+        : "I looked over your website and spotted a few quick fixes that could bring in more enquiries."
+    : formal
+      ? `I could not find a website for ${lead.name.trim()}. Many people look a business up online before they call, so some may be choosing a competitor they can find.`
+      : `I couldn't find a website for ${lead.name.trim()}. A lot of people look a business up online before they call, so some may be picking a competitor they can find.`;
   const callOffer = lead.hasWebsite
-    ? "I put together a short free review of your website, with a few fixes that could bring in more enquiries. Could I email it to you, or walk you through it in 10 minutes?"
-    : `I noticed ${lead.name} doesn't have a website yet. I ${service}, and I could make you a free one page mock up so you can see what it would look like. Would that be useful?`;
+    ? formal
+      ? "I have put together a short review of your website with the fixes I would make. It only takes a few minutes to go through."
+      : "I've put together a short review of your website with the fixes I'd make. It only takes a few minutes to go through."
+    : `I ${service}, and I can put together a quick mockup so you can see what a site could look like. If you like it, I${formal ? " would" : "'d"} build it for you.`;
   const price = sender.startingPrice?.trim();
   const name = sender.name?.trim() || null;
 
@@ -165,8 +223,8 @@ export function templateValues(input: TemplateInput, tone: TemplateTone = "frien
     intro: senderIntro(sender, tone, lead.city),
     business: lead.name.trim(),
     found_on: found,
-    city: lead.city?.trim() || CITY_FALLBACK,
-    niche: nicheForTemplate(input.searchedNiche, lead.category) ?? NICHE_FALLBACK,
+    city,
+    niche,
     issue_1: clauses[0] ?? null,
     issue_2: clauses[1] ?? null,
     mobile_issue: firstIn(["mobile", "speed"]),
@@ -177,7 +235,11 @@ export function templateValues(input: TemplateInput, tone: TemplateTone = "frien
     offer_line: offerLine,
     message_offer: messageOffer,
     message_pitch: messagePitch(lead, reportUrl, tone, found),
+    mockup_link: input.mockupUrl ?? null,
+    call_reason: callReason,
     call_offer: callOffer,
+    reply_offer: replyOffer(lead.hasWebsite, tone),
+    reply_question: replyQuestion(lead.hasWebsite, tone),
     price_sentence: price ? `Projects like this usually cost ${price}.` : null,
     sender_name: name,
     sender_first_name: name ? firstName(name) : null,
@@ -196,10 +258,15 @@ export type ToneValues = { values: TemplateValues; shorter: TemplateValues[] };
  * Shorter values to fall back on, in order, when a filled message runs over
  * its limit: first the intro drops the city (and, Formal, the surname), then
  * the pitch drops where the business was found, then a form note drops the
- * portfolio link.
+ * portfolio link. A reply says the same about the work in fewer words from
+ * the first step.
  */
 export function compactTemplateValues(input: TemplateInput, tone: TemplateTone = "friendly"): TemplateValues[] {
   const intro = senderIntro(input.sender, tone, input.lead.city, { compact: true });
-  const unsourced = { intro, found_on: null, message_pitch: messagePitch(input.lead, input.reportUrl, tone, null) };
-  return [{ intro }, unsourced, { ...unsourced, portfolio_link: null }];
+  const reply = {
+    reply_offer: replyOffer(input.lead.hasWebsite, tone, { compact: true }),
+    reply_question: replyQuestion(input.lead.hasWebsite, tone, { compact: true }),
+  };
+  const unsourced = { intro, ...reply, found_on: null, message_pitch: messagePitch(input.lead, input.reportUrl, tone, null, true) };
+  return [{ intro, ...reply }, unsourced, { ...unsourced, portfolio_link: null }];
 }

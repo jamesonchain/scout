@@ -40,4 +40,9 @@ describe("recommendTemplate", () => {
   it("always uses the call script for calls", () => {
     expect(recommendTemplate("call", { ...lead, sentOnChannel: 4 })).toBe("call_script");
   });
+
+  it("recommends “Reply: they answered” once the lead wrote back", () => {
+    expect(recommendTemplate("email", { ...lead, sentOnChannel: 1, replied: true })).toBe("reply");
+    expect(recommendTemplate("message", { ...lead, sentOnChannel: 1, replied: true })).toBe("message_reply");
+  });
 });

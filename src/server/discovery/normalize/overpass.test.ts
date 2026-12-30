@@ -111,4 +111,19 @@ describe("normalizeOverpassElements", () => {
     expect(branch?.raw.brand).toBe("KFC");
     expect(local?.raw).not.toHaveProperty("brand");
   });
+
+  it("keeps OpenStreetMap's opening hours, one rule a line, for a mockup", () => {
+    const [shop] = normalizeOverpassElements({
+      elements: [
+        {
+          type: "node",
+          id: 1,
+          lat: 6.5,
+          lon: 3.3,
+          tags: { name: "Corner Bakery", phone: "+234 803 000 0000", opening_hours: "Mo-Fr 08:00-18:00; Sa 09:00-14:00" },
+        },
+      ],
+    });
+    expect(shop.raw.hours).toEqual(["Mo-Fr 08:00-18:00", "Sa 09:00-14:00"]);
+  });
 });

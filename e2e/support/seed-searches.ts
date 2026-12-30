@@ -97,7 +97,7 @@ async function seedCompletedScan(
   ]);
   const issues = [
     ["mobile", "critical", "no_viewport_meta", "Not built for phones", "Phones show a shrunken desktop page.", "Rebuild the pages with a responsive layout."],
-    ["conversion", "high", "no_click_to_call", "Phone number is not tappable", "Phone visitors cannot tap to call.", "Make the phone number a tap-to-call link."],
+    ["conversion", "high", "no_click_to_call", "No tap to call link found", "Scout checked the homepage and found no tap to call link.", "Make the phone number a tap to call link."],
   ];
   for (const [index, [category, severity, code, title, description, fix]] of issues.entries()) {
     await pool.query(

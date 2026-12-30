@@ -29,7 +29,7 @@ import { DealProposalSection } from "./deal-proposal-section";
 import { DealSheet, type SheetDeal } from "./deal-sheet";
 import { PipelineColumn } from "./pipeline-column";
 
-type Stage = { id: string; name: string; kind: "open" | "won" | "lost" };
+type Stage = { id: string; key?: string; name: string; kind: "open" | "won" | "lost" };
 
 export type BoardDeal = SheetDeal & { position: number };
 

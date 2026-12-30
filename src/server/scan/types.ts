@@ -1,3 +1,4 @@
+import type { KeyPageKind } from "@/config/site-signals";
 import type { BrandColor, IssueCategory, IssueSeverity } from "@/db/schema";
 
 /** Everything read from a page's HTML that the scoring engine needs. */
@@ -34,7 +35,21 @@ export type HtmlSignals = {
   phoneLinks: string[];
   emailLinks: string[];
   booking: { providers: string[]; hasBookingLink: boolean };
+  /** A link or button to order online, or an ordering block. Missing on scans before it was read. */
+  ordering?: boolean;
   quoteRequest: boolean;
+  /**
+   * Same-site pages the page links to where a form, booking, ordering or a
+   * phone number usually lives (contact, order, book, menu, services,
+   * quote), most useful first. Missing on scans before Scout read them.
+   */
+  keyLinks?: { url: string; kind: KeyPageKind }[];
+  /**
+   * Estimated top, in px on a 390px phone, of the first tap to call link
+   * and the first booking, ordering or quote button; null when the page has
+   * none Scout could place (src/server/scan/html/fold.ts).
+   */
+  phoneTop?: { phoneLink: number | null; action: number | null };
   reviews: { widgets: string[]; hasTestimonials: boolean };
   socials: { type: string; url: string }[];
   internalLinks: string[];
@@ -96,6 +111,22 @@ export type BrandData = {
   address: string | null;
 };
 
+/** What Scout looks for across a site's pages before it says the site has none. */
+export type SiteFeature = "contactForm" | "phoneLink" | "booking" | "ordering" | "quote";
+
+/**
+ * The homepage and the key pages it links to, as Scout read them: up to 5
+ * pages, same site only, never one robots.txt asks bots to skip.
+ */
+export type SitePages = {
+  /** Paths Scout read, homepage first, like "/" and "/s/order". */
+  checked: string[];
+  /** Key pages the homepage links to that Scout couldn't read: robots.txt asked not to, or they didn't load. */
+  unread: string[];
+  /** The first checked page with each feature, as a path; null when none had it. */
+  found: Record<SiteFeature, string | null>;
+};
+
 /** The input to the scoring engine: every check for one site. */
 /** What a public listing (Google Maps, OpenStreetMap) says about the business, when Scout has it. */
 export type ListingSignals = {
@@ -114,6 +145,8 @@ export type ScanInput = {
   now: Date;
   /** Reviews on the business's public listing; missing when no listing had them. */
   listing?: ListingSignals | null;
+  /** The key pages Scout read beyond the homepage; missing when only the homepage was read. */
+  pages?: SitePages | null;
 };
 
 export type IssueDraft = {

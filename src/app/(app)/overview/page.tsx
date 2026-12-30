@@ -20,7 +20,7 @@ import { planDisplayName } from "@/config/plans";
 import { routes } from "@/config/routes";
 import type { WidgetId } from "@/config/widgets";
 import { buildActivitySeries } from "@/lib/activity";
-import { getCreditSummary } from "@/server/credits/ledger";
+import { getRequestCreditSummary } from "@/server/credits/ledger";
 import { getDashboardLayout } from "@/server/overview/layout";
 import { getActivityCounts, getOverviewStats } from "@/server/overview/stats";
 import {
@@ -41,7 +41,7 @@ export default async function OverviewPage() {
     getDashboardLayout(user.id),
     getOverviewStats(workspace.id, now),
     getActivityCounts(workspace.id, now),
-    getCreditSummary(workspace.id),
+    getRequestCreditSummary(workspace.id),
     getTopOpportunities(workspace.id),
     getPipelineSummary(workspace.id),
     getNextStepsDue(workspace.id, now),

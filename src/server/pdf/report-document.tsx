@@ -10,6 +10,8 @@ export type ReportPdfData = {
   title: string;
   businessName: string;
   hostname: string | null;
+  /** "Pages checked: the homepage and /contact". */
+  pagesChecked: string;
   auditedOn: string;
   health: number | null;
   categories: { label: string; value: number }[];
@@ -143,7 +145,8 @@ export function ReportDocument({ data }: { data: ReportPdfData }) {
         <Header data={data} />
         <Text style={[s.label, { color: data.theme.primary }]}>Website audit</Text>
         <Text style={s.h1}>{data.businessName}</Text>
-        {data.hostname ? <Text style={[s.muted, { marginBottom: 12 }]}>{data.hostname}</Text> : null}
+        {data.hostname ? <Text style={s.muted}>{data.hostname}</Text> : null}
+        <Text style={[s.muted, { marginBottom: 12 }]}>{data.pagesChecked}</Text>
         <Text style={{ fontSize: 11, color: ZINC_600, marginBottom: 24 }}>
           We checked speed, mobile layout, search basics, contact options and more.{" "}
           {data.issueCount === 0

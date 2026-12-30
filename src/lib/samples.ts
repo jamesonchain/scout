@@ -18,6 +18,7 @@ export function sampleReportData(sample: SampleReport): ReportViewData {
     scanUrl: sample.business.website,
     website: sample.business.website,
     auditedOn: new Date(sample.auditedAt),
+    pagesChecked: sample.pagesChecked ?? ["/"],
     categoryScores: sample.categoryScores,
     issues: sample.issues.slice(0, REPORT_TOP_ISSUES).map((issue, index) => ({ id: `${sample.slug}-${index}`, ...issue })),
     issueCount: sample.issueCount,

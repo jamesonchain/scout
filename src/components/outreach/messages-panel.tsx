@@ -27,6 +27,8 @@ type Props = {
   phone: string | null;
   /** The number as the business writes it, for display. */
   phoneLabel: string;
+  /** The number the business publishes on WhatsApp, or null: a phone alone is never assumed to be on it. */
+  whatsapp?: string | null;
   aiConfigured: boolean;
   /** False for a business with no website: the messages pitch a first site. */
   hasWebsite?: boolean;
@@ -37,7 +39,7 @@ type Props = {
  * opener, two follow ups and a 30 second call script. When the AI writer
  * fails, says why and offers the ready-made template instead.
  */
-export function MessagesPanel({ leadId, messages, phone, phoneLabel, aiConfigured, hasWebsite = true }: Props) {
+export function MessagesPanel({ leadId, messages, phone, phoneLabel, whatsapp = null, aiConfigured, hasWebsite = true }: Props) {
   const router = useRouter();
   const [generating, startGenerate] = useTransition();
   const [failure, setFailure] = useState<string | null>(null);
@@ -123,7 +125,7 @@ export function MessagesPanel({ leadId, messages, phone, phoneLabel, aiConfigure
           Rewrite
         </Button>
       </div>
-      <MessageCard key={messages.opener} label="First message" hint="WhatsApp or SMS" text={messages.opener} phone={phone} onContact={markContacted} />
+      <MessageCard key={messages.opener} label="First message" hint="WhatsApp or SMS" text={messages.opener} phone={phone} whatsapp={whatsapp} onContact={markContacted} />
       {messages.followUps.map((text, i) => (
         <MessageCard
           key={text}
@@ -131,6 +133,7 @@ export function MessagesPanel({ leadId, messages, phone, phoneLabel, aiConfigure
           hint={`If no reply after ${i === 0 ? first : second} days`}
           text={text}
           phone={phone}
+          whatsapp={whatsapp}
           onContact={markContacted}
         />
       ))}

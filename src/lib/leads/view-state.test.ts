@@ -38,7 +38,7 @@ const row = (overrides: Partial<LeadRow>): LeadRow => ({
   opportunityScore: null,
   health: null,
   scannable: false,
-  direct: { phone: null, call: null, whatsapp: null, email: null },
+  direct: { phone: null, call: null, whatsapp: null, whatsappLevel: "call_only", email: null },
   scanStatus: null,
   searchId: "srch_1",
   searchLabel: "Plumbers in Austin, TX",

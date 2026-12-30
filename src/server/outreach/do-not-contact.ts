@@ -50,11 +50,34 @@ export async function removeDoNotContact(input: { workspaceId: string; actorId: 
  * its listing email and phone, its website's domain and every contact
  * enrichment saved for it.
  */
+/** The workspace's do not contact entries, as findBlock reads them. */
+export function listDoNotContactEntries(workspaceId: string) {
+  return db.select({ kind: doNotContact.kind, value: doNotContact.value }).from(doNotContact).where(eq(doNotContact.workspaceId, workspaceId));
+}
+
+type BlockEntries = Awaited<ReturnType<typeof listDoNotContactEntries>>;
+
+/**
+ * The entry that blocks this business, from details a page already loaded:
+ * its email, phone and domain and its saved contacts. No query, so the lead
+ * page reads the entries alongside everything else.
+ */
+export function doNotContactBlockFor(
+  entries: BlockEntries,
+  business: { email: string | null; phone: string | null; domain: string | null },
+  contacts: { kind: string; value: string }[],
+): DoNotContactValue | null {
+  if (entries.length === 0) return null;
+  const saved = contacts.filter((c) => c.kind === "email" || c.kind === "phone" || c.kind === "whatsapp");
+  return findBlock(entries, {
+    emails: [business.email, ...saved.filter((c) => c.kind === "email").map((c) => c.value)].filter((v): v is string => Boolean(v)),
+    phones: [business.phone, ...saved.filter((c) => c.kind !== "email").map((c) => c.value)].filter((v): v is string => Boolean(v)),
+    domain: business.domain,
+  });
+}
+
 export async function findDoNotContactBlock(workspaceId: string, businessId: string): Promise<DoNotContactValue | null> {
-  const entries = await db
-    .select({ kind: doNotContact.kind, value: doNotContact.value })
-    .from(doNotContact)
-    .where(eq(doNotContact.workspaceId, workspaceId));
+  const entries = await listDoNotContactEntries(workspaceId);
   if (entries.length === 0) return null;
 
   const [business] = await db
@@ -68,9 +91,5 @@ export async function findDoNotContactBlock(workspaceId: string, businessId: str
     .from(businessContacts)
     .where(and(eq(businessContacts.businessId, businessId), inArray(businessContacts.kind, ["email", "phone", "whatsapp"])));
 
-  return findBlock(entries, {
-    emails: [business.email, ...saved.filter((c) => c.kind === "email").map((c) => c.value)].filter((v): v is string => Boolean(v)),
-    phones: [business.phone, ...saved.filter((c) => c.kind !== "email").map((c) => c.value)].filter((v): v is string => Boolean(v)),
-    domain: business.domain,
-  });
+  return doNotContactBlockFor(entries, business, saved);
 }

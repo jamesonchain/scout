@@ -22,8 +22,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { MAIN_NAV, SECONDARY_NAV } from "@/config/navigation";
 import { routes } from "@/config/routes";
 import { useGoShortcuts } from "@/hooks/use-go-shortcuts";
-import { resetAnalytics } from "@/lib/analytics";
-import { signOut } from "@/lib/auth-client";
+import { signOutNow } from "@/lib/sign-out";
 
 type CommandMenuContextValue = { open: boolean; setOpen: (open: boolean) => void };
 
@@ -163,12 +162,7 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
             <CommandGroup heading="Account">
               <CommandItem
                 onSelect={() =>
-                  run(async () => {
-                    await signOut();
-                    resetAnalytics();
-                    router.replace(routes.login);
-                    router.refresh();
-                  })
+                  run(() => signOutNow())
                 }
               >
                 <LogOut aria-hidden="true" /> Sign out

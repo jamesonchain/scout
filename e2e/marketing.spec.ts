@@ -42,6 +42,18 @@ test.describe("marketing pages", () => {
   });
 });
 
+test.describe("sample reports", () => {
+  test("say what Scout saw and which pages it checked, never that a form on another page is missing", async ({ page }) => {
+    await page.goto("/examples/shedevr-dessert-elegance-cafe-patisserie-portland");
+    await expect(page.getByText("Pages checked: the homepage and /s/order", { exact: true })).toBeVisible();
+    // The report shows its top findings; the form on /s/order is now a low one below them.
+    await expect(page.getByRole("heading", { name: "No tap to call link found" })).toBeVisible();
+    await expect(page.getByText("Scout checked the homepage and 1 linked page (/s/order) and found no tap to call link")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^No contact form/ })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /online booking/i })).toHaveCount(0);
+  });
+});
+
 test.describe("pricing", () => {
   test("shows the prices from the shared plan config", async ({ page }) => {
     await page.goto("/pricing");

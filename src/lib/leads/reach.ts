@@ -22,19 +22,21 @@ export type ReachStatus = "reachable" | "none" | "unchecked";
 
 /**
  * The real channels among a business's contacts: an email, a phone, a
- * WhatsApp link (or a phone in international form, which wa.me can open),
- * an Instagram or Facebook page to message, or a contact form on its site.
- * An address, a person's name or another kind of profile is not a channel.
+ * WhatsApp number the business publishes, an Instagram or Facebook page to
+ * message, or a contact form on its site. A phone alone is never counted
+ * as WhatsApp. An address, a person's name or another kind of profile is
+ * not a channel.
  */
 export function reachChannels(contacts: FoundContact[], countryCode: string | null): ReachChannel[] {
   const found = new Set<ReachChannel>();
   for (const contact of contacts) {
     if (contact.type === "email") found.add("email");
     else if (contact.type === "form") found.add("form");
-    else if (contact.type === "whatsapp") found.add("whatsapp");
-    else if (contact.type === "phone") {
+    else if (contact.type === "whatsapp") {
+      if (toInternational(`+${contact.value.replace(/\D/g, "")}`, null)) found.add("whatsapp");
+    } else if (contact.type === "phone") {
       found.add("phone");
-      if (toInternational(contact.value, countryCode)) found.add("whatsapp");
+      if (contact.whatsapp === "confirmed" && toInternational(contact.value, countryCode)) found.add("whatsapp");
     } else if (contact.type === "social" && (contact.label === "instagram" || contact.label === "facebook")) {
       found.add(contact.label);
     }
@@ -48,23 +50,34 @@ export type DirectContacts = {
   phone: string | null;
   /** The same phone in international form when it parses, else as listed. */
   call: string | null;
-  /** An international number wa.me can open. */
+  /** A WhatsApp number the business publishes, international form. Null unless confirmed. */
   whatsapp: string | null;
+  /**
+   * confirmed: the business publishes WhatsApp. possible: a mobile where
+   * WhatsApp is common, so it may work. call_only: anything else.
+   */
+  whatsappLevel: "confirmed" | "possible" | "call_only";
   email: string | null;
 };
 
 /**
- * One of each direct channel, chosen the way the lead page chooses them: a
- * WhatsApp link's number first, then a phone that parses as international.
+ * One of each direct channel, chosen the way the lead page chooses them.
+ * WhatsApp is only a number the business publishes (a wa.me link, or a
+ * phone markWhatsApp confirmed); a phone is never assumed to be on it.
  */
 export function directContacts(contacts: FoundContact[], countryCode: string | null): DirectContacts {
   const phone = contacts.find((c) => c.type === "phone")?.value ?? null;
-  const wa = contacts.find((c) => c.type === "whatsapp");
+  const wa = contacts.find((c) => c.type === "whatsapp" && toInternational(`+${c.value.replace(/\D/g, "")}`, null));
+  const confirmedPhone = contacts.find((c) => c.type === "phone" && c.whatsapp === "confirmed");
   const phoneIntl = phone ? toInternational(phone, countryCode) : null;
+  const whatsapp =
+    (wa ? toInternational(`+${wa.value.replace(/\D/g, "")}`, null) : null) ??
+    (confirmedPhone ? toInternational(confirmedPhone.value, countryCode) : null);
   return {
     phone,
     call: phone ? (phoneIntl ?? phone) : null,
-    whatsapp: (wa ? toInternational(`+${wa.value.replace(/\D/g, "")}`, null) : null) ?? phoneIntl,
+    whatsapp,
+    whatsappLevel: whatsapp ? "confirmed" : contacts.some((c) => c.type === "phone" && c.whatsapp === "possible") ? "possible" : "call_only",
     email: contacts.find((c) => c.type === "email")?.value ?? null,
   };
 }

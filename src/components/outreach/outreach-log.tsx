@@ -32,12 +32,15 @@ export function OutreachLog({
   leadId,
   entries,
   blockValue,
+  defaultChannel = "email",
   today,
 }: {
   leadId: string;
   entries: OutreachLogItem[];
   /** The address or domain "Not interested" can add to the do not contact list. */
   blockValue: string | null;
+  /** Where "How" starts: the lead's best channel (WhatsApp when confirmed, then email, then a call). */
+  defaultChannel?: keyof typeof OUTREACH_CHANNELS;
   /** yyyy-mm-dd in UTC, the earliest follow up date. */
   today: string;
 }) {
@@ -51,7 +54,7 @@ export function OutreachLog({
       <form action={action} noValidate className="flex flex-col gap-4 rounded-lg border p-4">
         <div className="grid gap-4 sm:grid-cols-3">
           <FormField id="log-channel" label="How" error={errors.channel}>
-            <Select name="channel" defaultValue="email">
+            <Select name="channel" defaultValue={defaultChannel}>
               <SelectTrigger id="log-channel" className="w-full" aria-describedby="log-channel-error">
                 <SelectValue />
               </SelectTrigger>

@@ -23,14 +23,14 @@ import {
   type TemplateChannel,
   type TemplateId,
 } from "@/config/templates";
-import { availableChannels, bestChannel, noEmailNote } from "@/lib/outreach/channels";
+import { availableChannels, bestChannel, canMessage, type LeadPhone, mayUseWhatsApp, noEmailNote } from "@/lib/outreach/channels";
 import { directionsUrl, socialMessageUrl, telUrl, whatsappUrl } from "@/lib/outreach/links";
 import { buildMailto } from "@/lib/outreach/mailto";
 import { SMS_STOP_LINE, smsNeedsStop, smsText } from "@/lib/outreach/sms-opt-out";
 import { cn } from "@/lib/utils";
 
-/** A phone number the lead can be reached on; international is null when Scout couldn't add a country code. */
-export type LeadPhone = { label: string; international: string | null };
+/** A phone number the lead can be reached on, with its WhatsApp level. */
+export type { LeadPhone };
 
 /** The business's own Instagram or Facebook page, to message it there. */
 export type LeadSocial = { network: "instagram" | "facebook"; url: string };
@@ -46,6 +46,7 @@ const SCRIPT_CHANNELS: TemplateChannel[] = ["call", "visit"];
 
 /** What a blank detail means, in words, for the "left out" note. */
 const MISSING_WORDS: Record<string, string> = {
+  mockup_link: "the mockup link (make one from the lead's menu)",
   issue_1: "the scan's issues",
   issue_2: "a second scan issue",
   mobile_issue: "the scan's issues",
@@ -127,7 +128,11 @@ export function TemplatesPanel({
   const note = noEmailNote(facts);
   const [picked, setChannel] = useState<TemplateChannel | null>(best);
   const [to, setTo] = useState(emails[0] ?? "");
-  const [phoneIndex, setPhoneIndex] = useState(0);
+  // Messages go to the published WhatsApp number first, then any number that can take a text.
+  const [phoneIndex, setPhoneIndex] = useState(() => {
+    const confirmed = phones.findIndex((p) => p.whatsapp === "confirmed" && p.international);
+    return confirmed >= 0 ? confirmed : Math.max(0, phones.findIndex(canMessage));
+  });
   const { copied, copy } = useCopied();
   const ids = useId();
 
@@ -183,7 +188,7 @@ export function TemplatesPanel({
                 c === channel ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              {TEMPLATE_CHANNELS[c]}
+              {c === "message" && !mayUseWhatsApp(facts) ? "SMS" : TEMPLATE_CHANNELS[c]}
             </button>
           ))}
         </div>
@@ -257,11 +262,14 @@ export function TemplatesPanel({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {phones.map((p, i) => (
-                <SelectItem key={p.label} value={String(i)}>
-                  {p.label}
-                </SelectItem>
-              ))}
+              {phones.map((p, i) =>
+                canMessage(p) ? (
+                  <SelectItem key={p.label} value={String(i)}>
+                    {p.label}
+                    {p.whatsapp === "confirmed" ? " · WhatsApp" : p.whatsapp === "possible" ? " · WhatsApp not confirmed" : ""}
+                  </SelectItem>
+                ) : null,
+              )}
             </SelectContent>
           </Select>
         </div>
@@ -351,7 +359,7 @@ export function TemplatesPanel({
           </>
         ) : channel === "message" ? (
           <>
-            {phone?.international ? (
+            {phone?.international && phone.whatsapp === "confirmed" ? (
               <Button asChild>
                 <a
                   href={whatsappUrl(phone.international, draft.body)}
@@ -364,6 +372,27 @@ export function TemplatesPanel({
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </Button>
+            ) : phone?.international && phone.whatsapp === "possible" ? (
+              <>
+                <Button asChild>
+                  <a href={telUrl(phone.international)}>
+                    <Phone aria-hidden="true" />
+                    Call <span className="num">{phone.label}</span>
+                  </a>
+                </Button>
+                <Button asChild variant="outline">
+                  <a
+                    href={whatsappUrl(phone.international, draft.body)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => drafts.logUse(selectedId, "whatsapp")}
+                  >
+                    <MessageCircle aria-hidden="true" />
+                    Try WhatsApp
+                    <span className="sr-only"> (not confirmed, opens in a new tab)</span>
+                  </a>
+                </Button>
+              </>
             ) : null}
             <Button
               variant="outline"
@@ -468,7 +497,13 @@ export function TemplatesPanel({
             ? "Scout found no phone number for this business, so copy the text and send it however you reach them."
             : channel === "message" && phone && !phone.international
               ? "Scout couldn't add a country code to this number, so WhatsApp is off. Copy the text instead."
-              : "Opening or copying adds it to the outreach log with a suggested follow up."}{" "}
+              : channel === "message" && phone?.whatsapp === "confirmed"
+                ? `WhatsApp found ${phone.foundOn ?? "from the business"}. Opening or copying adds it to the outreach log with a suggested follow up.`
+                : channel === "message" && phone?.whatsapp === "possible"
+                  ? "WhatsApp may work, not confirmed: this is a mobile number, but the business doesn't list WhatsApp. Calling is the surer way."
+                  : channel === "message"
+                    ? "The business doesn't list WhatsApp, so text or call instead. Opening or copying adds it to the outreach log."
+                    : "Opening or copying adds it to the outreach log with a suggested follow up."}{" "}
         <Link href={routes.helpArticle("cold-email")} className="underline underline-offset-2 hover:text-foreground">
           Cold email rules
         </Link>{" "}

@@ -40,6 +40,8 @@ test.describe("public report", () => {
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("How Crust & Crumb Bakery’s website is doing");
     await expect(page.getByRole("heading", { name: "Overall website health" })).toBeVisible();
+    // A scan from before Scout read linked pages checked the homepage only, and says so.
+    await expect(page.getByText("Pages checked: the homepage", { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Not built for phones" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Book a call with Erin" })).toHaveAttribute(
       "href",

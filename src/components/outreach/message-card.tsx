@@ -16,6 +16,8 @@ type Props = {
   text: string;
   /** The business's number in international form, or null when Scout could not place it. */
   phone: string | null;
+  /** The number the business publishes on WhatsApp; WhatsApp is offered only for it. */
+  whatsapp?: string | null;
   /** Called when the user opens WhatsApp or starts a call: the lead was contacted. */
   onContact?: () => void;
 };
@@ -25,7 +27,7 @@ type Props = {
  * in WhatsApp (the message typed in), Copy SMS text and Call. Nothing is
  * sent until the user presses send in WhatsApp or their messages app.
  */
-export function MessageCard({ label, hint, text, phone, onContact }: Props) {
+export function MessageCard({ label, hint, text, phone, whatsapp = null, onContact }: Props) {
   const [value, setValue] = useState(text);
   const fieldId = useId();
   const over = value.length > MESSAGE_LIMITS.message;
@@ -53,9 +55,9 @@ export function MessageCard({ label, hint, text, phone, onContact }: Props) {
         {over ? " · long for one text message" : ""}
       </p>
       <div className="flex flex-wrap gap-2">
-        {phone ? (
+        {whatsapp ? (
           <Button asChild size="sm">
-            <a href={whatsappUrl(phone, value)} target="_blank" rel="noopener noreferrer" onClick={onContact}>
+            <a href={whatsappUrl(whatsapp, value)} target="_blank" rel="noopener noreferrer" onClick={onContact}>
               <MessageCircle aria-hidden="true" />
               Open in WhatsApp
               <span className="sr-only"> (opens in a new tab with the message typed in)</span>

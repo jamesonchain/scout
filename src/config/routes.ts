@@ -2,6 +2,8 @@
 export const routes = {
   home: "/",
   login: "/login",
+  /** POST only: ends the session and goes to /login in one response. */
+  signOut: "/sign-out",
   /** Same sign in steps, worded for someone new. */
   signup: "/signup",
   onboarding: "/onboarding",
@@ -13,6 +15,8 @@ export const routes = {
   lead: (id: string) => `/leads/${id}`,
   /** The quote builder for a lead: suggested line items priced at the person's rate. */
   leadQuote: (id: string) => `/leads/${id}/quote`,
+  /** The mockup editor for a lead: tweak it, then share it as a link or PDF. */
+  leadMockup: (id: string) => `/leads/${id}/mockup`,
   pipeline: "/pipeline",
   proposal: (id: string) => `/proposals/${id}`,
   settings: "/settings",
@@ -35,6 +39,9 @@ export const routes = {
   /** Public audit report shared with a prospect. */
   report: (slug: string) => `/r/${slug}`,
   reportPdf: (slug: string) => `/r/${slug}/pdf`,
+  /** Public homepage mockup shared with a prospect, and its PDF. */
+  mockup: (slug: string) => `/m/${slug}`,
+  mockupPdf: (slug: string) => `/m/${slug}/pdf`,
   /** Public proposal a prospect reads and accepts. */
   publicProposal: (slug: string) => `/p/${slug}`,
   help: "/help",

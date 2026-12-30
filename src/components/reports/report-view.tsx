@@ -7,6 +7,7 @@ import { CategoryBars } from "@/components/scores/category-bars";
 import type { CategoryScores, IssueCategory, IssueSeverity } from "@/db/schema";
 import { possessive } from "@/lib/possessive";
 import { websiteHealth } from "@/lib/scores/website-health";
+import { pagesCheckedLine } from "@/lib/reports/pages-checked";
 import type { ResolvedTheme } from "@/lib/reports/theme";
 
 export type ReportViewData = {
@@ -15,6 +16,8 @@ export type ReportViewData = {
   scanUrl: string;
   website: string | null;
   auditedOn: Date;
+  /** Paths Scout read for the findings, homepage first. */
+  pagesChecked: string[];
   categoryScores: CategoryScores;
   issues: { id: string; category: IssueCategory; severity: IssueSeverity; title: string; description: string; fix: string }[];
   issueCount: number;
@@ -114,6 +117,7 @@ export function ReportView({ data, theme, headerAction, cta, footer, notice }: P
               {hostname}
             </a>
           ) : null}
+          <p className="text-sm text-muted-foreground">{pagesCheckedLine(data.pagesChecked)}</p>
         </section>
 
         {health !== null ? (

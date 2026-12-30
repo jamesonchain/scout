@@ -11,7 +11,8 @@ const SEND_IT_YOURSELF = "Scout never sends messages for you. You send each one 
 // No AI and no paid call runs.
 const STATE = `e2e/.auth/templates-${process.pid}.json`;
 const EMAIL = "hello@crustandcrumb.example";
-const PHONE = "020 7946 0018";
+// A UK mobile: WhatsApp may work there, but the business doesn't publish it, so it's "Try WhatsApp".
+const PHONE = "07911 123018";
 
 test.describe.configure({ mode: "serial" });
 test.use({ storageState: STATE, permissions: ["clipboard-read", "clipboard-write"] });
@@ -126,8 +127,8 @@ test("copies a text message and opens WhatsApp with it prefilled", async ({ page
   await expect(panel.getByText(/Right now it introduces you as “I'm Erin, an? [\w ]+”/)).toBeVisible();
   await expect(panel.getByText(SEND_IT_YOURSELF)).toBeVisible();
 
-  const whatsapp = panel.getByRole("link", { name: /Open in WhatsApp/ });
-  expect(await whatsapp.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/442079460018\?text=(Hello|Good%20)/);
+  const whatsapp = panel.getByRole("link", { name: /Try WhatsApp/ });
+  expect(await whatsapp.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/447911123018\?text=(Hello|Good%20)/);
 
   await panel.getByRole("button", { name: "Copy SMS text" }).click();
   await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
@@ -152,7 +153,7 @@ test("a plain SMS to a UK business ends with a STOP line, WhatsApp keeps the pol
     const panel = outreach(page);
     await panel.getByRole("button", { name: "WhatsApp or SMS" }).click();
     await expect(panel.getByText(/Copied as an SMS, the last line becomes “Reply STOP to opt out\.”/)).toBeVisible();
-    const whatsapp = decodeURIComponent((await panel.getByRole("link", { name: /Open in WhatsApp/ }).getAttribute("href"))!);
+    const whatsapp = decodeURIComponent((await panel.getByRole("link", { name: /Try WhatsApp/ }).getAttribute("href"))!);
     expect(whatsapp).toContain("If not, no worries, I won't message again.");
     expect(whatsapp).not.toContain("Reply STOP");
     await panel.getByRole("button", { name: "Copy SMS text" }).click();
@@ -161,10 +162,10 @@ test("a plain SMS to a UK business ends with a STOP line, WhatsApp keeps the pol
     expect(sms).not.toContain("no worries");
     expect(sms.length).toBeLessThanOrEqual(300);
 
-    // Nigeria asks for no STOP line, so the text keeps the human one.
+    // Nigeria asks for no STOP line, so the text keeps the human one. The UK number doesn't read as Nigerian, so it's text only.
     await setCountry("NG");
     await page.reload();
-    await panel.getByRole("button", { name: "WhatsApp or SMS" }).click();
+    await panel.getByRole("button", { name: "SMS", exact: true }).click();
     await expect(panel.getByText(/Copied as an SMS/)).toHaveCount(0);
     await panel.getByRole("button", { name: "Copy SMS text" }).click();
     await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
@@ -181,8 +182,8 @@ test("each contact found sends the chosen template", async ({ page }) => {
   const contacts = page.locator("[data-slot=card]", { has: page.getByText("Contacts found", { exact: true }) });
   const email = contacts.getByRole("link", { name: /Open in email app/ });
   await expect(email).toHaveAttribute("href", /^mailto:hello@crustandcrumb\.example\?subject=/);
-  await expect(contacts.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+442079460018");
-  await expect(contacts.getByRole("link", { name: /Open in WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/442079460018\?text=(Hello|Good%20)/);
+  await expect(contacts.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+447911123018");
+  await expect(contacts.getByRole("link", { name: /Try WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/447911123018\?text=(Hello|Good%20)/);
   await contacts.getByRole("button", { name: "Copy email" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(EMAIL);
 });
@@ -195,15 +196,23 @@ test("a lead with no website is unlocked with one credit before templates", asyn
     const panel = outreach(page);
     await expect(panel.getByText("Unlock this lead to use templates")).toBeVisible();
     await panel.getByRole("button", { name: "Unlock for 1 credit" }).click();
-    // A phone and no email: messages first, offering a mock up instead of a report.
-    await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Short opener · Recommended/);
-    await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/couldn't see a website\. I could make you a free mock up of one/);
-    // No email: no Email tab, and a note naming the channel Scout found instead.
-    await expect(panel.getByText("No email found for this business. Message them on WhatsApp instead.")).toBeVisible();
-    await expect(panel.getByRole("button", { name: "Email", exact: true })).toHaveCount(0);
-    await panel.getByRole("button", { name: "Call script" }).click();
+    // A phone and no email, and the business doesn't publish WhatsApp: the call script first.
     await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Call script · Recommended/);
-    await expect(panel.getByRole("textbox", { name: "Script" })).toHaveValue(/doesn't have a website yet/);
+    await expect(panel.getByRole("textbox", { name: "Script" })).toHaveValue(/I couldn't find a website for /);
+    // No email: no Email tab, and a note naming the channel Scout found instead.
+    await expect(panel.getByText("No email found for this business. Call them instead.")).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Email", exact: true })).toHaveCount(0);
+    // Messages offer a mockup instead of a report.
+    await panel.getByRole("button", { name: "WhatsApp or SMS" }).click();
+    await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Short opener · Recommended/);
+    const message = panel.getByRole("textbox", { name: "Message" });
+    await expect(message).toHaveValue(/couldn't see a website\. I can put together a quick mockup so you can see what a site could look like\. If you like it, I'd build it for you\./);
+    await expect(message).not.toHaveValue(/\bfree\b/i);
+    // When the lead writes back, the reply explains the mockup comes first and the website is paid.
+    await panel.getByRole("combobox", { name: "Template" }).click();
+    await page.getByRole("option", { name: "Reply: they answered" }).click();
+    await expect(message).toHaveValue(/Thanks for getting back to me\. The mockup is free, so you see the idea first\. If you like it, I'd build the site as a paid project/);
+    await expect(message).toHaveValue(/online bookings too\? Happy to do a short call too\. No pressure either way\.$/);
     expect(await creditBalance(pool, workspaceId)).toBe(before - 1);
   } finally {
     await pool.end();

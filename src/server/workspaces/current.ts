@@ -27,8 +27,9 @@ export const getUserWorkspaces = cache(async (userId: string): Promise<Workspace
  */
 export async function getCurrentWorkspace(
   user: SessionUser,
+  loaded?: WorkspaceMembership[],
 ): Promise<WorkspaceMembership & { memberships: WorkspaceMembership[] }> {
-  const memberships = await getUserWorkspaces(user.id);
+  const memberships = loaded ?? (await getUserWorkspaces(user.id));
   const preferred =
     memberships.find((m) => m.workspace.id === user.lastWorkspaceId) ?? memberships[0];
   if (preferred) return { ...preferred, memberships };
@@ -52,18 +53,22 @@ export type WorkspaceContext = WorkspaceMembership & {
  * Signed in user plus their current workspace; redirects to /login if signed
  * out. Fields that change during a session (last workspace, onboarding) are
  * read fresh from the database because the session cookie cache can be stale.
+ * Both reads go out together, so every page waits one round trip, not two.
  */
 export const requireWorkspace = cache(async (): Promise<WorkspaceContext> => {
   const sessionUser = await requireUser();
-  const [fresh] = await db
-    .select({
-      lastWorkspaceId: users.lastWorkspaceId,
-      onboardingCompletedAt: users.onboardingCompletedAt,
-    })
-    .from(users)
-    .where(eq(users.id, sessionUser.id))
-    .limit(1);
+  const [[fresh], memberships] = await Promise.all([
+    db
+      .select({
+        lastWorkspaceId: users.lastWorkspaceId,
+        onboardingCompletedAt: users.onboardingCompletedAt,
+      })
+      .from(users)
+      .where(eq(users.id, sessionUser.id))
+      .limit(1),
+    getUserWorkspaces(sessionUser.id),
+  ]);
   const user = { ...sessionUser, ...fresh };
-  const membership = await getCurrentWorkspace(user);
+  const membership = await getCurrentWorkspace(user, memberships);
   return { user, ...membership };
 });

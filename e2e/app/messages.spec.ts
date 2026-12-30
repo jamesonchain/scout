@@ -30,6 +30,12 @@ test.beforeAll(async ({ browser }) => {
       `update businesses set phone = $2, country_code = 'GB', email = null where id = (select business_id from leads where id = $1)`,
       [leadId, PHONE],
     );
+    // It publishes WhatsApp on the same number; a landline alone gets no WhatsApp button.
+    await pool.query(
+      `insert into business_contacts (id, business_id, kind, value, source, source_url, confidence)
+       values ('ctc_e2e' || substr(md5(random()::text), 1, 16), (select business_id from leads where id = $1), 'whatsapp', '442079460018', 'website', 'https://crustandcrumb.example/contact', 'high')`,
+      [leadId],
+    );
   } finally {
     await pool.end();
   }

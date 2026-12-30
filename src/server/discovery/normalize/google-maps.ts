@@ -26,6 +26,11 @@ export const googlePlaceSchema = z.looseObject({
   postal_code: nullableString,
   country: nullableString,
   google_maps_url: nullableString,
+  google_hours: z
+    .array(z.object({ day: z.string(), times: z.array(z.string()) }))
+    .nullish()
+    .catch(null),
+  google_image: nullableString,
 });
 
 export const googleMapsResultsSchema = z.object({
@@ -85,7 +90,14 @@ export function normalizeGooglePlaces(data: unknown): DiscoveredBusiness[] {
       source: "context_dev",
       sourceId: p.place_id,
       via: "maps",
-      raw: { placeId: p.place_id, mapsUrl: p.google_maps_url ?? null, categories: p.google_category ?? [] },
+      raw: {
+        placeId: p.place_id,
+        mapsUrl: p.google_maps_url ?? null,
+        categories: p.google_category ?? [],
+        // For a mockup homepage: the listing's own opening hours and photo.
+        ...(p.google_hours?.length ? { hours: p.google_hours.map((d) => `${d.day}: ${d.times.join(", ")}`) } : {}),
+        ...(p.google_image && /^https:\/\//.test(p.google_image) ? { photo: p.google_image } : {}),
+      },
     });
   }
   return businesses;

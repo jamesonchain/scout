@@ -77,3 +77,35 @@ export const QUOTE_WORDS =
 /** Wording that shows customer testimonials on the page. */
 export const TESTIMONIAL_WORDS =
   /\b(testimonials?|what our (customers|clients|patients) (say|are saying)|customer reviews|client reviews|our reviews|reviews from|happy (customers|clients))\b|★{5}/i;
+
+/** Wording on links and buttons that starts an online order. */
+export const ORDER_WORDS =
+  /\b(order (now|online|here|today|ahead|for (pick ?up|delivery))|online order(ing)?|place an? order|start (an? |your )?order|order (pick ?up|delivery)|pre-?order|request catering)\b/i;
+
+/** Link addresses that lead to online ordering: an order path or a known ordering service. */
+export const ORDER_URL =
+  /\/(order|order-online|online-ordering|s\/order|shop|store|catering-request)(\/|\.html?|\?|#|$)|(^https?:\/\/[^/]*(toasttab\.com|chownow\.com|order\.online|ubereats\.com|doordash\.com|grubhub\.com|square\.site|clover\.com\/online-ordering|slicelife\.com|menufy\.com|order\.)[^/]*)/i;
+
+/**
+ * Forms that site builders draw with their own scripts, read from the page
+ * data they embed: Square Online's contact, catering and request blocks.
+ */
+export const EMBEDDED_FORMS = /"purpose":"(contact-form|catering-request|contact-us|request-form|form)(@[^"]*)?"/;
+
+/** Square Online's ordering block, from the same page data. */
+export const EMBEDDED_ORDERING = /"purpose":"order-online(@[^"]*)?"/;
+
+/**
+ * The pages a homepage links to where a form, booking, ordering or a phone
+ * number usually lives, matched on the link's path or its words. Scout
+ * checks these before it says the site has none.
+ */
+export const KEY_PAGES = [
+  { kind: "contact", path: /\/(contact|contact-us|get-in-touch|enquir(e|y)|inquir(e|y)|reach-us)(\/|\.html?|\?|#|$)/i, words: /^\s*(contact( us)?|get in touch|enquir(e|ies|y)|inquir(e|ies|y))\s*$/i },
+  { kind: "order", path: /\/(order|order-online|online-ordering|s\/order|catering)(\/|\.html?|\?|#|$)/i, words: /^\s*(order( now| online)?|catering|order ahead)\s*$/i },
+  { kind: "book", path: /\/(book|booking|bookings|appointments?|schedule|reservations?|reserve)(\/|\.html?|\?|#|$)/i, words: /^\s*(book( now| online)?|appointments?|reservations?|reserve)\s*$/i },
+  { kind: "quote", path: /\/(quote|get-a-quote|request-a-quote|estimate|free-estimate)(\/|\.html?|\?|#|$)/i, words: /^\s*((get|request) an? (quote|estimate)|quotes?|estimates?)\s*$/i },
+  { kind: "menu", path: /\/(menu|menus|our-menu|catering-menu)(\/|\.html?|\?|#|$)/i, words: /^\s*(menu|our menu|menus)\s*$/i },
+  { kind: "services", path: /\/(services|our-services|treatments|pricing)(\/|\.html?|\?|#|$)/i, words: /^\s*(services|our services|treatments)\s*$/i },
+] as const;
+export type KeyPageKind = (typeof KEY_PAGES)[number]["kind"];

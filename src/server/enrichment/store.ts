@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { eq, inArray, type SQLWrapper } from "drizzle-orm";
 import { db } from "@/db";
 import { businessContacts, businesses } from "@/db/schema";
 import type { ContactDraft } from "@/lib/contacts/build";
@@ -25,8 +25,10 @@ export async function saveBusinessContacts(businessId: string, contacts: Contact
 }
 
 /** A business's saved contacts, most confident first. */
-export async function listBusinessContacts(businessId: string) {
-  const rows = await db.select().from(businessContacts).where(eq(businessContacts.businessId, businessId));
+export async function listBusinessContacts(business: string | SQLWrapper) {
+  // A subquery for the business lets a page read contacts alongside the lead, not after it.
+  const where = typeof business === "string" ? eq(businessContacts.businessId, business) : inArray(businessContacts.businessId, business);
+  const rows = await db.select().from(businessContacts).where(where);
   const rank = { high: 0, medium: 1, low: 2 } as const;
   return rows.sort((a, b) => rank[a.confidence] - rank[b.confidence]);
 }

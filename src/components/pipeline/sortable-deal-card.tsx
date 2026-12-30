@@ -2,13 +2,30 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { LayoutTemplate } from "lucide-react";
+import Link from "next/link";
 import { useRef } from "react";
+import { routes } from "@/config/routes";
+import { mockupStep, showsInterest } from "@/lib/mockups/interest";
 import { DealCard, type DealCardData } from "./deal-card";
 
-type Props = { deal: DealCardData; stageId: string; now: Date; onOpen: (dealId: string) => void };
+type Props = {
+  deal: DealCardData;
+  stage: { id: string; key?: string; kind: "open" | "won" | "lost" };
+  now: Date;
+  onOpen: (dealId: string) => void;
+};
 
 /** A deal card that can be dragged with a pointer or moved with the keyboard (Space, arrows, Space). */
-export function SortableDealCard({ deal, stageId, now, onOpen }: Props) {
+export function SortableDealCard({ deal, stage, now, onOpen }: Props) {
+  const stageId = stage.id;
+  // Worked out from the column the card is in, so dragging it to Replied shows the action straight away.
+  const step = deal.leadId
+    ? mockupStep(
+        showsInterest({ stageKey: stage.key ?? null, stageKind: stage.kind, log: [] }),
+        deal.mockup && deal.mockup !== "none" ? { sharedAt: deal.mockup === "shared" ? new Date(0) : null } : null,
+      )
+    : null;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: deal.id,
     data: { type: "deal", stageId },
@@ -41,6 +58,17 @@ export function SortableDealCard({ deal, stageId, now, onOpen }: Props) {
         }}
         aria-roledescription="deal"
       />
+      {/* Once the lead is interested: a mockup to show them. Beside the card, since the card itself is a button. */}
+      {deal.leadId && (step === "create" || step === "share") && !isDragging ? (
+        <Link
+          href={routes.leadMockup(deal.leadId)}
+          className="mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <LayoutTemplate className="size-3.5" aria-hidden="true" />
+          {step === "create" ? "Create mockup" : "Share mockup"}
+          <span className="sr-only"> for {deal.title}</span>
+        </Link>
+      ) : null}
     </li>
   );
 }

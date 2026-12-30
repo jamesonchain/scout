@@ -46,12 +46,18 @@ import { bestReach, leadSiteNeed, opportunityParts } from "@/lib/leads/opportuni
 import { chainBrand } from "@/lib/leads/chains";
 import { WEBSITE_HEALTH_LABEL, websiteHealth } from "@/lib/scores/website-health";
 import { reachChannels, reachStatus } from "@/lib/leads/reach";
+import { leadPhones, markWhatsApp } from "@/lib/leads/whatsapp";
+import { logChannelFor } from "@/lib/outreach/channels";
 import { toInternational } from "@/lib/outreach/phone";
 import { env } from "@/env";
 import { getAi, isAiEnabled } from "@/server/ai";
 import { getLeadDetail } from "@/server/leads/queries";
-import { findDoNotContactBlock } from "@/server/outreach/do-not-contact";
-import { getLeadTemplates } from "@/server/outreach/lead-templates";
+import { doNotContactBlockFor, listDoNotContactEntries } from "@/server/outreach/do-not-contact";
+import { getLeadTemplates, loadTemplateSources } from "@/server/outreach/lead-templates";
+import { getLeadMockup } from "@/server/mockups/mockups";
+import { mockupStep, showsInterest } from "@/lib/mockups/interest";
+import { LeadMenu } from "@/components/mockups/lead-menu";
+import { MockupPrompt } from "@/components/mockups/mockup-prompt";
 import { listOutreachLog } from "@/server/outreach/log";
 import { getLeadMessages, getLeadOutreach } from "@/server/outreach/queries";
 import { getLeadDeal } from "@/server/pipeline/queries";
@@ -69,22 +75,27 @@ const nextStepDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "nu
 export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const { id } = await params;
   const { user, workspace } = await requireWorkspace();
-  const [lead, report, outreach, deal] = await Promise.all([
+  // One round of reads: nothing here waits for another query.
+  const [lead, report, outreach, deal, outreachLog, messages, blockEntries, templateSources, mockup] = await Promise.all([
     getLeadDetail(workspace.id, id),
     getLatestLeadReport(workspace.id, id),
     getLeadOutreach(workspace.id, id),
     getLeadDeal(workspace.id, id),
-  ]);
-  if (!lead) notFound();
-  const [blocked, outreachLog, messages] = await Promise.all([
-    findDoNotContactBlock(workspace.id, lead.business.id),
     listOutreachLog(workspace.id, id),
     getLeadMessages(workspace.id, id),
+    listDoNotContactEntries(workspace.id),
+    loadTemplateSources(workspace.id, user.id),
+    getLeadMockup(workspace.id, id),
   ]);
+  if (!lead) notFound();
+  const blocked = doNotContactBlockFor(blockEntries, lead.business, lead.contacts);
 
   const { business, scan, brandKit } = lead;
   const reportUrl = report ? new URL(routes.report(report.slug), env.NEXT_PUBLIC_APP_URL).toString() : null;
-  const leadTemplates = await getLeadTemplates({ workspace, userId: user.id, lead, reportUrl, log: outreachLog });
+  const mockupUrl = mockup ? new URL(routes.mockup(mockup.slug), env.NEXT_PUBLIC_APP_URL).toString() : null;
+  const leadTemplates = await getLeadTemplates({ workspace, userId: user.id, lead, reportUrl, mockupUrl, log: outreachLog, sources: templateSources });
+  // The mockup is promoted only once the lead shows interest; before that it's in the menu.
+  const step = mockupStep(showsInterest({ stageKey: deal?.stage.key ?? null, stageKind: deal?.stage.kind ?? null, log: outreachLog }), mockup);
   const aiOn = isAiEnabled();
   if (scan?.status === "queued") await rescueQueuedScan(scan.id, workspace.id);
   const now = new Date();
@@ -93,12 +104,16 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const previewPending = report?.previewStatus === "pending";
   const completed = scan?.status === "completed" && scan.opportunityScore !== null;
   const signals = (scan?.signals ?? null) as StoredSignals | null;
-  const contacts = collectContacts({
-    business,
-    site: signals?.html ?? null,
-    brand: brandKit ? { socials: brandKit.socials } : null,
-    saved: lead.contacts,
-  });
+  // Each phone gets its line type and WhatsApp level: confirmed only when the business publishes WhatsApp.
+  const contacts = markWhatsApp(
+    collectContacts({
+      business,
+      site: signals?.html ?? null,
+      brand: brandKit ? { socials: brandKit.socials } : null,
+      saved: lead.contacts,
+    }),
+    business.countryCode,
+  );
   const reach = reachChannels(contacts, business.countryCode);
   const reachState = reachStatus(
     reach,
@@ -118,8 +133,9 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   // wa.me numbers are always international; other phones may be written the local way.
   const international = (c: FoundContact) =>
     c.type === "whatsapp" ? toInternational(`+${c.value.replace(/\D/g, "")}`, null) : toInternational(c.value, business.countryCode);
-  const whatsappNumbers = contacts.filter((c) => c.type === "whatsapp").flatMap((c) => international(c) ?? []);
-  const phoneContact = contacts.find((c) => c.type === "whatsapp") ?? contacts.find((c) => c.type === "phone") ?? null;
+  // Only numbers the business publishes on WhatsApp get a WhatsApp button.
+  const whatsappNumbers = [...new Set(contacts.filter((c) => c.whatsapp === "confirmed").flatMap((c) => international(c) ?? []))];
+  const phoneContact = contacts.find((c) => c.type === "phone") ?? contacts.find((c) => c.type === "whatsapp") ?? null;
   // A phone but no email: chat messages and a call script instead of emails.
   const phoneOnly = !recipient && phoneContact !== null && !blocked;
   const channels = {
@@ -131,11 +147,15 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
     ),
   };
   const emails = contacts.filter((c) => c.type === "email").map((c) => c.value);
-  const phones: LeadPhone[] = contacts.flatMap((c) =>
-    c.type === "phone" || c.type === "whatsapp"
-      ? [{ label: c.type === "whatsapp" ? `+${c.value.replace(/\D/g, "")}` : c.value, international: international(c) }]
-      : [],
-  );
+  const phones: LeadPhone[] = leadPhones(contacts, business.countryCode);
+  // The outreach log starts on the channel the panel starts on: confirmed WhatsApp, then email, then a call.
+  const logChannel = logChannelFor({
+    emails: emails.length,
+    phones,
+    socials: channels.socials,
+    forms: contacts.filter((c) => c.type === "form").length,
+    hasAddress: Boolean(business.address),
+  });
   const locked = !business.website && !lead.lead.unlockedAt;
   // The same number the report and PDF show, from the scan's stored bars.
   const health = websiteHealth(scan?.categoryScores);
@@ -180,6 +200,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
           leadId={lead.lead.id}
           phone={international(phoneContact)}
           phoneLabel={phoneContact.value}
+          whatsapp={whatsappNumbers[0] ?? null}
           aiConfigured={getAi() !== null}
           hasWebsite={Boolean(business.website)}
           messages={
@@ -219,6 +240,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         leadId={lead.lead.id}
         today={now.toISOString().slice(0, 10)}
         blockValue={recipient ?? business.domain}
+        defaultChannel={logChannel}
         entries={outreachLog.map((entry) => ({
           id: entry.id,
           channel: entry.channel,
@@ -233,7 +255,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   );
 
   // Do not contact: no shortcuts to message or call. A locked lead keeps its listed phone only.
-  const barWhatsapp = blocked || locked ? null : (whatsappNumbers[0] ?? (phoneContact ? international(phoneContact) : null));
+  const barWhatsapp = blocked || locked ? null : (whatsappNumbers[0] ?? null);
   const barPhone = blocked || !phoneContact ? null : (international(phoneContact) ?? phoneContact.value);
 
   return (
@@ -283,11 +305,14 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
             </span>
           }
           actions={
-            completed && business.website ? (
-              <ScanLeadButton leadIds={[lead.lead.id]} size="default">
-                Scan again
-              </ScanLeadButton>
-            ) : null
+            <div className="flex items-center gap-2">
+              {completed && business.website ? (
+                <ScanLeadButton leadIds={[lead.lead.id]} size="default">
+                  Scan again
+                </ScanLeadButton>
+              ) : null}
+              <LeadMenu leadId={lead.lead.id} hasMockup={mockup !== null} />
+            </div>
           }
         />
         {/* A business with a website is looked up when it is scanned; one without is looked up now. */}
@@ -309,6 +334,9 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
       >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
+          {step && !blocked ? (
+            <MockupPrompt leadId={lead.lead.id} step={step} atProposal={deal ? deal.stage.kind !== "open" || deal.stage.key === "proposal" : false} />
+          ) : null}
           {!business.website ? (
             <>
               <NoWebsiteSummary

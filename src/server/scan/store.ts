@@ -7,7 +7,10 @@ import { rescoreBusinessLeads } from "@/server/leads/rescore";
 import type { ScanOutput } from "./pipeline";
 
 /** What scans.signals holds: everything except PageSpeed, which has its own column. */
-export type StoredSignals = Pick<ScanOutput, "html" | "security" | "links" | "finalUrl">;
+export type StoredSignals = Pick<ScanOutput, "html" | "security" | "links" | "finalUrl"> & {
+  /** The pages Scout read; missing on scans before it read more than the homepage. */
+  pages?: ScanOutput["pages"];
+};
 export type StoredPageSpeed = Pick<ScanOutput, "mobile" | "desktop">;
 
 /**
@@ -26,6 +29,7 @@ export async function saveScanResults(input: { scanId: string; businessId: strin
       security: output.security,
       links: output.links,
       finalUrl: output.finalUrl,
+      pages: output.pages,
     };
     const pagespeed: StoredPageSpeed = { mobile: output.mobile, desktop: output.desktop };
     await tx

@@ -113,7 +113,13 @@ export function normalizeOverpassElements(data: unknown): DiscoveredBusiness[] {
       sourceId: `${type}/${id}`,
       via: "osm",
       // A brand tag with its own Wikidata entry marks a chain branch (see chainBrand).
-      raw: { osmType: type, osmId: id, ...(tags.brand && tags["brand:wikidata"] ? { brand: tags.brand } : {}) },
+      raw: {
+        osmType: type,
+        osmId: id,
+        ...(tags.brand && tags["brand:wikidata"] ? { brand: tags.brand } : {}),
+        // For a mockup homepage: OpenStreetMap's opening hours, one rule a line.
+        ...(tags.opening_hours ? { hours: tags.opening_hours.split(";").map((rule) => rule.trim()).filter(Boolean) } : {}),
+      },
     });
   }
   return businesses;

@@ -16,7 +16,15 @@ import { smsText } from "@/lib/outreach/sms-opt-out";
  * logged.
  */
 export function ContactActions(
-  props: { kind: "email"; value: string } | { kind: "phone" | "whatsapp"; value: string; international: string | null },
+  props:
+    | { kind: "email"; value: string }
+    | {
+        kind: "phone" | "whatsapp";
+        value: string;
+        international: string | null;
+        /** confirmed: published on WhatsApp. possible: a mobile where WhatsApp is common. call_only: no WhatsApp button. */
+        whatsapp: "confirmed" | "possible" | "call_only";
+      },
 ) {
   const drafts = useTemplateDrafts();
   const [copied, setCopied] = useState<"address" | "sms" | null>(null);
@@ -60,17 +68,18 @@ export function ContactActions(
   const id = drafts?.selected.message;
   const draft = sendable && id ? drafts!.draft(id) : null;
   const number = props.international;
+  const whatsapp = number && props.whatsapp !== "call_only" ? props.whatsapp : null;
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5">
       {props.kind === "phone" ? (
-        <Button asChild size="xs" variant="outline">
+        <Button asChild size="xs" variant={whatsapp === "confirmed" ? "outline" : "default"}>
           <a href={telUrl(number ?? props.value)}>
             <Phone aria-hidden="true" />
             Call
           </a>
         </Button>
       ) : null}
-      {number ? (
+      {number && whatsapp ? (
         <Button asChild size="xs" variant="outline">
           <a
             href={whatsappUrl(number, draft?.body ?? "")}
@@ -79,8 +88,8 @@ export function ContactActions(
             onClick={() => (draft && id ? drafts!.logUse(id, "whatsapp") : undefined)}
           >
             <MessageCircle aria-hidden="true" />
-            Open in WhatsApp
-            <span className="sr-only"> (opens in a new tab)</span>
+            {whatsapp === "confirmed" ? "Open in WhatsApp" : "Try WhatsApp"}
+            <span className="sr-only">{whatsapp === "confirmed" ? " (opens in a new tab)" : " (not confirmed, opens in a new tab)"}</span>
           </a>
         </Button>
       ) : null}
