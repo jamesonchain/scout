@@ -40,11 +40,12 @@ Write:
 Rules for every email:
 - Open with a plain greeting such as "Hi there," and get to the point. Never write "I hope this email finds you well" or similar filler.
 - Name two or three of the supplied issues in plain English and say what each costs the business (missed calls, lost bookings, lower Google rankings). Do not list every issue.
-- Write ${REPORT_LINK_TOKEN} exactly once, on its own line, where the reader is invited to see the free audit.
+- Write ${REPORT_LINK_TOKEN} exactly once, on its own line, where the reader is invited to see the audit.
 - End with one low-pressure question, then a sign-off line and ${SENDER_NAME_TOKEN} on the last line.
 - If a price range is supplied, mention it once in each first email, as written; otherwise never mention prices.
 - Never invent facts: no client names, results, prices, years of experience, guarantees or statistics that are not supplied.
 - Never claim to have visited the business or to be a customer.
+- A mockup or an audit is a quick preview; the website or the fixes are a paid project. Never offer the website, a redesign or the fixes for free.
 - Do not add an unsubscribe line; one is added after you.
 - Plain text only. No markdown, no bullet symbols, no bold. No exclamation marks. No spam words such as "free money", "act now", "guaranteed", "100%".`;
 
@@ -71,6 +72,7 @@ Rules for every email:
 - End with one low-pressure question, then a sign-off line and ${SENDER_NAME_TOKEN} on the last line.
 - Never invent facts: no client names, results, prices, years of experience, guarantees or statistics that are not supplied.
 - Never claim to have visited the business or to be a customer.
+- A mockup or an audit is a quick preview; the website or the fixes are a paid project. Never offer the website, a redesign or the fixes for free.
 - Do not add an unsubscribe line; one is added after you.
 - Plain text only. No markdown, no bullet symbols, no bold. No exclamation marks. No spam words such as "free money", "act now", "guaranteed", "100%".`;
 
@@ -127,7 +129,7 @@ Write the subject lines, the three first emails and the two follow ups.`;
               `${i + 1}. [${severityLabel[issue.severity]}, ${issue.category}] ${issue.title}\n   What it means: ${issue.description}\n   Fix: ${issue.fix}`,
           )
           .join("\n")
-      : "No serious problems were found. Keep the emails short and offer the audit as a free check-up.";
+      : "No serious problems were found. Keep the emails short and offer the audit as a quick check-up.";
 
   return `${facts.join("\n")}
 

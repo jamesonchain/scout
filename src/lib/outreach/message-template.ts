@@ -39,7 +39,7 @@ export function messageTemplate(input: OutreachPromptInput): MessageCopy {
         : `People who search for you online only find a listing. I build simple websites so new customers can find ${name}, see your services and get in touch.`,
       priceAnswer: price
         ? `Most projects like this cost ${price}. I'll give you a fixed price before I start, so there are no surprises.`
-        : "It depends on what you need. I can take a quick look for free and give you a fixed price before anything starts.",
+        : "It depends on what you need. I'd take a quick look first and give you a fixed price before anything starts.",
     },
   };
   return messageCopySchema.parse(copy);

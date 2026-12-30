@@ -4,7 +4,9 @@
  * of any of them. Every template comes in two tones: Formal (law firms,
  * clinics, finance) and Friendly (salons, restaurants, shops). Written to one
  * standard: about the business rather than the sender, one issue they can
- * check themselves, one small offer and one easy question. First emails stay
+ * check themselves, one small offer and one easy question. A mockup or a
+ * review is a quick preview; the website itself is always a paid project,
+ * so no template offers the work for free. First emails stay
  * under 120 words; messages, direct messages and contact form notes under 300
  * characters, and they read like one person writing, not a bulk text.
  */
@@ -27,8 +29,10 @@ export const TEMPLATE_IDS = [
   "follow_up_1",
   "follow_up_2",
   "breakup",
+  "reply",
   "message_opener",
   "message_follow_up",
+  "message_reply",
   "social_dm",
   "form_message",
   "call_script",
@@ -88,6 +92,21 @@ export const POLITE_OPT_OUT: Record<TemplateTone, string> = {
 };
 
 /**
+ * How a reply to a lead who answered leaves them free to say no. They wrote
+ * first, so it reads as no pressure rather than "I won't message again".
+ */
+export const NO_PRESSURE: Record<TemplateTone, string> = {
+  friendly: "Happy to do a short call too. No pressure either way.",
+  formal: "A short call is fine too. No obligation either way.",
+};
+
+/** What the picker calls the templates for a lead who wrote back. */
+export const REPLY_NAME = "Reply: they answered";
+
+/** Templates for a lead who wrote back, rather than a first message or a follow up. */
+export const REPLY_TEMPLATES: readonly TemplateId[] = ["reply", "message_reply"];
+
+/**
  * What a template can use. Optional ones vanish quietly when blank; when a
  * required one is blank, its whole paragraph is left out, so a template
  * never claims something Scout doesn't know.
@@ -104,12 +123,14 @@ export const TEMPLATE_VARIABLES = [
   { token: "mobile_issue", label: "Top phone or speed issue", optional: false },
   { token: "google_issue", label: "Top search issue", optional: false },
   { token: "website_health", label: "Website health from the scan, like “85 out of 100”", optional: false },
-  { token: "report_link", label: "Link to the free audit report", optional: false },
+  { token: "report_link", label: "Link to the audit report", optional: false },
   { token: "with_reviews", label: "“ with strong reviews”, only when the listing has them", optional: true },
-  { token: "offer_line", label: "The offer: the report link, or a free mock up when there is no website", optional: false },
+  { token: "offer_line", label: "The offer: the report link, or a quick mockup when there is no website", optional: false },
   { token: "message_offer", label: "A shorter offer for WhatsApp and text messages", optional: false },
   { token: "message_pitch", label: "Where you found them and the offer, in one or two short sentences, for messages", optional: false },
   { token: "call_offer", label: "The offer for a call", optional: false },
+  { token: "reply_offer", label: "For a lead who replied: the mockup or review comes first, the website is a paid project", optional: false },
+  { token: "reply_question", label: "For a lead who replied: one question about what they need", optional: false },
   { token: "price_sentence", label: "Your starting price as a sentence", optional: true },
   { token: "sender_name", label: "Your name", optional: false },
   { token: "sender_first_name", label: "Your first name", optional: false },
@@ -191,7 +212,7 @@ export const DEFAULT_TEMPLATES: readonly OutreachTemplate[] = [
       subject: "A website for {business}",
       main: `I found {business} {found_on}{with_reviews}, but I couldn't find a website. A lot of people check a site before they call, so some may be picking a competitor they can find online.
 
-I {service}. I could put together a free one page mock up for {business}, so you can see how it would look.
+I {service}. I can put together a quick one page mockup for {business} so you can see what a site could look like. If you like it, I'd build it for you.
 
 Would you be up for a quick 10 minute call this week?`,
     },
@@ -199,7 +220,7 @@ Would you be up for a quick 10 minute call this week?`,
       subject: "A website for {business}",
       main: `I found {business} {found_on}{with_reviews}, but I could not find a website for the business. Many customers now look for a website before getting in touch, so some may be choosing a competitor they can find online.
 
-I {service}. I would be glad to prepare a free one page mock up for {business}, so you can see how it would look.
+I {service}. I can put together a quick one page mockup for {business} so you can see what a site could look like. If you like it, I would build it for you.
 
 Would you be available for a brief 10 minute call this week?`,
     },
@@ -215,7 +236,7 @@ Would you be available for a brief 10 minute call this week?`,
 
 A quick audit gives the site a website health of {website_health}.
 
-I {service}. I put together a short free review of your site with the details: {report_link}
+I {service}. I put together a short review of your site with the details: {report_link}
 
 Would it help if I walked you through it on a 10 minute call?`,
     },
@@ -225,7 +246,7 @@ Would it help if I walked you through it on a 10 minute call?`,
 
 An audit gives the site a website health of {website_health}.
 
-I {service}. I have prepared a short free review of your site with the details: {report_link}
+I {service}. I have prepared a short review of your site with the details: {report_link}
 
 Would a 10 minute call to walk you through it be helpful?`,
     },
@@ -239,7 +260,7 @@ Would a 10 minute call to walk you through it be helpful?`,
       subject: "{business} on a phone",
       main: `I found {business} {found_on} and opened your website on my phone. I noticed that {mobile_issue}. Most local searches happen on phones, so this is often where enquiries get lost.
 
-I {service}. Here's a short free review with what I found and how it could be fixed: {report_link}
+I {service}. Here's a short review with what I found and how it could be fixed: {report_link}
 
 Would you be up for a quick 10 minute call to go through it?`,
     },
@@ -247,7 +268,7 @@ Would you be up for a quick 10 minute call to go through it?`,
       subject: "The {business} website on a phone",
       main: `I found {business} {found_on} and viewed your website on a phone. I noticed that {mobile_issue}. Most local searches happen on phones, so this is often where enquiries are lost.
 
-I {service}. I have prepared a short free review with my findings and how they could be fixed: {report_link}
+I {service}. I have prepared a short review with my findings and how they could be fixed: {report_link}
 
 Would you be open to a brief 10 minute call to go through it?`,
     },
@@ -261,7 +282,7 @@ Would you be open to a brief 10 minute call to go through it?`,
       subject: "Finding {business} on Google",
       main: `I found {business} {found_on} and had a look at your website. I noticed that {google_issue}. That can make it harder for Google to show you to people searching nearby.
 
-I {service}. I put together a short free review with the details: {report_link}
+I {service}. I put together a short review with the details: {report_link}
 
 Would a 10 minute call this week be useful?`,
     },
@@ -269,7 +290,7 @@ Would a 10 minute call this week be useful?`,
       subject: "Finding {business} on Google",
       main: `I found {business} {found_on} and reviewed your website. I noticed that {google_issue}. This can make it harder for Google to show your business to people searching nearby.
 
-I {service}. I have prepared a short free review with the details: {report_link}
+I {service}. I have prepared a short review with the details: {report_link}
 
 Would a brief 10 minute call this week be useful?`,
     },
@@ -283,7 +304,7 @@ Would a brief 10 minute call this week be useful?`,
       subject: "Following up: {business} website",
       main: `Just following up on my note from earlier this week about your website.
 
-The free review is still here if you'd like a look: {report_link}
+The review is still here if you'd like a look: {report_link}
 
 Would a short call later this week work for you?`,
     },
@@ -291,7 +312,7 @@ Would a short call later this week work for you?`,
       subject: "Following up: {business} website",
       main: `I am following up on my message from earlier this week about your website.
 
-The free review is still available if you would like to see it: {report_link}
+The review is still available if you would like to see it: {report_link}
 
 Would a short call later this week suit you?`,
     },
@@ -333,6 +354,24 @@ Wishing you and the team all the best.`,
     },
     null,
   ),
+  email(
+    "reply",
+    REPLY_NAME,
+    "When a lead writes back: the mockup or review comes first, and the website is a paid project.",
+    {
+      subject: "Re: {business} website",
+      main: `Thanks for getting back to me. {reply_offer}
+
+{reply_question} Happy to do a short call if that's easier.`,
+    },
+    {
+      subject: "Re: {business} website",
+      main: `Thank you for getting back to me. {reply_offer}
+
+{reply_question} I would also be happy to arrange a short call if that is easier.`,
+    },
+    3,
+  ),
   short(
     "message_opener",
     "message",
@@ -350,6 +389,15 @@ Wishing you and the team all the best.`,
     `{greeting}! Just checking you saw my earlier message about {business}. Happy to send more detail or answer any questions. ${POLITE_OPT_OUT.friendly} {sender_first_name}`,
     `{greeting}. I am following up on my earlier message about {business}. I would be happy to share more detail or answer any questions. ${POLITE_OPT_OUT.formal} {sender_name}`,
     null,
+  ),
+  short(
+    "message_reply",
+    "message",
+    REPLY_NAME,
+    "When a lead writes back: the mockup or review comes first, and the website is a paid project. Under 300 characters.",
+    `{greeting}! Thanks for getting back to me. {reply_offer} {reply_question} ${NO_PRESSURE.friendly}`,
+    `{greeting}. Thank you for your reply. {reply_offer} {reply_question} ${NO_PRESSURE.formal}`,
+    3,
   ),
   short(
     "social_dm",

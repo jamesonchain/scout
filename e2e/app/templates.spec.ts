@@ -197,7 +197,14 @@ test("a lead with no website is unlocked with one credit before templates", asyn
     await panel.getByRole("button", { name: "Unlock for 1 credit" }).click();
     // A phone and no email: messages first, offering a mock up instead of a report.
     await expect(panel.getByRole("combobox", { name: "Template" })).toHaveText(/Short opener · Recommended/);
-    await expect(panel.getByRole("textbox", { name: "Message" })).toHaveValue(/couldn't see a website\. I could make you a free mock up of one/);
+    const message = panel.getByRole("textbox", { name: "Message" });
+    await expect(message).toHaveValue(/couldn't see a website\. I can put together a quick mockup so you can see what a site could look like\. If you like it, I'd build it for you\./);
+    await expect(message).not.toHaveValue(/\bfree\b/i);
+    // When the lead writes back, the reply explains the mockup comes first and the website is paid.
+    await panel.getByRole("combobox", { name: "Template" }).click();
+    await page.getByRole("option", { name: "Reply: they answered" }).click();
+    await expect(message).toHaveValue(/Thanks for getting back to me\. The mockup is free, so you see the idea first\. If you like it, I'd build the site as a paid project/);
+    await expect(message).toHaveValue(/online bookings too\? Happy to do a short call too\. No pressure either way\.$/);
     // No email: no Email tab, and a note naming the channel Scout found instead.
     await expect(panel.getByText("No email found for this business. Message them on WhatsApp instead.")).toBeVisible();
     await expect(panel.getByRole("button", { name: "Email", exact: true })).toHaveCount(0);

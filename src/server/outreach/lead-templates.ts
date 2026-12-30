@@ -67,14 +67,16 @@ export async function getLeadTemplates(input: {
   ) as Record<TemplateTone, ToneValues>;
 
   const sent = (channels: string[]) => input.log.filter((e) => channels.includes(e.channel) && UNANSWERED.has(e.status)).length;
+  // The log is newest first.
+  const replied = (channels: string[]) => input.log.find((e) => channels.includes(e.channel))?.status === "replied";
   const base = { hasWebsite, topIssueCategory: issues[0]?.category ?? null };
   return {
     templates,
     values,
     tone: defaultTone(lead.search?.niche ?? null, lead.business.category),
     recommended: {
-      email: recommendTemplate("email", { ...base, sentOnChannel: sent(["email"]) }),
-      message: recommendTemplate("message", { ...base, sentOnChannel: sent(["whatsapp", "sms"]) }),
+      email: recommendTemplate("email", { ...base, sentOnChannel: sent(["email"]), replied: replied(["email"]) }),
+      message: recommendTemplate("message", { ...base, sentOnChannel: sent(["whatsapp", "sms"]), replied: replied(["whatsapp", "sms"]) }),
       social: "social_dm",
       form: "form_message",
       call: "call_script",

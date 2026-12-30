@@ -87,6 +87,8 @@ describe("OUTREACH_SYSTEM_PROMPT", () => {
 
   it("forbids invented facts", () => {
     expect(OUTREACH_SYSTEM_PROMPT).toMatch(/Never invent facts/);
+    // The audit or a mockup is a preview; the work itself is paid.
+    for (const prompt of [OUTREACH_SYSTEM_PROMPT, NO_WEBSITE_SYSTEM_PROMPT]) expect(prompt).toMatch(/Never offer the website, a redesign or the fixes for free/);
   });
 });
 

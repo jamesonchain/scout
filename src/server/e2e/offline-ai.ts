@@ -61,7 +61,7 @@ function messagesAnswer(prompt: string) {
     callScript: {
       opening: `Hi, I'm calling about ${name}'s website. Have you got 30 seconds?`,
       offer: "I help local businesses get more calls from their website, and I have two quick fixes in mind for yours.",
-      priceAnswer: "It depends on what you need. I can take a quick look for free and give you a fixed price first.",
+      priceAnswer: "It depends on what you need. I'd take a quick look first and give you a fixed price before any work starts.",
     },
   };
 }

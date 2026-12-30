@@ -8,8 +8,12 @@ import {
   EMAIL_CLOSING,
   EMAIL_OPT_OUT,
   MESSAGE_LIMIT,
+  NO_PRESSURE,
   POLITE_OPT_OUT,
+  REPLY_NAME,
+  REPLY_TEMPLATES,
   SHORT_CHANNELS,
+  TEMPLATE_BY_ID,
   TEMPLATE_IDS,
   TEMPLATE_TONES,
   TEMPLATE_VARIABLES,
@@ -73,7 +77,10 @@ describe("default templates", () => {
       expect(v.subject, id).toBeTruthy();
       expect(v.body, id).toContain(EMAIL_CLOSING[v.tone]);
       expect(v.body, id).toContain(EMAIL_OPT_OUT[v.tone]);
-      if (v.t.id !== "breakup") expect(mainText(v.body).match(/\?/g)?.length, id).toBe(1);
+      if (v.t.id === "breakup") continue;
+      // A reply's question is filled in from what the lead has.
+      const main = v.t.id === "reply" ? fillTemplate(mainText(v.body), templateValues(longest(), v.tone)).text : mainText(v.body);
+      expect(main.match(/\?/g)?.length, id).toBe(1);
     }
   });
 
@@ -86,7 +93,8 @@ describe("default templates", () => {
 
   it("lets every message, direct message and form note opt out like a person, never with “Reply STOP”", () => {
     for (const v of versions.filter((x) => SHORT_CHANNELS.includes(x.t.channel))) {
-      expect(v.body, `${v.t.id} ${v.tone}`).toContain(POLITE_OPT_OUT[v.tone]);
+      // A lead who wrote back hears "no pressure" instead of "I won't message again".
+      expect(v.body, `${v.t.id} ${v.tone}`).toContain(REPLY_TEMPLATES.includes(v.t.id) ? NO_PRESSURE[v.tone] : POLITE_OPT_OUT[v.tone]);
     }
     for (const v of versions) expect(v.body, `${v.t.id} ${v.tone}`).not.toMatch(/reply stop/i);
   });
@@ -96,15 +104,60 @@ describe("default templates", () => {
   });
 
   it("opens messages and scripts with a greeting and the sender's intro, never the workspace", () => {
-    for (const v of versions.filter((x) => ["message_opener", "social_dm", "call_script", "walk_in"].includes(x.t.id))) {
+    for (const v of versions.filter((x) => ["message_opener", "message_reply", "social_dm", "call_script", "walk_in"].includes(x.t.id))) {
       expect(v.body, `${v.t.id} ${v.tone}`).toContain("{greeting}");
-      expect(v.body, `${v.t.id} ${v.tone}`).toContain("{intro}");
+      // A reply goes to someone who already knows who wrote.
+      if (v.t.id !== "message_reply") expect(v.body, `${v.t.id} ${v.tone}`).toContain("{intro}");
     }
     for (const v of versions) expect(v.body).not.toMatch(/workspace/i);
   });
 
   it("avoids hype and spam words", () => {
     for (const v of versions) expect(`${v.subject ?? ""} ${v.body}`, `${v.t.id} ${v.tone}`).not.toMatch(SPAM_WORDS);
+  });
+
+  it("never offers the website itself for free: the mockup is a preview, the site a paid project", () => {
+    const leads = { "no website": longest({ hasWebsite: false }), "a report": longest(), "no report yet": longest({}, "") };
+    for (const [label, input] of Object.entries(leads)) {
+      for (const v of versions) {
+        const values = templateValues({ ...input, reportUrl: input.reportUrl || null }, v.tone);
+        const text = fillTemplate(`${v.subject ?? ""}\n\n${v.body}`, values).text;
+        const id = `${v.t.id} ${v.tone} with ${label}`;
+        if (!REPLY_TEMPLATES.includes(v.t.id)) {
+          expect(text, id).not.toMatch(/\bfree\b/i);
+          continue;
+        }
+        // Only a reply says what is free, and it says so about the preview, next to the paid project.
+        for (const sentence of text.split(/(?<=[.?!])\s+/).filter((x) => /\bfree\b/i.test(x))) {
+          expect(sentence, id).toMatch(/^The (mockup|review) is free\b/);
+        }
+        expect(text, id).toContain("paid project");
+      }
+    }
+  });
+
+  it("offers a quick mockup and building the site, without a website", () => {
+    const input = longest({ hasWebsite: false });
+    const formal = templateValues({ ...input, reportUrl: null }, "formal");
+    expect(formal.offer_line).toBe(
+      "I can put together a quick one page mockup so you can see what a site could look like. If you like it, I would build it for you.",
+    );
+    expect(formal.message_pitch).toContain("I can put together a quick mockup so you can see what a site could look like. If you like it, I would build it for you.");
+    expect(templateValues({ ...input, reportUrl: null }, "friendly").call_offer).toContain("If you like it, I'd build it for you.");
+  });
+
+  it("offers a reply for a lead who answered, by email and by message", () => {
+    const replies = DEFAULT_TEMPLATES.filter((t) => REPLY_TEMPLATES.includes(t.id));
+    expect(replies.map((t) => [t.channel, t.name])).toEqual([
+      ["email", REPLY_NAME],
+      ["message", REPLY_NAME],
+    ]);
+    const input = longest({ hasWebsite: false });
+    const { text } = fillTemplate(TEMPLATE_BY_ID.reply.body, templateValues({ ...input, reportUrl: null }, "friendly"));
+    expect(text).toContain(
+      "Thanks for getting back to me. The mockup is free, so you can see the idea before deciding anything. If you like it, I'd build the full website as a paid project, and I'll share the price once I know what you need.",
+    );
+    expect(text).toContain("Would you want mainly a profile of the business, or also online bookings? Happy to do a short call if that's easier.");
   });
 
   it("keeps the contact form message short, with no subject", () => {
@@ -146,7 +199,7 @@ describe("the 300 character limit", () => {
     const values = { ...templateValues(input, "friendly"), greeting: "Good morning" };
     const opener = DEFAULT_TEMPLATES.find((t) => t.id === "message_opener")!;
     const { text } = fillToFit(opener.body, values, compactTemplateValues(input, "friendly"), MESSAGE_LIMIT);
-    expect(text).toMatch(/^Good morning! I'm Ada, a web designer here in Lagos\. I found Bella Salon on Google Maps and made you a free website review/);
+    expect(text).toMatch(/^Good morning! I'm Ada, a web designer here in Lagos\. I found Bella Salon on Google Maps and made you a short review of your website/);
     expect(text.endsWith(POLITE_OPT_OUT.friendly)).toBe(true);
   });
 

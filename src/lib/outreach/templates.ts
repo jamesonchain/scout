@@ -72,7 +72,7 @@ export function outreachTemplate(input: OutreachPromptInput): OutreachCopy {
       `${sentence(first.title)} on your site`,
       `Quick website audit for ${name}`,
       `Ideas for ${name}'s website`,
-      `${name}: free website check`,
+      `${name}: a quick website check`,
     ]),
     emails: {
       friendly: `Hi there,\n\nI was looking at ${name}${where(business)} and ran a quick check on your website. A few things stood out that may be costing you customers:\n\n${list}\n\nI put the details in a short report:\n${REPORT_LINK_TOKEN}\n\nI help local businesses with ${service}. ${price}\n\nWould you like me to walk you through it?\n\n${signOff}`,
