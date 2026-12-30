@@ -11,6 +11,9 @@
     "category": "Dental clinic"
   },
   "auditedAt": "2026-12-22T23:35:31.563Z",
+  "pagesChecked": [
+    "/"
+  ],
   "opportunityScore": 44,
   "categoryScores": {
     "seo": 79,
@@ -35,16 +38,16 @@
     {
       "category": "conversion",
       "severity": "high",
-      "title": "No contact form",
-      "description": "There is no form for visitors to send an enquiry, so anyone who does not want to call has no way to reach the business.",
-      "fix": "Add a short enquiry form (name, phone or email, message) on the home and contact pages."
+      "title": "No contact form found",
+      "description": "Scout checked the homepage and found no contact form, so anyone who doesn't want to call has no way to send an enquiry.",
+      "fix": "Add a short enquiry form (name, phone or email, message) on the homepage and contact page."
     },
     {
       "category": "conversion",
       "severity": "high",
-      "title": "Phone number is not tappable",
-      "description": "Phone visitors cannot tap to call, so they have to copy or memorise the number, and many give up.",
-      "fix": "Make the phone number a tap-to-call link and show it in the header on mobile."
+      "title": "No tap to call link found",
+      "description": "Scout checked the homepage and found no tap to call link, so phone visitors have to copy or memorise the number, and many give up.",
+      "fix": "Make the phone number a tap to call link and show it in the header on phones."
     },
     {
       "category": "trust",
@@ -70,9 +73,9 @@
     {
       "category": "conversion",
       "severity": "medium",
-      "title": "No online booking or quotes",
-      "description": "Visitors cannot book an appointment or request a quote online, which is how a growing share of customers prefer to buy.",
-      "fix": "Add a \"Book now\" or \"Get a free quote\" button linked to a booking tool or a quote form."
+      "title": "No online booking, ordering or quotes found",
+      "description": "Scout checked the homepage and found no way to book, order or request a quote online, which is how a growing share of customers prefer to buy.",
+      "fix": "Add a \"Book now\", \"Order online\" or \"Get a quote\" button linked to a booking tool, an ordering page or a quote form."
     },
     {
       "category": "design",

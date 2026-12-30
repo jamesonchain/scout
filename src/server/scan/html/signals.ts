@@ -3,18 +3,27 @@ import {
   BOOKING_PROVIDERS,
   BOOKING_URL,
   BOOKING_WORDS,
+  EMBEDDED_FORMS,
+  EMBEDDED_ORDERING,
   FORM_BUILDERS,
+  KEY_PAGES,
+  ORDER_URL,
+  ORDER_WORDS,
   QUOTE_WORDS,
+  type KeyPageKind,
   REVIEW_WIDGETS,
   SOCIAL_HOSTS,
   TESTIMONIAL_WORDS,
 } from "@/config/site-signals";
 import type { HtmlSignals } from "../types";
 import { findCopyrightYear } from "./copyright";
+import { phonePositions } from "./fold";
+import { detectJquery } from "./jquery";
 
 /** A link to a contact page: /contact, /contact-us, /contact.html and so on. */
 const CONTACT_PAGE_PATH = /\/contact(-us)?(\/|\.html?|\?|#|$)/i;
-import { detectJquery } from "./jquery";
+/** Key pages Scout reads beyond the homepage, so at most 5 pages in all. */
+export const MAX_KEY_LINKS = 4;
 
 const LEGACY_TAGS = ["font", "center", "marquee", "blink", "frameset", "frame", "applet", "big", "tt", "strike"];
 const LEGACY_ATTRIBUTES = ["bgcolor", "background", "align", "valign"] as const;
@@ -101,6 +110,14 @@ function isContactForm(form: HTMLElement): boolean {
   return fields.length >= 2 && (hasMessage || hasContact);
 }
 
+/** Key pages in the order most likely to hold a form, booking, ordering or a phone number, one of each kind first. */
+function rankKeyLinks(links: Map<string, KeyPageKind>): { url: string; kind: KeyPageKind }[] {
+  const order = KEY_PAGES.map((k) => k.kind);
+  const all = [...links].map(([url, kind]) => ({ url, kind })).sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  const firsts = all.filter((link, i) => all.findIndex((x) => x.kind === link.kind) === i);
+  return [...firsts, ...all.filter((link) => !firsts.includes(link))].slice(0, MAX_KEY_LINKS);
+}
+
 /** Reads every signal the scoring engine uses from one page's HTML. */
 export function extractHtmlSignals(html: string, pageUrl: string, now: Date): HtmlSignals {
   const root = parse(html, { comment: true, blockTextElements: { script: true, style: true, noscript: true } });
@@ -146,13 +163,16 @@ export function extractHtmlSignals(html: string, pageUrl: string, now: Date): Ht
   const socials = new Map<string, string>();
   let hasBookingLink = false;
   let quoteRequest = false;
+  let ordering = EMBEDDED_ORDERING.test(html);
   let contactPageLink = false;
+  const keyLinks = new Map<string, KeyPageKind>();
 
   for (const a of anchors) {
     const href = (a.getAttribute("href") ?? "").trim();
     const label = `${a.text} ${a.getAttribute("title") ?? ""} ${a.getAttribute("aria-label") ?? ""}`.replace(/\s+/g, " ");
     if (BOOKING_WORDS.test(label) || BOOKING_URL.test(href)) hasBookingLink = true;
     if (QUOTE_WORDS.test(label)) quoteRequest = true;
+    if (ORDER_WORDS.test(label) || ORDER_URL.test(href)) ordering = true;
     if (!/^(mailto|tel):/i.test(href) && (CONTACT_PAGE_PATH.test(href) || /^\s*contact( us)?\s*$/i.test(label))) {
       contactPageLink = true;
     }
@@ -171,6 +191,9 @@ export function extractHtmlSignals(html: string, pageUrl: string, now: Date): Ht
     if (sameSite(url.hostname, base.hostname)) {
       url.hash = "";
       if (internalLinks.size < MAX_INTERNAL_LINKS) internalLinks.add(url.toString());
+      const page = KEY_PAGES.find((k) => k.path.test(url.pathname) || k.words.test(label));
+      const key = url.toString();
+      if (page && url.pathname !== base.pathname && !keyLinks.has(key)) keyLinks.set(key, page.kind);
       continue;
     }
     for (const [type, pattern] of Object.entries(SOCIAL_HOSTS)) {
@@ -183,6 +206,7 @@ export function extractHtmlSignals(html: string, pageUrl: string, now: Date): Ht
   const buttons = root.querySelectorAll("button, input[type=submit], [role=button]").map((b) => b.text || b.getAttribute("value") || "");
   if (buttons.some((b) => BOOKING_WORDS.test(b))) hasBookingLink = true;
   if (buttons.some((b) => QUOTE_WORDS.test(b))) quoteRequest = true;
+  if (buttons.some((b) => ORDER_WORDS.test(b))) ordering = true;
 
   const thirdParty = [...scriptSrcs, ...iframeSrcs, ...anchors.map((a) => a.getAttribute("href") ?? "")].join("\n");
   const classNames = root
@@ -197,6 +221,21 @@ export function extractHtmlSignals(html: string, pageUrl: string, now: Date): Ht
     .map(([name]) => name);
 
   const data = structuredData(root);
+  const contactForms = forms.filter(isContactForm).length;
+  // Forms a site builder draws from its own page data, so they're in no <form> until a browser runs it.
+  const embeddedForm = contactForms === 0 && EMBEDDED_FORMS.test(html);
+  const body = root.querySelector("body") ?? root;
+  const isAction = (el: HTMLElement) => {
+    const tag = el.tagName;
+    if (tag !== "A" && tag !== "BUTTON" && el.getAttribute("role") !== "button") return false;
+    const label = `${el.text} ${el.getAttribute("aria-label") ?? ""}`;
+    const href = el.getAttribute("href") ?? "";
+    return BOOKING_WORDS.test(label) || ORDER_WORDS.test(label) || QUOTE_WORDS.test(label) || BOOKING_URL.test(href) || ORDER_URL.test(href);
+  };
+  const phoneTop = phonePositions(body, {
+    phoneLink: (el) => el.tagName === "A" && /^\s*tel:/i.test(el.getAttribute("href") ?? ""),
+    action: isAction,
+  });
   for (const el of root.querySelectorAll("script, style, noscript, template")) el.remove();
   const bodyText = (root.querySelector("body") ?? root).text.replace(/\s+/g, " ");
 
@@ -229,12 +268,15 @@ export function extractHtmlSignals(html: string, pageUrl: string, now: Date): Ht
     structuredDataTypes: data.types,
     hasAggregateRating: data.aggregateRating,
     hasAddress: data.address || root.querySelector("address") !== null,
-    forms: { total: forms.length, contactForms: forms.filter(isContactForm).length },
+    forms: { total: forms.length, contactForms: contactForms + (embeddedForm ? 1 : 0) },
     contactPageLink,
     phoneLinks: [...phoneLinks],
     emailLinks: [...emailLinks],
     booking: { providers: bookingProviders, hasBookingLink: hasBookingLink || bookingProviders.length > 0 },
+    ordering,
     quoteRequest,
+    keyLinks: rankKeyLinks(keyLinks),
+    phoneTop,
     reviews: { widgets: reviewWidgets, hasTestimonials: TESTIMONIAL_WORDS.test(bodyText) },
     socials: [...socials].map(([type, url]) => ({ type, url })),
     internalLinks: [...internalLinks],

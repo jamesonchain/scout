@@ -11,6 +11,8 @@ export type SampleReport = {
   /** The search that found the business, as a user would type it. */
   search: { niche: string; location: string };
   business: { name: string; website: string; city: string | null; category: string | null };
+  /** Paths Scout read for the findings, homepage first; the homepage alone when missing. */
+  pagesChecked?: string[];
   /** ISO date of the scan the report is built from. */
   auditedAt: string;
   opportunityScore: number;

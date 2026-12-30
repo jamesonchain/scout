@@ -4,6 +4,7 @@ import { REPORT_TOP_ISSUES } from "@/config/reports";
 import { db } from "@/db";
 import { businesses, issues, leads, reports, scans, workspaces } from "@/db/schema";
 import { brandingFor } from "@/lib/billing/branding";
+import { pagesCheckedFrom } from "@/lib/reports/pages-checked";
 import { redesignCopySchema } from "@/lib/reports/redesign-copy";
 import { fileUrl } from "@/server/storage";
 
@@ -65,6 +66,7 @@ export async function getPublicReport(slug: string) {
       opportunityScore: scan.opportunityScore,
       categoryScores: scan.categoryScores ?? {},
       completedAt: scan.completedAt,
+      pagesChecked: pagesCheckedFrom(scan.signals, scan.url),
       desktopUrl: fileUrl(scan.screenshotDesktopKey),
       mobileUrl: fileUrl(scan.screenshotMobileKey),
     },

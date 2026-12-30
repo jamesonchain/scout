@@ -57,6 +57,7 @@ export default async function ReportPage({ params }: PageProps<"/r/[slug]">) {
           scanUrl: report.scan.url,
           website: report.business.website,
           auditedOn: report.scan.completedAt ?? report.createdAt,
+          pagesChecked: report.scan.pagesChecked,
           categoryScores: report.scan.categoryScores,
           issues: report.issues,
           issueCount: report.issueCount,

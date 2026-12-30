@@ -25,22 +25,56 @@ describe("scoreConversion", () => {
     });
   });
 
-  it("only notes a missing home page form when a contact page or booking is linked", () => {
+  it("says a form isn't on the homepage, not that it's missing, when a linked page wasn't read", () => {
     const contactPage = withHtml({ forms: { total: 0, contactForms: 0 }, emailLinks: [], contactPageLink: true });
     expect(contactPage.issues).toMatchObject([
-      { code: "no_contact_form", severity: "low", title: "No enquiry form on the home page" },
+      { code: "contact_form_off_homepage", severity: "low", title: "Contact form not found on the homepage" },
     ]);
-    const bookingOnly = withHtml({ forms: { total: 0, contactForms: 0 }, emailLinks: [], contactPageLink: false });
-    expect(bookingOnly.issues).toMatchObject([{ code: "no_contact_form", severity: "low" }]);
+    expect(contactPage.issues[0]!.description).toContain("couldn't check the contact page");
+    const noContactPage = withHtml({ forms: { total: 0, contactForms: 0 }, emailLinks: [], contactPageLink: false });
+    expect(noContactPage.issues).toMatchObject([{ code: "no_contact_form", severity: "high", title: "No contact form found" }]);
+    expect(noContactPage.issues[0]!.description).toMatch(/^Scout checked the homepage and found no contact form/);
+  });
+
+  it("names the page a form was found on", () => {
+    const result = scoreConversion(
+      healthyInput({
+        html: healthySignals({ forms: { total: 0, contactForms: 0 } }),
+        pages: {
+          checked: ["/", "/s/order"],
+          unread: [],
+          found: { contactForm: "/s/order", phoneLink: "/", booking: "/", ordering: null, quote: null },
+        },
+      }),
+    );
+    expect(result.issues).toMatchObject([{ code: "contact_form_off_homepage", title: "Contact form not on the homepage", severity: "low" }]);
+    expect(result.issues[0]!.description).toContain("There's a contact form on /s/order");
+  });
+
+  it("says a tap to call link or booking button far down the homepage is only visible after scrolling on phones", () => {
+    const low = withHtml({ phoneTop: { phoneLink: 2400, action: 1900 } });
+    expect(low.issues.map((i) => i.title)).toEqual([
+      "Tap to call only visible after scrolling on phones",
+      "Booking button only visible after scrolling on phones",
+    ]);
+    expect(low.issues.every((i) => i.severity === "low")).toBe(true);
+    // Near the first screen, or where Scout couldn't place it, nothing is said.
+    expect(withHtml({ phoneTop: { phoneLink: 900, action: null } }).issues).toEqual([]);
+  });
+
+  it("counts online ordering as a way to buy", () => {
+    expect(withHtml({ booking: { providers: [], hasBookingLink: false }, quoteRequest: false, ordering: true }).issues).toEqual([]);
   });
 
   it("flags a phone number that cannot be tapped", () => {
-    expect(withHtml({ phoneLinks: [] }).issues).toMatchObject([{ code: "no_click_to_call", severity: "high" }]);
+    expect(withHtml({ phoneLinks: [], contactPageLink: false }).issues).toMatchObject([
+      { code: "no_click_to_call", severity: "high", title: "No tap to call link found" },
+    ]);
   });
 
   it("accepts a quote request instead of booking", () => {
     expect(withHtml({ booking: { providers: [], hasBookingLink: false }, quoteRequest: true }).issues).toEqual([]);
-    expect(withHtml({ booking: { providers: [], hasBookingLink: false }, quoteRequest: false }).issues[0].code).toBe(
+    expect(withHtml({ booking: { providers: [], hasBookingLink: false }, quoteRequest: false, contactPageLink: false }).issues[0].code).toBe(
       "no_online_booking",
     );
   });

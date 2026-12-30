@@ -13,6 +13,7 @@ import { notifyScanFinished } from "@/server/notifications/triggers/scan-finishe
 import { getStorage } from "@/server/storage";
 import { fetchHtml } from "./checks/fetch-html";
 import { checkLinks } from "./checks/links";
+import { fetchRobotsTxt } from "./checks/robots";
 import { isPublicHost } from "./checks/public-host";
 import { checkSecurity } from "./checks/security";
 import { contactLookups } from "@/server/enrichment/lookups";
@@ -98,6 +99,10 @@ export async function runScan(
             referenceType: "scan",
             referenceId: scanId,
           }),
+        // Offline end to end runs read recordings, so there are no linked pages to read.
+        keyPages: isOfflineE2e()
+          ? null
+          : { fetchRobots: (origin) => fetchRobotsTxt(origin), sleep: (ms) => new Promise((done) => setTimeout(done, ms)) },
         // Brand kits load when someone opens the lead (src/server/brand/load.ts), so bulk scans don't pay for them.
         fetchBrand: false,
         now: () => new Date(),

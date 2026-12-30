@@ -11,7 +11,11 @@
     "category": "Garden center"
   },
   "auditedAt": "2026-12-22T23:40:13.589Z",
-  "opportunityScore": 41,
+  "pagesChecked": [
+    "/",
+    "/contact-us/"
+  ],
+  "opportunityScore": 37,
   "categoryScores": {
     "seo": 88,
     "links": 100,
@@ -20,10 +24,10 @@
     "design": 100,
     "mobile": 100,
     "security": 100,
-    "conversion": 55,
+    "conversion": 85,
     "accessibility": 53
   },
-  "issueCount": 14,
+  "issueCount": 13,
   "issues": [
     {
       "category": "speed",
@@ -38,13 +42,6 @@
       "title": "Main content appears late",
       "description": "The largest image or heading takes 15.3s to appear on phones. Google treats anything over 2.5s as slow.",
       "fix": "Serve the hero image in a modern format (WebP or AVIF) at the size it is shown, and preload it."
-    },
-    {
-      "category": "conversion",
-      "severity": "high",
-      "title": "Phone number is not tappable",
-      "description": "Phone visitors cannot tap to call, so they have to copy or memorise the number, and many give up.",
-      "fix": "Make the phone number a tap-to-call link and show it in the header on mobile."
     },
     {
       "category": "trust",
@@ -63,9 +60,9 @@
     {
       "category": "conversion",
       "severity": "medium",
-      "title": "No online booking or quotes",
-      "description": "Visitors cannot book an appointment or request a quote online, which is how a growing share of customers prefer to buy.",
-      "fix": "Add a \"Book now\" or \"Get a free quote\" button linked to a booking tool or a quote form."
+      "title": "Tap to call not on the homepage",
+      "description": "There's a tap to call link on /contact-us/, but not on the homepage, where most phone visitors arrive.",
+      "fix": "Put a tap to call button in the header, so it shows on the first screen on phones."
     },
     {
       "category": "accessibility",
@@ -159,12 +156,12 @@
       "Southwood Home & Garden website review",
       "Quick note on the Southwood Home & Garden site",
       "Southwood Home & Garden mobile visitors",
-      "Tappable phone number for Southwood Home & Garden",
+      "Tap to call for Southwood Home & Garden",
       "Website audit for Southwood Home & Garden"
     ],
-    "friendly": "Hi there,\n\nI looked over the Southwood Home & Garden website and noticed a few things making it harder for local customers to reach you. The main photo on mobile takes a while to load, which causes visitors to leave before seeing your work. Also, the phone number is not tappable on phones, so people have to copy and paste it just to call you. Fixing these small details helps turn more website visitors into actual plant buyers.\n\n{{report_link}}\n\nWould you like me to send over a few notes on how to fix these items?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
-    "direct": "Hi there,\n\nI checked the Southwood Home & Garden site and found two issues hurting your local sales. Your phone number is not tappable on mobile devices, meaning smartphone users have to type it manually. On top of that, your main page image takes over fifteen seconds to load on phones, causing potential customers to give up and leave.\n\n{{report_link}}\n\nAre you open to a quick chat about fixing your mobile setup?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
-    "expert": "Hi there,\n\nI ran a performance audit on the Southwood Home & Garden website and recorded a health score of 77 out of 100. The primary technical bottleneck is a slow main image render time of 15.3 seconds on mobile viewports, which heavily penalises your Google rankings and causes high bounce rates. Additionally, the phone number lacks a tel link for mobile users, creating friction that leads directly to missed calls and lost inquiries. Finally, the site currently displays no customer reviews or testimonials to build trust with new visitors.\n\n{{report_link}}\n\nWould you be interested in reviewing the full breakdown of these technical items?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "friendly": "Hi there,\n\nI looked over the Southwood Home & Garden website and noticed a few things making it harder for local customers to reach you. The main photo on mobile takes a while to load, which causes visitors to leave before seeing your work. Also, the tap to call link is only on your contact page, so people on the homepage have to copy the number just to call you. Fixing these small details helps turn more website visitors into actual plant buyers.\n\n{{report_link}}\n\nWould you like me to send over a few notes on how to fix these items?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "direct": "Hi there,\n\nI checked the Southwood Home & Garden site and found two issues hurting your local sales. Your phone number is only tappable on the contact page, so smartphone users on the homepage have to type it in. On top of that, your main page image takes over fifteen seconds to load on phones, causing potential customers to give up and leave.\n\n{{report_link}}\n\nAre you open to a quick chat about fixing your mobile setup?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
+    "expert": "Hi there,\n\nI ran a performance audit on the Southwood Home & Garden website and recorded a health score of 81 out of 100. The primary technical bottleneck is a slow main image render time of 15.3 seconds on mobile viewports, which heavily penalises your Google rankings and causes high bounce rates. Additionally, the phone number lacks a tel link for mobile users, creating friction that leads directly to missed calls and lost inquiries. Finally, the site currently displays no customer reviews or testimonials to build trust with new visitors.\n\n{{report_link}}\n\nWould you be interested in reviewing the full breakdown of these technical items?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
     "followUps": [
       "Hi there,\n\nI wanted to add one more detail from the Southwood Home & Garden audit. Some of your contact form fields are missing visible labels, which means screen reader users cannot tell what information to type in. Fixing this improves accessibility and captures more inquiries.\n\n{{report_link}}\n\nDid you get a chance to look at the notes?\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again.",
       "Hi there,\n\nI know you are busy running Southwood Home & Garden. I will leave the website notes here in case you want to review them later.\n\n{{report_link}}\n\nWishing you a great week ahead.\n\nBest,\nYour name\n\nP.S. Not interested? Just reply \"no thanks\" and I won't email again."

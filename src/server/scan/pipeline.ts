@@ -3,7 +3,8 @@ import type { ContextDevClient } from "@/server/providers/context-dev";
 import type { FileStorage } from "@/server/storage/types";
 import { dropBlockedMeasurements } from "./blocked";
 import { extractHtmlSignals } from "./html/signals";
-import { captureMobile, lookupBrand, scrapePage } from "./providers/context-dev";
+import { checkKeyPages, homepageOnly } from "./pages";
+import { captureMobile, lookupBrand, scrapeHtmlOnly, scrapePage } from "./providers/context-dev";
 import { imageExtension } from "./providers/data-url";
 import { scoreScan } from "./scoring";
 import type {
@@ -14,6 +15,7 @@ import type {
   PageSpeedResult,
   ScoreResult,
   SecurityResult,
+  SitePages,
 } from "./types";
 
 export class ScanError extends Error {
@@ -37,6 +39,12 @@ export type ScanDeps = {
   isPublicHost: (host: string) => Promise<boolean>;
   storage: Pick<FileStorage, "put">;
   onCost: (operation: string, credits: number) => Promise<void>;
+  /**
+   * How to read the key pages the homepage links to before reporting that
+   * the site has no form, booking, ordering or tap to call: robots.txt and a
+   * wait. Null reads the homepage only.
+   */
+  keyPages?: { fetchRobots: (origin: string) => Promise<string | null>; sleep: (ms: number) => Promise<void> } | null;
   /** Whether to look up the brand kit too. Scans pass false: kits load when a lead page opens. */
   fetchBrand: boolean;
   now: () => Date;
@@ -57,6 +65,8 @@ export type ScanOutput = {
   security: SecurityResult | null;
   links: LinkCheckResult | null;
   brand: BrandData | null;
+  /** The homepage and the key pages Scout read; null when no page loaded. */
+  pages: SitePages | null;
   keys: ScanKeys;
   score: ScoreResult;
   warnings: string[];
@@ -127,6 +137,7 @@ export async function runScanPipeline(
     const loaded = await page();
     let mobileKey: string | null = null;
     let brand: BrandData | null = null;
+    let pages: SitePages | null = null;
     if (deps.contextDev && loaded) {
       const shot = await step("mobile-screenshot", async () => {
         try {
@@ -143,6 +154,23 @@ export async function runScanPipeline(
       mobileKey = shot.key;
       if (shot.error) warnings.push(`mobile screenshot: ${shot.error}`);
     }
+    if (loaded) {
+      pages = deps.keyPages
+        ? await checkKeyPages(
+            { url: loaded.finalUrl, signals: loaded.signals },
+            {
+              step,
+              fetchHtml: deps.fetchHtml,
+              fetchRobots: deps.keyPages.fetchRobots,
+              render: deps.contextDev ? (url) => scrapeHtmlOnly(deps.contextDev!, url) : null,
+              isPublicHost: deps.isPublicHost,
+              onCost: deps.onCost,
+              sleep: deps.keyPages.sleep,
+              now: deps.now,
+            },
+          )
+        : homepageOnly(loaded.finalUrl, loaded.signals);
+    }
     if (deps.contextDev && deps.fetchBrand) {
       const lookup = await step("brand", async () => {
         try {
@@ -156,7 +184,7 @@ export async function runScanPipeline(
       brand = lookup.brand;
       if (lookup.error) warnings.push(`brand: ${lookup.error}`);
     }
-    return { loaded, mobileKey, brand };
+    return { loaded, mobileKey, brand, pages };
   };
 
   const runPageSpeed = async (strategy: "mobile" | "desktop") => {
@@ -171,7 +199,7 @@ export async function runScanPipeline(
     return run.result;
   };
 
-  const [{ loaded, mobileKey, brand }, mobile, desktop] = await Promise.all([
+  const [{ loaded, mobileKey, brand, pages }, mobile, desktop] = await Promise.all([
     contextDevWork(),
     runPageSpeed("mobile"),
     runPageSpeed("desktop"),
@@ -209,6 +237,7 @@ export async function runScanPipeline(
     links: measured.links,
     now: deps.now(),
     listing: input.listing ?? null,
+    pages,
   });
 
   return {
@@ -219,6 +248,7 @@ export async function runScanPipeline(
     security: measured.security,
     links: measured.links,
     brand,
+    pages,
     keys: { ...(loaded?.keys ?? { desktop: null, html: null, markdown: null }), mobile: mobileKey },
     score,
     warnings,

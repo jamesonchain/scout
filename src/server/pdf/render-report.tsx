@@ -1,3 +1,4 @@
+import { pagesCheckedLine } from "@/lib/reports/pages-checked";
 import "server-only";
 import { Resvg } from "@resvg/resvg-js";
 import { renderToBuffer } from "@react-pdf/renderer";
@@ -54,6 +55,7 @@ export async function renderReportPdf(report: PublicReport): Promise<Uint8Array>
     title: report.title,
     businessName: report.business.name,
     hostname: report.business.website ? new URL(report.business.website).hostname.replace(/^www\./, "") : null,
+    pagesChecked: pagesCheckedLine(report.scan.pagesChecked),
     auditedOn: (report.scan.completedAt ?? report.createdAt).toLocaleDateString("en-US", {
       month: "long",
       day: "numeric",
