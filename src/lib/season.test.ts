@@ -7,9 +7,9 @@ describe("isChristmasSeason", () => {
     expect(isChristmasSeason(new Date("2026-12-19T23:00:00Z"))).toBe(true);
   });
 
-  it("runs through Jan 6 and ends at midnight Lagos time", () => {
-    expect(isChristmasSeason(new Date("2027-01-06T22:59:59Z"))).toBe(true);
-    expect(isChristmasSeason(new Date("2027-01-06T23:00:00Z"))).toBe(false);
+  it("runs through Dec 26 and ends at midnight Lagos time", () => {
+    expect(isChristmasSeason(new Date("2026-12-26T22:59:59Z"))).toBe(true);
+    expect(isChristmasSeason(new Date("2026-12-26T23:00:00Z"))).toBe(false);
   });
 
   it("is off the rest of the year", () => {

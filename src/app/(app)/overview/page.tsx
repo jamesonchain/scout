@@ -71,7 +71,7 @@ export default async function OverviewPage() {
       <div className="relative isolate">
         <Snowfall className="-top-8 -left-4 h-[calc(100%+3rem)] w-[calc(100%+2rem)]" />
         <p className="mb-1 text-2xl font-bold md:hidden">Welcome back, {firstName || "there"}.</p>
-        <PageHeader help="dashboard" title={firstName ? `Welcome back, ${firstName}` : "Dashboard"} description={workspace.name} />
+        <div className="relative z-10"><PageHeader help="dashboard" title={firstName ? `Welcome back, ${firstName}` : "Dashboard"} description={workspace.name} /></div>
       </div>
 
       {stats.leads === 0 && !hasSearches ? (

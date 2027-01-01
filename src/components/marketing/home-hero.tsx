@@ -17,7 +17,7 @@ export function HomeHero() {
     <section id="hero" aria-labelledby="hero-heading" className="relative isolate overflow-hidden">
       <div className="hero-aurora" aria-hidden="true" />
       <Snowfall />
-      <Container className="flex flex-col items-center gap-5 pt-12 pb-8 text-center md:gap-6 md:pt-24 md:pb-12">
+      <Container className="relative z-10 flex flex-col items-center gap-5 pt-12 pb-8 text-center md:gap-6 md:pt-24 md:pb-12">
         <p className="season-only inline-flex items-center gap-1.5 rounded-full border border-festive/25 bg-festive-subtle px-3 py-1 text-sm font-medium text-festive">
           <Sparkles className="size-3.5" aria-hidden="true" />
           Merry Christmas from Scout
