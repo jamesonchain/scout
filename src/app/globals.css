@@ -377,6 +377,22 @@
     padding-bottom: calc(16px + env(safe-area-inset-bottom)) !important;
   }
 
+  [data-mobile-fullscreen] {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    border-radius: 0 !important;
+  }
+
+  [data-site-menu-open] [data-site-mobile-account] {
+    display: none !important;
+  }
+
   [data-mobile-fullscreen] [data-dialog-sheet-handle] {
     display: none !important;
   }

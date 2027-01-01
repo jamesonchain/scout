@@ -68,7 +68,7 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
         onOpenChange={setOpen}
         title="Command menu"
         description="Search for a page or action"
-        className="shadow-2xl duration-150 data-open:slide-in-from-top-2 sm:max-w-lg max-md:fixed max-md:inset-0 max-md:top-0 max-md:left-0 max-md:h-dvh max-md:w-full max-md:max-w-none max-md:translate-y-0 max-md:rounded-none"
+        className="shadow-2xl duration-150 data-open:slide-in-from-top-2 sm:max-w-lg max-md:fixed max-md:inset-0 max-md:top-0 max-md:left-0 max-md:h-dvh max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none"
       >
         <Command>
           <CommandInput placeholder="Type a command or search…" />
@@ -209,10 +209,10 @@ export function CommandMenuButton() {
       onClick={() => setOpen(true)}
       className="h-8 min-w-0 flex-1 justify-start gap-2 px-2.5 text-muted-foreground sm:w-64 sm:flex-none max-md:size-12 max-md:flex-none max-md:justify-center max-md:px-0"
       aria-keyshortcuts="Meta+K Control+K"
-      aria-label="Search"
+      aria-label="Search or jump to… ⌘ K"
     >
       <Search aria-hidden="true" />
-      <span className="sr-only">Search or jump to…</span>
+      <span className="sr-only" aria-hidden="true">Search or jump to…</span>
       <span className="hidden flex-1 truncate text-left font-normal md:flex" aria-hidden="true">Search or jump to…</span>
       <span className="hidden items-center gap-0.5 sm:flex" aria-hidden="true">
         <Kbd>⌘</Kbd>

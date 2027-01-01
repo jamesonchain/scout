@@ -12,9 +12,10 @@ import { createTestAuth } from "../support/test-auth";
  *   pnpm playwright test e2e/app/mobile-layout.spec.ts --update-snapshots
  */
 const STATE = `e2e/.auth/mobile-layout-${process.pid}.json`;
+const MOBILE_WIDTH = Number(process.env.MOBILE_WIDTH ?? 390);
 
 test.describe.configure({ mode: "serial" });
-test.use({ storageState: STATE, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, timezoneId: "Africa/Lagos" });
+test.use({ storageState: STATE, viewport: { width: MOBILE_WIDTH, height: 844 }, hasTouch: true, isMobile: true, timezoneId: "Africa/Lagos" });
 
 let leadIds: string[] = [];
 let searchId = "";
@@ -71,6 +72,31 @@ const options = (page: Page) => ({
 });
 
 const card = (page: Page, name: string) => page.locator("[data-lead-card]").filter({ has: page.getByRole("link", { name, exact: true }) });
+
+const appRoutePaths = (leadId: string, searchId: string) => [
+  "/overview",
+  "/searches",
+  "/searches/new",
+  `/searches/${searchId}`,
+  "/leads",
+  `/leads/${leadId}`,
+  `/leads/${leadId}/quote`,
+  `/leads/${leadId}/mockup`,
+  "/pipeline",
+  "/settings",
+  "/settings/profile",
+  "/settings/team",
+  "/settings/branding",
+  "/settings/outreach",
+  "/settings/templates",
+  "/settings/notifications",
+  "/settings/billing",
+  "/app/help",
+  "/app/billing",
+  "/admin",
+  "/admin/costs",
+  "/admin/funnel",
+];
 
 test("the phone header and More sheet keep navigation within thumb reach", async ({ page }) => {
   await page.goto("/overview");
@@ -137,8 +163,8 @@ test("lead cards: name and one status, scores, details, and big contact buttons"
   const gap = await crust.evaluate((el) => getComputedStyle(el.parentElement!).rowGap);
   expect(gap).toBe("12px");
   // Body text is 16px; secondary text is 14px and tiny labels are 12px on phones.
-  expect(await page.locator("main .text-sm").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
-  expect(await page.locator("main .text-xs").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("12px");
+  expect(await page.locator("[data-app-content] .text-sm").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
+  expect(await page.locator("[data-app-content] .text-xs").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("12px");
 });
 
 test("lead filters open in a phone bottom sheet", async ({ page }) => {
@@ -163,24 +189,28 @@ test("the lead page keeps WhatsApp, Call and Add to pipeline one tap away", asyn
   const actions = page.getByRole("menu");
   await expect(actions.getByRole("menuitem", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/441614960123");
   await expect(actions.getByRole("menuitem", { name: "Call" })).toHaveAttribute("href", "tel:+441614960123");
+  await page.keyboard.press("Escape");
+  await expect(actions).toBeHidden();
   await page.mouse.wheel(0, 3000);
   await expect(bar).toBeInViewport();
   const box = await bar.boundingBox();
   const navBox = await page.locator("[data-mobile-bottom-nav]").boundingBox();
   expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(Math.round(navBox?.y ?? 0));
 
-  await actions.getByRole("menuitem", { name: "Add to pipeline" }).click();
+  await bar.getByRole("button", { name: "More lead actions" }).click();
+  await page.getByRole("menu").getByRole("menuitem", { name: "Add to pipeline" }).click();
+  await expect(page.getByText("Added to the pipeline")).toBeVisible();
   await expect(bar.getByRole("button", { name: "More lead actions" })).toBeVisible();
   await bar.getByRole("button", { name: "Send outreach" }).click();
   await expect(page.locator("[data-mobile-detail-tabs]")).toHaveAttribute("data-active-tab", "contact");
-  await expect(page.getByRole("heading", { name: "Outreach" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Outreach", exact: true })).toBeVisible();
 });
 
 test("the pipeline uses stage chips instead of a sideways board", async ({ page }) => {
   await page.goto("/pipeline");
   await expect(page.getByRole("group", { name: "Pipeline stages" })).toBeVisible();
   await expect(page.locator('[data-return-scroll="board"]')).toBeHidden();
-  await expect(page.locator('[data-drag-board] section[aria-labelledby^="stage-"]').first()).toBeVisible();
+  await expect(page.locator('[data-mobile-stage-picker] section[aria-labelledby^="stage-"]').first()).toBeVisible();
   await page.setViewportSize({ width: 720, height: 900 });
   await expect(page.getByRole("group", { name: "Pipeline stages" })).toBeVisible();
   await expect(page.locator('[data-return-scroll="board"]')).toBeHidden();
@@ -188,29 +218,20 @@ test("the pipeline uses stage chips instead of a sideways board", async ({ page 
 
 test("core app routes fit the 360px viewport without horizontal scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  for (const path of [
-    "/overview",
-    "/leads",
-    `/leads/${leadIds[0]}`,
-    `/leads/${leadIds[0]}/quote`,
-    "/pipeline",
-    "/searches",
-    `/searches/${searchId}`,
-    "/settings",
-    "/settings/billing",
-    "/settings/templates",
-  ]) {
+  for (const path of appRoutePaths(leadIds[0]!, searchId)) {
     await page.goto(path);
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: path }).toBe(360);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth).catch(() => -1), { message: path })
+      .toBe(360);
   }
 });
 
 test("main app navigation and actions have 44px touch targets", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
-  for (const path of ["/overview", "/leads", "/pipeline", "/searches", "/settings", "/settings/billing"]) {
+  for (const path of appRoutePaths(leadIds[0]!, searchId)) {
     await page.goto(path);
     const shortTargets = await page
-      .locator('button:visible, [role="button"]:visible, [role="tab"]:visible, nav a:visible, [data-slot="button"]:visible')
+      .locator('button:visible, [role="button"]:visible, [role="tab"]:visible, [role="menuitem"]:visible, nav a:visible, [data-slot="button"]:visible')
       .evaluateAll((elements) =>
         elements.flatMap((element) => {
           const bounds = element.getBoundingClientRect();
@@ -247,12 +268,13 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page).toHaveScreenshot(`phone-dashboard-${scheme}.png`, options(page));
     });
 
-    test("account menu", async ({ page }) => {
+    test("More sheet", async ({ page }) => {
       await page.goto("/overview");
-      await page.getByRole("button", { name: "Account menu" }).click();
-      await expect(page.getByRole("menu").getByRole("meter", { name: "Lead credits" })).toBeVisible();
+      await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("button", { name: "More" }).click();
+      const sheet = page.locator("[data-mobile-more-sheet]");
+      await expect(sheet.getByRole("meter", { name: "Lead credits" })).toBeVisible();
       await settle(page);
-      await expect(page).toHaveScreenshot(`phone-account-menu-${scheme}.png`, options(page));
+      await expect(page).toHaveScreenshot(`phone-more-sheet-${scheme}.png`, options(page));
     });
   });
 }

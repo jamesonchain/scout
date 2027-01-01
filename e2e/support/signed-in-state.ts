@@ -19,6 +19,15 @@ async function removeUser(pool: import("pg").Pool, email: string) {
  * Pass `email` for a fixed address, such as the test admin.
  */
 export async function createSignedInState(path: string, label = "user", email?: string) {
+  return createAuthState(path, label, email, true);
+}
+
+/** Creates a fresh signed-in user who still needs to complete onboarding. */
+export async function createNotOnboardedState(path: string, label = "user", email?: string) {
+  return createAuthState(path, label, email, false);
+}
+
+async function createAuthState(path: string, label: string, email: string | undefined, onboarded: boolean) {
   const { auth, pool } = createTestAuth();
   try {
     if (email) await removeUser(pool, email);
@@ -27,7 +36,7 @@ export async function createSignedInState(path: string, label = "user", email?: 
       email: email ?? `e2e-${label}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@${E2E_EMAIL_DOMAIN}`,
       name: "Erin Tester",
       emailVerified: true,
-      onboardingCompletedAt: new Date(),
+      onboardingCompletedAt: onboarded ? new Date() : undefined,
     });
     await ctx.test.saveUser(user);
     const cookies = await ctx.test.getCookies({ userId: user.id, domain: "localhost" });

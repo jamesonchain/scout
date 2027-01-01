@@ -22,7 +22,10 @@ export function SiteAccount({ variant, onNavigate }: { variant: "header" | "mobi
 
   if (user) {
     return (
-      <div className={cn(header ? "hidden items-center gap-2 md:flex" : mobileHeader ? "flex items-center md:hidden" : "mt-4 flex items-center gap-3")}>
+      <div
+        data-site-mobile-account={mobileHeader ? "" : undefined}
+        className={cn(header ? "hidden items-center gap-2 md:flex" : mobileHeader ? "flex items-center md:hidden" : "mt-4 flex items-center gap-3")}
+      >
         <Button asChild size={header || mobileHeader ? "sm" : "default"} variant="brand" className={cn(!header && "flex-1", mobileHeader && "min-h-12")}>
           <Link href={routes.overview} onClick={onNavigate}>
             Open dashboard

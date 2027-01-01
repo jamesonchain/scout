@@ -255,7 +255,7 @@ export function PipelineBoard({ stages, deals: initialDeals, now, workspaceId }:
             />
           ))}
         </div>
-        <div className="flex min-w-0 flex-col gap-3 md:hidden">
+        <div data-mobile-stage-picker="" className="flex min-w-0 flex-col gap-3 md:hidden">
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Pipeline stages">
             {stages.map((stage) => (
               <button

@@ -215,7 +215,7 @@ export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
                     value={answers.niche}
                     onChange={(e) => setAnswers({ ...answers, niche: e.target.value })}
                     aria-invalid={errors?.niche ? true : undefined}
-                    className="h-9"
+                    className="h-11"
                   />
                 </div>
                 <div className="flex flex-wrap gap-2" aria-label="Suggested niches">
@@ -228,7 +228,7 @@ export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
                         setErrors({});
                       }}
                       className={cn(
-                        "rounded-full border px-3 py-1 text-xs transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                        "min-h-11 rounded-full border px-3 py-1 text-xs transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                         answers.niche === niche && "border-brand bg-brand-subtle",
                       )}
                     >
@@ -258,7 +258,7 @@ export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
                     defaultPlaceId={answers.placeId}
                     onChange={(city, place) => setAnswers((current) => ({ ...current, city, placeId: place?.id ?? null }))}
                     invalid={Boolean(errors?.city)}
-                    inputClassName="h-9"
+                    inputClassName="h-11"
                   />
                 </div>
               </div>
@@ -281,10 +281,16 @@ export function OnboardingFlow({ initial }: { initial: Partial<Answers> }) {
               setStep(step - 1);
             }}
             disabled={step === 0 || pending}
+            className="min-h-11"
           >
             <ArrowLeft /> Back
           </Button>
-          <Button type="submit" variant={step === STEPS.length - 1 ? "brand" : "default"} disabled={pending}>
+          <Button
+            type="submit"
+            variant={step === STEPS.length - 1 ? "brand" : "default"}
+            disabled={pending}
+            className="min-h-11"
+          >
             {pending ? <Spinner /> : null}
             {step === STEPS.length - 1 ? "Find my first leads" : "Continue"}
             {pending ? null : <ArrowRight />}

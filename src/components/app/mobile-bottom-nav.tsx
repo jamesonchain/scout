@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { BookOpen, ChevronRight, Ellipsis, Kanban, LayoutDashboard, LogOut, Radar, Settings, ShieldCheck, Tag, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -48,6 +48,15 @@ export function MobileBottomNav({
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreActive = [routes.settings, routes.settingsBilling, routes.appHelp, routes.admin].some((href) => isActive(pathname, href));
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMoreOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [moreOpen]);
 
   return (
     <>

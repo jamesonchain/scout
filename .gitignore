@@ -70,3 +70,5 @@ next-env.d.ts
 
 # Internal design audits and working notes stay local.
 /.internal/
+/scratchpad/
+/.neon

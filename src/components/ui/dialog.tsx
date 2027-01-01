@@ -87,7 +87,7 @@ function DialogContent({
         <div data-dialog-sheet-handle="" className="pointer-events-auto absolute top-3 left-1/2 z-10 hidden h-1.5 w-10 -translate-x-1/2 rounded-full bg-muted-foreground/30 max-md:block" aria-hidden="true" />
         {children}
         <DialogPrimitive.Close data-slot="dialog-swipe-close" asChild>
-          <button type="button" className="sr-only" aria-label="Close dialog" />
+          <button type="button" className="sr-only" aria-label="Dismiss by swiping down" aria-hidden="true" tabIndex={-1} />
         </DialogPrimitive.Close>
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>

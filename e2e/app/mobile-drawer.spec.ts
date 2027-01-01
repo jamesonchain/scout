@@ -3,8 +3,9 @@ import { createSignedInState } from "../support/signed-in-state";
 
 // Phone navigation uses fixed tabs and a More sheet instead of the sidebar drawer.
 const STATE = `e2e/.auth/mobile-drawer-${process.pid}.json`;
+const MOBILE_WIDTH = Number(process.env.MOBILE_WIDTH ?? 390);
 
-test.use({ storageState: STATE, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+test.use({ storageState: STATE, viewport: { width: MOBILE_WIDTH, height: 844 }, hasTouch: true, isMobile: true });
 
 test.beforeAll(async ({ browser }) => {
   await createSignedInState(STATE, "mobile-drawer");
@@ -63,6 +64,6 @@ test("the search icon opens a full-screen search dialog", async ({ page }) => {
   const box = await dialog.boundingBox();
   expect(Math.round(box?.x ?? -1)).toBe(0);
   expect(Math.round(box?.y ?? -1)).toBe(0);
-  expect(Math.round(box?.width ?? -1)).toBe(390);
+  expect(Math.round(box?.width ?? -1)).toBe(MOBILE_WIDTH);
   expect(Math.round(box?.height ?? -1)).toBe(844);
 });

@@ -22,6 +22,7 @@ export function MobileNav({ links }: { links: readonly NavLink[] }) {
 
   useEffect(() => {
     if (!open) return;
+    document.documentElement.dataset.siteMenuOpen = "true";
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
@@ -29,6 +30,7 @@ export function MobileNav({ links }: { links: readonly NavLink[] }) {
     };
     window.addEventListener("keydown", onKey);
     return () => {
+      delete document.documentElement.dataset.siteMenuOpen;
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);
     };
