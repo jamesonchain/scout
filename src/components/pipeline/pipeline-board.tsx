@@ -23,6 +23,7 @@ import { ConfettiBurst } from "@/components/billing/confetti-burst";
 import { celebrate } from "@/components/motion/celebration";
 import { CountUp } from "@/components/motion/count-up";
 import { useReturnPosition } from "@/hooks/use-return-position";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { usePrefersReducedMotion } from "@/hooks/use-scene-active";
 import { locate, moveCard, positionAfterMove, type Board } from "@/lib/pipeline/board";
 import { cn } from "@/lib/utils";
@@ -70,6 +71,7 @@ export function PipelineBoard({ stages, deals: initialDeals, now, workspaceId }:
   const [overStage, setOverStage] = useState<string | null>(null);
   const [burst, setBurst] = useState<{ id: number; x: number; y: number } | null>(null);
   const reduceMotion = usePrefersReducedMotion();
+  const isMobile = useIsMobile();
   const before = useRef<{ board: Board; stageId: string; index: number } | null>(null);
   const dndId = useId();
   // Back from a lead lands on the same board scroll, with the deal highlighted. The deal sheet closes when
@@ -252,6 +254,7 @@ export function PipelineBoard({ stages, deals: initialDeals, now, workspaceId }:
               now={now}
               onOpen={setOpenId}
               highlighted={activeId !== null && overStage === stage.id}
+              disabled={isMobile}
             />
           ))}
         </div>
@@ -281,6 +284,7 @@ export function PipelineBoard({ stages, deals: initialDeals, now, workspaceId }:
                 deals={(board[stage.id] ?? []).map((id) => deals[id]).filter(Boolean)}
                 now={now}
                 onOpen={setOpenId}
+                disabled={!isMobile}
                 className="w-full"
               />
             ) : null,

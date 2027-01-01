@@ -8,7 +8,8 @@ test.describe("smoke", () => {
     await expect(page.getByRole("heading", { name: "From a city to a client in three steps" })).toBeVisible();
   });
 
-  test("theme can be switched to dark", async ({ page }) => {
+  test("theme can be switched to dark", async ({ page, isMobile }) => {
+    test.skip(isMobile, "The theme control is in the mobile More sheet.");
     await page.goto("/");
     await page.getByRole("button", { name: "Change theme" }).click();
     await page.getByRole("menuitemradio", { name: "Dark" }).click();

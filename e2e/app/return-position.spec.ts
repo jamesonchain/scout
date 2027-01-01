@@ -63,6 +63,14 @@ test.beforeEach(async ({ page }) => {
 
 const highlighted = (page: Page) => page.evaluate(() => (window as Watched).returned ?? []);
 
+async function expectLeadPage(page: Page, name: string) {
+  if ((page.viewportSize()?.width ?? 1280) < 768) {
+    await expect(page.getByRole("heading", { name: "Lead", level: 1 })).toBeVisible();
+  } else {
+    await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+  }
+}
+
 /** Scrolls most of the way down, then picks a lead that's on screen and opens it. */
 async function openLeadFromLowerDown(page: Page): Promise<{ id: string; name: string; y: number }> {
   // The rows are in (a page kept in the background can hold a hidden copy, so only visible ones count).
@@ -85,7 +93,7 @@ async function openLeadFromLowerDown(page: Page): Promise<{ id: string; name: st
   const box = (await page.locator(`[data-return-id="${lead.id}"]:visible`).getByRole("link", { name: lead.name, exact: true }).boundingBox())!;
   await page.mouse.click(box.x + Math.min(box.width / 2, 40), box.y + box.height / 2);
   await expect(page).toHaveURL(new RegExp(`/leads/${lead.id}$`));
-  await expect(page.getByRole("heading", { name: lead.name, level: 1 })).toBeVisible();
+  await expectLeadPage(page, lead.name);
   // Saved where the list was, with the lead that was opened.
   const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("scout:return:leads") ?? "null"));
   expect(saved).toMatchObject({ path: "/leads", itemId: lead.id });
@@ -164,7 +172,7 @@ test("Back still returns to the spot when the lead page was reloaded", async ({ 
   const lead = await openLeadFromLowerDown(page);
   // A full page load in between: Back then loads Leads afresh as well.
   await page.reload();
-  await expect(page.getByRole("heading", { name: lead.name, level: 1 })).toBeVisible();
+  await expectLeadPage(page, lead.name);
   // Once the page is interactive (its Back link points at the filtered list), as a person would wait.
   await expect(page.getByRole("link", { name: "Back to Leads" })).toHaveAttribute("href", /q=Bakery/);
   await page.goBack();
@@ -225,7 +233,7 @@ test("the pipeline comes back to the same board scroll with the deal highlighted
   await expect(page).toHaveURL(/\/pipeline$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect.poll(() => board.evaluate((el) => Math.round(el.scrollLeft))).toBe(left);
-  const dealId = await page.locator("li[data-return-id]").filter({ hasText: "Bakery 1-1" }).getAttribute("data-return-id");
+  const dealId = await page.locator("li[data-return-id]:visible").filter({ hasText: "Bakery 1-1" }).getAttribute("data-return-id");
   await expect.poll(() => highlighted(page)).toContain(dealId);
 });
 

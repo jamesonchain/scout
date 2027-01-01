@@ -16,13 +16,14 @@ type Props = {
   /** A dragged card is over this stage (or one of its cards). */
   highlighted?: boolean;
   className?: string;
+  disabled?: boolean;
 };
 
 const kindDot = { open: "bg-muted-foreground/40", won: "bg-success", lost: "bg-danger" } as const;
 
 /** One stage of the board: a drop target with its deals, count and total value. */
-export function PipelineColumn({ stage, deals, now, onOpen, highlighted = false, className }: Props) {
-  const { setNodeRef, isOver } = useDroppable({ id: stage.id, data: { type: "stage", stageId: stage.id } });
+export function PipelineColumn({ stage, deals, now, onOpen, highlighted = false, className, disabled = false }: Props) {
+  const { setNodeRef, isOver } = useDroppable({ id: stage.id, data: { type: "stage", stageId: stage.id }, disabled });
   const total = deals.reduce((sum, d) => sum + d.valueCents, 0);
   const headingId = `stage-${stage.id}`;
 
@@ -50,7 +51,7 @@ export function PipelineColumn({ stage, deals, now, onOpen, highlighted = false,
       <SortableContext id={stage.id} items={deals.map((d) => d.id)} strategy={verticalListSortingStrategy}>
         <ul ref={setNodeRef} data-return-scroll={`stage-${stage.id}`} className="flex min-h-24 flex-col gap-2 overflow-y-auto px-2 pb-2">
           {deals.map((deal) => (
-            <SortableDealCard key={deal.id} deal={deal} stage={stage} now={now} onOpen={onOpen} />
+            <SortableDealCard key={deal.id} deal={deal} stage={stage} now={now} onOpen={onOpen} disabled={disabled} />
           ))}
           {deals.length === 0 ? (
             <li className="flex items-center justify-center rounded-md border border-dashed px-3 py-6 text-center text-xs text-muted-foreground">

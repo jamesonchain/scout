@@ -50,12 +50,12 @@ test.describe("marketing motion", () => {
     test.skip(!isMobile, "The menu button only shows on small screens.");
     await page.goto("/");
     await page.getByRole("button", { name: "Open menu" }).click();
-    await expect(page.getByTestId("mobile-nav-backdrop")).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Site menu" })).toBeVisible();
 
     await page.getByRole("link", { name: "Examples" }).click();
     await expect(page).toHaveURL(/#examples$/);
     await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
-    await expect(page.getByTestId("mobile-nav-backdrop")).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: "Site menu" })).toHaveCount(0);
     await expect.poll(() => gapBelowHeader(page, "#examples"), { timeout: 5_000 }).toBeLessThan(40);
   });
 

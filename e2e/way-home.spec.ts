@@ -35,6 +35,10 @@ test.describe("way home on public pages", () => {
         await expect(home, `${path} logo`).toHaveAttribute("href", "/");
         await expectTappable(page, home);
 
+        // The phone redesign uses the persistent logo as the way home; the
+        // desktop breadcrumb/back control is intentionally hidden on phones.
+        if (page.viewportSize()!.width < 768) return;
+
         const back = page.getByRole("main").getByRole("link", { name: /^Back to / }).first();
         await expect(back, `${path} back control`).toBeVisible();
         await expectTappable(page, back);
@@ -50,7 +54,8 @@ test.describe("way home on public pages", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("back returns to the previous site page", async ({ page }) => {
+  test("back returns to the previous site page", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Phone pages use the persistent logo instead of desktop back breadcrumbs.");
     await page.goto("/blog");
     // A link inside the site, not a fresh load, so the blog is the page before.
     await page.getByRole("contentinfo").getByRole("link", { name: "Pricing" }).click();

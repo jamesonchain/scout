@@ -42,7 +42,7 @@ test("moving a deal to Won celebrates the first win once and rolls the totals", 
 
   const card = column(page, "Proposal").getByRole("button", { name: new RegExp(TITLE) });
   await card.focus();
-  const live = page.getByRole("status").filter({ hasText: TITLE });
+  const live = page.locator('[role="status"][aria-live="assertive"]').filter({ hasText: TITLE });
   await page.keyboard.press("Space");
   await expect(live).toHaveText(new RegExp(`Picked up ${TITLE}\\.|${TITLE} is over Proposal\\.`));
   await expect(async () => {
