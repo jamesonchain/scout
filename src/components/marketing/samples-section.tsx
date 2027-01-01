@@ -94,7 +94,7 @@ export function SamplesSection() {
   const deck = SAMPLES.slice(0, 3);
   return (
     <section id="examples" aria-labelledby="samples-heading" className="overflow-hidden border-t">
-      <Container className="flex flex-col gap-14 py-16 sm:py-24">
+      <Container className="flex flex-col gap-14 py-16 md:py-24">
         <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeading
             id="samples-heading"

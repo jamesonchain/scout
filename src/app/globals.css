@@ -309,6 +309,13 @@
     line-height: 1.2;
   }
 
+  [data-site] #hero-heading {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.12;
+  }
+
   :is([data-app-content], [data-site], [data-report-view]) h2 {
     font-size: var(--mobile-section-title-size);
     font-weight: 600;
@@ -451,6 +458,25 @@
 
   [data-billing-plan-list] {
     grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  [data-marketing-pricing] [data-plan-card] {
+    gap: 16px;
+    border-radius: var(--mobile-card-radius);
+    padding: var(--mobile-card-padding);
+  }
+
+  [data-marketing-pricing] [data-plan-card^="pro_"] {
+    order: -1;
+  }
+
+  [data-marketing-pricing] [data-plan-card] > ul > li:nth-child(n + 6) {
+    display: none;
+  }
+
+  .roast-card {
+    border-radius: var(--mobile-card-radius);
+    padding: var(--mobile-card-padding);
   }
 
   [data-sonner-toaster][data-y-position="bottom"] {

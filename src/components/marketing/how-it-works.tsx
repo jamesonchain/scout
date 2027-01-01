@@ -121,7 +121,7 @@ export function HowItWorks({ headingId = "how-heading" }: { headingId?: string }
   return (
     <section id="how-it-works" aria-labelledby={headingId} className="border-t">
       <HowItWorksScroll>
-        <Container className="story-sticky flex flex-col gap-8 py-12 sm:py-16">
+        <Container className="story-sticky flex flex-col gap-8 py-16">
           <SectionHeading id={headingId} eyebrow="How it works" title="From a city to a client in three steps" />
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <ol className="flex flex-col gap-2">

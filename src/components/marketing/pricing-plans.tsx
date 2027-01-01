@@ -71,6 +71,7 @@ function PlanCard({
     <RevealItem
       as="li"
       aria-label={`${title} plan`}
+      data-plan-card={planId}
       className={cn(
         "relative flex flex-col gap-6 rounded-lg border bg-card p-6",
         featured && "border-brand/60 ring-1 ring-brand/30",
@@ -126,7 +127,7 @@ export function PricingPlans({ launchOffer }: { launchOffer?: LaunchOfferView | 
   const active = useSceneActive(ref);
 
   return (
-    <div ref={ref} className="pricing flex flex-col gap-4" data-paused={active ? undefined : ""}>
+    <div ref={ref} data-marketing-pricing="" className="pricing flex flex-col gap-4" data-paused={active ? undefined : ""}>
       <RevealGroup as="ul" className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <PlanCard
           planId="trial"
@@ -160,7 +161,7 @@ export function PricingPlans({ launchOffer }: { launchOffer?: LaunchOfferView | 
           cta={{ label: "Get Agency", href: BILLING_LINK }}
         />
       </RevealGroup>
-      <div className="flex flex-col gap-3 rounded-lg border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-lg border bg-card p-6 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-1">
           <h3 className="font-medium">Top up</h3>
           <p className="text-sm text-muted-foreground">

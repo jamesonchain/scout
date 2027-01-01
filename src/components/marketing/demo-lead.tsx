@@ -63,7 +63,7 @@ function ScoreStep({ lead }: { lead: DemoLeadData }) {
   // It counts up the first time the demo scrolls into view, and again for each lead picked.
   const { ref, value } = useCountUp<HTMLDivElement>(health);
   return (
-    <div className="grid gap-6 sm:grid-cols-[auto_1fr] sm:items-center">
+    <div className="grid gap-6 md:grid-cols-[auto_1fr] md:items-center">
       <div ref={ref} className="flex flex-col items-center gap-2">
         <HealthRing score={health} display={value} size={112} />
         <p className="text-center text-xs text-muted-foreground">{WEBSITE_HEALTH_LABEL}</p>

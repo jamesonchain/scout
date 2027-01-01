@@ -20,7 +20,7 @@ export function SiteHeader() {
       >
         Skip to content
       </a>
-      <ChristmasLights />
+      <ChristmasLights className="hidden md:block" />
       <Container className="relative flex h-14 items-center justify-between gap-4">
         <div className="flex items-center gap-6">
           <Link
@@ -36,9 +36,12 @@ export function SiteHeader() {
           </nav>
         </div>
         <div className="flex items-center gap-1">
-          <SnowToggle />
-          <ThemeToggle />
+          <SnowToggle className="hidden md:inline-flex" />
+          <div className="hidden md:block">
+            <ThemeToggle />
+          </div>
           <SiteAccount variant="header" />
+          <SiteAccount variant="mobile-header" />
           <MobileNav links={MAIN_NAV} />
         </div>
       </Container>

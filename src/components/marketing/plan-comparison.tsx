@@ -1,4 +1,4 @@
-import { Check, Minus } from "lucide-react";
+import { Check, ChevronDown, Minus } from "lucide-react";
 import { canExportLeads, getPlan, type PlanDefinition, type PlanId } from "@/config/plans";
 import { formatNumber } from "@/lib/format";
 import { planPriceParts } from "@/lib/pricing";
@@ -68,14 +68,33 @@ function CellValue({ value }: { value: Cell }) {
 /** Side by side plan comparison, generated from the plan config. */
 export function PlanComparison() {
   const plans = COLUMNS.map((column) => ({ ...column, plan: getPlan(column.id) }));
+  const mobilePlans = [...plans].sort((a, b) => Number(b.id.startsWith("pro_")) - Number(a.id.startsWith("pro_")));
   return (
-    // Scrolls sideways on phones; focusable so keyboard users can scroll it too.
-    <div
-      role="region"
-      aria-label="Plan comparison"
-      tabIndex={0}
-      className="relative overflow-x-auto rounded-lg border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-    >
+    <>
+      <div className="flex flex-col gap-3 md:hidden" aria-label="Plan comparison">
+        {mobilePlans.map(({ id, title, plan }) => (
+          <details key={id} className="overflow-hidden rounded-2xl border bg-card">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium marker:hidden">
+              {title}
+              <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </summary>
+            <dl className="divide-y border-t px-4">
+              {COMPARISON_ROWS.map((row) => (
+                <div key={row.label} className="flex min-h-14 items-center justify-between gap-4 py-3">
+                  <dt className="text-sm text-muted-foreground">{row.label}</dt>
+                  <dd className="num shrink-0 text-right"><CellValue value={row.value(plan)} /></dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        ))}
+      </div>
+      <div
+        role="region"
+        aria-label="Plan comparison"
+        tabIndex={0}
+        className="relative hidden overflow-x-auto rounded-lg border focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none md:block"
+      >
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <caption className="sr-only">What each plan includes</caption>
         <thead>
@@ -105,6 +124,7 @@ export function PlanComparison() {
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }

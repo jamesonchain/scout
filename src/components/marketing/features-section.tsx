@@ -158,7 +158,7 @@ export function FeaturesSection({
 
   return (
     <section id="features" aria-labelledby={headingId} className="border-t">
-      <Container className="flex flex-col gap-12 py-16 sm:py-24">
+      <Container className="flex flex-col gap-12 py-16 md:py-24">
         <Reveal>
           <SectionHeading
             id={headingId}
@@ -167,7 +167,7 @@ export function FeaturesSection({
             description="One workspace for finding leads, proving what is wrong with their site, and following up until the deal closes."
           />
         </Reveal>
-        <BentoGrid className="bento grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <BentoGrid className="bento grid gap-4 md:grid-cols-2 lg:grid-cols-6">
           {demos.map(({ id, span, demo }) => {
             const feature = byId[id];
             if (!feature) return null;

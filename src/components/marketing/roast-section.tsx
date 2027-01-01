@@ -128,7 +128,7 @@ export function RoastSection() {
 
   return (
     <section id="roast" aria-labelledby="roast-heading" className="scroll-mt-20 border-t">
-      <Container className="grid gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+      <Container className="grid gap-10 py-16 md:py-24 lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <div className="flex flex-col gap-6">
           <SectionHeading
             id="roast-heading"
@@ -138,7 +138,7 @@ export function RoastSection() {
           />
           <form onSubmit={submit} className="flex flex-col gap-2" noValidate>
             <Label htmlFor="roast-url">Website address</Label>
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex flex-col gap-2 md:flex-row">
               <Input
                 id="roast-url"
                 name="url"
@@ -151,9 +151,9 @@ export function RoastSection() {
                 onChange={(event) => setAddress(event.target.value)}
                 aria-invalid={state.kind === "error" ? true : undefined}
                 aria-describedby="roast-hint"
-                className="h-10 sm:flex-1"
+                className="h-[52px] w-full md:h-10 md:flex-1"
               />
-              <Button type="submit" variant="brand" size="lg" disabled={loading} className="h-10 active:scale-[0.98]">
+              <Button type="submit" variant="brand" size="lg" disabled={loading} className="h-[52px] w-full active:scale-[0.98] md:h-10 md:w-auto">
                 {loading ? (
                   <Loader2 data-icon="inline-start" className="animate-spin" aria-hidden="true" />
                 ) : (
@@ -196,7 +196,7 @@ export function RoastSection() {
 
           {state.kind === "done" ? (
             <>
-              <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+              <div className="flex flex-col items-center gap-4 md:flex-row md:items-center">
                 <HealthRing score={state.result.health} display={display} size={112} />
                 <div className="flex flex-col gap-1 text-center sm:text-left">
                   <p className="text-xs text-muted-foreground">{state.result.host}</p>
