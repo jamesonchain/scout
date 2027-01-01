@@ -42,6 +42,7 @@ export function MobileNav({ links }: { links: readonly NavLink[] }) {
         <Button
           variant="ghost"
           size="icon"
+          className="max-md:size-12"
           aria-expanded={open}
           aria-controls={panelId}
           aria-label={open ? "Close menu" : "Open menu"}
@@ -71,7 +72,7 @@ export function MobileNav({ links }: { links: readonly NavLink[] }) {
                   <Link href="/" aria-label="Scout home" onClick={close} className="inline-flex min-h-12 items-center">
                     <Logo size={20} />
                   </Link>
-                  <Button variant="ghost" size="icon" aria-label="Close menu" onClick={close}>
+                  <Button variant="ghost" size="icon" className="size-12" aria-label="Close menu" onClick={close}>
                     <X aria-hidden="true" />
                   </Button>
                 </div>

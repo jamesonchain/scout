@@ -189,18 +189,18 @@ export function LoginForm({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Button variant="outline" size="lg" onClick={() => void continueWith("google")} disabled={busy}>
+        <Button variant="outline" size="lg" className="max-md:min-h-[52px]" onClick={() => void continueWith("google")} disabled={busy}>
           {status === "google" ? <Spinner /> : <GoogleIcon className="size-4" />}
           Continue with Google
         </Button>
         {providers.github ? (
-          <Button variant="outline" size="lg" onClick={() => void continueWith("github")} disabled={busy}>
+          <Button variant="outline" size="lg" className="max-md:min-h-[52px]" onClick={() => void continueWith("github")} disabled={busy}>
             {status === "github" ? <Spinner /> : <GitHubIcon className="size-4" />}
             Continue with GitHub
           </Button>
         ) : null}
         {providers.apple ? (
-          <Button variant="outline" size="lg" onClick={() => void continueWith("apple")} disabled={busy}>
+          <Button variant="outline" size="lg" className="max-md:min-h-[52px]" onClick={() => void continueWith("apple")} disabled={busy}>
             {status === "apple" ? <Spinner /> : <AppleIcon className="size-4" />}
             Continue with Apple
           </Button>
@@ -227,7 +227,7 @@ export function LoginForm({
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "login-error" : undefined}
             disabled={busy}
-            className="h-9"
+            className="h-9 max-md:h-[52px]"
           />
         </div>
         {error ? (
@@ -235,7 +235,7 @@ export function LoginForm({
             {error}
           </p>
         ) : null}
-        <Button type="submit" size="lg" disabled={busy}>
+        <Button type="submit" size="lg" className="max-md:min-h-[52px]" disabled={busy}>
           {status === "sending" ? <Spinner /> : null}
           Continue with email
         </Button>

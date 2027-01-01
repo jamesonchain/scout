@@ -17,6 +17,7 @@ test.describe.configure({ mode: "serial" });
 test.use({ storageState: STATE, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, timezoneId: "Africa/Lagos" });
 
 let leadIds: string[] = [];
+let searchId = "";
 
 test.beforeAll(async ({ browser }) => {
   const user = await createSignedInState(STATE, "mobile-layout");
@@ -27,7 +28,7 @@ test.beforeAll(async ({ browser }) => {
   const { pool } = createTestAuth();
   try {
     const workspaceId = await workspaceIdFor(pool, user.id);
-    ({ leadIds } = await seedCompletedSearchWithLeads(pool, workspaceId, user.id));
+    ({ leadIds, searchId } = await seedCompletedSearchWithLeads(pool, workspaceId, user.id));
     // The scanned bakery can be called, messaged on WhatsApp and emailed; the last one has no website, only a phone.
     await pool.query(
       `update businesses set phone = '0161 496 0123', email = 'hello@crustandcrumb.co.uk', country_code = 'GB'
@@ -183,6 +184,41 @@ test("the pipeline uses stage chips instead of a sideways board", async ({ page 
   await page.setViewportSize({ width: 720, height: 900 });
   await expect(page.getByRole("group", { name: "Pipeline stages" })).toBeVisible();
   await expect(page.locator('[data-return-scroll="board"]')).toBeHidden();
+});
+
+test("core app routes fit the 360px viewport without horizontal scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const path of [
+    "/overview",
+    "/leads",
+    `/leads/${leadIds[0]}`,
+    `/leads/${leadIds[0]}/quote`,
+    "/pipeline",
+    "/searches",
+    `/searches/${searchId}`,
+    "/settings",
+    "/settings/billing",
+    "/settings/templates",
+  ]) {
+    await page.goto(path);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: path }).toBe(360);
+  }
+});
+
+test("main app navigation and actions have 44px touch targets", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const path of ["/overview", "/leads", "/pipeline", "/searches", "/settings", "/settings/billing"]) {
+    await page.goto(path);
+    const shortTargets = await page
+      .locator('button:visible, [role="button"]:visible, [role="tab"]:visible, nav a:visible, [data-slot="button"]:visible')
+      .evaluateAll((elements) =>
+        elements.flatMap((element) => {
+          const bounds = element.getBoundingClientRect();
+          return bounds.height < 44 ? [`${element.tagName} ${element.textContent?.trim().slice(0, 40) ?? ""}: ${bounds.height}px`] : [];
+        }),
+      );
+    expect(shortTargets, path).toEqual([]);
+  }
 });
 
 for (const scheme of ["light", "dark"] as const) {

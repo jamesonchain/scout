@@ -13,7 +13,7 @@ export function DemoSection() {
           Interactive demo
         </h2>
         <Reveal>
-          <div className="relative isolate">
+          <div className="relative isolate overflow-x-clip">
             {/* In season: a soft red and green glow behind the card, and a thin gradient edge on it. */}
             <span aria-hidden="true" className="season-only season-demo-glow pointer-events-none absolute inset-0 -z-10 rounded-lg" />
             <DemoLead leads={SAMPLES.map(toDemoLead)} />
