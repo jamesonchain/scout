@@ -342,6 +342,18 @@
   :is([data-app-content], [data-site]) [data-slot="card"] {
     border-radius: var(--mobile-card-radius);
   }
+
+  [data-mobile-bottom-nav] a,
+  [data-mobile-bottom-nav] button,
+  [data-mobile-more-sheet] a,
+  [data-mobile-more-sheet] button {
+    min-width: var(--mobile-touch-target);
+    min-height: var(--mobile-touch-target);
+  }
+
+  [data-sonner-toaster][data-y-position="bottom"] {
+    bottom: calc(76px + env(safe-area-inset-bottom)) !important;
+  }
 }
 
 /* Marketing buttons lift a pixel on hover, and press back down when clicked. */

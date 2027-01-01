@@ -26,7 +26,7 @@ export function PageHeader({
     >
       <div className="flex min-w-0 flex-col gap-1">
         <div className="flex min-w-0 items-center gap-1">
-          <h1 className="mobile-page-title truncate text-xl font-semibold tracking-tight">{title}</h1>
+          <h1 className="mobile-page-title max-md:hidden truncate text-xl font-semibold tracking-tight">{title}</h1>
           {help ? <HelpPanelButton section={help} /> : null}
         </div>
         {description ? (

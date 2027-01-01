@@ -21,6 +21,7 @@ import { getRequestCreditSummary } from "@/server/credits/ledger";
 import { getInbox } from "@/server/notifications/inbox";
 import { listRecentSearches } from "@/server/searches/queries";
 import { requireWorkspace } from "@/server/workspaces/current";
+import { MobileBottomNav } from "@/components/app/mobile-bottom-nav";
 
 /**
  * Authenticated app shell: sidebar, top bar and command menu. Reads the
@@ -67,11 +68,12 @@ async function Shell({ children }: { children: React.ReactNode }) {
             credits={{ balance: credits.balance, granted: credits.granted }}
             inbox={inbox}
           />
-          <div data-app-content="" className="flex min-w-0 flex-1 flex-col">
+          <div data-app-content="" className="flex min-w-0 flex-1 flex-col pb-[calc(64px+env(safe-area-inset-bottom))] md:pb-0">
             {children}
           </div>
         </SidebarInset>
       </SidebarProvider>
+      <MobileBottomNav credits={{ balance: credits.balance, granted: credits.granted }} inbox={inbox} isAdmin={isAdmin(user, env.ADMIN_EMAILS)} />
       <FirstRunTour done={cookieStore.get(TOUR_COOKIE)?.value === "done"} />
       <IdentifyUser userId={user.id} workspaceId={workspace.id} />
       <ServiceWorker />

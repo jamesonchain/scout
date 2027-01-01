@@ -4,8 +4,8 @@ import { createSignedInState } from "../support/signed-in-state";
 import { createTestAuth } from "../support/test-auth";
 
 /**
- * The app on a 390px phone: a slim header (menu, logo, search, bell,
- * avatar) with credits, theme and snow in the account menu; calm lead cards
+ * The app on a 390px phone: a page-title header with full-screen search,
+ * bottom tabs and a More sheet; calm lead cards
  * with big contact buttons; roomier dashboard cards; and the lead page's
  * actions pinned to the bottom. Visual snapshots in light and dark. Refresh
  * after a deliberate design change with:
@@ -71,14 +71,14 @@ const options = (page: Page) => ({
 
 const card = (page: Page, name: string) => page.locator("[data-lead-card]").filter({ has: page.getByRole("link", { name, exact: true }) });
 
-test("the phone header keeps only menu, logo, search, bell and avatar", async ({ page }) => {
+test("the phone header and More sheet keep navigation within thumb reach", async ({ page }) => {
   await page.goto("/overview");
   const header = page.locator("[data-app-topbar]");
-  await expect(header.getByRole("button", { name: "Toggle sidebar" })).toBeVisible();
-  await expect(header.getByRole("button", { name: /Search or jump/ })).toBeVisible();
-  await expect(header.getByTestId("notification-bell")).toBeVisible();
-  await expect(header.getByRole("button", { name: "Account menu" })).toBeVisible();
-  // Credits, theme and snow live in the account menu instead.
+  await expect(header.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Toggle sidebar" })).toBeHidden();
+  await expect(header.getByRole("button", { name: "Search" })).toBeVisible();
+  await expect(header.getByTestId("notification-bell")).toBeHidden();
+  await expect(header.getByRole("button", { name: "Account menu" })).toBeHidden();
   await expect(header.getByRole("meter")).toBeHidden();
   await expect(header.getByRole("button", { name: /theme/i })).toBeHidden();
   await expect(header.locator(".season-lights")).toBeHidden();
@@ -89,15 +89,27 @@ test("the phone header keeps only menu, logo, search, bell and avatar", async ({
     expect(box?.width).toBeGreaterThanOrEqual(43.5);
   }
 
-  await header.getByRole("button", { name: "Account menu" }).click();
-  const menu = page.getByRole("menu");
-  await expect(menu.getByRole("meter", { name: "Lead credits" })).toBeVisible();
-  await expect(menu.getByRole("menuitemradio", { name: "Dark" })).toBeVisible();
-  await menu.getByRole("menuitemradio", { name: "Dark" }).click();
+  const nav = page.getByRole("navigation", { name: "Primary navigation" });
+  for (const title of ["Dashboard", "Leads", "Pipeline", "Searches"]) {
+    await expect(nav.getByRole("link", { name: title })).toBeVisible();
+  }
+  await nav.getByRole("button", { name: "More" }).click();
+  const sheet = page.locator("[data-mobile-more-sheet]");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("meter", { name: "Lead credits" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Settings" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Billing" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Help" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Notifications" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Change theme" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Change theme" }).click();
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.getByRole("button", { name: "Account menu" }).click();
-  await page.getByRole("menu").getByRole("menuitemradio", { name: "Light" }).click();
+  await sheet.getByRole("button", { name: "Change theme" }).click();
+  await page.getByRole("menuitemradio", { name: "Light" }).click();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
 });
 
 test("lead cards: name and one status, scores, details, and big contact buttons", async ({ page }) => {
@@ -137,7 +149,8 @@ test("the lead page keeps WhatsApp, Call and Add to pipeline one tap away", asyn
   await page.mouse.wheel(0, 3000);
   await expect(bar).toBeInViewport();
   const box = await bar.boundingBox();
-  expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(844);
+  const navBox = await page.locator("[data-mobile-bottom-nav]").boundingBox();
+  expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(Math.round(navBox?.y ?? 0));
 
   await bar.getByRole("button", { name: "Add to pipeline" }).click();
   await expect(bar.getByRole("link", { name: "Open in pipeline" })).toBeVisible();
