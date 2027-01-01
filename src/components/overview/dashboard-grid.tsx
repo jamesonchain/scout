@@ -15,7 +15,8 @@ import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useS
 import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, Check, EllipsisVertical, GripVertical, LayoutGrid, Plus, RotateCcw, Settings2, Trash2 } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
+import Link from "next/link";
+import { useEffect, useId, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { toast } from "sonner";
 import { resetDashboardLayoutAction, saveDashboardLayoutAction } from "@/app/(app)/overview/actions";
 import { EmptyState } from "@/components/states/empty-state";
@@ -31,6 +32,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { WIDGET_SIZE_LABELS, WIDGETS, type WidgetId, type WidgetSize } from "@/config/widgets";
+import { routes } from "@/config/routes";
 import {
   addWidget,
   hiddenWidgets,
@@ -51,6 +53,17 @@ const SPAN: Record<WidgetSize, string> = {
 };
 
 const SAVE_DELAY_MS = 400;
+const MOBILE_ORDER: Record<WidgetId, number> = {
+  leads_found: 1,
+  revenue_won: 2,
+  pipeline_value: 3,
+  credits_left: 4,
+  top_opportunities: 6,
+  next_steps_due: 7,
+  reports_viewed: 8,
+  recent_activity: 9,
+  activity_chart: 10,
+};
 
 /**
  * The overview's widgets. Customize turns on editing: drag a widget by its
@@ -198,7 +211,7 @@ export function DashboardGrid({
           }}
         >
           <SortableContext items={layout.map((widget) => widget.id)} strategy={rectSortingStrategy}>
-            <ul className="stagger-on-nav grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
+            <ul data-dashboard-grid="" className="stagger-on-nav grid grid-cols-2 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
               {layout.map((widget, index) => (
                 <SortableWidget
                   key={widget.id}
@@ -207,6 +220,7 @@ export function DashboardGrid({
                   editing={editing}
                   first={index === 0}
                   last={index === layout.length - 1}
+                  mobileOrder={MOBILE_ORDER[widget.id]}
                   reduceMotion={Boolean(reduceMotion)}
                   onResize={(size) => setLayout((current) => resizeWidget(current, widget.id, size))}
                   onNudge={(direction) => setLayout((current) => nudgeWidget(current, widget.id, direction))}
@@ -215,6 +229,18 @@ export function DashboardGrid({
                   {widgets[widget.id]}
                 </SortableWidget>
               ))}
+              <li
+                data-mobile-order=""
+                style={{ "--mobile-order": 5 } as CSSProperties}
+                className="col-span-2 md:hidden"
+              >
+                <Button asChild variant="brand" className="mobile-primary-action">
+                  <Link href={routes.newSearch}>
+                    <Plus aria-hidden="true" />
+                    Start a search
+                  </Link>
+                </Button>
+              </li>
             </ul>
           </SortableContext>
         </DndContext>
@@ -229,6 +255,7 @@ function SortableWidget({
   editing,
   first,
   last,
+  mobileOrder,
   reduceMotion,
   onResize,
   onNudge,
@@ -240,6 +267,7 @@ function SortableWidget({
   editing: boolean;
   first: boolean;
   last: boolean;
+  mobileOrder: number;
   reduceMotion: boolean;
   onResize: (size: WidgetSize) => void;
   onNudge: (direction: -1 | 1) => void;
@@ -256,7 +284,12 @@ function SortableWidget({
   return (
     <li
       ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition: reduceMotion ? undefined : transition }}
+      style={{
+        transform: CSS.Translate.toString(transform),
+        transition: reduceMotion ? undefined : transition,
+        "--mobile-order": mobileOrder,
+      } as CSSProperties}
+      data-mobile-order=""
       className={cn("min-w-0", SPAN[size], isDragging && "relative z-10")}
       data-widget={id}
     >

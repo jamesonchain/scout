@@ -129,17 +129,15 @@ test("a new user goes from sign up to a won client", async ({ page, browser, req
     await expect(page.getByText("Added to the pipeline")).toBeVisible();
 
     await page.goto("/pipeline");
-    const card = page.getByRole("button", { name: new RegExp(escapeRegExp(business)) });
-    await card.focus();
-    const live = page.getByRole("status").filter({ hasText: business });
-    await page.keyboard.press("Space");
-    await expect(live).toContainText(business);
-    await expect(async () => {
-      await page.keyboard.press("ArrowRight");
-      await expect(live).toHaveText(`${business} is over Contacted.`, { timeout: 2_000 });
-    }).toPass({ timeout: 20_000 });
-    await page.keyboard.press("Space");
-    await expect(live).toHaveText(`${business} dropped in Contacted.`);
-    await expect(page.getByRole("region", { name: /^Contacted\b/ }).getByRole("button", { name: new RegExp(escapeRegExp(business)) })).toBeVisible();
+    const card = page.locator('button[data-return-focus]:visible').filter({ hasText: business }).first();
+    const contacted = page.getByRole("region", { name: /^Contacted\b/ });
+    await card.click();
+    const sheet = page.getByRole("dialog");
+    await sheet.getByRole("combobox", { name: "Stage" }).click();
+    await page.getByRole("option", { name: "Contacted" }).click();
+    await sheet.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(sheet).toHaveCount(0);
+    await page.reload();
+    await expect(contacted.getByRole("button", { name: new RegExp(escapeRegExp(business)) })).toBeVisible();
   });
 });

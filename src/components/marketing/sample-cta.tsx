@@ -11,7 +11,7 @@ type Props = { businessName: string; primary: string; onPrimary: string };
 export function SampleCta({ businessName, primary, onPrimary }: Props) {
   return (
     <section aria-labelledby="cta-heading" className="rounded-lg border border-dashed bg-card p-6 sm:p-8">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-6 md:flex-row md:items-center">
         <span
           aria-hidden="true"
           className="flex size-16 shrink-0 items-center justify-center rounded-full"

@@ -20,7 +20,7 @@ export function CtaBand({
   return (
     <section aria-labelledby="cta-heading" className="border-t">
       <Container>
-        <RevealGroup className="flex flex-col items-start gap-6 py-16 sm:py-24 md:flex-row md:items-end md:justify-between">
+        <RevealGroup className="flex flex-col items-start gap-6 py-16 md:py-24 md:flex-row md:items-end md:justify-between">
           <RevealItem className="flex max-w-xl flex-col gap-3">
             <h2 id="cta-heading" className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
               {title}

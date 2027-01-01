@@ -15,6 +15,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { routes } from "@/config/routes";
 import { formatRelativeTime } from "@/lib/format";
 import { newlyArrived, unreadBadge, withAllRead, withItemRead } from "@/lib/notifications/inbox-state";
+import { RETURN_HIGHLIGHT_MS } from "@/hooks/use-return-position";
+import { RETURN_TTL_MS } from "@/lib/navigation/return-position";
 import { cn } from "@/lib/utils";
 import type { Inbox } from "@/server/notifications/inbox";
 import { NotificationIcon } from "./notification-icon";
@@ -24,6 +26,35 @@ const REFRESH_MS = 60_000;
 
 /** Notifications worth interrupting for with a toast when they arrive. */
 const TOAST_TYPES = ["report_opened"] as const;
+
+const INBOX_POSITION = "scout:return:notifications";
+
+/** Where the inbox list was scrolled, and which notification was opened, for the next time it opens. */
+function saveInboxPosition(list: HTMLElement | null, itemId: string) {
+  try {
+    window.sessionStorage.setItem(INBOX_POSITION, JSON.stringify({ top: list?.scrollTop ?? 0, itemId, at: Date.now() }));
+  } catch {
+    // Storage blocked: the list opens at the top.
+  }
+}
+
+/** Opening the inbox again after opening a notification: the same scroll, with that notification highlighted. */
+function restoreInboxPosition(list: HTMLUListElement | null) {
+  if (!list) return;
+  let saved: { top?: unknown; itemId?: unknown; at?: unknown } | null = null;
+  try {
+    saved = JSON.parse(window.sessionStorage.getItem(INBOX_POSITION) ?? "null");
+    window.sessionStorage.removeItem(INBOX_POSITION);
+  } catch {
+    return;
+  }
+  if (!saved || typeof saved.at !== "number" || Date.now() - saved.at > RETURN_TTL_MS) return;
+  if (typeof saved.top === "number") list.scrollTop = saved.top;
+  const item = typeof saved.itemId === "string" ? list.querySelector(`[data-return-id="${CSS.escape(saved.itemId)}"]`) : null;
+  if (!item) return;
+  item.setAttribute("data-returned", "");
+  window.setTimeout(() => item.removeAttribute("data-returned"), RETURN_HIGHLIGHT_MS);
+}
 
 /**
  * The bell in the top bar: unread count, the latest notifications, and ways
@@ -151,12 +182,13 @@ export function NotificationBell({ initial }: { initial: Inbox }) {
             </Button>
           </div>
         ) : (
-          <ul className="max-h-[min(420px,60vh)] overflow-y-auto py-1" aria-label="Latest notifications">
+          <ul ref={restoreInboxPosition} className="max-h-[min(420px,60vh)] overflow-y-auto py-1" aria-label="Latest notifications">
             {inbox.items.map((item) => (
-              <li key={item.id} className="group relative">
+              <li key={item.id} data-return-id={item.id} className="group relative">
                 <Link
                   href={item.href ?? routes.overview}
-                  onClick={() => {
+                  onClick={(event) => {
+                    saveInboxPosition(event.currentTarget.closest("ul"), item.id);
                     if (!item.read) markRead(item.id);
                     setOpen(false);
                   }}

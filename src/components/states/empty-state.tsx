@@ -28,6 +28,7 @@ export function EmptyState({
 }) {
   return (
     <div
+      data-empty-state=""
       className={cn(
         "flex flex-col items-center justify-center gap-4 rounded-lg border border-dashed px-6 py-12 text-center",
         className,
@@ -51,7 +52,7 @@ export function EmptyState({
             title
           )}
         </h3>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground max-md:sr-only">
           {festive ? (
             <>
               <span className="season-off">{description}</span>

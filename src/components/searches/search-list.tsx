@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { ReturnPosition } from "@/components/navigation/return-position";
 import { SearchStatusBadge } from "@/components/searches/search-status-badge";
 import { routes } from "@/config/routes";
 import type { Search } from "@/db/schema/searches";
@@ -10,8 +11,9 @@ import { radiusLabel } from "@/config/search";
 export function SearchList({ searches }: { searches: Search[] }) {
   return (
     <ul className="stagger-in divide-y rounded-lg border">
+      <ReturnPosition list="searches" />
       {searches.map((search) => (
-        <li key={search.id}>
+        <li key={search.id} data-return-id={search.id}>
           <Link
             href={routes.search(search.id)}
             className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"

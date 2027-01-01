@@ -335,7 +335,7 @@ export function TemplatesPanel({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap gap-2">
+      <div data-mobile-sticky-actions="" className="flex flex-wrap gap-2">
         {channel === "email" ? (
           <>
             <Button asChild>

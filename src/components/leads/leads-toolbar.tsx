@@ -13,6 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Sheet, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   activeFilterCount,
   CONTACT_FILTERS,
@@ -41,6 +42,126 @@ const scoreKey = (state: LeadsViewState) =>
 
 const countryNames = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
 const countryName = (code: string) => countryNames?.of(code) ?? code;
+
+function MobileFilterSheet({
+  state,
+  onChange,
+  categories,
+  countries,
+  searches,
+}: {
+  state: LeadsViewState;
+  onChange: (next: LeadsViewState) => void;
+  categories: string[];
+  countries: string[];
+  searches: { id: string; label: string }[];
+}) {
+  const set = (patch: Partial<LeadsViewState>) => onChange({ ...state, ...patch });
+  const toggleHas = (kind: ContactFilter, checked: boolean) =>
+    set({ has: checked ? [...state.has, kind] : state.has.filter((value) => value !== kind) });
+  const score = scoreKey(state);
+
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button variant="outline">
+          <ListFilter aria-hidden="true" />
+          Filter
+          {activeFilterCount(state) > 0 ? <span className="num rounded-sm bg-muted px-1 text-xs">{activeFilterCount(state)}</span> : null}
+        </Button>
+      </SheetTrigger>
+      <SheetContent
+        side="bottom"
+        showCloseButton={false}
+        data-leads-filter-sheet=""
+        className="h-[min(90dvh,48rem)] gap-0 rounded-t-2xl pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <SheetHeader className="px-5 py-3">
+          <SheetTitle className="text-xl">Filters</SheetTitle>
+        </SheetHeader>
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-4">
+          <label className="flex flex-col gap-2 text-sm font-medium">
+            Website
+            <select className="h-13 rounded-md border bg-background px-3 font-normal" value={state.website} onChange={(event) => set({ website: event.target.value as LeadsViewState["website"] })}>
+              {Object.entries(WEBSITE_FILTERS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-1 text-sm font-medium">Contact</legend>
+            {[
+              ["reachableOnly", "Has a way to reach them", state.reachableOnly, (checked: boolean) => set({ reachableOnly: checked })],
+              ["showChains", "Show chains", state.showChains, (checked: boolean) => set({ showChains: checked })],
+              ...Object.entries(CONTACT_FILTERS).map(([kind, label]) => [kind, label, state.has.includes(kind as ContactFilter), (checked: boolean) => toggleHas(kind as ContactFilter, checked)]),
+            ].map(([key, label, checked, onCheckedChange]) => (
+              <label key={String(key)} className="flex min-h-12 items-center gap-3 text-sm">
+                <input type="checkbox" checked={Boolean(checked)} onChange={(event) => (onCheckedChange as (checked: boolean) => void)(event.target.checked)} className="size-5 accent-brand" />
+                {String(label)}
+              </label>
+            ))}
+          </fieldset>
+          <label className="flex flex-col gap-2 text-sm font-medium">
+            Scan
+            <select className="h-13 rounded-md border bg-background px-3 font-normal" value={state.scan} onChange={(event) => set({ scan: event.target.value as LeadsViewState["scan"] })}>
+              {Object.entries(SCAN_FILTERS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-2 text-sm font-medium">
+            Opportunity score
+            <select
+              className="h-13 rounded-md border bg-background px-3 font-normal"
+              value={score}
+              onChange={(event) => {
+                const option = SCORE_FILTERS.find((item) => item.key === event.target.value);
+                if (option) set({ minScore: option.min, maxScore: option.max });
+              }}
+            >
+              {score === "custom" ? <option value="custom">Custom range</option> : null}
+              {SCORE_FILTERS.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-2 text-sm font-medium">
+            Distance
+            <select className="h-13 rounded-md border bg-background px-3 font-normal" value={String(state.maxDistanceKm ?? ANY)} onChange={(event) => set({ maxDistanceKm: event.target.value === ANY ? null : Number(event.target.value) })}>
+              <option value={ANY}>Any distance</option>
+              {DISTANCE_FILTERS_KM.map((km) => <option key={km} value={km}>Within {km} km of the search</option>)}
+            </select>
+          </label>
+          {countries.length > 1 ? (
+            <label className="flex flex-col gap-2 text-sm font-medium">
+              Country
+              <select className="h-13 rounded-md border bg-background px-3 font-normal" value={state.country ?? ANY} onChange={(event) => set({ country: event.target.value === ANY ? null : event.target.value })}>
+                <option value={ANY}>Any country</option>
+                {countries.map((code) => <option key={code} value={code}>{countryName(code)}</option>)}
+              </select>
+            </label>
+          ) : null}
+          {categories.length > 0 ? (
+            <label className="flex flex-col gap-2 text-sm font-medium">
+              Category
+              <select className="h-13 rounded-md border bg-background px-3 font-normal" value={state.category ?? ANY} onChange={(event) => set({ category: event.target.value === ANY ? null : event.target.value })}>
+                <option value={ANY}>Any category</option>
+                {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </label>
+          ) : null}
+          {searches.length > 1 ? (
+            <label className="flex flex-col gap-2 text-sm font-medium">
+              Found by
+              <select className="h-13 rounded-md border bg-background px-3 font-normal" value={state.searchId ?? ANY} onChange={(event) => set({ searchId: event.target.value === ANY ? null : event.target.value })}>
+                <option value={ANY}>Any search</option>
+                {searches.map((search) => <option key={search.id} value={search.id}>{search.label}</option>)}
+              </select>
+            </label>
+          ) : null}
+        </div>
+        <SheetFooter className="flex-row border-t px-5 py-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
+          <Button type="button" variant="outline" className="flex-1" onClick={() => onChange(clearFilters(state))}>Clear all</Button>
+          <SheetClose asChild><Button type="button" className="flex-1">Done</Button></SheetClose>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  );
+}
 
 /** Search, filters and column visibility for the leads table. */
 export function LeadsToolbar({
@@ -80,6 +201,11 @@ export function LeadsToolbar({
         />
       </InputGroup>
 
+      <div className="md:hidden">
+        <MobileFilterSheet state={state} onChange={onChange} categories={categories} countries={countries} searches={searches} />
+      </div>
+
+      <div className="hidden md:block">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline">
@@ -210,6 +336,7 @@ export function LeadsToolbar({
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
+      </div>
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

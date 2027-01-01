@@ -50,8 +50,40 @@ export function OrderHistory({ orders }: { orders: Order[] }) {
             </Button>
           }
         />
-      ) : (
-        <div className="overflow-x-auto rounded-lg border">
+      ) : null}
+      {orders.length > 0 ? (
+        <ul className="flex flex-col gap-3 md:hidden" aria-label="Payment history">
+          {orders.map((order) => {
+            const status = orderStatusLabel(order);
+            return (
+              <li key={order.id} className="mobile-card flex flex-col gap-3 bg-card">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{planDisplayName(order.planId)}</p>
+                    <p className="text-sm text-muted-foreground">{shortDate.format(order.paidAt ?? order.createdAt)}</p>
+                  </div>
+                  <span className={cn("shrink-0 text-sm", TONE[status.tone])}>{status.label}</span>
+                </div>
+                <dl className="grid grid-cols-2 gap-3 border-t pt-3 text-sm">
+                  <div><dt className="text-xs text-muted-foreground">Amount</dt><dd className="num">{formatMoney(order.amountCents + order.taxCents, order.currency)}</dd></div>
+                  <div><dt className="text-xs text-muted-foreground">Leads</dt><dd className="num">{formatNumber(order.creditsGranted)}</dd></div>
+                </dl>
+                {order.refundedCents > 0 || order.chargebackCents > 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    {order.refundedCents > 0 ? `${formatMoney(order.refundedCents, order.currency)} refunded` : ""}
+                    {order.chargebackCents > 0 ? ` ${formatMoney(order.chargebackCents, order.currency)} disputed` : ""}
+                  </p>
+                ) : null}
+                <Button asChild variant="outline" className="w-full">
+                  <a href={routes.invoice(order.id)} target="_blank" rel="noopener"><FileText aria-hidden="true" />Invoice</a>
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      {orders.length > 0 ? (
+        <div className="hidden overflow-x-auto rounded-lg border md:block">
           <table className="w-full text-sm">
             <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>
@@ -98,7 +130,7 @@ export function OrderHistory({ orders }: { orders: Order[] }) {
             </tbody>
           </table>
         </div>
-      )}
+      ) : null}
     </section>
   );
 }

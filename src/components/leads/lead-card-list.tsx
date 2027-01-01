@@ -36,6 +36,7 @@ function LeadCard({ row, selected, onToggle }: { row: LeadRow } & Selection) {
   return (
     <li
       data-lead-card=""
+      data-return-id={row.id}
       data-state={selected[row.id] ? "selected" : undefined}
       className="group flex flex-col gap-3 rounded-xl border bg-card p-4 data-[state=selected]:border-brand/40 data-[state=selected]:bg-brand/5"
     >
@@ -50,7 +51,7 @@ function LeadCard({ row, selected, onToggle }: { row: LeadRow } & Selection) {
         </label>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex min-w-0 items-center gap-2">
-            <Link href={routes.lead(row.id)} className="min-w-0 truncate text-base font-medium hover:underline focus-visible:underline">
+            <Link href={routes.lead(row.id)} className="inline-flex min-h-12 min-w-0 truncate text-base font-medium hover:underline focus-visible:underline">
               {row.name}
             </Link>
             {badge ? (

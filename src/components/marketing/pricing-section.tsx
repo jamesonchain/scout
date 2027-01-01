@@ -12,7 +12,7 @@ export async function PricingSection() {
   const launchOffer = await cachedLaunchOffer();
   return (
     <section id="pricing" aria-labelledby="home-pricing-heading" className="scroll-mt-20 border-t">
-      <Container className="flex flex-col gap-12 py-16 sm:py-24">
+      <Container className="flex flex-col gap-12 py-16 md:py-24">
         <Reveal>
           <SectionHeading
             id="home-pricing-heading"

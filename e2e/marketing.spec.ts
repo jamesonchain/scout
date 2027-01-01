@@ -16,6 +16,7 @@ const PAGES = [
   "/changelog",
   "/help",
   "/help/credits",
+  "/how-it-works",
   "/privacy",
   "/terms",
   "/refund-policy",
@@ -39,6 +40,46 @@ test.describe("marketing pages", () => {
   test("an unknown blog post is a 404", async ({ page }) => {
     const response = await page.goto("/blog/not-a-real-post");
     expect(response?.status()).toBe(404);
+  });
+});
+
+test.describe("phone layout guards", () => {
+  test("every public route fits the 360px viewport without horizontal scrolling", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    for (const path of [...new Set([...PAGES, "/login", "/signup"])]) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(360);
+    }
+  });
+
+  test("primary controls on marketing and auth routes have 44px touch targets", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    const routes = ["/", "/pricing", "/how-it-works", "/login", "/signup"];
+    for (const path of routes) {
+      await page.goto(path);
+      const shortTargets = await page
+        .locator('button:visible:not([data-nextjs-dev-tools-button]), [role="button"]:visible, [role="tab"]:visible, [role="radio"]:visible, nav a:visible')
+        .evaluateAll((elements) =>
+          elements.flatMap((element) => {
+            const bounds = element.getBoundingClientRect();
+            return bounds.height < 44 ? [`${element.tagName} ${element.textContent?.trim().slice(0, 40) ?? ""}: ${bounds.height}px`] : [];
+          }),
+        );
+      expect(shortTargets, path).toEqual([]);
+    }
+
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const shortMenuTargets = await page
+      .locator('[role="dialog"] a:visible, [role="dialog"] button:visible')
+      .evaluateAll((elements) =>
+        elements.flatMap((element) => {
+          const bounds = element.getBoundingClientRect();
+          return bounds.height < 44 ? [`${element.tagName} ${element.textContent?.trim().slice(0, 40) ?? ""}: ${bounds.height}px`] : [];
+        }),
+      );
+    expect(shortMenuTargets, "site menu").toEqual([]);
   });
 });
 

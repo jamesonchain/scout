@@ -45,12 +45,15 @@ test.describe("auth", () => {
     await expect(page.getByRole("heading", { name: "Invite not found" })).toBeVisible();
   });
 
-  test("home links to sign in", async ({ page }) => {
+  test("home links to sign in", async ({ page, isMobile }) => {
     await page.goto("/");
     // On phones the header links sit behind the menu button.
     const menu = page.getByRole("button", { name: "Open menu" });
     if (await menu.isVisible()) await menu.click();
-    await page.getByRole("link", { name: "Sign in" }).click();
+    const signIn = isMobile
+      ? page.getByRole("dialog", { name: "Site menu" }).getByRole("link", { name: "Sign in" })
+      : page.getByRole("banner").getByRole("link", { name: "Sign in" });
+    await signIn.click();
     await expect(page).toHaveURL(/\/login$/);
   });
 

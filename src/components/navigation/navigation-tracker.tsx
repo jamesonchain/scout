@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { type NavKind, recordNavigation, samePath } from "@/lib/navigation/history-stack";
+import { clearPop, notePop } from "@/lib/navigation/return-position";
 import { readNavStack, rememberUrl, writeNavStack } from "@/lib/navigation/storage";
 
 /**
@@ -19,6 +20,8 @@ export function NavigationTracker() {
   useEffect(() => {
     const onPop = () => {
       popped.current = true;
+      // Lists use this to tell a Back from a fresh visit, even if Next.js finishes it with a full page load.
+      notePop(`${window.location.pathname}${window.location.search}`, Date.now());
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -35,6 +38,8 @@ export function NavigationTracker() {
     first.current = false;
     popped.current = false;
     writeNavStack(recordNavigation(stack, url, kind));
+    // A new page opened by a link or the sidebar: any earlier Back is history.
+    if (kind === "push") clearPop();
     rememberUrl(pathname, url);
   }, [pathname, searchParams]);
 

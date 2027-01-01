@@ -1,129 +1,107 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import { AnimatePresence, m, type Variants } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
+import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import type { NavLink } from "@/config/marketing";
 import { navHref, useCurrentLink } from "./nav-links";
 import { SiteAccount } from "./site-account";
 
-const panel: Variants = {
-  closed: { opacity: 0, y: -8 },
-  open: {
-    opacity: 1,
-    y: 0,
-    transition: { type: "spring", bounce: 0.2, duration: 0.35, staggerChildren: 0.04, delayChildren: 0.04 },
-  },
-};
-
-const item: Variants = {
-  closed: { opacity: 0, y: -4 },
-  open: { opacity: 1, y: 0, transition: { duration: 0.2, ease: "easeOut" } },
-};
-
-/**
- * Menu for small screens. Slides down over a dimmed page, closes on a link
- * tap (the smooth scroll to a section carries on), on Escape, on a tap
- * outside and when the page changes.
- */
+/** Full-screen mobile navigation, rendered outside the header's backdrop-filter containing block. */
 export function MobileNav({ links }: { links: readonly NavLink[] }) {
-  const [open, setOpen] = useState(false);
+  const [requestedOpen, setRequestedOpen] = useState(false);
   const [openedOn, setOpenedOn] = useState<string | null>(null);
-  // The backdrop portal mounts on first open, so server and client markup match.
-  const [portal, setPortal] = useState(false);
   const pathname = usePathname();
   const current = useCurrentLink(links);
   const panelId = useId();
-
-  // Navigating away closes the menu.
-  if (open && openedOn !== pathname) {
-    setOpen(false);
-  }
+  const open = requestedOpen && openedOn === pathname;
 
   useEffect(() => {
     if (!open) return;
+    document.documentElement.dataset.siteMenuOpen = "true";
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") setRequestedOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      delete document.documentElement.dataset.siteMenuOpen;
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
-  const close = () => setOpen(false);
+  const close = () => setRequestedOpen(false);
 
   return (
-    <div className="md:hidden">
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-expanded={open}
-        aria-controls={panelId}
-        aria-label={open ? "Close menu" : "Open menu"}
-        onClick={() => {
-          setOpenedOn(pathname);
-          setPortal(true);
-          setOpen((value) => !value);
-        }}
-      >
-        {open ? <X /> : <Menu />}
-      </Button>
-      {!portal
-        ? null
-        : createPortal(
-            <AnimatePresence>
-              {open ? (
-                <m.div
-                  key="backdrop"
-                  aria-hidden="true"
-                  data-testid="mobile-nav-backdrop"
-                  className="fixed inset-0 top-14 z-30 bg-black/40 md:hidden"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  onClick={close}
-                />
-              ) : null}
-            </AnimatePresence>,
+    <>
+      <div className="md:hidden">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="max-md:size-12"
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => {
+            if (open) {
+              setRequestedOpen(false);
+              return;
+            }
+            setOpenedOn(pathname);
+            setRequestedOpen(true);
+          }}
+        >
+          {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+        </Button>
+      </div>
+      {open
+        ? createPortal(
+            <div
+              id={panelId}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Site menu"
+              className="fixed inset-0 z-50 h-dvh overflow-y-auto bg-background px-5 pt-[env(safe-area-inset-top)] pb-[calc(24px+env(safe-area-inset-bottom))] md:hidden"
+            >
+              <div className="mx-auto w-full max-w-3xl">
+                <div className="flex h-14 items-center justify-between border-b">
+                  <Link href="/" aria-label="Scout home" onClick={close} className="inline-flex min-h-12 items-center">
+                    <Logo size={20} />
+                  </Link>
+                  <Button variant="ghost" size="icon" className="size-12" aria-label="Close menu" onClick={close}>
+                    <X aria-hidden="true" />
+                  </Button>
+                </div>
+                <nav aria-label="Main">
+                  <ul className="flex flex-col divide-y">
+                    {links.map((link) => (
+                      <li key={link.href}>
+                        <Link
+                          href={navHref(link, pathname)}
+                          aria-current={current(link)}
+                          onClick={close}
+                          className="flex min-h-14 items-center px-2 text-lg text-muted-foreground hover:text-foreground aria-[current]:font-medium aria-[current]:text-brand-text"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+                <div className="border-t">
+                  <SiteAccount variant="menu" onNavigate={close} />
+                </div>
+              </div>
+            </div>,
             document.body,
-          )}
-      <AnimatePresence>
-        {open ? (
-          <m.div
-            key="panel"
-            id={panelId}
-            variants={panel}
-            initial="closed"
-            animate="open"
-            exit="closed"
-            className="absolute inset-x-0 top-14 border-b bg-background px-4 pt-2 pb-6 shadow-sm"
-          >
-            <nav aria-label="Main">
-              <ul className="flex flex-col">
-                {links.map((link) => (
-                  <m.li key={link.href} variants={item}>
-                    <Link
-                      href={navHref(link, pathname)}
-                      aria-current={current(link)}
-                      onClick={close}
-                      className="block rounded-md px-2 py-3 text-base text-muted-foreground hover:text-foreground aria-[current]:text-foreground"
-                    >
-                      {link.label}
-                    </Link>
-                  </m.li>
-                ))}
-              </ul>
-            </nav>
-            <m.div variants={item}>
-              <SiteAccount variant="menu" onNavigate={close} />
-            </m.div>
-          </m.div>
-        ) : null}
-      </AnimatePresence>
-    </div>
+          )
+        : null}
+    </>
   );
 }

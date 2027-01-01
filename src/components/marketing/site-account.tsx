@@ -14,31 +14,45 @@ import { cn } from "@/lib/utils";
  * so the session is read in the browser and visitors see the signed out
  * buttons first.
  */
-export function SiteAccount({ variant, onNavigate }: { variant: "header" | "menu"; onNavigate?: () => void }) {
+export function SiteAccount({ variant, onNavigate }: { variant: "header" | "mobile-header" | "menu"; onNavigate?: () => void }) {
   const { data } = useSession();
   const user = data?.user;
   const header = variant === "header";
+  const mobileHeader = variant === "mobile-header";
 
   if (user) {
     return (
-      <div className={cn(header ? "hidden items-center gap-2 md:flex" : "mt-4 flex items-center gap-3")}>
-        <Button asChild size={header ? "sm" : "default"} variant="brand" className={cn(!header && "flex-1")}>
+      <div
+        data-site-mobile-account={mobileHeader ? "" : undefined}
+        className={cn(header ? "hidden items-center gap-2 md:flex" : mobileHeader ? "flex items-center md:hidden" : "mt-4 flex items-center gap-3")}
+      >
+        <Button asChild size={header || mobileHeader ? "sm" : "default"} variant="brand" className={cn(!header && "flex-1", mobileHeader && "min-h-12")}>
           <Link href={routes.overview} onClick={onNavigate}>
             Open dashboard
           </Link>
         </Button>
-        <Link
-          href={routes.settingsProfile}
-          onClick={onNavigate}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-0 md:min-w-0"
-        >
-          <Avatar className="size-7">
-            {user.image ? <AvatarImage src={user.image} alt="" /> : null}
-            <AvatarFallback className="text-[11px]">{initials(user.name, user.email)}</AvatarFallback>
-          </Avatar>
-          <span className="sr-only">Your profile</span>
-        </Link>
+        {!mobileHeader ? (
+          <Link
+            href={routes.settingsProfile}
+            onClick={onNavigate}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none md:min-h-0 md:min-w-0"
+          >
+            <Avatar className="size-7">
+              {user.image ? <AvatarImage src={user.image} alt="" /> : null}
+              <AvatarFallback className="text-[11px]">{initials(user.name, user.email)}</AvatarFallback>
+            </Avatar>
+            <span className="sr-only">Your profile</span>
+          </Link>
+        ) : null}
       </div>
+    );
+  }
+
+  if (mobileHeader) {
+    return (
+      <Link href={routes.login} className="inline-flex min-h-12 items-center px-3 text-sm font-medium text-foreground md:hidden">
+        Sign in
+      </Link>
     );
   }
 
@@ -52,13 +66,13 @@ export function SiteAccount({ variant, onNavigate }: { variant: "header" | "menu
       </Button>
     </>
   ) : (
-    <div className="mt-4 grid grid-cols-2 gap-2">
-      <Button asChild variant="outline">
+    <div className="mt-4 grid grid-cols-1 gap-2">
+      <Button asChild variant="outline" className="min-h-14">
         <Link href={routes.login} onClick={onNavigate}>
           Sign in
         </Link>
       </Button>
-      <Button asChild variant="brand">
+      <Button asChild variant="brand" className="min-h-14">
         <Link href={routes.signup} onClick={onNavigate}>
           Start free
         </Link>

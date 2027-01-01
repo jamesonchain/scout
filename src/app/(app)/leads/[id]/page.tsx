@@ -28,6 +28,7 @@ import { TemplateDraftsProvider } from "@/components/outreach/template-drafts";
 import { type LeadPhone, TemplatesPanel } from "@/components/outreach/templates-panel";
 import { LeadPipelinePanel } from "@/components/pipeline/lead-pipeline-panel";
 import { LeadActionBar } from "@/components/leads/lead-action-bar";
+import { LeadMobileTabs } from "@/components/leads/lead-mobile-tabs";
 import { ReportPanel } from "@/components/reports/report-panel";
 import { SiteScreenshots } from "@/components/leads/site-screenshots";
 import { ScanLeadButton } from "@/components/scans/scan-lead-button";
@@ -171,7 +172,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   // Brand kits are looked up here, for scanned leads someone opens, not during scans; the report waits for it.
   const brandPending = completed && needsBrandKit({ hasWebsite: Boolean(business.website), kitUpdatedAt: brandKit?.updatedAt ?? null }, now);
   const outreachSection = (
-    <section aria-labelledby="outreach-heading" className="flex flex-col gap-3">
+    <section data-detail-tab="contact" aria-labelledby="outreach-heading" className="flex flex-col gap-3">
       <h2 id="outreach-heading" className="text-sm font-medium">
         Outreach
       </h2>
@@ -315,12 +316,6 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
             </div>
           }
         />
-        {/* A business with a website is looked up when it is scanned; one without is looked up now. */}
-        {reachState === "unchecked" && !business.website ? (
-          <AutoContactCheck leadId={lead.lead.id} />
-        ) : (
-          <HowToReach channels={reach} status={reachState} />
-        )}
       </div>
 
       <TemplateDraftsProvider
@@ -332,22 +327,34 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
         sendable={!locked && !blocked}
         countryCode={business.countryCode}
       >
+      <LeadMobileTabs>
+      <div data-detail-tab="contact">
+        {reachState === "unchecked" && !business.website ? (
+          <AutoContactCheck leadId={lead.lead.id} />
+        ) : (
+          <HowToReach channels={reach} status={reachState} />
+        )}
+      </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {step && !blocked ? (
-            <MockupPrompt leadId={lead.lead.id} step={step} atProposal={deal ? deal.stage.kind !== "open" || deal.stage.key === "proposal" : false} />
+            <div data-detail-tab="redesign">
+              <MockupPrompt leadId={lead.lead.id} step={step} atProposal={deal ? deal.stage.kind !== "open" || deal.stage.key === "proposal" : false} />
+            </div>
           ) : null}
           {!business.website ? (
             <>
-              <NoWebsiteSummary
-                score={lead.lead.opportunityScore}
-                reviewCount={business.reviewCount}
-                hasSocial={contacts.some((c) => c.type === "social")}
-              />
+              <div data-detail-tab="score">
+                <NoWebsiteSummary
+                  score={lead.lead.opportunityScore}
+                  reviewCount={business.reviewCount}
+                  hasSocial={contacts.some((c) => c.type === "social")}
+                />
+              </div>
               {outreachSection}
             </>
           ) : !scan && !scanTarget(business) ? (
-            <Card>
+            <Card data-detail-tab="score">
               <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
                 <p className="font-medium">Scout can&apos;t scan this website</p>
                 <p className="max-w-sm text-sm text-muted-foreground">
@@ -356,7 +363,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               </CardContent>
             </Card>
           ) : !scan ? (
-            <Card>
+            <Card data-detail-tab="score">
               <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
                 <Spinner className="size-5" />
                 <p className="font-medium">Starting the website scan</p>
@@ -367,7 +374,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               </CardContent>
             </Card>
           ) : scanning ? (
-            <Card>
+            <Card data-detail-tab="score">
               <CardContent className="flex flex-col items-center gap-3 py-12 text-center" role="status">
                 <Spinner className="size-5" />
                 <p className="font-medium">Scanning {business.domain}</p>
@@ -378,7 +385,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               </CardContent>
             </Card>
           ) : scan.status === "failed" ? (
-            <div role="alert" className="flex flex-col items-center gap-4 rounded-lg border px-6 py-12 text-center">
+            <div data-detail-tab="score" role="alert" className="flex flex-col items-center gap-4 rounded-lg border px-6 py-12 text-center">
               <div className="flex size-10 items-center justify-center rounded-lg bg-danger-subtle">
                 <AlertTriangle className="size-5 text-danger" aria-hidden="true" />
               </div>
@@ -392,7 +399,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
             </div>
           ) : completed ? (
             <>
-              <Card>
+              <Card data-detail-tab="score">
                 <CardHeader>
                   <CardTitle>{WEBSITE_HEALTH_LABEL}</CardTitle>
                 </CardHeader>
@@ -403,13 +410,13 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                   </div>
                 </CardContent>
               </Card>
-              <section aria-labelledby="screenshots-heading" className="flex flex-col gap-3">
+              <section data-detail-tab="issues" aria-labelledby="screenshots-heading" className="flex flex-col gap-3">
                 <h2 id="screenshots-heading" className="text-sm font-medium">
                   Screenshots
                 </h2>
                 <SiteScreenshots desktop={fileUrl(scan.screenshotDesktopKey)} mobile={fileUrl(scan.screenshotMobileKey)} />
               </section>
-              <section aria-labelledby="issues-heading" className="flex flex-col gap-3">
+              <section data-detail-tab="issues" aria-labelledby="issues-heading" className="flex flex-col gap-3">
                 <h2 id="issues-heading" className="text-sm font-medium">
                   Issues <span className="num text-muted-foreground">{scan.issues.length}</span>
                 </h2>
@@ -423,17 +430,29 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               </section>
               {outreachSection}
               {scan.completedAt ? (
-                <p className="text-xs text-muted-foreground">
+                <p data-detail-tab="score" className="text-xs text-muted-foreground">
                   Scanned {formatRelativeTime(scan.completedAt, now)}. Scans are reused for 14 days.
                 </p>
               ) : null}
             </>
           ) : null}
         </div>
+        {!completed ? (
+          <>
+            <p data-detail-tab="issues" className="md:hidden rounded-lg border p-4 text-sm text-muted-foreground">
+              Findings appear here after the website scan is complete.
+            </p>
+            {!step ? (
+              <p data-detail-tab="redesign" className="md:hidden rounded-lg border p-4 text-sm text-muted-foreground">
+                A redesign preview is available after a website scan.
+              </p>
+            ) : null}
+          </>
+        ) : null}
 
         <aside className="flex flex-col gap-6" aria-label="Lead details">
           {scoreParts ? (
-            <Card>
+            <Card data-detail-tab="score">
               <CardHeader>
                 <CardTitle>Opportunity Score</CardTitle>
               </CardHeader>
@@ -450,7 +469,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
             </Card>
           ) : null}
           {completed ? (
-            <Card>
+            <Card data-detail-tab="redesign">
               <CardHeader>
                 <CardTitle>Audit report</CardTitle>
               </CardHeader>
@@ -475,7 +494,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               </CardContent>
             </Card>
           ) : null}
-          <Card>
+          <Card data-detail-tab="pitch">
             <CardHeader>
               <CardTitle>Pipeline</CardTitle>
             </CardHeader>
@@ -497,7 +516,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               />
             </CardContent>
           </Card>
-          <Card>
+          <Card data-detail-tab="pitch">
             <CardHeader>
               <CardTitle>Quote</CardTitle>
             </CardHeader>
@@ -515,7 +534,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               </Button>
             </CardContent>
           </Card>
-          <Card>
+          <Card data-detail-tab="contact">
             <CardHeader>
               <CardTitle>Contacts found</CardTitle>
             </CardHeader>
@@ -524,7 +543,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
             </CardContent>
           </Card>
           {brandKit && brandKitHasContent(brandKit) ? (
-            <Card>
+            <Card data-detail-tab="contact">
               <CardHeader>
                 <CardTitle>Brand kit</CardTitle>
               </CardHeader>
@@ -533,7 +552,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               </CardContent>
             </Card>
           ) : null}
-          <Card>
+          <Card data-detail-tab="pitch">
             <CardHeader>
               <CardTitle>Notes</CardTitle>
             </CardHeader>
@@ -541,7 +560,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
               <LeadNotes leadId={lead.lead.id} initialNotes={lead.lead.notes} />
             </CardContent>
           </Card>
-          <Card>
+          <Card data-detail-tab="pitch">
             <CardHeader>
               <CardTitle>Activity</CardTitle>
             </CardHeader>
@@ -551,6 +570,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
           </Card>
         </aside>
       </div>
+      </LeadMobileTabs>
       </TemplateDraftsProvider>
       <ScanWatcher active={scanning || previewPending} />
       <div aria-hidden="true" className="h-16 md:hidden" />

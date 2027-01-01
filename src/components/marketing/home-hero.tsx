@@ -17,7 +17,7 @@ export function HomeHero() {
     <section id="hero" aria-labelledby="hero-heading" className="relative isolate overflow-hidden">
       <div className="hero-aurora" aria-hidden="true" />
       <Snowfall />
-      <Container className="flex flex-col items-center gap-6 pt-16 pb-12 text-center sm:pt-24">
+      <Container className="flex flex-col items-center gap-5 pt-12 pb-8 text-center md:gap-6 md:pt-24 md:pb-12">
         <p className="season-only inline-flex items-center gap-1.5 rounded-full border border-festive/25 bg-festive-subtle px-3 py-1 text-sm font-medium text-festive">
           <Sparkles className="size-3.5" aria-hidden="true" />
           Merry Christmas from Scout
@@ -36,20 +36,20 @@ export function HomeHero() {
           </span>
           .
         </h1>
-        <p className="max-w-2xl text-lg text-muted-foreground text-pretty">
+        <p className="max-w-2xl text-lg text-muted-foreground text-pretty line-clamp-2 md:line-clamp-none">
           Scout checks a business&apos;s website for speed, mobile, search, trust and more, then turns what it finds into a
           report in their own colors, with a redesign preview and a pitch you send yourself. It can also find businesses
           in any city that need the work. Built for freelancers and small agencies.
         </p>
-        <div className="flex flex-col items-center gap-3 sm:flex-row">
+        <div className="flex w-full max-w-sm flex-col items-stretch gap-3 md:w-auto md:max-w-none md:flex-row md:items-center">
           <Magnetic>
-            <Button asChild size="lg" variant="brand" className="h-11 px-5 text-base transition-transform active:scale-[0.97]">
+            <Button asChild size="lg" variant="brand" className="h-[52px] w-full px-5 text-base transition-transform active:scale-[0.97] md:w-auto">
               <Link href={routes.signup}>
                 Get your {trialLeads} free leads <ArrowRight data-icon="inline-end" aria-hidden="true" />
               </Link>
             </Button>
           </Magnetic>
-          <Button asChild size="lg" variant="outline" className="h-11 px-5 text-base transition-transform active:scale-[0.97]">
+          <Button asChild size="lg" variant="outline" className="h-[52px] w-full px-5 text-base transition-transform active:scale-[0.97] md:w-auto">
             <a href="#try">Try it now</a>
           </Button>
         </div>

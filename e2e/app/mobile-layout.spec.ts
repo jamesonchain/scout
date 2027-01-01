@@ -4,19 +4,21 @@ import { createSignedInState } from "../support/signed-in-state";
 import { createTestAuth } from "../support/test-auth";
 
 /**
- * The app on a 390px phone: a slim header (menu, logo, search, bell,
- * avatar) with credits, theme and snow in the account menu; calm lead cards
+ * The app on a 390px phone: a page-title header with full-screen search,
+ * bottom tabs and a More sheet; calm lead cards
  * with big contact buttons; roomier dashboard cards; and the lead page's
  * actions pinned to the bottom. Visual snapshots in light and dark. Refresh
  * after a deliberate design change with:
  *   pnpm playwright test e2e/app/mobile-layout.spec.ts --update-snapshots
  */
 const STATE = `e2e/.auth/mobile-layout-${process.pid}.json`;
+const MOBILE_WIDTH = Number(process.env.MOBILE_WIDTH ?? 390);
 
 test.describe.configure({ mode: "serial" });
-test.use({ storageState: STATE, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, timezoneId: "Africa/Lagos" });
+test.use({ storageState: STATE, viewport: { width: MOBILE_WIDTH, height: 844 }, hasTouch: true, isMobile: true, timezoneId: "Africa/Lagos" });
 
 let leadIds: string[] = [];
+let searchId = "";
 
 test.beforeAll(async ({ browser }) => {
   const user = await createSignedInState(STATE, "mobile-layout");
@@ -27,7 +29,7 @@ test.beforeAll(async ({ browser }) => {
   const { pool } = createTestAuth();
   try {
     const workspaceId = await workspaceIdFor(pool, user.id);
-    ({ leadIds } = await seedCompletedSearchWithLeads(pool, workspaceId, user.id));
+    ({ leadIds, searchId } = await seedCompletedSearchWithLeads(pool, workspaceId, user.id));
     // The scanned bakery can be called, messaged on WhatsApp and emailed; the last one has no website, only a phone.
     await pool.query(
       `update businesses set phone = '0161 496 0123', email = 'hello@crustandcrumb.co.uk', country_code = 'GB'
@@ -71,14 +73,39 @@ const options = (page: Page) => ({
 
 const card = (page: Page, name: string) => page.locator("[data-lead-card]").filter({ has: page.getByRole("link", { name, exact: true }) });
 
-test("the phone header keeps only menu, logo, search, bell and avatar", async ({ page }) => {
+const appRoutePaths = (leadId: string, searchId: string) => [
+  "/overview",
+  "/searches",
+  "/searches/new",
+  `/searches/${searchId}`,
+  "/leads",
+  `/leads/${leadId}`,
+  `/leads/${leadId}/quote`,
+  `/leads/${leadId}/mockup`,
+  "/pipeline",
+  "/settings",
+  "/settings/profile",
+  "/settings/team",
+  "/settings/branding",
+  "/settings/outreach",
+  "/settings/templates",
+  "/settings/notifications",
+  "/settings/billing",
+  "/app/help",
+  "/app/billing",
+  "/admin",
+  "/admin/costs",
+  "/admin/funnel",
+];
+
+test("the phone header and More sheet keep navigation within thumb reach", async ({ page }) => {
   await page.goto("/overview");
   const header = page.locator("[data-app-topbar]");
-  await expect(header.getByRole("button", { name: "Toggle sidebar" })).toBeVisible();
-  await expect(header.getByRole("button", { name: /Search or jump/ })).toBeVisible();
-  await expect(header.getByTestId("notification-bell")).toBeVisible();
-  await expect(header.getByRole("button", { name: "Account menu" })).toBeVisible();
-  // Credits, theme and snow live in the account menu instead.
+  await expect(header.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Toggle sidebar" })).toBeHidden();
+  await expect(header.getByRole("button", { name: "Search" })).toBeVisible();
+  await expect(header.getByTestId("notification-bell")).toBeHidden();
+  await expect(header.getByRole("button", { name: "Account menu" })).toBeHidden();
   await expect(header.getByRole("meter")).toBeHidden();
   await expect(header.getByRole("button", { name: /theme/i })).toBeHidden();
   await expect(header.locator(".season-lights")).toBeHidden();
@@ -89,15 +116,27 @@ test("the phone header keeps only menu, logo, search, bell and avatar", async ({
     expect(box?.width).toBeGreaterThanOrEqual(43.5);
   }
 
-  await header.getByRole("button", { name: "Account menu" }).click();
-  const menu = page.getByRole("menu");
-  await expect(menu.getByRole("meter", { name: "Lead credits" })).toBeVisible();
-  await expect(menu.getByRole("menuitemradio", { name: "Dark" })).toBeVisible();
-  await menu.getByRole("menuitemradio", { name: "Dark" }).click();
+  const nav = page.getByRole("navigation", { name: "Primary navigation" });
+  for (const title of ["Dashboard", "Leads", "Pipeline", "Searches"]) {
+    await expect(nav.getByRole("link", { name: title })).toBeVisible();
+  }
+  await nav.getByRole("button", { name: "More" }).click();
+  const sheet = page.locator("[data-mobile-more-sheet]");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole("meter", { name: "Lead credits" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Settings" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Billing" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Help" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Notifications" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Change theme" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Change theme" }).click();
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.getByRole("button", { name: "Account menu" }).click();
-  await page.getByRole("menu").getByRole("menuitemradio", { name: "Light" }).click();
+  await sheet.getByRole("button", { name: "Change theme" }).click();
+  await page.getByRole("menuitemradio", { name: "Light" }).click();
   await expect(page.locator("html")).not.toHaveClass(/dark/);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
 });
 
 test("lead cards: name and one status, scores, details, and big contact buttons", async ({ page }) => {
@@ -123,24 +162,84 @@ test("lead cards: name and one status, scores, details, and big contact buttons"
   expect(padding).toBe("16px");
   const gap = await crust.evaluate((el) => getComputedStyle(el.parentElement!).rowGap);
   expect(gap).toBe("12px");
-  // Body text 15px and labels 13px on phones.
-  expect(await page.locator("main .text-sm").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("15px");
-  expect(await page.locator("main .text-xs").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("13px");
+  // Body text is 16px; secondary text is 14px and tiny labels are 12px on phones.
+  expect(await page.locator("[data-app-content] .text-sm").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
+  expect(await page.locator("[data-app-content] .text-xs").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("12px");
+});
+
+test("lead filters open in a phone bottom sheet", async ({ page }) => {
+  await page.goto("/leads");
+  await page.getByRole("button", { name: /Filter/ }).click();
+  const sheet = page.locator("[data-leads-filter-sheet]");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByLabel("Website")).toBeVisible();
+  await expect(sheet.getByLabel("Scan")).toBeVisible();
+  await expect(sheet.getByLabel("Opportunity score")).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Clear all" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Done" }).click();
+  await expect(sheet).toBeHidden();
 });
 
 test("the lead page keeps WhatsApp, Call and Add to pipeline one tap away", async ({ page }) => {
   await page.goto(`/leads/${leadIds[0]}`);
   const bar = page.getByRole("region", { name: "Actions for Crust & Crumb Bakery" });
   await expect(bar).toBeVisible();
-  await expect(bar.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/441614960123");
-  await expect(bar.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+441614960123");
+  await expect(bar.getByRole("button", { name: "Send outreach" })).toBeVisible();
+  await bar.getByRole("button", { name: "More lead actions" }).click();
+  const actions = page.getByRole("menu");
+  await expect(actions.getByRole("menuitem", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/441614960123");
+  await expect(actions.getByRole("menuitem", { name: "Call" })).toHaveAttribute("href", "tel:+441614960123");
+  await page.keyboard.press("Escape");
+  await expect(actions).toBeHidden();
   await page.mouse.wheel(0, 3000);
   await expect(bar).toBeInViewport();
   const box = await bar.boundingBox();
-  expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(844);
+  const navBox = await page.locator("[data-mobile-bottom-nav]").boundingBox();
+  expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(Math.round(navBox?.y ?? 0));
 
-  await bar.getByRole("button", { name: "Add to pipeline" }).click();
-  await expect(bar.getByRole("link", { name: "Open in pipeline" })).toBeVisible();
+  await bar.getByRole("button", { name: "More lead actions" }).click();
+  await page.getByRole("menu").getByRole("menuitem", { name: "Add to pipeline" }).click();
+  await expect(page.getByText("Added to the pipeline")).toBeVisible();
+  await expect(bar.getByRole("button", { name: "More lead actions" })).toBeVisible();
+  await bar.getByRole("button", { name: "Send outreach" }).click();
+  await expect(page.locator("[data-mobile-detail-tabs]")).toHaveAttribute("data-active-tab", "contact");
+  await expect(page.getByRole("heading", { name: "Outreach", exact: true })).toBeVisible();
+});
+
+test("the pipeline uses stage chips instead of a sideways board", async ({ page }) => {
+  await page.goto("/pipeline");
+  await expect(page.getByRole("group", { name: "Pipeline stages" })).toBeVisible();
+  await expect(page.locator('[data-return-scroll="board"]')).toBeHidden();
+  await expect(page.locator('[data-mobile-stage-picker] section[aria-labelledby^="stage-"]').first()).toBeVisible();
+  await page.setViewportSize({ width: 720, height: 900 });
+  await expect(page.getByRole("group", { name: "Pipeline stages" })).toBeVisible();
+  await expect(page.locator('[data-return-scroll="board"]')).toBeHidden();
+});
+
+test("core app routes fit the 360px viewport without horizontal scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const path of appRoutePaths(leadIds[0]!, searchId)) {
+    await page.goto(path);
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth).catch(() => -1), { message: path })
+      .toBe(360);
+  }
+});
+
+test("main app navigation and actions have 44px touch targets", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const path of appRoutePaths(leadIds[0]!, searchId)) {
+    await page.goto(path);
+    const shortTargets = await page
+      .locator('button:visible, [role="button"]:visible, [role="tab"]:visible, [role="menuitem"]:visible, nav a:visible, [data-slot="button"]:visible')
+      .evaluateAll((elements) =>
+        elements.flatMap((element) => {
+          const bounds = element.getBoundingClientRect();
+          return bounds.height < 44 ? [`${element.tagName} ${element.textContent?.trim().slice(0, 40) ?? ""}: ${bounds.height}px`] : [];
+        }),
+      );
+    expect(shortTargets, path).toEqual([]);
+  }
 });
 
 for (const scheme of ["light", "dark"] as const) {
@@ -169,12 +268,13 @@ for (const scheme of ["light", "dark"] as const) {
       await expect(page).toHaveScreenshot(`phone-dashboard-${scheme}.png`, options(page));
     });
 
-    test("account menu", async ({ page }) => {
+    test("More sheet", async ({ page }) => {
       await page.goto("/overview");
-      await page.getByRole("button", { name: "Account menu" }).click();
-      await expect(page.getByRole("menu").getByRole("meter", { name: "Lead credits" })).toBeVisible();
+      await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("button", { name: "More" }).click();
+      const sheet = page.locator("[data-mobile-more-sheet]");
+      await expect(sheet.getByRole("meter", { name: "Lead credits" })).toBeVisible();
       await settle(page);
-      await expect(page).toHaveScreenshot(`phone-account-menu-${scheme}.png`, options(page));
+      await expect(page).toHaveScreenshot(`phone-more-sheet-${scheme}.png`, options(page));
     });
   });
 }

@@ -28,14 +28,14 @@ export function SiteFooter() {
             {siteConfig.supportEmail}
           </a>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 md:grid-cols-4">
           {FOOTER_NAV.map((column) => (
             <div key={column.title} className="flex flex-col gap-3">
               <h2 className="text-sm font-medium">{column.title}</h2>
               <ul className="flex flex-col gap-2">
                 {column.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+                    <Link href={link.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground max-md:flex max-md:min-h-12 max-md:items-center">
                       {link.label}
                     </Link>
                   </li>

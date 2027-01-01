@@ -74,7 +74,7 @@ export function TryItPlayground() {
 
   return (
     <section id="try" aria-labelledby="try-heading" className="scroll-mt-20 border-t">
-      <Container className="grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <Container className="grid items-center gap-10 py-16 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <div className="flex flex-col gap-6">
           <SectionHeading
             id="try-heading"

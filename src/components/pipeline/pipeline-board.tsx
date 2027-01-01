@@ -16,14 +16,17 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { moveDealAction } from "@/app/(app)/pipeline/actions";
 import { ConfettiBurst } from "@/components/billing/confetti-burst";
 import { celebrate } from "@/components/motion/celebration";
 import { CountUp } from "@/components/motion/count-up";
+import { useReturnPosition } from "@/hooks/use-return-position";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { usePrefersReducedMotion } from "@/hooks/use-scene-active";
 import { locate, moveCard, positionAfterMove, type Board } from "@/lib/pipeline/board";
+import { cn } from "@/lib/utils";
 import { DealCard } from "./deal-card";
 import { DealProposalSection } from "./deal-proposal-section";
 import { DealSheet, type SheetDeal } from "./deal-sheet";
@@ -62,13 +65,19 @@ export function PipelineBoard({ stages, deals: initialDeals, now, workspaceId }:
   const [source, setSource] = useState(initialDeals);
   const [deals, setDeals] = useState<Record<string, BoardDeal>>(() => byId(initialDeals));
   const [board, setBoard] = useState<Board>(() => buildBoard(stages, initialDeals));
+  const [mobileStageId, setMobileStageId] = useState(stages[0]?.id ?? "");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [overStage, setOverStage] = useState<string | null>(null);
   const [burst, setBurst] = useState<{ id: number; x: number; y: number } | null>(null);
   const reduceMotion = usePrefersReducedMotion();
+  const isMobile = useIsMobile();
   const before = useRef<{ board: Board; stageId: string; index: number } | null>(null);
   const dndId = useId();
+  // Back from a lead lands on the same board scroll, with the deal highlighted. The deal sheet closes when
+  // the page is left, so coming back shows the board rather than a sheet left open.
+  useReturnPosition({ list: "pipeline" });
+  useLayoutEffect(() => () => setOpenId(null), []);
 
   // Fresh server data (after a refresh) replaces local state.
   if (initialDeals !== source) {
@@ -233,7 +242,10 @@ export function PipelineBoard({ stages, deals: initialDeals, now, workspaceId }:
           },
         }}
       >
-        <div className="-mx-4 flex min-h-0 flex-1 items-start gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div
+          data-return-scroll="board"
+          className="-mx-4 hidden min-h-0 flex-1 items-start gap-3 overflow-x-auto px-4 pb-4 md:-mx-6 md:px-6 lg:-mx-8 lg:px-8 md:flex"
+        >
           {stages.map((stage) => (
             <PipelineColumn
               key={stage.id}
@@ -242,8 +254,41 @@ export function PipelineBoard({ stages, deals: initialDeals, now, workspaceId }:
               now={now}
               onOpen={setOpenId}
               highlighted={activeId !== null && overStage === stage.id}
+              disabled={isMobile}
             />
           ))}
+        </div>
+        <div data-mobile-stage-picker="" className="flex min-w-0 flex-col gap-3 md:hidden">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Pipeline stages">
+            {stages.map((stage) => (
+              <button
+                key={stage.id}
+                type="button"
+                aria-pressed={mobileStageId === stage.id}
+                onClick={() => setMobileStageId(stage.id)}
+                className={cn(
+                  "flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium",
+                  mobileStageId === stage.id ? "border-brand bg-brand-subtle text-foreground" : "bg-card text-muted-foreground",
+                )}
+              >
+                {stage.name}
+                <span className="num text-xs">{board[stage.id]?.length ?? 0}</span>
+              </button>
+            ))}
+          </div>
+          {stages.map((stage) =>
+            stage.id === mobileStageId ? (
+              <PipelineColumn
+                key={stage.id}
+                stage={stage}
+                deals={(board[stage.id] ?? []).map((id) => deals[id]).filter(Boolean)}
+                now={now}
+                onOpen={setOpenId}
+                disabled={!isMobile}
+                className="w-full"
+              />
+            ) : null,
+          )}
         </div>
         <DragOverlay dropAnimation={reduceMotion ? null : dropAnimation}>{active ? <DealCard deal={active} now={now} overlay /> : null}</DragOverlay>
       </DndContext>

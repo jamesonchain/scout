@@ -20,7 +20,7 @@ export function PageTrail({
   return (
     <div className={className}>
       <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1">
-        <BackLink href={back.href} label={back.label} onlyInApp={onlyInApp} />
+        <BackLink href={back.href} label={back.label} onlyInApp={onlyInApp} className="max-md:hidden" />
         {crumbs.length > 1 ? <span className="hidden h-4 w-px bg-border md:block" aria-hidden="true" /> : null}
         <Breadcrumbs items={crumbs} />
       </div>

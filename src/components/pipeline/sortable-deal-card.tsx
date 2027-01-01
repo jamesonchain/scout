@@ -14,10 +14,11 @@ type Props = {
   stage: { id: string; key?: string; kind: "open" | "won" | "lost" };
   now: Date;
   onOpen: (dealId: string) => void;
+  disabled?: boolean;
 };
 
 /** A deal card that can be dragged with a pointer or moved with the keyboard (Space, arrows, Space). */
-export function SortableDealCard({ deal, stage, now, onOpen }: Props) {
+export function SortableDealCard({ deal, stage, now, onOpen, disabled = false }: Props) {
   const stageId = stage.id;
   // Worked out from the column the card is in, so dragging it to Replied shows the action straight away.
   const step = deal.leadId
@@ -29,6 +30,7 @@ export function SortableDealCard({ deal, stage, now, onOpen }: Props) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: deal.id,
     data: { type: "deal", stageId },
+    disabled,
     // Cards make room with a quick ease out rather than the default linear slide.
     transition: { duration: 200, easing: "cubic-bezier(0.2, 0.7, 0.3, 1)" },
   });
@@ -37,9 +39,10 @@ export function SortableDealCard({ deal, stage, now, onOpen }: Props) {
   const { onKeyDown, ...pointerListeners } = listeners ?? {};
 
   return (
-    <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}>
+    <li ref={setNodeRef} data-return-id={deal.id} style={{ transform: CSS.Translate.toString(transform), transition }}>
       <DealCard
         ref={setActivatorNodeRef}
+        data-return-focus=""
         deal={deal}
         now={now}
         placeholder={isDragging}

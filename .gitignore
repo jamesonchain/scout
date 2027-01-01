@@ -67,3 +67,8 @@ next-env.d.ts
 
 # Screen recordings stay local (too big for the repo).
 /marketing/*.webm
+
+# Internal design audits and working notes stay local.
+/.internal/
+/scratchpad/
+/.neon

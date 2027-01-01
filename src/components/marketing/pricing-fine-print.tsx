@@ -38,7 +38,7 @@ export function RefundsAndFairUse() {
       <h2 id="refunds-heading" className="text-2xl font-semibold tracking-tight">
         Refunds and fair use
       </h2>
-      <div className="grid gap-6 text-sm text-muted-foreground sm:grid-cols-2">
+      <div className="grid gap-6 text-sm text-muted-foreground md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <h3 className="font-medium text-foreground">Refunds</h3>
           <ul className="flex list-disc flex-col gap-1.5 pl-5">
