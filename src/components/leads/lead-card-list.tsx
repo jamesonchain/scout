@@ -17,7 +17,7 @@ import { OpportunityCell } from "./opportunity-cell";
 import { BusinessAvatar } from "./business-avatar";
 import { SearchGroupHeader } from "./search-group-header";
 
-type Selection = { selected: Record<string, boolean>; onToggle: (id: string, value: boolean) => void };
+type Selection = { selected: Record<string, boolean>; onToggle: (id: string, value: boolean) => void; selectionMode: boolean; onLongPress: () => void };
 
 const healthDot: Record<ScoreTone, string> = { good: "bg-success", fair: "bg-warning", poor: "bg-danger" };
 
@@ -30,19 +30,33 @@ const actionIcons = { call: Phone, whatsapp: MessageCircle, email: Mail } as con
  * buttons (Call, WhatsApp, Email). The domain and the other contact icons
  * stay on the lead page.
  */
-function LeadCard({ row, selected, onToggle }: { row: LeadRow } & Selection) {
+function LeadCard({ row, selected, onToggle, selectionMode, onLongPress }: { row: LeadRow } & Selection) {
   const badge = leadCardBadge(row);
   const actions = leadCardActions(row);
   const meta = [row.category, row.city].filter(Boolean).join(" · ");
+  let pressTimer: number | undefined;
+  const startPress = () => {
+    pressTimer = window.setTimeout(() => {
+      onLongPress();
+      onToggle(row.id, !selected[row.id]);
+    }, 550);
+  };
+  const endPress = () => {
+    if (pressTimer !== undefined) window.clearTimeout(pressTimer);
+  };
   return (
     <li
       data-lead-card=""
       data-return-id={row.id}
       data-state={selected[row.id] ? "selected" : undefined}
       className="group flex flex-col gap-3 rounded-xl border bg-card p-4 data-[state=selected]:border-brand/40 data-[state=selected]:bg-brand/5"
+      onPointerDown={selectionMode ? undefined : startPress}
+      onPointerUp={selectionMode ? undefined : endPress}
+      onPointerCancel={selectionMode ? undefined : endPress}
+      onContextMenu={(event) => { if (!selectionMode) event.preventDefault(); }}
     >
       <div className="flex min-w-0 gap-3">
-        <label className="-m-2.5 flex size-11 shrink-0 items-center justify-center">
+        <label className={cn("-m-2.5 flex size-11 shrink-0 items-center justify-center", !selectionMode && "max-md:hidden")}>
           <Checkbox
             aria-label={`Select ${row.name}`}
             checked={Boolean(selected[row.id])}
@@ -120,11 +134,11 @@ function LeadCard({ row, selected, onToggle }: { row: LeadRow } & Selection) {
  * The leads table on phones: one card per business, in the table's sort
  * order, with the same selection.
  */
-export function LeadCardList({ rows, selected, onToggle }: { rows: LeadRow[] } & Selection) {
+export function LeadCardList({ rows, selected, onToggle, selectionMode, onLongPress }: { rows: LeadRow[] } & Selection) {
   return (
     <ul className="stagger-in flex flex-col gap-3" aria-label={`Leads, ${rows.length} shown`}>
       {rows.map((row) => (
-        <LeadCard key={row.id} row={row} selected={selected} onToggle={onToggle} />
+        <LeadCard key={row.id} row={row} selected={selected} onToggle={onToggle} selectionMode={selectionMode} onLongPress={onLongPress} />
       ))}
     </ul>
   );
@@ -141,6 +155,8 @@ export function GroupedLeadCardList({
   onToggleGroup,
   selected,
   onToggle,
+  selectionMode,
+  onLongPress,
 }: {
   days: DayGroup<LeadRow>[];
   collapsed: Record<string, boolean>;
@@ -150,9 +166,9 @@ export function GroupedLeadCardList({
     <div className="flex flex-col gap-10">
       {days.map((day) => (
         <section key={day.key} aria-label={`${day.label}, ${dayCountLabel(day)}`} className="flex flex-col gap-3">
-          <h2 className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-[5] -mx-1 md:top-12 flex flex-wrap items-baseline gap-x-3 border-b border-foreground/15 bg-background px-1 pt-2 pb-2.5">
-            <span className="text-2xl font-bold tracking-tight text-foreground">{day.label}</span>
-            <span className="text-sm font-normal text-muted-foreground tabular-nums">{dayCountLabel(day)}</span>
+          <h2 className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-[5] -mx-1 flex h-10 items-center gap-2 border-b border-foreground/15 bg-background px-1 md:top-12">
+            <span className="text-sm font-semibold tracking-tight text-foreground">{shortDayLabel(day.key)}</span>
+            <span className="text-[13px] font-normal text-muted-foreground tabular-nums">{dayCountLabel(day)}</span>
           </h2>
           {day.searches.map((group) => {
             const listId = `cards-${group.key.replace(/[^\w-]/g, "-")}`;
@@ -164,7 +180,7 @@ export function GroupedLeadCardList({
                 </div>
                 <ul id={listId} hidden={folded} className="stagger-in flex flex-col gap-3" aria-label={`Leads from ${group.niche ? `${group.niche} in ${group.location}` : "no search"}`}>
                   {group.items.map((row) => (
-                    <LeadCard key={row.id} row={row} selected={selected} onToggle={onToggle} />
+                    <LeadCard key={row.id} row={row} selected={selected} onToggle={onToggle} selectionMode={selectionMode} onLongPress={onLongPress} />
                   ))}
                 </ul>
               </div>
@@ -174,4 +190,8 @@ export function GroupedLeadCardList({
       ))}
     </div>
   );
+}
+
+function shortDayLabel(key: string) {
+  return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${key}T12:00:00Z`));
 }

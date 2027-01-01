@@ -40,7 +40,7 @@ export const WIDGETS: Record<WidgetId, WidgetDefinition> = {
     sizes: WIDGET_SIZES,
   },
   credits_left: {
-    title: "Credits left",
+    title: "Plan & credits",
     description: "Lead credits you can still spend.",
     defaultSize: "sm",
     sizes: WIDGET_SIZES,

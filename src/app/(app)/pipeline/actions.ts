@@ -21,6 +21,16 @@ export async function addToPipelineAction(leadId: string): Promise<{ ok: true; d
   return result.ok ? { ok: true, dealId: result.dealId } : { ok: false, error: "This lead no longer exists." };
 }
 
+/** Puts several leads on the pipeline in one user action. Existing deals are harmless. */
+export async function addLeadsToPipelineAction(leadIds: string[]): Promise<{ ok: true; added: number } | { ok: false; error: string }> {
+  const ids = [...new Set(leadIds.filter((id) => typeof id === "string" && id.length > 0))].slice(0, 500);
+  if (ids.length === 0) return { ok: false, error: "Choose at least one lead." };
+  const { user, workspace } = await requireWorkspace();
+  const results = await Promise.all(ids.map((leadId) => addLeadToPipeline({ workspaceId: workspace.id, leadId, actorId: user.id })));
+  const added = results.filter((result) => result.ok).length;
+  return added > 0 ? { ok: true, added } : { ok: false, error: "Those leads could not be added. Refresh and try again." };
+}
+
 /** Moves a deal to a stage and position on the board. */
 export async function moveDealAction(dealId: string, stageId: string, position: number): Promise<Result> {
   const parsed = z.tuple([idSchema, idSchema, positionSchema]).safeParse([dealId, stageId, position]);

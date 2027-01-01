@@ -54,15 +54,15 @@ const SPAN: Record<WidgetSize, string> = {
 
 const SAVE_DELAY_MS = 400;
 const MOBILE_ORDER: Record<WidgetId, number> = {
-  leads_found: 1,
-  revenue_won: 2,
-  pipeline_value: 3,
+  leads_found: 3,
+  revenue_won: 4,
+  pipeline_value: 5,
   credits_left: 2,
-  top_opportunities: 6,
-  next_steps_due: 7,
-  reports_viewed: 8,
-  recent_activity: 9,
-  activity_chart: 10,
+  top_opportunities: 8,
+  next_steps_due: 9,
+  reports_viewed: 10,
+  recent_activity: 11,
+  activity_chart: 12,
 };
 
 /**
@@ -231,7 +231,7 @@ export function DashboardGrid({
               ))}
               <li
                 data-mobile-order=""
-                style={{ "--mobile-order": 5 } as CSSProperties}
+                style={{ "--mobile-order": 7 } as CSSProperties}
                 className="col-span-2 md:hidden"
               >
                 <Button asChild variant="brand" className="mobile-primary-action">

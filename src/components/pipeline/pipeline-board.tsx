@@ -65,7 +65,7 @@ export function PipelineBoard({ stages, deals: initialDeals, now, workspaceId }:
   const [source, setSource] = useState(initialDeals);
   const [deals, setDeals] = useState<Record<string, BoardDeal>>(() => byId(initialDeals));
   const [board, setBoard] = useState<Board>(() => buildBoard(stages, initialDeals));
-  const [mobileStageId, setMobileStageId] = useState(stages[0]?.id ?? "");
+  const [mobileStageId, setMobileStageId] = useState(() => stages.find((stage) => initialDeals.some((deal) => deal.stageId === stage.id))?.id ?? stages[0]?.id ?? "");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [overStage, setOverStage] = useState<string | null>(null);

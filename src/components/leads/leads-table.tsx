@@ -4,6 +4,8 @@ import { FlexRender, type Row, type RowSelectionState, type SortingState, useTab
 import { ArrowDown, ArrowUp, ChevronsUpDown, Rows3, SearchX } from "lucide-react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+import { addLeadsToPipelineAction } from "@/app/(app)/pipeline/actions";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
@@ -65,6 +67,15 @@ export function LeadsTable({
     window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
   }, [state, activeViewId, pathname]);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  const [selectionMode, setSelectionMode] = useState(false);
+  useEffect(() => () => {
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("scout:lead-selection-mode", { detail: false }));
+  }, []);
+  const setSelection = (active: boolean) => {
+    setSelectionMode(active);
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("scout:lead-selection-mode", { detail: active }));
+    if (!active) setRowSelection({});
+  };
 
   const data = useMemo(() => filterLeads(rows, state), [rows, state]);
   const hiddenOffNiche = useMemo(() => hiddenOffNicheCount(rows, state), [rows, state]);
@@ -157,6 +168,7 @@ export function LeadsTable({
     <div className="flex flex-col gap-4">
       <LeadsSummary rows={rows} state={state} onChange={changeState} />
       <LeadsToolbar state={state} onChange={changeState} categories={categories} countries={countries} searches={searches}>
+        <Button type="button" variant="outline" className="md:hidden" onClick={() => setSelection(true)}>Select</Button>
         <Button
           variant="outline"
           aria-pressed={state.groupBySearch}
@@ -169,12 +181,22 @@ export function LeadsTable({
         <SavedViewsMenu views={views} state={state} activeViewId={activeViewId} onApply={applyView} />
       </LeadsToolbar>
 
-      {selected.length > 0 ? (
+      {selectionMode || selected.length > 0 ? (
         <LeadsBulkBar
           count={selected.length}
           scannableIds={scannable.map((r) => r.id)}
           scanCost={scanCreditCost(scannable.slice(0, MAX_BULK_SCAN))}
-          onClear={() => setRowSelection({})}
+          onClear={() => selectionMode ? setSelection(false) : setRowSelection({})}
+          onAdd={async () => {
+            const result = await addLeadsToPipelineAction(selected.map((row) => row.id));
+            if (!result.ok) {
+              toast.error(result.error);
+              return;
+            }
+            toast.success(`${result.added} leads added to pipeline`);
+            setSelection(false);
+          }}
+          onExport={() => { window.location.href = "/api/leads/export?format=sheets"; setSelection(false); }}
         />
       ) : null}
 
@@ -199,9 +221,11 @@ export function LeadsTable({
               onToggleGroup={toggleCollapsed}
               selected={rowSelection}
               onToggle={toggleRow}
+              selectionMode={selectionMode}
+              onLongPress={() => setSelection(true)}
             />
           ) : (
-            <LeadCardList rows={tableRows.map((row) => row.original)} selected={rowSelection} onToggle={toggleRow} />
+            <LeadCardList rows={tableRows.map((row) => row.original)} selected={rowSelection} onToggle={toggleRow} selectionMode={selectionMode} onLongPress={() => setSelection(true)} />
           )}
         </div>
         {/* When the columns fit, nothing scrolls sideways and the header sticks under the top bar;
