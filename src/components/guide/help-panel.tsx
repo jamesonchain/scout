@@ -25,7 +25,7 @@ export function HelpPanelButton({ section: id, mobile = false }: { section: stri
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon-sm" className={mobile ? "text-muted-foreground hover:text-foreground" : "text-muted-foreground hover:text-foreground max-md:hidden"}>
+        <Button variant="ghost" size="icon-sm" className={mobile ? "!size-11 text-muted-foreground hover:text-foreground" : "text-muted-foreground hover:text-foreground max-md:hidden"}>
           <Info aria-hidden="true" />
           <span className="sr-only">Help: {section.title}</span>
         </Button>

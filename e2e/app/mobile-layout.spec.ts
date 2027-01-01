@@ -209,11 +209,11 @@ test("the lead page keeps WhatsApp, Call and Add to pipeline one tap away", asyn
 test("the pipeline uses stage chips instead of a sideways board", async ({ page }) => {
   await page.goto("/pipeline");
   await expect(page.getByRole("group", { name: "Pipeline stages" })).toBeVisible();
-  await expect(page.locator('[data-return-scroll="board"]')).toBeHidden();
+  await expect(page.locator('[data-return-scroll="board"]:visible')).toHaveCount(0);
   await expect(page.locator('[data-mobile-stage-picker] section[aria-labelledby^="stage-"]').first()).toBeVisible();
   await page.setViewportSize({ width: 720, height: 900 });
   await expect(page.getByRole("group", { name: "Pipeline stages" })).toBeVisible();
-  await expect(page.locator('[data-return-scroll="board"]')).toBeHidden();
+  await expect(page.locator('[data-return-scroll="board"]:visible')).toHaveCount(0);
 });
 
 test("core app routes fit the 360px viewport without horizontal scrolling", async ({ page }) => {
@@ -244,7 +244,7 @@ test("search result cards fit 360px without horizontal overflow", async ({ page 
   await page.goto(`/searches/${searchId}`);
   await expect(page.locator("[data-search-result-card]").first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  await expect(page.locator("[data-search-result-card]").first().getByRole("button")).toHaveCount(1);
+  await expect(page.locator("[data-search-result-card]").first().locator('[data-slot="button"]')).toHaveCount(1);
 });
 
 test("Christmas stays hidden after December 26", async ({ page }) => {
