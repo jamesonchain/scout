@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleHelp } from "lucide-react";
+import { Info } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -20,17 +20,17 @@ const PUBLIC_LINKS = [
  * The "?" beside a page title: opens the guide's section for this page in a
  * side panel, so help never takes you away from your work.
  */
-export function HelpPanelButton({ section: id }: { section: string }) {
+export function HelpPanelButton({ section: id, mobile = false }: { section: string; mobile?: boolean }) {
   const section = guideSection(id);
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground">
-          <CircleHelp aria-hidden="true" />
+        <Button variant="ghost" size="icon-sm" className={mobile ? "text-muted-foreground hover:text-foreground" : "text-muted-foreground hover:text-foreground max-md:hidden"}>
+          <Info aria-hidden="true" />
           <span className="sr-only">Help: {section.title}</span>
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-full overflow-y-auto data-[side=right]:sm:max-w-md">
+      <SheetContent className="w-full overflow-y-auto data-[side=right]:sm:max-w-md max-md:inset-x-0 max-md:top-auto max-md:right-0 max-md:bottom-0 max-md:left-0 max-md:h-auto max-md:max-h-[90dvh] max-md:w-full max-md:max-w-none max-md:rounded-t-2xl">
         <SheetHeader className="border-b">
           <SheetTitle>How it works</SheetTitle>
           <SheetDescription>{section.title}</SheetDescription>
