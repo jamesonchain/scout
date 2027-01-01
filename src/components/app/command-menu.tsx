@@ -22,6 +22,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { MAIN_NAV, SECONDARY_NAV } from "@/config/navigation";
 import { routes } from "@/config/routes";
 import { useGoShortcuts } from "@/hooks/use-go-shortcuts";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { signOutNow } from "@/lib/sign-out";
 
 type CommandMenuContextValue = { open: boolean; setOpen: (open: boolean) => void };
@@ -39,6 +40,7 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const { setTheme } = useTheme();
+  const isMobile = useIsMobile();
   useGoShortcuts();
 
   useEffect(() => {
@@ -70,42 +72,51 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
         description="Search for a page or action"
         className="shadow-2xl duration-150 data-open:slide-in-from-top-2 sm:max-w-lg max-md:fixed max-md:inset-0 max-md:top-0 max-md:left-0 max-md:h-dvh max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none"
       >
-        <Command>
-          <CommandInput placeholder="Type a command or search…" />
+        <Command className="max-md:rounded-none max-md:p-3">
+          <CommandInput className="max-md:h-12 max-md:text-base" placeholder={isMobile ? "Search Scout…" : "Type a command or search…"} />
           <CommandList>
             <CommandEmpty>No results.</CommandEmpty>
-            <CommandGroup heading="Actions">
-              <CommandItem value="new search find businesses" onSelect={() => run(() => router.push(routes.newSearch))}>
+            {data.recentSearches.length > 0 ? (
+              <CommandGroup heading="Recent searches" className="md:hidden">
+                {data.recentSearches.map((search) => (
+                  <CommandItem key={`mobile-${search.id}`} value={`search ${search.label}`} className="min-h-14 px-3 text-base" onSelect={() => run(() => router.push(routes.search(search.id)))}>
+                    <Radar aria-hidden="true" />{search.label}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ) : null}
+            <CommandGroup heading="Quick actions">
+              <CommandItem value="new search find businesses" className="max-md:min-h-14 max-md:px-3 max-md:text-base" onSelect={() => run(() => router.push(routes.newSearch))}>
                 <Plus aria-hidden="true" />
                 New search
               </CommandItem>
               <CommandItem
                 value="buy credits billing plan upgrade top up"
-                onSelect={() => run(() => router.push(routes.settingsBilling))}
+                className="max-md:min-h-14 max-md:px-3 max-md:text-base" onSelect={() => run(() => router.push(routes.settingsBilling))}
               >
                 <Coins aria-hidden="true" />
                 Buy credits
               </CommandItem>
               <CommandItem
                 value="notifications push alerts email preferences"
-                onSelect={() => run(() => router.push(routes.settingsNotifications))}
+                className="max-md:min-h-14 max-md:px-3 max-md:text-base" onSelect={() => run(() => router.push(routes.settingsNotifications))}
               >
                 <Bell aria-hidden="true" />
                 Notification settings
               </CommandItem>
               <CommandItem
                 value="templates outreach email whatsapp sms call script"
-                onSelect={() => run(() => router.push(routes.settingsTemplates))}
+                className="max-md:min-h-14 max-md:px-3 max-md:text-base" onSelect={() => run(() => router.push(routes.settingsTemplates))}
               >
                 <FileText aria-hidden="true" />
                 Edit outreach templates
               </CommandItem>
-              <CommandItem value="how it works guide help tour credits" onSelect={() => run(() => router.push(routes.appHelp))}>
+            <CommandItem value="how it works guide help tour credits" className="max-md:min-h-14 max-md:px-3 max-md:text-base" onSelect={() => run(() => router.push(routes.appHelp))}>
                 <BookOpen aria-hidden="true" />
                 How it works
               </CommandItem>
             </CommandGroup>
-            <CommandGroup heading="Go to">
+            <CommandGroup heading="Go to" className="max-md:hidden">
               {[...MAIN_NAV, ...SECONDARY_NAV].map((item) => (
                 <CommandItem key={item.href} onSelect={() => run(() => router.push(item.href))}>
                   <item.icon aria-hidden="true" />
@@ -115,7 +126,7 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
               ))}
             </CommandGroup>
             {data.recentSearches.length > 0 ? (
-              <CommandGroup heading="Recent searches">
+              <CommandGroup heading="Recent searches" className="max-md:hidden">
                 {data.recentSearches.map((search) => (
                   <CommandItem
                     key={search.id}
@@ -147,8 +158,8 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
                 ))}
               </CommandGroup>
             ) : null}
-            <CommandSeparator />
-            <CommandGroup heading="Theme">
+            <CommandSeparator className="max-md:hidden" />
+            <CommandGroup heading="Theme" className="max-md:hidden">
               <CommandItem onSelect={() => run(() => setTheme("light"))}>
                 <Sun aria-hidden="true" /> Light theme
               </CommandItem>
@@ -159,7 +170,7 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
                 <Monitor aria-hidden="true" /> System theme
               </CommandItem>
             </CommandGroup>
-            <CommandGroup heading="Account">
+            <CommandGroup heading="Account" className="max-md:hidden">
               <CommandItem
                 onSelect={() =>
                   run(() => signOutNow())
@@ -171,7 +182,7 @@ export function CommandMenuProvider({ data, children }: { data: CommandMenuData;
           </CommandList>
           <div
             aria-hidden="true"
-            className="flex items-center gap-4 border-t px-3 py-2 text-[11px] text-muted-foreground"
+            className="hidden items-center gap-4 border-t px-3 py-2 text-[11px] text-muted-foreground md:flex"
           >
             <span className="flex items-center gap-1">
               <Kbd>↑</Kbd>
