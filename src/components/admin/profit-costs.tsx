@@ -33,7 +33,10 @@ export function ProfitCosts({
           Add a cost
         </Link>
       </div>
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="flex flex-col gap-3 md:hidden">
+        {[...apiCosts.map((cost) => ({ key: cost.provider, label: cost.label, detail: `API, ${formatNumber(cost.calls)} ${cost.calls === 1 ? "call" : "calls"}`, amount: formatMoneyExact(microToCents(cost.costMicroUsd)) })), ...providerCosts.map((cost) => ({ key: cost.label, label: cost.label, detail: cost.detail, amount: formatMoneyExact(cost.amountCents, currency) })), ...manualCosts.map((cost) => ({ key: cost.id, label: MANUAL_COST_LABELS[cost.category as ManualCostCategory] ?? cost.category, detail: `${cost.incurredOn}, ${cost.description}`, amount: formatMoneyExact(cost.amountCents, cost.currency) }))].map((cost) => <article key={cost.key} className="mobile-card flex items-center justify-between gap-3"><div className="min-w-0"><p className="font-medium">{cost.label}</p><p className="truncate text-sm text-muted-foreground">{cost.detail}</p></div><span className="num shrink-0">{cost.amount}</span></article>)}
+      </div>
+      <div className="hidden overflow-x-auto rounded-lg border md:block">
         <table className="w-full text-sm">
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
             <tr>

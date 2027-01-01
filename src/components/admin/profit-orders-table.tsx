@@ -56,7 +56,18 @@ export function ProfitOrdersTable({
           }
         />
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <>
+        <div className="flex flex-col gap-3 md:hidden">
+          {orders.map((order) => {
+            const net = orderNetCents(order);
+            return <article key={order.orderId} className="mobile-card flex flex-col gap-2">
+              <div className="flex items-start justify-between gap-3"><span className="font-mono text-xs">{order.orderId}</span><span className="text-sm text-muted-foreground">{shortDate.format(order.paidAt)}</span></div>
+              <p className="font-medium">{planDisplayName(order.planId)} · {order.currency.toUpperCase()}</p>
+              <dl className="grid grid-cols-2 gap-2 border-t pt-2 text-sm"><div><dt className="text-xs text-muted-foreground">Gross</dt><dd>{formatMoneyExact(order.grossCents, order.currency)}</dd></div><div><dt className="text-xs text-muted-foreground">Net</dt><dd className={cn(net < 0 && "text-danger")}>{formatMoneyExact(net, order.currency)}</dd></div></dl>
+            </article>;
+          })}
+        </div>
+        <div className="hidden overflow-x-auto rounded-lg border md:block">
           <table className="w-full text-sm">
             <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>
@@ -107,6 +118,7 @@ export function ProfitOrdersTable({
             </tfoot>
           </table>
         </div>
+        </>
       )}
     </section>
   );

@@ -14,6 +14,7 @@ import type { ScoreTone } from "@/lib/score";
 import { healthTone } from "@/lib/scores/website-health";
 import { cn } from "@/lib/utils";
 import { OpportunityCell } from "./opportunity-cell";
+import { BusinessAvatar } from "./business-avatar";
 import { SearchGroupHeader } from "./search-group-header";
 
 type Selection = { selected: Record<string, boolean>; onToggle: (id: string, value: boolean) => void };
@@ -49,13 +50,14 @@ function LeadCard({ row, selected, onToggle }: { row: LeadRow } & Selection) {
             className="size-5"
           />
         </label>
+        <BusinessAvatar name={row.name} domain={row.domain} />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 flex-col items-start gap-1">
             <Link href={routes.lead(row.id)} className="inline-flex min-h-12 min-w-0 truncate text-base font-medium hover:underline focus-visible:underline">
               {row.name}
             </Link>
             {badge ? (
-              <Badge variant={badge.tone === "success" ? "secondary" : "outline"} className={cn("ml-auto", badge.tone === "success" ? "bg-success/10 text-success" : "text-muted-foreground")}>
+                <Badge variant={badge.tone === "success" ? "secondary" : "outline"} className={cn(badge.tone === "success" ? "bg-success/10 text-success" : "text-muted-foreground")}>
                 {badge.label}
               </Badge>
             ) : null}

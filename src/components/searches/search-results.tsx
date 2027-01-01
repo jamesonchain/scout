@@ -4,6 +4,7 @@ import { ReachIcons } from "@/components/leads/how-to-reach";
 import { NoWebsiteBadge } from "@/components/leads/no-website-badge";
 import { ScanStatusCell } from "@/components/scans/scan-status-cell";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
 import { formatNumber } from "@/lib/format";
 import type { SearchResultRow } from "@/server/searches/queries";
@@ -19,7 +20,10 @@ const VIA_LABEL: Record<string, string> = {
 export function SearchResults({ results }: { results: SearchResultRow[] }) {
   return (
     <div className="overflow-hidden rounded-lg border">
-      <div className="overflow-x-auto">
+      <div className="divide-y md:hidden">
+        {results.map((row) => <SearchResultCard key={row.leadId} row={row} />)}
+      </div>
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[54rem] text-sm">
           <caption className="sr-only">Businesses found, nearest first</caption>
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
@@ -125,5 +129,33 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
         </p>
       ) : null}
     </div>
+  );
+}
+
+function SearchResultCard({ row }: { row: SearchResultRow }) {
+  const scanned = row.scanStatus === "completed" || (row.opportunityScore !== null && !row.website);
+  return (
+    <article className="flex min-w-0 flex-col gap-3 p-4" data-search-result-card="">
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <div className="min-w-0">
+          <Link href={routes.lead(row.leadId)} className="block truncate text-base font-medium hover:underline">{row.name}</Link>
+          {row.website ? (
+            <a href={row.website} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex max-w-full items-center gap-1 truncate text-sm text-muted-foreground hover:underline">
+              <span className="truncate">{row.domain}</span><ExternalLink className="size-3 shrink-0" aria-hidden="true" />
+            </a>
+          ) : <NoWebsiteBadge className="mt-1" />}
+        </div>
+        {row.rating !== null ? <span className="inline-flex shrink-0 items-center gap-1 text-sm"><Star className="size-3.5 fill-warning text-warning" aria-hidden="true" />{row.rating.toFixed(1)}</span> : null}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        {row.opportunityScore !== null ? <Badge variant="secondary">Opportunity <span className="num">{row.opportunityScore}</span></Badge> : <Badge variant="outline">Not scanned</Badge>}
+        {row.category ? <span>{row.category}</span> : null}
+        <ReachIcons channels={row.reach} status={row.reachStatus} />
+      </div>
+      {row.chain ? <p className="text-xs text-muted-foreground">{row.chain} branch, unlocks free</p> : null}
+      <div className="w-full [&_button]:w-full">
+        {scanned ? <Button asChild className="w-full" variant="outline"><Link href={routes.lead(row.leadId)}>View</Link></Button> : <ScanStatusCell leadId={row.leadId} hasWebsite={Boolean(row.website)} scannable={row.scannable} score={row.opportunityScore} status={row.scanStatus} />}
+      </div>
+    </article>
   );
 }
