@@ -1,13 +1,14 @@
 "use client";
 
 import { Radar } from "lucide-react";
+import { type ComponentProps, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { type ComponentProps, useTransition } from "react";
 import { toast } from "sonner";
 import { scanLeadsAction } from "@/app/(app)/leads/actions";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { routes } from "@/config/routes";
+import { UpgradeSheet } from "@/components/billing/upgrade-sheet";
+import { track } from "@/lib/analytics";
 
 /** Scans one or more leads' websites, then refreshes to show progress. */
 export function ScanLeadButton({
@@ -15,11 +16,13 @@ export function ScanLeadButton({
   children = "Scan",
   ...props
 }: { leadIds: string[] } & ComponentProps<typeof Button>) {
-  const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   return (
-    <Button
+    <>
+      <Button
       variant="outline"
       size="sm"
       {...props}
@@ -31,7 +34,7 @@ export function ScanLeadButton({
             toast.error(result.error ?? "Could not start the scan.", {
               action:
                 result.code === "no_credits"
-                  ? { label: "Buy credits", onClick: () => router.push(routes.settingsBilling) }
+                  ? { label: "See plans", onClick: () => { track("upgrade_clicked", { source: "out_of_credits" }); setUpgradeOpen(true); } }
                   : undefined,
             });
             return;
@@ -43,6 +46,8 @@ export function ScanLeadButton({
     >
       {pending ? <Spinner /> : <Radar aria-hidden="true" />}
       {children}
-    </Button>
+      </Button>
+      <UpgradeSheet open={upgradeOpen} onOpenChange={setUpgradeOpen} />
+    </>
   );
 }

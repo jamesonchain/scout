@@ -69,7 +69,8 @@ export function LeadsSummary({
   ];
 
   return (
-    <div role="group" aria-label="Quick filters" className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+    <>
+    <div role="group" aria-label="Quick filters" className="hidden grid-cols-2 gap-2 lg:grid md:grid">
       {items.map(({ key, label, icon: Icon, count, tone }) => (
         <button
           key={key}
@@ -90,5 +91,13 @@ export function LeadsSummary({
         </button>
       ))}
     </div>
+    <div role="group" aria-label="Quick filters" className="flex gap-2 overflow-x-auto pb-1 md:hidden">
+      {items.map(({ key, label, count }) => (
+        <button key={key} type="button" aria-pressed={pressed[key]} onClick={() => onChange(toggle(state, key))} className={cn("inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border bg-card px-3 text-sm font-medium", pressed[key] && "border-brand bg-brand-subtle/50")}>
+          <span>{key === "all" ? "All" : key === "hot" ? "Hot" : label}</span><span className="num text-muted-foreground">{formatNumber(count)}</span>
+        </button>
+      ))}
+    </div>
+    </>
   );
 }

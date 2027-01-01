@@ -45,7 +45,7 @@ export function AppTopbar({
         <CommandMenuButton />
         <div className="ml-auto flex shrink-0 items-center gap-0.5 md:gap-1.5">
           <div className="hidden md:block">
-            <CreditsMeter balance={credits.balance} granted={credits.granted} />
+            <CreditsMeter balance={credits.balance} granted={credits.granted} source="top_pill" />
           </div>
           <NotificationBell initial={inbox} />
           <SnowToggle className="hidden md:inline-flex" />

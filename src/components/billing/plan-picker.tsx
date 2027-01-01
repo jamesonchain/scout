@@ -145,13 +145,6 @@ export function PlanPicker({ launchOffer, currentPlanId, hasActiveSubscription, 
       {/* Three across only when the section itself is wide; next to the sidebar on tablets they stack. */}
       <ul data-billing-plan-list="" className="stagger-in grid gap-4 @2xl:grid-cols-3">
         <PlanCard
-          planId="starter"
-          offer={offer}
-          highlights={PLAN_HIGHLIGHTS.starter}
-          current={currentPlanId === "starter"}
-          action={buy("starter", "Buy Starter", currentPlanId === "starter")}
-        />
-        <PlanCard
           planId={proPlanId}
           highlights={PLAN_HIGHLIGHTS.pro_monthly}
           featured
@@ -159,6 +152,13 @@ export function PlanPicker({ launchOffer, currentPlanId, hasActiveSubscription, 
           toggle={<IntervalToggle value={interval} onChange={setProInterval} />}
           note={interval === "yearly" ? proYearlySavingsLabel() : "Cancel any time"}
           action={buy(proPlanId, "Start Pro", hasActiveSubscription)}
+        />
+        <PlanCard
+          planId="starter"
+          offer={offer}
+          highlights={PLAN_HIGHLIGHTS.starter}
+          current={currentPlanId === "starter"}
+          action={buy("starter", "Buy Starter", currentPlanId === "starter")}
         />
         <PlanCard
           planId="agency"

@@ -52,6 +52,7 @@ export function CurrentPlan({
           </p>
         ) : null}
       </div>
+      <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Credits remaining" aria-valuenow={Math.max(0, credits.balance)} aria-valuemin={0} aria-valuemax={Math.max(credits.granted, 1)}><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, credits.granted ? Math.max(0, credits.balance) / credits.granted * 100 : 0)}%` }} /></div>
       <dl className="grid grid-cols-1 divide-y rounded-md border md:grid-cols-3 md:divide-x md:divide-y-0">
         {stats.map((stat) => (
           <div key={stat.label} className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 md:min-h-0 md:flex-col md:items-start">

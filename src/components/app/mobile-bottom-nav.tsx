@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { BookOpen, ChevronRight, Ellipsis, Kanban, LayoutDashboard, LogOut, Radar, Settings, ShieldCheck, Tag, Users } from "lucide-react";
+import { BookOpen, ChevronRight, Ellipsis, Globe2, Kanban, LayoutDashboard, LogOut, Radar, Settings, ShieldCheck, Tag, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { CreditsMeter } from "@/components/app/credits-meter";
@@ -14,6 +14,7 @@ import { isActive } from "@/config/navigation";
 import { signOutNow } from "@/lib/sign-out";
 import type { Inbox } from "@/server/notifications/inbox";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 const TABS = [
   { title: "Dashboard", href: routes.overview, icon: LayoutDashboard },
@@ -38,10 +39,12 @@ function MoreLink({ href, icon: Icon, children, onClick }: { href: string; icon:
 
 export function MobileBottomNav({
   credits,
+  planName,
   inbox,
   isAdmin,
 }: {
   credits: { balance: number; granted: number };
+  planName: string;
   inbox: Inbox;
   isAdmin: boolean;
 }) {
@@ -119,8 +122,12 @@ export function MobileBottomNav({
             </section>
 
             <div className="divide-y rounded-2xl border px-1" role="group" aria-label="Workspace">
+              <MoreLink href={routes.settingsBilling} icon={Tag} onClick={() => { track("upgrade_clicked", { source: "more_sheet" }); setMoreOpen(false); }}>
+                <span className="flex-1">Billing and plans</span><span className="text-sm font-normal text-muted-foreground">{planName}</span>
+              </MoreLink>
+              <MoreLink href={routes.home} icon={Globe2} onClick={() => setMoreOpen(false)}>Scout website</MoreLink>
+              <MoreLink href={routes.pricing} icon={Tag} onClick={() => setMoreOpen(false)}>Pricing</MoreLink>
               <MoreLink href={routes.settings} icon={Settings} onClick={() => setMoreOpen(false)}>Settings</MoreLink>
-              <MoreLink href={routes.settingsBilling} icon={Tag} onClick={() => setMoreOpen(false)}>Billing</MoreLink>
               <MoreLink href={routes.appHelp} icon={BookOpen} onClick={() => setMoreOpen(false)}>Help</MoreLink>
               {isAdmin ? <MoreLink href={routes.admin} icon={ShieldCheck} onClick={() => setMoreOpen(false)}>Admin</MoreLink> : null}
               <div className="flex min-h-14 items-center gap-3 px-3">

@@ -49,12 +49,14 @@ function MobileFilterSheet({
   categories,
   countries,
   searches,
+  extras,
 }: {
   state: LeadsViewState;
   onChange: (next: LeadsViewState) => void;
   categories: string[];
   countries: string[];
   searches: { id: string; label: string }[];
+  extras?: React.ReactNode;
 }) {
   const set = (patch: Partial<LeadsViewState>) => onChange({ ...state, ...patch });
   const toggleHas = (kind: ContactFilter, checked: boolean) =>
@@ -108,6 +110,7 @@ function MobileFilterSheet({
           <label className="flex flex-col gap-2 text-sm font-medium">
             Opportunity score
             <select
+              aria-label="Opportunity score filter"
               className="h-13 rounded-md border bg-background px-3 font-normal"
               value={score}
               onChange={(event) => {
@@ -153,6 +156,17 @@ function MobileFilterSheet({
               </select>
             </label>
           ) : null}
+          <label className="flex flex-col gap-2 text-sm font-medium">
+            Sort
+            <select aria-label="Sort leads" className="h-13 rounded-md border bg-background px-3 font-normal" value={`${state.sorting[0]?.id ?? "opportunityScore"}:${state.sorting[0]?.desc ? "desc" : "asc"}`} onChange={(event) => { const [id, dir] = event.target.value.split(":"); onChange({ ...state, sorting: [{ id: id as LeadsViewState["sorting"][number]["id"], desc: dir === "desc" }], groupBySearch: false }); }}>
+              <option value="opportunityScore:desc">Opportunity score</option>
+              <option value="createdAt:desc">Newest added</option>
+              <option value="name:asc">Business name</option>
+              <option value="rating:desc">Rating</option>
+            </select>
+          </label>
+          <div className="flex min-h-12 items-center justify-between rounded-lg border px-3"><span className="text-sm font-medium">Group by search</span><input type="checkbox" checked={state.groupBySearch} onChange={(event) => onChange({ ...state, groupBySearch: event.target.checked })} className="size-5 accent-brand" /></div>
+          {extras ? <div className="flex flex-wrap gap-2 border-t pt-4">{extras}</div> : null}
         </div>
         <SheetFooter className="flex-row border-t px-5 py-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
           <Button type="button" variant="outline" className="flex-1" onClick={() => onChange(clearFilters(state))}>Clear all</Button>
@@ -186,8 +200,8 @@ export function LeadsToolbar({
     set({ has: on ? [...state.has, kind] : state.has.filter((k) => k !== kind) });
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <InputGroup className="w-full sm:w-64">
+    <div className="flex flex-wrap items-center gap-2 max-md:flex-nowrap">
+      <InputGroup className="w-full sm:w-64 max-md:min-w-0 max-md:flex-1">
         <InputGroupAddon>
           <Search aria-hidden="true" />
         </InputGroupAddon>
@@ -202,7 +216,7 @@ export function LeadsToolbar({
       </InputGroup>
 
       <div className="md:hidden">
-        <MobileFilterSheet state={state} onChange={onChange} categories={categories} countries={countries} searches={searches} />
+        <MobileFilterSheet state={state} onChange={onChange} categories={categories} countries={countries} searches={searches} extras={children} />
       </div>
 
       <div className="hidden md:block">
@@ -338,6 +352,7 @@ export function LeadsToolbar({
       </DropdownMenu>
       </div>
 
+      <div className="hidden md:block">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline">
@@ -361,6 +376,7 @@ export function LeadsToolbar({
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
+      </div>
 
       {hasActiveFilters(state) ? (
         <Button variant="ghost" onClick={() => onChange(clearFilters(state))}>
@@ -369,7 +385,7 @@ export function LeadsToolbar({
         </Button>
       ) : null}
 
-      <div className="ml-auto flex items-center gap-2">{children}</div>
+      <div className="ml-auto hidden items-center gap-2 md:flex">{children}</div>
     </div>
   );
 }

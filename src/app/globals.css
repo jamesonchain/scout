@@ -431,8 +431,18 @@
     order: var(--mobile-order);
   }
 
+  [data-dashboard-grid] {
+    display: flex;
+    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  [data-dashboard-grid] [data-widget] {
+    grid-column: span 1 !important;
+  }
+
   [data-dashboard-grid] [data-widget]:not([data-widget="leads_found"]):not([data-widget="revenue_won"]):not([data-widget="pipeline_value"]):not([data-widget="credits_left"]) {
-    grid-column: span 2;
+    grid-column: span 1;
   }
 
   [data-dashboard-grid] [data-widget] > section {
@@ -624,6 +634,10 @@ html[data-season="christmas"] .season-gradient-text {
   background-clip: text;
   color: transparent;
 }
+
+/* Search results are cards on phones; keep the wide table out of the layout until 768px. */
+.search-results-desktop-table { display: none; }
+@media (min-width: 768px) { .search-results-desktop-table { display: table; } }
 html.dark[data-season="christmas"] .season-gradient-text {
   background-image: linear-gradient(90deg, #f87171, #fb923c 55%, #fbbf24);
 }
@@ -779,6 +793,7 @@ html.dark[data-season="christmas"] .hero-shimmer {
   }
 }
 .scene-pin {
+  pointer-events: none;
   width: 9px;
   height: 9px;
   margin: -4.5px 0 0 -4.5px;

@@ -57,7 +57,7 @@ const MOBILE_ORDER: Record<WidgetId, number> = {
   leads_found: 1,
   revenue_won: 2,
   pipeline_value: 3,
-  credits_left: 4,
+  credits_left: 2,
   top_opportunities: 6,
   next_steps_due: 7,
   reports_viewed: 8,
@@ -211,7 +211,7 @@ export function DashboardGrid({
           }}
         >
           <SortableContext items={layout.map((widget) => widget.id)} strategy={rectSortingStrategy}>
-            <ul data-dashboard-grid="" className="stagger-on-nav grid grid-cols-2 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
+            <ul data-dashboard-grid="" className="stagger-on-nav grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
               {layout.map((widget, index) => (
                 <SortableWidget
                   key={widget.id}

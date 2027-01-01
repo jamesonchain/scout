@@ -1,5 +1,5 @@
 /**
- * The Christmas theme: on from Dec 20 to Jan 6, Lagos time, unless
+ * The Christmas theme: on from Dec 20 through Dec 26, Lagos time, unless
  * NEXT_PUBLIC_SEASONAL_THEME says "on" (always) or "off" (never).
  *
  * Pages are static, so the date is checked in the browser by a tiny script
@@ -28,12 +28,12 @@ export function seasonalSetting(value: string | undefined = process.env.NEXT_PUB
   return (SEASONAL_SETTINGS as readonly string[]).includes(value ?? "") ? (value as SeasonalSetting) : "auto";
 }
 
-/** Dec 20 to Jan 6 inclusive, by the date in Lagos. */
+/** Dec 20 to Dec 26 inclusive, by the date in Lagos. */
 export function isChristmasSeason(date: Date): boolean {
   const lagos = new Date(date.getTime() + LAGOS_OFFSET_MS);
   const month = lagos.getUTCMonth();
   const day = lagos.getUTCDate();
-  return (month === 11 && day >= 20) || (month === 0 && day <= 6);
+  return month === 11 && day >= 20 && day <= 26;
 }
 
 export function christmasActive(setting: SeasonalSetting, date: Date): boolean {
@@ -60,8 +60,8 @@ export function seasonOnPage(): boolean {
  */
 export function seasonScript(setting: SeasonalSetting): string {
   return `(function(){try{var s=${JSON.stringify(setting)},d=new Date(Date.now()+${LAGOS_OFFSET_MS}),m=d.getUTCMonth(),n=d.getUTCDate();
-if(!(s==="on"||(s==="auto"&&((m===11&&n>=20)||(m===0&&n<=6)))))return;
-var h=document.documentElement,l=localStorage,y=String(m===0?d.getUTCFullYear()-1:d.getUTCFullYear());h.dataset.season="christmas";
+if(!(s==="on"||(s==="auto"&&(m===11&&n>=20&&n<=26))))return;
+var h=document.documentElement,l=localStorage,y=String(d.getUTCFullYear());h.dataset.season="christmas";
 if(l.getItem("${SEASON_KEYS.banner}")===y)h.dataset.seasonBanner="dismissed";if(l.getItem("${SEASON_KEYS.snow}")==="off")h.dataset.snow="off";
 var f=function(){document.querySelectorAll('link[rel~="icon"][type="image/svg+xml"]').forEach(function(e){e.href="${CHRISTMAS_ICON}"})};f();new MutationObserver(f).observe(document.head,{childList:true});
 }catch(e){}})();`;

@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { scanLeadsAction } from "@/app/(app)/leads/actions";
-import { routes } from "@/config/routes";
+import { UpgradeSheet } from "@/components/billing/upgrade-sheet";
 
 /**
  * Starts a lead's first scan when its page is opened. Runs in the browser
@@ -27,11 +26,7 @@ export function AutoScan({ leadId }: { leadId: string }) {
   return error ? (
     <p role="alert" className="text-sm text-destructive">
       {error.message}{" "}
-      {error.noCredits ? (
-        <Link href={routes.settingsBilling} className="font-medium underline underline-offset-4">
-          Buy credits
-        </Link>
-      ) : null}
+      {error.noCredits ? <UpgradeSheet open onOpenChange={(open) => { if (!open) setError(null); }} /> : null}
     </p>
   ) : null;
 }

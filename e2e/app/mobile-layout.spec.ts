@@ -125,7 +125,7 @@ test("the phone header and More sheet keep navigation within thumb reach", async
   await expect(sheet).toBeVisible();
   await expect(sheet.getByRole("meter", { name: "Lead credits" })).toBeVisible();
   await expect(sheet.getByRole("link", { name: "Settings" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Billing" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Billing and plans" })).toBeVisible();
   await expect(sheet.getByRole("link", { name: "Help" })).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Notifications" })).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Change theme" })).toBeVisible();
@@ -174,7 +174,7 @@ test("lead filters open in a phone bottom sheet", async ({ page }) => {
   await expect(sheet).toBeVisible();
   await expect(sheet.getByLabel("Website")).toBeVisible();
   await expect(sheet.getByLabel("Scan")).toBeVisible();
-  await expect(sheet.getByLabel("Opportunity score")).toBeVisible();
+  await expect(sheet.getByLabel("Opportunity score filter")).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Clear all" })).toBeVisible();
   await sheet.getByRole("button", { name: "Done" }).click();
   await expect(sheet).toBeHidden();
@@ -209,11 +209,11 @@ test("the lead page keeps WhatsApp, Call and Add to pipeline one tap away", asyn
 test("the pipeline uses stage chips instead of a sideways board", async ({ page }) => {
   await page.goto("/pipeline");
   await expect(page.getByRole("group", { name: "Pipeline stages" })).toBeVisible();
-  await expect(page.locator('[data-return-scroll="board"]')).toBeHidden();
+  await expect(page.locator('[data-return-scroll="board"]:visible')).toHaveCount(0);
   await expect(page.locator('[data-mobile-stage-picker] section[aria-labelledby^="stage-"]').first()).toBeVisible();
   await page.setViewportSize({ width: 720, height: 900 });
   await expect(page.getByRole("group", { name: "Pipeline stages" })).toBeVisible();
-  await expect(page.locator('[data-return-scroll="board"]')).toBeHidden();
+  await expect(page.locator('[data-return-scroll="board"]:visible')).toHaveCount(0);
 });
 
 test("core app routes fit the 360px viewport without horizontal scrolling", async ({ page }) => {
@@ -224,6 +224,41 @@ test("core app routes fit the 360px viewport without horizontal scrolling", asyn
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth).catch(() => -1), { message: path })
       .toBe(360);
   }
+});
+
+test("a workspace with searches does not show the first-search tour", async ({ page, context }) => {
+  await context.clearCookies({ name: "scout_tour" });
+  await page.goto("/overview");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("Start your first search")).toHaveCount(0);
+});
+
+test("the phone logo returns to the marketing homepage", async ({ page }) => {
+  await page.goto("/overview");
+  await page.getByRole("link", { name: "Scout home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("search result cards fit 360px without horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto(`/searches/${searchId}`);
+  await expect(page.locator("[data-search-result-card]").first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await expect(page.locator("[data-search-result-card]").first().locator('[data-slot="button"]')).toHaveCount(1);
+});
+
+test("Christmas stays hidden after December 26", async ({ page }) => {
+  await page.addInitScript(() => {
+    const RealDate = Date;
+    const fixed = new RealDate("2026-12-27T12:00:00.000Z").getTime();
+    class MockDate extends RealDate {
+      constructor(value?: string | number | Date) { super(value === undefined ? fixed : value instanceof RealDate ? value.getTime() : value); }
+      static now() { return fixed; }
+    }
+    Object.defineProperty(window, "Date", { value: MockDate });
+  });
+  await page.goto("/overview");
+  await expect(page.getByRole("region", { name: "Season's greetings" })).toBeHidden();
 });
 
 test("main app navigation and actions have 44px touch targets", async ({ page }) => {
