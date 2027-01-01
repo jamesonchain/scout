@@ -132,7 +132,7 @@ export function LeadCard({ scan }: { scan: ExampleScan }) {
 /** Pins dropping in one by one; the found one lights up. */
 export function Pins({ seed }: { seed: number }) {
   return (
-    <div className="absolute inset-0" aria-hidden="true">
+    <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
       {pinSpots(seed).map((spot, index) => (
         <span
           key={index}

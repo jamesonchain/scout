@@ -783,6 +783,7 @@ html.dark[data-season="christmas"] .hero-shimmer {
   }
 }
 .scene-pin {
+  pointer-events: none;
   width: 9px;
   height: 9px;
   margin: -4.5px 0 0 -4.5px;
