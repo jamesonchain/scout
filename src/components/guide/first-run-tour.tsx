@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GuideVisual } from "@/components/guide/guide-visual";
+import { completeFirstRunTourAction } from "@/app/(app)/overview/actions";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { routes } from "@/config/routes";
@@ -20,12 +21,12 @@ const STOPS = TOUR_SECTION_IDS.map((id) => guideSection(id));
  * done in this browser (the layout reads the cookie, so it never flashes);
  * Help can replay it at any time.
  */
-export function FirstRunTour({ done }: { done: boolean }) {
+export function FirstRunTour({ done, hasSearches }: { done: boolean; hasSearches: boolean }) {
   const pathname = usePathname();
   const [dismissed, setDismissed] = useState(done);
   const [replaying, setReplaying] = useState(false);
   const [step, setStep] = useState(0);
-  const open = replaying || (!dismissed && pathname === routes.overview);
+  const open = !hasSearches && (replaying || (!dismissed && pathname === routes.overview));
 
   useEffect(() => {
     const replay = () => {
@@ -38,6 +39,7 @@ export function FirstRunTour({ done }: { done: boolean }) {
 
   function close() {
     document.cookie = tourDoneCookie();
+    void completeFirstRunTourAction();
     setDismissed(true);
     setReplaying(false);
   }
@@ -47,7 +49,7 @@ export function FirstRunTour({ done }: { done: boolean }) {
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : close())}>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-5 overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col gap-5 overflow-y-auto sm:max-w-2xl max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-t-2xl max-md:rounded-b-none max-md:p-5 max-md:pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <DialogHeader>
           <p className="text-xs font-medium text-muted-foreground tabular-nums">
             Tour · {step + 1} of {STOPS.length}

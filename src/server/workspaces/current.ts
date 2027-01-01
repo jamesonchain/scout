@@ -44,7 +44,11 @@ export async function getCurrentWorkspace(
 }
 
 export type WorkspaceContext = WorkspaceMembership & {
-  user: SessionUser;
+  user: SessionUser & {
+    lastWorkspaceId?: string | null;
+    onboardingCompletedAt?: Date | null;
+    firstRunTourCompletedAt?: Date | null;
+  };
   /** Every active workspace the user belongs to, oldest first. */
   memberships: WorkspaceMembership[];
 };
@@ -62,6 +66,7 @@ export const requireWorkspace = cache(async (): Promise<WorkspaceContext> => {
       .select({
         lastWorkspaceId: users.lastWorkspaceId,
         onboardingCompletedAt: users.onboardingCompletedAt,
+        firstRunTourCompletedAt: users.firstRunTourCompletedAt,
       })
       .from(users)
       .where(eq(users.id, sessionUser.id))

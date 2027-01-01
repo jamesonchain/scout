@@ -45,6 +45,16 @@ export async function listRecentSearches(workspaceId: string, limit = 5) {
     .limit(limit);
 }
 
+/** Whether the workspace has ever created a search, regardless of its status. */
+export async function hasWorkspaceSearches(workspaceId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: searches.id })
+    .from(searches)
+    .where(eq(searches.workspaceId, workspaceId))
+    .limit(1);
+  return Boolean(row);
+}
+
 /**
  * Progress of a search for a user who is an active member of its workspace;
  * null otherwise, so other workspaces' ids reveal nothing.

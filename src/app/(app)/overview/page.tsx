@@ -22,6 +22,7 @@ import type { WidgetId } from "@/config/widgets";
 import { buildActivitySeries } from "@/lib/activity";
 import { getRequestCreditSummary } from "@/server/credits/ledger";
 import { getDashboardLayout } from "@/server/overview/layout";
+import { hasWorkspaceSearches } from "@/server/searches/queries";
 import { getActivityCounts, getOverviewStats } from "@/server/overview/stats";
 import {
   getNextStepsDue,
@@ -37,7 +38,7 @@ export const metadata: Metadata = { title: "Dashboard" };
 export default async function OverviewPage() {
   const { user, workspace } = await requireWorkspace();
   const now = new Date();
-  const [layout, stats, activity, credits, top, pipeline, due, reportViews, recent] = await Promise.all([
+  const [layout, stats, activity, credits, top, pipeline, due, reportViews, recent, hasSearches] = await Promise.all([
     getDashboardLayout(user.id),
     getOverviewStats(workspace.id, now),
     getActivityCounts(workspace.id, now),
@@ -47,6 +48,7 @@ export default async function OverviewPage() {
     getNextStepsDue(workspace.id, now),
     getReportViewSummary(workspace.id, now),
     getRecentActivity(workspace.id, now),
+    hasWorkspaceSearches(workspace.id),
   ]);
   const firstName = user.name?.trim().split(/\s+/)[0];
 
@@ -72,7 +74,7 @@ export default async function OverviewPage() {
         <PageHeader help="dashboard" title={firstName ? `Welcome back, ${firstName}` : "Dashboard"} description={workspace.name} />
       </div>
 
-      {stats.leads === 0 ? (
+      {stats.leads === 0 && !hasSearches ? (
         <EmptyState
           icon={Radar}
           illustration="search"

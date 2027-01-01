@@ -15,13 +15,13 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { planDisplayName } from "@/config/plans";
 import { env } from "@/env";
 import { isAdmin } from "@/lib/admin/allowlist";
-import { TOUR_COOKIE } from "@/lib/tour";
 import { routes } from "@/config/routes";
 import { getRequestCreditSummary } from "@/server/credits/ledger";
 import { getInbox } from "@/server/notifications/inbox";
-import { listRecentSearches } from "@/server/searches/queries";
+import { hasWorkspaceSearches, listRecentSearches } from "@/server/searches/queries";
 import { requireWorkspace } from "@/server/workspaces/current";
 import { MobileBottomNav } from "@/components/app/mobile-bottom-nav";
+import { TOUR_COOKIE } from "@/lib/tour";
 
 /**
  * Authenticated app shell: sidebar, top bar and command menu. Reads the
@@ -31,9 +31,10 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const { user, workspace, memberships } = await requireWorkspace();
   if (!user.onboardingCompletedAt) redirect(routes.onboarding);
 
-  const [credits, recentSearches, inbox, cookieStore] = await Promise.all([
+  const [credits, recentSearches, hasSearches, inbox, cookieStore] = await Promise.all([
     getRequestCreditSummary(workspace.id),
     listRecentSearches(workspace.id, 5),
+    hasWorkspaceSearches(workspace.id),
     getInbox(user.id, workspace.id),
     cookies(),
   ]);
@@ -74,7 +75,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
         </SidebarInset>
       </SidebarProvider>
       <MobileBottomNav credits={{ balance: credits.balance, granted: credits.granted }} inbox={inbox} isAdmin={isAdmin(user, env.ADMIN_EMAILS)} />
-      <FirstRunTour done={cookieStore.get(TOUR_COOKIE)?.value === "done"} />
+      <FirstRunTour done={Boolean(user.firstRunTourCompletedAt) || cookieStore.get(TOUR_COOKIE)?.value === "done"} hasSearches={hasSearches} />
       <IdentifyUser userId={user.id} workspaceId={workspace.id} />
       <ServiceWorker />
       <CelebrationHost />
