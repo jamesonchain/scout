@@ -1,7 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import Link from "next/link";
 import { CommandMenuButton } from "@/components/app/command-menu";
+import { Logo } from "@/components/brand/logo";
 import { BackLink } from "@/components/navigation/back-link";
 import { pageLabelFor } from "@/lib/navigation/page-labels";
 import { routes } from "@/config/routes";
@@ -27,13 +29,24 @@ function backHrefFor(pathname: string) {
   return null;
 }
 
+const MAIN_TABS = new Set([routes.overview, routes.leads, routes.pipeline, routes.searches]);
+
 export function MobileAppHeader() {
   const pathname = usePathname();
   const backHref = backHrefFor(pathname);
+  const mainTab = MAIN_TABS.has(pathname as (typeof routes.overview | typeof routes.leads | typeof routes.pipeline | typeof routes.searches));
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2 md:hidden">
-      {backHref ? (
+      {mainTab ? (
+        <Link
+          href={routes.home}
+          aria-label="Scout home"
+          className="inline-flex size-12 shrink-0 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <Logo variant="mark" size={24} />
+        </Link>
+      ) : backHref ? (
         <BackLink
           href={backHref}
           label={titleFor(backHref)}

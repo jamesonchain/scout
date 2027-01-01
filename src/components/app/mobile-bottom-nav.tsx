@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { BookOpen, ChevronRight, Ellipsis, Kanban, LayoutDashboard, LogOut, Radar, Settings, ShieldCheck, Tag, Users } from "lucide-react";
+import { BookOpen, ChevronRight, Ellipsis, Globe2, Kanban, LayoutDashboard, LogOut, Radar, Settings, ShieldCheck, Tag, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { CreditsMeter } from "@/components/app/credits-meter";
@@ -119,6 +119,8 @@ export function MobileBottomNav({
             </section>
 
             <div className="divide-y rounded-2xl border px-1" role="group" aria-label="Workspace">
+              <MoreLink href={routes.home} icon={Globe2} onClick={() => setMoreOpen(false)}>Scout website</MoreLink>
+              <MoreLink href={routes.pricing} icon={Tag} onClick={() => setMoreOpen(false)}>Pricing</MoreLink>
               <MoreLink href={routes.settings} icon={Settings} onClick={() => setMoreOpen(false)}>Settings</MoreLink>
               <MoreLink href={routes.settingsBilling} icon={Tag} onClick={() => setMoreOpen(false)}>Billing</MoreLink>
               <MoreLink href={routes.appHelp} icon={BookOpen} onClick={() => setMoreOpen(false)}>Help</MoreLink>
