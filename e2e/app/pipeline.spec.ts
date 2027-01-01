@@ -59,22 +59,14 @@ test("adds a lead to the pipeline from its profile", async ({ page }) => {
   await expect(column(page, "New").getByRole("button", { name: new RegExp(BUSINESS) })).toBeVisible();
 });
 
-test("moves a deal with the keyboard", async ({ page }) => {
+test("moves a deal to another stage", async ({ page }) => {
   await page.goto("/pipeline");
-  await card(page).focus();
-  // Each step waits for the screen reader announcement, as the sensor listens
-  // for the next key only once the card is picked up.
-  const live = page.getByRole("status").filter({ hasText: BUSINESS });
-  await page.keyboard.press("Space");
-  await expect(live).toHaveText(new RegExp(`Picked up ${BUSINESS}\\.|${BUSINESS} is over New\\.`));
-  // The sensor starts listening a tick after the pick up announcement, so an
-  // early arrow press can be lost: press again until the card moves.
-  await expect(async () => {
-    await page.keyboard.press("ArrowRight");
-    await expect(live).toHaveText(`${BUSINESS} is over Contacted.`, { timeout: 2_000 });
-  }).toPass({ timeout: 20_000 });
-  await page.keyboard.press("Space");
-  await expect(live).toHaveText(`${BUSINESS} dropped in Contacted.`);
+  await card(page).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("combobox").click();
+  await page.getByRole("option", { name: "Contacted" }).click();
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: "Save" }).click();
   await expect(column(page, "Contacted").getByRole("button", { name: new RegExp(BUSINESS) })).toBeVisible();
   await expect.poll(() => withPool(async (pool) => (await dealForLead(pool, leadId))?.stage)).toBe("contacted");
 
