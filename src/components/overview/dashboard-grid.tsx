@@ -211,7 +211,7 @@ export function DashboardGrid({
           }}
         >
           <SortableContext items={layout.map((widget) => widget.id)} strategy={rectSortingStrategy}>
-            <ul data-dashboard-grid="" className="stagger-on-nav grid grid-cols-2 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
+            <ul data-dashboard-grid="" className="stagger-on-nav grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
               {layout.map((widget, index) => (
                 <SortableWidget
                   key={widget.id}

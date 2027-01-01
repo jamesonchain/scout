@@ -174,7 +174,7 @@ test("lead filters open in a phone bottom sheet", async ({ page }) => {
   await expect(sheet).toBeVisible();
   await expect(sheet.getByLabel("Website")).toBeVisible();
   await expect(sheet.getByLabel("Scan")).toBeVisible();
-  await expect(sheet.getByLabel("Opportunity score")).toBeVisible();
+  await expect(sheet.getByLabel("Opportunity score filter")).toBeVisible();
   await expect(sheet.getByRole("button", { name: "Clear all" })).toBeVisible();
   await sheet.getByRole("button", { name: "Done" }).click();
   await expect(sheet).toBeHidden();

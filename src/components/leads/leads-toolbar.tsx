@@ -110,6 +110,7 @@ function MobileFilterSheet({
           <label className="flex flex-col gap-2 text-sm font-medium">
             Opportunity score
             <select
+              aria-label="Opportunity score filter"
               className="h-13 rounded-md border bg-background px-3 font-normal"
               value={score}
               onChange={(event) => {
@@ -157,7 +158,7 @@ function MobileFilterSheet({
           ) : null}
           <label className="flex flex-col gap-2 text-sm font-medium">
             Sort
-            <select className="h-13 rounded-md border bg-background px-3 font-normal" value={`${state.sorting[0]?.id ?? "opportunityScore"}:${state.sorting[0]?.desc ? "desc" : "asc"}`} onChange={(event) => { const [id, dir] = event.target.value.split(":"); onChange({ ...state, sorting: [{ id: id as LeadsViewState["sorting"][number]["id"], desc: dir === "desc" }], groupBySearch: false }); }}>
+            <select aria-label="Sort leads" className="h-13 rounded-md border bg-background px-3 font-normal" value={`${state.sorting[0]?.id ?? "opportunityScore"}:${state.sorting[0]?.desc ? "desc" : "asc"}`} onChange={(event) => { const [id, dir] = event.target.value.split(":"); onChange({ ...state, sorting: [{ id: id as LeadsViewState["sorting"][number]["id"], desc: dir === "desc" }], groupBySearch: false }); }}>
               <option value="opportunityScore:desc">Opportunity score</option>
               <option value="createdAt:desc">Newest added</option>
               <option value="name:asc">Business name</option>

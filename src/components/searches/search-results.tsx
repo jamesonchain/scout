@@ -134,6 +134,7 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
 
 function SearchResultCard({ row }: { row: SearchResultRow }) {
   const scanned = row.scanStatus === "completed" || (row.opportunityScore !== null && !row.website);
+  const canScan = Boolean(row.website && row.scannable);
   return (
     <article className="flex min-w-0 flex-col gap-3 p-4" data-search-result-card="">
       <div className="flex min-w-0 items-start justify-between gap-3">
@@ -154,7 +155,11 @@ function SearchResultCard({ row }: { row: SearchResultRow }) {
       </div>
       {row.chain ? <p className="text-xs text-muted-foreground">{row.chain} branch, unlocks free</p> : null}
       <div className="w-full [&_button]:w-full">
-        {scanned ? <Button asChild className="w-full" variant="outline"><Link href={routes.lead(row.leadId)}>View</Link></Button> : <ScanStatusCell leadId={row.leadId} hasWebsite={Boolean(row.website)} scannable={row.scannable} score={row.opportunityScore} status={row.scanStatus} />}
+        {scanned || !canScan ? (
+          <Button asChild className="w-full" variant="outline"><Link href={routes.lead(row.leadId)}>View</Link></Button>
+        ) : (
+          <ScanStatusCell leadId={row.leadId} hasWebsite={Boolean(row.website)} scannable={row.scannable} score={row.opportunityScore} status={row.scanStatus} />
+        )}
       </div>
     </article>
   );
