@@ -76,6 +76,21 @@
 :root,
 .force-light {
   --radius: 10px;
+  --mobile-page-padding: 20px;
+  --mobile-section-gap: 24px;
+  --mobile-card-padding: 16px;
+  --mobile-list-gap: 12px;
+  --mobile-body-size: 16px;
+  --mobile-body-leading: 1.5;
+  --mobile-secondary-size: 14px;
+  --mobile-label-size: 12px;
+  --mobile-page-title-size: 28px;
+  --mobile-section-title-size: 20px;
+  --mobile-touch-target: 48px;
+  --mobile-primary-height: 52px;
+  --mobile-input-height: 52px;
+  --mobile-control-radius: 12px;
+  --mobile-card-radius: 16px;
 
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
@@ -224,6 +239,109 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+}
+
+@utility mobile-page {
+  @media (max-width: 767px) {
+    padding-inline: var(--mobile-page-padding);
+  }
+}
+
+@utility mobile-section-gap {
+  gap: var(--mobile-section-gap);
+}
+
+@utility mobile-list-gap {
+  gap: var(--mobile-list-gap);
+}
+
+@utility mobile-card {
+  border: 1px solid var(--border);
+  border-radius: var(--mobile-card-radius);
+  padding: var(--mobile-card-padding);
+}
+
+@utility mobile-touch-target {
+  min-width: var(--mobile-touch-target);
+  min-height: var(--mobile-touch-target);
+}
+
+@utility mobile-primary-action {
+  min-height: var(--mobile-primary-height);
+  width: 100%;
+  border-radius: var(--mobile-control-radius);
+}
+
+@utility mobile-field {
+  min-height: var(--mobile-input-height);
+  font-size: 16px;
+}
+
+@utility mobile-safe-bottom {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+@utility mobile-page-title {
+  @media (max-width: 767px) {
+    font-size: var(--mobile-page-title-size);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+}
+
+@utility mobile-section-title {
+  @media (max-width: 767px) {
+    font-size: var(--mobile-section-title-size);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+}
+
+@media (max-width: 767px) {
+  :is([data-app-content], [data-site]) {
+    font-size: var(--mobile-body-size);
+    line-height: var(--mobile-body-leading);
+  }
+
+  :is([data-app-content], [data-site]) h1 {
+    font-size: var(--mobile-page-title-size);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  :is([data-app-content], [data-site]) h2 {
+    font-size: var(--mobile-section-title-size);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  :is([data-app-content], [data-site]) .text-sm {
+    font-size: var(--mobile-secondary-size);
+  }
+
+  :is([data-app-content], [data-site]) .text-xs {
+    font-size: var(--mobile-label-size);
+  }
+
+  :is([data-app-content], [data-site]) input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  :is([data-app-content], [data-site]) select,
+  :is([data-app-content], [data-site]) textarea {
+    min-height: var(--mobile-input-height);
+    font-size: 16px;
+  }
+
+  :is([data-app-content], [data-site]) button,
+  :is([data-app-content], [data-site]) [role="button"],
+  :is([data-app-content], [data-site]) [role="tab"],
+  :is([data-app-content], [data-site]) a[data-slot="button"],
+  :is([data-app-content], [data-site]) nav a {
+    min-width: var(--mobile-touch-target);
+    min-height: var(--mobile-touch-target);
+  }
+
+  :is([data-app-content], [data-site]) [data-slot="card"] {
+    border-radius: var(--mobile-card-radius);
+  }
 }
 
 /* Marketing buttons lift a pixel on hover, and press back down when clicked. */

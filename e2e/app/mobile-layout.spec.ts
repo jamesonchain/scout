@@ -123,9 +123,9 @@ test("lead cards: name and one status, scores, details, and big contact buttons"
   expect(padding).toBe("16px");
   const gap = await crust.evaluate((el) => getComputedStyle(el.parentElement!).rowGap);
   expect(gap).toBe("12px");
-  // Body text 15px and labels 13px on phones.
-  expect(await page.locator("main .text-sm").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("15px");
-  expect(await page.locator("main .text-xs").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("13px");
+  // Body text is 16px; secondary text is 14px and tiny labels are 12px on phones.
+  expect(await page.locator("main .text-sm").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("14px");
+  expect(await page.locator("main .text-xs").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("12px");
 });
 
 test("the lead page keeps WhatsApp, Call and Add to pipeline one tap away", async ({ page }) => {
