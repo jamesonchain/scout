@@ -74,7 +74,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </SidebarInset>
       </SidebarProvider>
-      <MobileBottomNav credits={{ balance: credits.balance, granted: credits.granted }} inbox={inbox} isAdmin={isAdmin(user, env.ADMIN_EMAILS)} />
+      <MobileBottomNav credits={{ balance: credits.balance, granted: credits.granted }} planName={planDisplayName(workspace.planId)} inbox={inbox} isAdmin={isAdmin(user, env.ADMIN_EMAILS)} />
       <FirstRunTour done={Boolean(user.firstRunTourCompletedAt) || cookieStore.get(TOUR_COOKIE)?.value === "done"} hasSearches={hasSearches} />
       <IdentifyUser userId={user.id} workspaceId={workspace.id} />
       <ServiceWorker />

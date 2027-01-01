@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { unlockLeadAction } from "@/app/(app)/leads/template-actions";
+import { UpgradeSheet } from "@/components/billing/upgrade-sheet";
 import { SendYourselfNote } from "@/components/outreach/send-yourself-note";
 import { useTemplateDrafts } from "@/components/outreach/template-drafts";
 import { Button } from "@/components/ui/button";
@@ -563,9 +564,7 @@ function UnlockLead({
           {pending ? "Unlocking…" : free ? "Unlock at no cost" : "Unlock for 1 credit"}
         </Button>
         {noCredits ? (
-          <Button variant="outline" asChild>
-            <Link href={routes.settingsBilling}>Buy credits</Link>
-          </Button>
+          <UpgradeSheet open={noCredits} onOpenChange={setNoCredits} />
         ) : null}
       </div>
     </div>

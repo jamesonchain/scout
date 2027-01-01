@@ -23,8 +23,8 @@ export function SearchResults({ results }: { results: SearchResultRow[] }) {
       <div className="divide-y md:hidden">
         {results.map((row) => <SearchResultCard key={row.leadId} row={row} />)}
       </div>
-      <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[54rem] text-sm">
+      <div className="overflow-x-auto">
+        <table className="search-results-desktop-table w-full min-w-[54rem] text-sm">
           <caption className="sr-only">Businesses found, nearest first</caption>
           <thead className="border-b bg-muted/40 text-left text-xs text-muted-foreground">
             <tr>

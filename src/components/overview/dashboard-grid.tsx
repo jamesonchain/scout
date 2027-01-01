@@ -57,7 +57,7 @@ const MOBILE_ORDER: Record<WidgetId, number> = {
   leads_found: 1,
   revenue_won: 2,
   pipeline_value: 3,
-  credits_left: 4,
+  credits_left: 2,
   top_opportunities: 6,
   next_steps_due: 7,
   reports_viewed: 8,

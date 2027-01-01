@@ -9,12 +9,14 @@ import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
 import { listRecentSearches } from "@/server/searches/queries";
 import { requireWorkspace } from "@/server/workspaces/current";
+import { getRequestCreditSummary } from "@/server/credits/ledger";
+import { LowCreditsBanner } from "@/components/billing/low-credits-banner";
 
 export const metadata: Metadata = { title: "Searches" };
 
 export default async function SearchesPage() {
   const { workspace } = await requireWorkspace();
-  const searches = await listRecentSearches(workspace.id, 100);
+  const [searches, credits] = await Promise.all([listRecentSearches(workspace.id, 100), getRequestCreditSummary(workspace.id)]);
 
   return (
     <Container className="flex flex-col gap-8 py-8">
@@ -30,6 +32,7 @@ export default async function SearchesPage() {
           </Button>
         }
       />
+      <LowCreditsBanner balance={credits.balance} />
       {searches.length === 0 ? (
         <EmptyState
           icon={Radar}

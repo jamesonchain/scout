@@ -14,7 +14,8 @@ export type AnalyticsEvent =
   | "email_draft_copied"
   | "deal_moved"
   | "proposal_sent"
-  | "checkout_started";
+  | "checkout_started"
+  | "upgrade_clicked";
 
 /** Sends a product event. No-op when PostHog is not configured. */
 export function track(event: AnalyticsEvent, properties?: Record<string, unknown>) {

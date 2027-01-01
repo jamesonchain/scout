@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ActivityChart } from "@/components/overview/activity-chart";
 import { DashboardGrid } from "@/components/overview/dashboard-grid";
 import { CreditsLeftWidget } from "@/components/overview/widgets/credits-left-widget";
+import { LowCreditsBanner } from "@/components/billing/low-credits-banner";
 import { LeadsFoundWidget } from "@/components/overview/widgets/leads-found-widget";
 import { NextStepsDueWidget } from "@/components/overview/widgets/next-steps-due-widget";
 import { PipelineValueWidget } from "@/components/overview/widgets/pipeline-value-widget";
@@ -73,6 +74,8 @@ export default async function OverviewPage() {
         <p className="mb-1 text-2xl font-bold md:hidden">Welcome back, {firstName || "there"}.</p>
         <div className="relative z-10"><PageHeader help="dashboard" title={firstName ? `Welcome back, ${firstName}` : "Dashboard"} description={workspace.name} /></div>
       </div>
+
+      <LowCreditsBanner balance={credits.balance} />
 
       {stats.leads === 0 && !hasSearches ? (
         <EmptyState

@@ -2,8 +2,10 @@ import { routes } from "@/config/routes";
 import { creditMeter } from "@/lib/credits";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { WidgetLink, WidgetStat } from "./widget-parts";
+import { WidgetStat } from "./widget-parts";
 import { CountUp } from "@/components/motion/count-up";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export function CreditsLeftWidget({ balance, granted, planName }: { balance: number; granted: number; planName: string }) {
   const { ratio, level } = creditMeter(balance, granted);
@@ -30,7 +32,7 @@ export function CreditsLeftWidget({ balance, granted, planName }: { balance: num
           style={{ width: `${Math.round(ratio * 100)}%` }}
         />
       </div>
-      <WidgetLink href={routes.settingsBilling}>{level === "healthy" ? "Billing" : "Buy credits"}</WidgetLink>
+      <Button asChild variant="brand" className="w-full"><Link href={routes.settingsBilling}>Upgrade</Link></Button>
     </div>
   );
 }

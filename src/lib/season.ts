@@ -60,7 +60,7 @@ export function seasonOnPage(): boolean {
  */
 export function seasonScript(setting: SeasonalSetting): string {
   return `(function(){try{var s=${JSON.stringify(setting)},d=new Date(Date.now()+${LAGOS_OFFSET_MS}),m=d.getUTCMonth(),n=d.getUTCDate();
-if(!(s==="on"||(s==="auto"&&((m===11&&n>=20)||(m===0&&n<=6)))))return;
+if(!(s==="on"||(s==="auto"&&(m===11&&n>=20&&n<=26))))return;
 var h=document.documentElement,l=localStorage,y=String(d.getUTCFullYear());h.dataset.season="christmas";
 if(l.getItem("${SEASON_KEYS.banner}")===y)h.dataset.seasonBanner="dismissed";if(l.getItem("${SEASON_KEYS.snow}")==="off")h.dataset.snow="off";
 var f=function(){document.querySelectorAll('link[rel~="icon"][type="image/svg+xml"]').forEach(function(e){e.href="${CHRISTMAS_ICON}"})};f();new MutationObserver(f).observe(document.head,{childList:true});

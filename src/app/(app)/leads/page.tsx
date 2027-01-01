@@ -7,6 +7,8 @@ import { LeadsTable } from "@/components/leads/leads-table";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
+import { LowCreditsBanner } from "@/components/billing/low-credits-banner";
+import { getRequestCreditSummary } from "@/server/credits/ledger";
 import { listLeads } from "@/server/leads/queries";
 import { listSavedViews } from "@/server/leads/views";
 import { requireWorkspace } from "@/server/workspaces/current";
@@ -15,7 +17,7 @@ export const metadata: Metadata = { title: "Leads" };
 
 export default async function LeadsPage() {
   const { workspace } = await requireWorkspace();
-  const [rows, views] = await Promise.all([listLeads(workspace.id), listSavedViews(workspace.id)]);
+  const [rows, views, credits] = await Promise.all([listLeads(workspace.id), listSavedViews(workspace.id), getRequestCreditSummary(workspace.id)]);
 
   return (
     <Container size="wide" className="flex flex-col gap-6 py-8">
@@ -31,6 +33,7 @@ export default async function LeadsPage() {
           </Button>
         }
       />
+      <LowCreditsBanner balance={credits.balance} />
       {rows.length === 0 ? (
         <EmptyState
           icon={Users}

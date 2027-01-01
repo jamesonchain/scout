@@ -14,6 +14,7 @@ import { ScanLeadButton } from "@/components/scans/scan-lead-button";
 import { ScanWatcher } from "@/components/scans/scan-watcher";
 import { SearchResults } from "@/components/searches/search-results";
 import { SearchStatusBadge } from "@/components/searches/search-status-badge";
+import { LowCreditsBanner } from "@/components/billing/low-credits-banner";
 import { EmptyState } from "@/components/states/empty-state";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/config/routes";
@@ -25,6 +26,7 @@ import { getSearch, isFirstCompletedSearch, listSearchResults } from "@/server/s
 import { rescueQueuedScan } from "@/server/scan/rescue";
 import { rescueQueuedSearch } from "@/server/searches/rescue";
 import { requireWorkspace } from "@/server/workspaces/current";
+import { getRequestCreditSummary } from "@/server/credits/ledger";
 
 export const metadata: Metadata = { title: "Search" };
 
@@ -37,7 +39,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
   // "Has a way to reach them" is on unless the URL asks for every result.
   const reachableOnly = query.reach !== "all";
   const { workspace } = await requireWorkspace();
-  const found = await getSearch(workspace.id, id);
+  const [found, credits] = await Promise.all([getSearch(workspace.id, id), getRequestCreditSummary(workspace.id)]);
   if (!found) notFound();
   const rescued = found.status === "queued" && (await rescueQueuedSearch(found.id));
   const search = rescued ? { ...found, status: "running" as const, progress: 1, progressMessage: "Starting" } : found;
@@ -103,6 +105,8 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/s
           </div>
         }
       />
+
+      <LowCreditsBanner balance={credits.balance} />
 
       {!finished && !stalled ? (
         <SearchProgress
