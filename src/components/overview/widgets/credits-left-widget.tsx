@@ -11,6 +11,7 @@ export function CreditsLeftWidget({ balance, granted, planName }: { balance: num
   const { ratio, level } = creditMeter(balance, granted);
   return (
     <div className="flex flex-1 flex-col justify-between gap-3">
+      <p className="text-xs font-medium text-muted-foreground">{planName}</p>
       <WidgetStat
         value={<CountUp value={Math.max(0, balance)} />}
         hint={
@@ -32,7 +33,7 @@ export function CreditsLeftWidget({ balance, granted, planName }: { balance: num
           style={{ width: `${Math.round(ratio * 100)}%` }}
         />
       </div>
-      <Button asChild variant="brand" className="w-full"><Link href={routes.settingsBilling}>Upgrade</Link></Button>
+      <Button asChild variant="brand" className="w-full"><Link href={routes.settingsBilling}>Get more leads</Link></Button>
     </div>
   );
 }

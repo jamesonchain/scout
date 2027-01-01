@@ -23,7 +23,7 @@ const TABS = [
   { title: "Searches", href: routes.searches, icon: Radar },
 ] as const;
 
-function MoreLink({ href, icon: Icon, children, onClick }: { href: string; icon: LucideIcon; children: ReactNode; onClick: () => void }) {
+function MoreLink({ href, icon: Icon, children, onClick, trailing }: { href: string; icon: LucideIcon; children: ReactNode; onClick: () => void; trailing?: ReactNode }) {
   return (
     <Link
       href={href}
@@ -32,6 +32,7 @@ function MoreLink({ href, icon: Icon, children, onClick }: { href: string; icon:
     >
       <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
       <span className="flex-1">{children}</span>
+      {trailing ? <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-normal text-muted-foreground">{trailing}</span> : null}
       <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
     </Link>
   );
@@ -50,6 +51,7 @@ export function MobileBottomNav({
 }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [selectionMode, setSelectionMode] = useState(false);
   const moreActive = [routes.settings, routes.settingsBilling, routes.appHelp, routes.admin].some((href) => isActive(pathname, href));
 
   useEffect(() => {
@@ -60,11 +62,17 @@ export function MobileBottomNav({
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [moreOpen]);
+  useEffect(() => {
+    const onSelectionMode = (event: Event) => setSelectionMode((event as CustomEvent<boolean>).detail === true);
+    window.addEventListener("scout:lead-selection-mode", onSelectionMode);
+    return () => window.removeEventListener("scout:lead-selection-mode", onSelectionMode);
+  }, []);
 
   return (
     <>
       <nav
         data-mobile-bottom-nav=""
+        hidden={selectionMode}
         aria-label="Primary navigation"
         className="fixed inset-x-0 bottom-0 z-40 h-[calc(64px+env(safe-area-inset-bottom))] border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
@@ -122,8 +130,8 @@ export function MobileBottomNav({
             </section>
 
             <div className="divide-y rounded-2xl border px-1" role="group" aria-label="Workspace">
-              <MoreLink href={routes.settingsBilling} icon={Tag} onClick={() => { track("upgrade_clicked", { source: "more_sheet" }); setMoreOpen(false); }}>
-                <span className="flex-1">Billing and plans</span><span className="text-sm font-normal text-muted-foreground">{planName}</span>
+              <MoreLink href={routes.settingsBilling} icon={Tag} onClick={() => { track("upgrade_clicked", { source: "more_sheet" }); setMoreOpen(false); }} trailing={planName}>
+                Billing and plans
               </MoreLink>
               <MoreLink href={routes.home} icon={Globe2} onClick={() => setMoreOpen(false)}>Scout website</MoreLink>
               <MoreLink href={routes.pricing} icon={Tag} onClick={() => setMoreOpen(false)}>Pricing</MoreLink>

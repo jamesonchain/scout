@@ -261,6 +261,29 @@ test("Christmas stays hidden after December 26", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Season's greetings" })).toBeHidden();
 });
 
+test("mobile lead selection replaces the tabs and adds selected leads to the pipeline", async ({ page }) => {
+  await page.goto("/leads");
+  await page.getByRole("button", { name: "Select", exact: true }).click();
+  const actionBar = page.getByRole("region", { name: "Selected leads" });
+  await expect(actionBar).toBeVisible();
+  await expect(page.locator("[data-mobile-bottom-nav]")).toBeHidden();
+  await expect(actionBar.getByRole("button", { name: "Add to pipeline" })).toBeDisabled();
+
+  for (const name of ["Crust & Crumb Bakery", "Hearth Loaf Co"]) {
+    await page.getByRole("checkbox", { name: `Select ${name}` }).check();
+  }
+  await expect(actionBar).toContainText("2 selected");
+  const add = actionBar.getByRole("button", { name: "Add to pipeline" });
+  await expect(add).toBeEnabled();
+  await expect(add).toBeInViewport();
+  await add.click();
+  await expect(page.getByText(/2 leads added to pipeline/)).toBeVisible();
+  await expect(page.locator("[data-mobile-bottom-nav]")).toBeVisible();
+  await page.goto("/pipeline");
+  await expect(page.getByText("Crust & Crumb Bakery", { exact: true })).toBeVisible();
+  await expect(page.getByText("Hearth Loaf Co", { exact: true })).toBeVisible();
+});
+
 test("main app navigation and actions have 44px touch targets", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   for (const path of appRoutePaths(leadIds[0]!, searchId)) {
