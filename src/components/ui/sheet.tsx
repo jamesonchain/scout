@@ -50,11 +50,15 @@ function SheetContent({
   children,
   side = "right",
   showCloseButton = true,
+  onTouchStart,
+  onTouchEnd,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const touchStartY = React.useRef<number | null>(null)
+
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -66,8 +70,29 @@ function SheetContent({
           className
         )}
         {...props}
+        onTouchStart={(event) => {
+          onTouchStart?.(event)
+          const target = event.target as Element
+          touchStartY.current = target.closest("[data-sheet-handle]") ? event.touches[0]?.clientY ?? null : null
+        }}
+        onTouchEnd={(event) => {
+          onTouchEnd?.(event)
+          const endY = event.changedTouches[0]?.clientY
+          if (touchStartY.current !== null && endY !== undefined && endY - touchStartY.current > 72) {
+            event.currentTarget.querySelector<HTMLButtonElement>('[data-slot="sheet-swipe-close"]')?.click()
+          }
+          touchStartY.current = null
+        }}
       >
+        {side === "bottom" ? (
+          <div data-sheet-handle="" className="mx-auto mt-3 mb-1 flex h-4 w-12 shrink-0 touch-none items-center justify-center" aria-hidden="true">
+            <span className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
+          </div>
+        ) : null}
         {children}
+        <SheetPrimitive.Close data-slot="sheet-swipe-close" asChild>
+          <button type="button" className="sr-only" aria-label="Close sheet" />
+        </SheetPrimitive.Close>
         {showCloseButton && (
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button

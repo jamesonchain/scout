@@ -73,6 +73,7 @@ export function ReportView({ data, theme, headerAction, cta, footer, notice }: P
 
   return (
     <div
+      data-report-view=""
       className="force-light flex min-h-full flex-1 flex-col"
       style={{ "--report-primary": theme.primary } as React.CSSProperties}
     >
@@ -91,7 +92,7 @@ export function ReportView({ data, theme, headerAction, cta, footer, notice }: P
         <div className="h-0.5" style={{ backgroundColor: theme.primary }} />
       </header>
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-16 px-4 py-12 sm:px-6 sm:py-16">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-16 px-5 py-8 sm:px-6 sm:py-16">
         <section className="flex flex-col gap-4">
           {notice}
           <p className="text-sm text-muted-foreground">Website audit · {auditedOn}</p>
@@ -149,7 +150,7 @@ export function ReportView({ data, theme, headerAction, cta, footer, notice }: P
                 </figure>
               ) : null}
               {data.mobileUrl ? (
-                <figure className="mx-auto flex w-44 flex-col gap-2 sm:mx-0">
+                <figure className="flex w-full flex-col gap-2 sm:w-44">
                   {/* eslint-disable-next-line @next/next/no-img-element -- stored screenshot */}
                   <img
                     src={data.mobileUrl}

@@ -51,22 +51,44 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  onTouchStart,
+  onTouchEnd,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const touchStartY = React.useRef<number | null>(null)
+
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        data-mobile-sheet=""
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
         {...props}
+        onTouchStart={(event) => {
+          onTouchStart?.(event)
+          const target = event.target as Element
+          touchStartY.current = target.closest("[data-dialog-sheet-handle]") ? event.touches[0]?.clientY ?? null : null
+        }}
+        onTouchEnd={(event) => {
+          onTouchEnd?.(event)
+          const endY = event.changedTouches[0]?.clientY
+          if (touchStartY.current !== null && endY !== undefined && endY - touchStartY.current > 72) {
+            event.currentTarget.querySelector<HTMLButtonElement>('[data-slot="dialog-swipe-close"]')?.click()
+          }
+          touchStartY.current = null
+        }}
       >
+        <div data-dialog-sheet-handle="" className="pointer-events-auto absolute top-3 left-1/2 z-10 hidden h-1.5 w-10 -translate-x-1/2 rounded-full bg-muted-foreground/30 max-md:block" aria-hidden="true" />
         {children}
+        <DialogPrimitive.Close data-slot="dialog-swipe-close" asChild>
+          <button type="button" className="sr-only" aria-label="Close dialog" />
+        </DialogPrimitive.Close>
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
@@ -107,7 +129,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 md:flex-row md:justify-end",
         className
       )}
       {...props}

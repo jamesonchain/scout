@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type TouchEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { BookOpen, ChevronRight, Ellipsis, Kanban, LayoutDashboard, LogOut, Radar, Settings, ShieldCheck, Tag, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -47,18 +47,7 @@ export function MobileBottomNav({
 }) {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
-  const touchStartY = useRef<number | null>(null);
   const moreActive = [routes.settings, routes.settingsBilling, routes.appHelp, routes.admin].some((href) => isActive(pathname, href));
-
-  const onHandleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
-    touchStartY.current = event.touches[0]?.clientY ?? null;
-  };
-
-  const onHandleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
-    const endY = event.changedTouches[0]?.clientY;
-    if (touchStartY.current !== null && endY !== undefined && endY - touchStartY.current > 72) setMoreOpen(false);
-    touchStartY.current = null;
-  };
 
   return (
     <>
@@ -108,14 +97,6 @@ export function MobileBottomNav({
           data-mobile-more-sheet=""
           className="max-h-[90dvh] gap-3 overflow-hidden rounded-t-2xl pb-[calc(16px+env(safe-area-inset-bottom))] md:hidden"
         >
-          <div
-            onTouchStart={onHandleTouchStart}
-            onTouchEnd={onHandleTouchEnd}
-            className="mx-auto mt-3 flex h-4 w-12 shrink-0 touch-none items-center justify-center"
-            aria-hidden="true"
-          >
-            <span className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
-          </div>
           <SheetHeader className="px-5 py-0">
             <SheetTitle className="text-xl font-semibold">More</SheetTitle>
           </SheetHeader>

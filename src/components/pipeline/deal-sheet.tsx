@@ -13,6 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
 import { routes } from "@/config/routes";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 import { centsToInput, parseMoneyInput } from "@/lib/money";
 import type { DealFormInput } from "@/lib/pipeline/deal-schema";
 import { dateToDateInput } from "@/lib/pipeline/next-step";
@@ -40,9 +42,14 @@ type Props = {
 
 /** Edit a deal: stage, value, next step and date. Opens from a card on the board. */
 export function DealSheet({ deal, stages, onOpenChange, onMove, onSaved, onRemoved, children }: Props) {
+  const isMobile = useIsMobile();
   return (
     <Sheet open={deal !== null} onOpenChange={onOpenChange}>
-      <SheetContent data-return-id={deal?.id} className="flex w-full flex-col gap-0 sm:max-w-md">
+      <SheetContent
+        side={isMobile ? "bottom" : "right"}
+        data-return-id={deal?.id}
+        className={cn("flex w-full flex-col gap-0 md:max-w-md", isMobile && "max-h-[90dvh] rounded-t-2xl pb-[env(safe-area-inset-bottom)]")}
+      >
         {deal ? (
           <DealForm
             key={deal.id}

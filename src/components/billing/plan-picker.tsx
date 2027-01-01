@@ -143,7 +143,7 @@ export function PlanPicker({ launchOffer, currentPlanId, hasActiveSubscription, 
         </p>
       </div>
       {/* Three across only when the section itself is wide; next to the sidebar on tablets they stack. */}
-      <ul className="stagger-in grid gap-4 @2xl:grid-cols-3">
+      <ul data-billing-plan-list="" className="stagger-in grid gap-4 @2xl:grid-cols-3">
         <PlanCard
           planId="starter"
           offer={offer}

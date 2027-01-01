@@ -15,12 +15,13 @@ type Props = {
   onOpen: (dealId: string) => void;
   /** A dragged card is over this stage (or one of its cards). */
   highlighted?: boolean;
+  className?: string;
 };
 
 const kindDot = { open: "bg-muted-foreground/40", won: "bg-success", lost: "bg-danger" } as const;
 
 /** One stage of the board: a drop target with its deals, count and total value. */
-export function PipelineColumn({ stage, deals, now, onOpen, highlighted = false }: Props) {
+export function PipelineColumn({ stage, deals, now, onOpen, highlighted = false, className }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: stage.id, data: { type: "stage", stageId: stage.id } });
   const total = deals.reduce((sum, d) => sum + d.valueCents, 0);
   const headingId = `stage-${stage.id}`;
@@ -32,6 +33,7 @@ export function PipelineColumn({ stage, deals, now, onOpen, highlighted = false 
       className={cn(
         "flex max-h-full w-72 shrink-0 flex-col rounded-lg border bg-muted/30 transition-[background-color,border-color,box-shadow] duration-150 motion-reduce:transition-none",
         (isOver || highlighted) && "border-brand/50 bg-brand-subtle/50 ring-2 ring-brand/20 dark:bg-brand/10",
+        className,
       )}
     >
       <header className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">

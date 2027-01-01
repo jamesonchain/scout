@@ -140,20 +140,49 @@ test("lead cards: name and one status, scores, details, and big contact buttons"
   expect(await page.locator("main .text-xs").first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("12px");
 });
 
+test("lead filters open in a phone bottom sheet", async ({ page }) => {
+  await page.goto("/leads");
+  await page.getByRole("button", { name: /Filter/ }).click();
+  const sheet = page.locator("[data-leads-filter-sheet]");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByLabel("Website")).toBeVisible();
+  await expect(sheet.getByLabel("Scan")).toBeVisible();
+  await expect(sheet.getByLabel("Opportunity score")).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Clear all" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Done" }).click();
+  await expect(sheet).toBeHidden();
+});
+
 test("the lead page keeps WhatsApp, Call and Add to pipeline one tap away", async ({ page }) => {
   await page.goto(`/leads/${leadIds[0]}`);
   const bar = page.getByRole("region", { name: "Actions for Crust & Crumb Bakery" });
   await expect(bar).toBeVisible();
-  await expect(bar.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/441614960123");
-  await expect(bar.getByRole("link", { name: "Call" })).toHaveAttribute("href", "tel:+441614960123");
+  await expect(bar.getByRole("button", { name: "Send outreach" })).toBeVisible();
+  await bar.getByRole("button", { name: "More lead actions" }).click();
+  const actions = page.getByRole("menu");
+  await expect(actions.getByRole("menuitem", { name: "WhatsApp" })).toHaveAttribute("href", "https://wa.me/441614960123");
+  await expect(actions.getByRole("menuitem", { name: "Call" })).toHaveAttribute("href", "tel:+441614960123");
   await page.mouse.wheel(0, 3000);
   await expect(bar).toBeInViewport();
   const box = await bar.boundingBox();
   const navBox = await page.locator("[data-mobile-bottom-nav]").boundingBox();
   expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(Math.round(navBox?.y ?? 0));
 
-  await bar.getByRole("button", { name: "Add to pipeline" }).click();
-  await expect(bar.getByRole("link", { name: "Open in pipeline" })).toBeVisible();
+  await actions.getByRole("menuitem", { name: "Add to pipeline" }).click();
+  await expect(bar.getByRole("button", { name: "More lead actions" })).toBeVisible();
+  await bar.getByRole("button", { name: "Send outreach" }).click();
+  await expect(page.locator("[data-mobile-detail-tabs]")).toHaveAttribute("data-active-tab", "contact");
+  await expect(page.getByRole("heading", { name: "Outreach" })).toBeVisible();
+});
+
+test("the pipeline uses stage chips instead of a sideways board", async ({ page }) => {
+  await page.goto("/pipeline");
+  await expect(page.getByRole("group", { name: "Pipeline stages" })).toBeVisible();
+  await expect(page.locator('[data-return-scroll="board"]')).toBeHidden();
+  await expect(page.locator('[data-drag-board] section[aria-labelledby^="stage-"]').first()).toBeVisible();
+  await page.setViewportSize({ width: 720, height: 900 });
+  await expect(page.getByRole("group", { name: "Pipeline stages" })).toBeVisible();
+  await expect(page.locator('[data-return-scroll="board"]')).toBeHidden();
 });
 
 for (const scheme of ["light", "dark"] as const) {

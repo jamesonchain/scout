@@ -80,7 +80,7 @@ export function ReportPanel({ leadId, report, canRewrite = false }: Props) {
 
   return (
     <div className="stagger-in flex flex-col gap-4">
-      <div className="flex items-center gap-2 rounded-md border bg-muted/40 py-1.5 pr-2 pl-3">
+      <div data-mobile-sticky-share="" className="flex items-center gap-2 rounded-md border bg-muted/40 py-1.5 pr-2 pl-3">
         <span className="min-w-0 flex-1 truncate font-mono text-xs" title={report.url}>
           {report.url.replace(/^https?:\/\//, "")}
         </span>

@@ -153,7 +153,7 @@ export function QuoteBuilder({ context }: { context: QuoteContext }) {
                 const label = row.title.trim() || `Item ${i + 1}`;
                 return (
                   <li key={row.id} data-quote-line={row.id} className="flex flex-col gap-3 p-4">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-start">
                       <div className="flex min-w-0 flex-1 flex-col gap-2">
                         <Input
                           aria-label={`Item ${i + 1} name`}
@@ -171,7 +171,7 @@ export function QuoteBuilder({ context }: { context: QuoteContext }) {
                           className="text-sm text-muted-foreground"
                         />
                       </div>
-                      <div className="flex items-end gap-2">
+                      <div className="flex w-full flex-col gap-3 md:w-auto md:flex-row md:items-end md:gap-2">
                         <div className="flex flex-col gap-1">
                           <Label htmlFor={`${ids}-${row.id}-hours`} className="text-xs text-muted-foreground">
                             Hours
@@ -183,7 +183,7 @@ export function QuoteBuilder({ context }: { context: QuoteContext }) {
                             value={row.hours}
                             onChange={(e) => update(row.id, { hours: e.target.value })}
                             disabled={row.price.trim() !== ""}
-                            className="num w-20"
+                            className="num w-full md:w-20"
                           />
                         </div>
                         <div className="flex flex-col gap-1">
@@ -197,7 +197,7 @@ export function QuoteBuilder({ context }: { context: QuoteContext }) {
                             value={row.price}
                             onChange={(e) => update(row.id, { price: e.target.value })}
                             placeholder={centsToInput(priced.amountCents)}
-                            className="num w-28"
+                            className="num w-full md:w-28"
                           />
                         </div>
                       </div>
@@ -358,16 +358,20 @@ export function QuoteBuilder({ context }: { context: QuoteContext }) {
             </div>
 
             {context.proposalsAllowed ? (
-              <Button onClick={createProposal} disabled={creating || quote.totalCents === 0}>
-                {creating ? <Spinner /> : <FileText aria-hidden="true" />}
-                Turn into a proposal
-              </Button>
+              <div data-mobile-sticky-actions="" className="flex flex-col gap-2">
+                <Button onClick={createProposal} disabled={creating || quote.totalCents === 0} className="w-full">
+                  {creating ? <Spinner /> : <FileText aria-hidden="true" />}
+                  Turn into a proposal
+                </Button>
+              </div>
             ) : (
               <div className="flex flex-col gap-2">
                 <p className="text-sm text-muted-foreground">Proposals are part of Pro and Agency. The quote itself is yours to use either way.</p>
-                <Button asChild variant="outline">
-                  <Link href={routes.settingsBilling}>See plans</Link>
-                </Button>
+                <div data-mobile-sticky-actions="">
+                  <Button asChild variant="outline" className="w-full">
+                    <Link href={routes.settingsBilling}>See plans</Link>
+                  </Button>
+                </div>
               </div>
             )}
             {quote.totalCents === 0 ? (

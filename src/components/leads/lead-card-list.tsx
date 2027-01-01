@@ -51,7 +51,7 @@ function LeadCard({ row, selected, onToggle }: { row: LeadRow } & Selection) {
         </label>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex min-w-0 items-center gap-2">
-            <Link href={routes.lead(row.id)} className="min-w-0 truncate text-base font-medium hover:underline focus-visible:underline">
+            <Link href={routes.lead(row.id)} className="inline-flex min-h-12 min-w-0 truncate text-base font-medium hover:underline focus-visible:underline">
               {row.name}
             </Link>
             {badge ? (
