@@ -167,8 +167,16 @@ export function LeadsTable({
   return (
     <div className="flex flex-col gap-4">
       <LeadsSummary rows={rows} state={state} onChange={changeState} />
-      <LeadsToolbar state={state} onChange={changeState} categories={categories} countries={countries} searches={searches}>
-        <Button type="button" variant="outline" className="md:hidden" onClick={() => setSelection(true)}>Select</Button>
+      <LeadsToolbar
+        state={state}
+        onChange={changeState}
+        categories={categories}
+        countries={countries}
+        searches={searches}
+        resultCount={data.length}
+        onSelect={() => setSelection(true)}
+        mobileViews={<SavedViewsMenu compact views={views} state={state} activeViewId={activeViewId} onApply={applyView} />}
+      >
         <Button
           variant="outline"
           aria-pressed={state.groupBySearch}

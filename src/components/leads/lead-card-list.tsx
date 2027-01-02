@@ -49,7 +49,7 @@ function LeadCard({ row, selected, onToggle, selectionMode, onLongPress }: { row
       data-lead-card=""
       data-return-id={row.id}
       data-state={selected[row.id] ? "selected" : undefined}
-      className="group flex flex-col gap-3 rounded-xl border bg-card p-4 data-[state=selected]:border-brand/40 data-[state=selected]:bg-brand/5"
+      className="group flex flex-col gap-3 rounded-xl border bg-card p-4 max-md:gap-2 max-md:p-3 data-[state=selected]:border-brand/40 data-[state=selected]:bg-brand/5"
       onPointerDown={selectionMode ? undefined : startPress}
       onPointerUp={selectionMode ? undefined : endPress}
       onPointerCancel={selectionMode ? undefined : endPress}
@@ -65,23 +65,19 @@ function LeadCard({ row, selected, onToggle, selectionMode, onLongPress }: { row
           />
         </label>
         <BusinessAvatar name={row.name} domain={row.domain} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex min-w-0 flex-col items-start gap-1">
-            <Link href={routes.lead(row.id)} className="inline-flex min-h-12 min-w-0 truncate text-base font-medium hover:underline focus-visible:underline">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <Link href={routes.lead(row.id)} className="inline-flex min-h-12 min-w-0 truncate text-base font-medium hover:underline focus-visible:underline max-md:min-h-10">
               {row.name}
             </Link>
-            {badge ? (
-                <Badge variant={badge.tone === "success" ? "secondary" : "outline"} className={cn(badge.tone === "success" ? "bg-success/10 text-success" : "text-muted-foreground")}>
-                {badge.label}
-              </Badge>
-            ) : null}
+            {row.category ? <span className="min-w-0 truncate text-xs text-muted-foreground">{row.category}</span> : null}
           </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
             <OpportunityCell leadId={row.id} name={row.name} hasWebsite={Boolean(row.website)} scannable={row.scannable} score={row.opportunityScore} status={row.scanStatus} />
+            {badge ? <Badge variant={badge.tone === "success" ? "secondary" : "outline"} className={cn("rounded-full px-2 py-0.5 text-[11px]", badge.tone === "success" ? "bg-success/10 text-success" : "text-muted-foreground")}>{badge.label}</Badge> : null}
             {!row.website ? (
               <>
-                <span aria-hidden="true" className="text-muted-foreground">·</span>
-                <span className="text-xs font-medium text-brand">No website</span>
+                <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">No website</span>
               </>
             ) : row.health !== null ? (
               <>
@@ -94,7 +90,7 @@ function LeadCard({ row, selected, onToggle, selectionMode, onLongPress }: { row
             ) : null}
           </div>
           {meta || row.rating !== null ? (
-            <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+            <p className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground max-md:hidden">
               {meta ? <span className="truncate">{meta}</span> : null}
               {row.rating !== null ? (
                 <span className="inline-flex shrink-0 items-center gap-1 tabular-nums">
@@ -112,7 +108,7 @@ function LeadCard({ row, selected, onToggle, selectionMode, onLongPress }: { row
           {actions.map((action) => {
             const Icon = actionIcons[action.kind];
             return (
-              <Button key={action.kind} asChild variant="outline" className="h-11">
+              <Button key={action.kind} asChild variant="outline" className="h-11 max-md:h-10">
                 <a
                   href={action.href}
                   aria-label={`${action.label} ${row.name}`}
@@ -175,7 +171,7 @@ export function GroupedLeadCardList({
             const folded = Boolean(collapsed[group.key]);
             return (
               <div key={group.key} className="flex flex-col gap-3">
-                <div className="rounded-lg bg-muted/40 px-4 py-3 text-sm">
+                <div className="rounded-none bg-transparent px-0 py-0 text-sm md:rounded-lg md:bg-muted/40 md:px-4 md:py-3">
                   <SearchGroupHeader group={group} collapsed={folded} onToggle={() => onToggleGroup(group.key)} controls={listId} />
                 </div>
                 <ul id={listId} hidden={folded} className="stagger-in flex flex-col gap-3" aria-label={`Leads from ${group.niche ? `${group.niche} in ${group.location}` : "no search"}`}>

@@ -24,7 +24,7 @@ export function SearchGroupHeader({
   const count = group.items.length;
   const title = group.niche ? `${group.niche} in ${group.location}` : "Added without a search";
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="flex min-w-0 flex-nowrap items-center gap-2 max-md:gap-1.5">
       <button
         type="button"
         onClick={onToggle}
@@ -35,15 +35,14 @@ export function SearchGroupHeader({
         <ChevronDown className={cn("size-4 shrink-0 transition-transform", collapsed && "-rotate-90")} aria-hidden="true" />
         <span className="truncate">{title}</span>
       </button>
-      <span className="text-xs text-muted-foreground">
-        <span className="tabular-nums" data-search-time="">{group.time}</span>
-        <span aria-hidden="true"> · </span>
+      <span className="min-w-0 truncate text-xs text-muted-foreground">
+        <span className="tabular-nums max-md:hidden" data-search-time="">{group.time}<span aria-hidden="true"> · </span></span>
         <span className="tabular-nums">{count}</span> {count === 1 ? "lead" : "leads"}
         {group.alsoFoundEarlier > 0 ? (
-          <>
+          <span className="max-md:hidden">
             <span aria-hidden="true"> · </span>
             <span className="tabular-nums">{group.alsoFoundEarlier}</span> also found by an earlier search
-          </>
+          </span>
         ) : null}
       </span>
       {group.searchId ? (
@@ -51,7 +50,7 @@ export function SearchGroupHeader({
           href={routes.search(group.searchId)}
           className="ml-auto text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
         >
-          Open search<span className="sr-only">: {title}</span>
+          <span className="max-md:hidden">Open search</span><span className="md:hidden">Open</span><span className="sr-only">: {title}</span>
         </Link>
       ) : null}
     </div>

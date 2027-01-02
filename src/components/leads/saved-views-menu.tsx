@@ -36,11 +36,13 @@ export function SavedViewsMenu({
   state,
   activeViewId,
   onApply,
+  compact = false,
 }: {
   views: SavedLeadsView[];
   state: LeadsViewState;
   activeViewId: string | null;
   onApply: (view: SavedLeadsView | null) => void;
+  compact?: boolean;
 }) {
   const [views, setViews] = useState(initialViews);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -80,9 +82,9 @@ export function SavedViewsMenu({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline">
+          <Button variant="outline" size={compact ? "icon" : "default"} aria-label={compact ? "Saved views" : undefined} className={compact ? "size-10" : undefined}>
             <Bookmark aria-hidden="true" />
-            <span className="max-w-32 truncate">{active?.name ?? "Views"}</span>
+            <span className={compact ? "sr-only" : "max-w-32 truncate"}>{active?.name ?? "Views"}</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60">

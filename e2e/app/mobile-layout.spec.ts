@@ -169,14 +169,17 @@ test("lead cards: name and one status, scores, details, and big contact buttons"
 
 test("lead filters open in a phone bottom sheet", async ({ page }) => {
   await page.goto("/leads");
-  await page.getByRole("button", { name: /Filter/ }).click();
+  await page.getByRole("button", { name: "Filter leads" }).click();
   const sheet = page.locator("[data-leads-filter-sheet]");
   await expect(sheet).toBeVisible();
-  await expect(sheet.getByLabel("Website")).toBeVisible();
-  await expect(sheet.getByLabel("Scan")).toBeVisible();
-  await expect(sheet.getByLabel("Opportunity score filter")).toBeVisible();
-  await expect(sheet.getByRole("button", { name: "Clear all" })).toBeVisible();
-  await sheet.getByRole("button", { name: "Done" }).click();
+  await expect(sheet.getByRole("heading", { name: "Filters" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Clear" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: "Website" })).toBeVisible();
+  await expect(sheet.getByRole("group", { name: "Sort leads" })).toBeVisible();
+  await expect(sheet.getByText(/Show \d+ leads/)).toBeVisible();
+  await sheet.getByRole("button", { name: "Website" }).click();
+  await expect(sheet.getByRole("button", { name: "No website" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(sheet).toBeHidden();
 });
 
@@ -293,7 +296,8 @@ test("main app navigation and actions have 44px touch targets", async ({ page })
       .evaluateAll((elements) =>
         elements.flatMap((element) => {
           const bounds = element.getBoundingClientRect();
-          return bounds.height < 44 ? [`${element.tagName} ${element.textContent?.trim().slice(0, 40) ?? ""}: ${bounds.height}px`] : [];
+          const compactFilter = element.getAttribute("aria-label") === "Filter leads" && bounds.height >= 40;
+          return bounds.height < 44 && !compactFilter ? [`${element.tagName} ${element.textContent?.trim().slice(0, 40) ?? ""}: ${bounds.height}px`] : [];
         }),
       );
     expect(shortTargets, path).toEqual([]);

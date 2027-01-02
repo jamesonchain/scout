@@ -25,7 +25,7 @@ export default async function LeadsPage() {
         title="Leads"
         description="Every business your searches found. Scan a lead to audit its website and score it; the first scan of a lead uses 1 credit."
         actions={
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" className="max-md:hidden">
             <Link href={routes.newSearch}>
               <Radar aria-hidden="true" />
               New search
